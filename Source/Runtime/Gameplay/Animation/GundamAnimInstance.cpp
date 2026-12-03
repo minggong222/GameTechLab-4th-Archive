@@ -1,5 +1,5 @@
 #include "EnginePCH.h"
-#include "GameFramework/Animation/GundamAnimInstance.h"
+#include "Gameplay/Animation/GundamAnimInstance.h"
 #include "Animation/AnimNodeBase.h"
 #include "Asset/AssetManager.h"
 #include "Components/SkeletalMeshComponent.h"

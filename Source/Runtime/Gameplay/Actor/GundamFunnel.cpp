@@ -1,5 +1,5 @@
 #include "EnginePCH.h"
-#include "GameFramework/Actor/GundamFunnel.h"
+#include "Gameplay/Actor/GundamFunnel.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/ParticleSystemComponent.h"
 #include "Components/ProjectileMovementComponent.h"

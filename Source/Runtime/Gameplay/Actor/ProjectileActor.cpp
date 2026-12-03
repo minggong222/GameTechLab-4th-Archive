@@ -1,6 +1,6 @@
 #include "EnginePCH.h"
-#include "GameFramework/Actor/ProjectileActor.h"
-#include "GameFramework/Actor/ZombieActor.h"
+#include "Gameplay/Actor/ProjectileActor.h"
+#include "Gameplay/Actor/ZombieActor.h"
 #include "GameFramework/Actor/StaticMeshActor.h"
 #include "GameFramework/Actor/DecalActor.h"
 #include "GameFramework/Actor/ParticleSystemActor.h"

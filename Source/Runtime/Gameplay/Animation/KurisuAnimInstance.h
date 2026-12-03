@@ -2,7 +2,7 @@
 
 #include "Animation/AnimInstance.h"
 #include "Animation/AnimNode_StateMachine.h"
-#include "GameFramework/Animation/MixamoAnimNodes.h"
+#include "Gameplay/Animation/MixamoAnimNodes.h"
 #include <algorithm>
 #include <cmath>
 #include "KurisuAnimInstance.generated.h"

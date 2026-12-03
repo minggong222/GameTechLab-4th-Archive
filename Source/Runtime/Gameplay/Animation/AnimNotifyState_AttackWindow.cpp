@@ -1,7 +1,7 @@
 #include "EnginePCH.h"
 #include "AnimNotifyState_AttackWindow.h"
 #include "Components/SkeletalMeshComponent.h"
-#include "GameFramework/Actor/MyCharacter.h"
+#include "Gameplay/Actor/MyCharacter.h"
 #include "Engine/World.h"
 #include "Collision/HitResult.h"
 

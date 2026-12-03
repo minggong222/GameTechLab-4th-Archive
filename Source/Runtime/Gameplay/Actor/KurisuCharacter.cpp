@@ -1,6 +1,6 @@
 #include "EnginePCH.h"
-#include "GameFramework/Actor/KurisuCharacter.h"
-#include "GameFramework/Animation/KurisuAnimInstance.h"
+#include "Gameplay/Actor/KurisuCharacter.h"
+#include "Gameplay/Animation/KurisuAnimInstance.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "Camera/CameraComponent.h"

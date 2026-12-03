@@ -2,7 +2,7 @@
 
 #include "Animation/AnimInstance.h"
 #include "Animation/AnimNode_StateMachine.h"
-#include "GameFramework/Animation/MixamoAnimNodes.h"
+#include "Gameplay/Animation/MixamoAnimNodes.h"
 #include "SonicAnimInstance.generated.h"
 
 // 소닉 샌드백용 AnimInstance. Idle / Run / Hit 상태 머신.

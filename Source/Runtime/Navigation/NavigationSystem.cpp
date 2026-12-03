@@ -9,7 +9,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "Engine/Level.h"
 #include "Engine/World.h"
-#include "GameFramework/Actor/MyCharacter.h"
+#include "Gameplay/Actor/MyCharacter.h"
 #include "GameFramework/Pawn.h"
 #include "Landscape/LandscapeComponent.h"
 #include "Landscape/LandscapeDataAccess.h"

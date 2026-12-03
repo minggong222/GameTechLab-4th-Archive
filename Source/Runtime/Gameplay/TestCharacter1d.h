@@ -1,6 +1,6 @@
 #pragma once
 
-#include "GameFramework/TestCharacter.h"
+#include "Gameplay/TestCharacter.h"
 #include "TestCharacter1d.generated.h"
 
 UCLASS()

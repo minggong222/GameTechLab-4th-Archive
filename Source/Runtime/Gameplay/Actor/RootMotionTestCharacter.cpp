@@ -1,5 +1,5 @@
 #include "EnginePCH.h"
-#include "GameFramework/Actor/RootMotionTestCharacter.h"
+#include "Gameplay/Actor/RootMotionTestCharacter.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/TextRenderComponent.h"

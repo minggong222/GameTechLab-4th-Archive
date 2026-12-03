@@ -1,5 +1,5 @@
 #include "EnginePCH.h"
-#include "GameFramework/Actor/GundamBeam.h"
+#include "Gameplay/Actor/GundamBeam.h"
 #include "Components/ParticleSystemComponent.h"
 #include "Asset/AssetManager.h"
 #include "Core/Misc/Paths.h"

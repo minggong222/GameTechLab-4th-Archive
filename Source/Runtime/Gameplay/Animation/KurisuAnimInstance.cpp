@@ -1,9 +1,9 @@
 #include "EnginePCH.h"
-#include "GameFramework/Animation/KurisuAnimInstance.h"
-#include "GameFramework/Actor/KurisuCharacter.h"
+#include "Gameplay/Animation/KurisuAnimInstance.h"
+#include "Gameplay/Actor/KurisuCharacter.h"
 #include "Animation/BlendSpace1D.h"
 #include "Animation/AnimSequence.h"
-#include "GameFramework/Animation/AnimNotifyState_AttackWindow.h"
+#include "Gameplay/Animation/AnimNotifyState_AttackWindow.h"
 #include "Asset/AssetManager.h"
 #include <algorithm>
 

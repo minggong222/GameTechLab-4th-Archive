@@ -1,6 +1,6 @@
 #include "EnginePCH.h"
-#include "GameFramework/Actor/SonicCharacter.h"
-#include "GameFramework/Animation/SonicAnimInstance.h"
+#include "Gameplay/Actor/SonicCharacter.h"
+#include "Gameplay/Animation/SonicAnimInstance.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/CharacterMovementComponent.h"

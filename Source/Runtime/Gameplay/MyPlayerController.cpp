@@ -1,7 +1,7 @@
 #include "EnginePCH.h"
-#include "GameFramework/MyPlayerController.h"
-#include "GameFramework/Actor/MyCharacter.h"
-#include "GameFramework/Actor/KurisuCharacter.h"
+#include "Gameplay/MyPlayerController.h"
+#include "Gameplay/Actor/MyCharacter.h"
+#include "Gameplay/Actor/KurisuCharacter.h"
 
 void AMyPlayerController::InputKey(int32 Key, bool bDown)
 {

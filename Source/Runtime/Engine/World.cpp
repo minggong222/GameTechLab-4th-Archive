@@ -11,7 +11,7 @@
 #include "GameFramework/Pawn.h"
 #include "GameFramework/DefaultPawn.h"
 #include "GameFramework/PlayerController.h"
-#include "GameFramework/MyPlayerController.h"
+#include "Gameplay/MyPlayerController.h"
 #include "GameFramework/GameMode.h"
 #include "GameFramework/GameHUD.h"
 #include "GameFramework/SpringArmComponent.h"

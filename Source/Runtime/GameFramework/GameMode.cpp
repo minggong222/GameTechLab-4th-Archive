@@ -1,7 +1,7 @@
 #include "EnginePCH.h"
 #include "GameFramework/GameMode.h"
 #include "GameFramework/DefaultPawn.h"
-#include "GameFramework/MyPlayerController.h"
+#include "Gameplay/MyPlayerController.h"
 #include "GameFramework/GameHUD.h"
 #include "GameFramework/Actor/PlayerStart.h"
 #include "Engine/World.h"

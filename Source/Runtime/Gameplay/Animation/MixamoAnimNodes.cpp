@@ -1,5 +1,5 @@
 #include "EnginePCH.h"
-#include "GameFramework/Animation/MixamoAnimNodes.h"
+#include "Gameplay/Animation/MixamoAnimNodes.h"
 #include "Animation/AnimInstance.h"
 #include "Animation/AnimationRuntime.h"
 #include <algorithm>

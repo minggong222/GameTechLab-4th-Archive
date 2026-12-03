@@ -1,6 +1,6 @@
 #include "EnginePCH.h"
-#include "GameFramework/Actor/RifleActor.h"
-#include "GameFramework/Actor/ProjectileActor.h"
+#include "Gameplay/Actor/RifleActor.h"
+#include "Gameplay/Actor/ProjectileActor.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/ParticleSystemComponent.h"

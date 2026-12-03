@@ -1,5 +1,5 @@
 #include "EnginePCH.h"
-#include "GameFramework/Actor/StockingActor.h"
+#include "Gameplay/Actor/StockingActor.h"
 #include "Asset/AssetManager.h"
 #include "Asset/AssetUtils.h"
 #include "Components/SkeletalMeshComponent.h"

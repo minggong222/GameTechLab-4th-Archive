@@ -1,5 +1,5 @@
 #include "EnginePCH.h"
-#include "GameFramework/TestCharacter1d.h"
+#include "Gameplay/TestCharacter1d.h"
 #include "Components/SkeletalMeshComponent.h"
 
 ATestCharacter1d::ATestCharacter1d()

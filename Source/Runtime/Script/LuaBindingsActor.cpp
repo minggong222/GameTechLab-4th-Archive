@@ -14,8 +14,8 @@
 #include "GameFramework/PlayerController.h"
 #include "Camera/CameraComponent.h"
 #include "Components/AudioComponent.h"
-#include "GameFramework/TestCharacter.h"
-#include "GameFramework/Actor/ZombieActor.h"
+#include "Gameplay/TestCharacter.h"
+#include "Gameplay/Actor/ZombieActor.h"
 #include "Navigation/NavigationSystem.h"
 
 namespace

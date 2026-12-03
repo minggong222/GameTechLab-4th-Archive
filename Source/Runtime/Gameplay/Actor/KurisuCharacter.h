@@ -1,6 +1,6 @@
 #pragma once
 
-#include "GameFramework/Actor/MyCharacter.h"
+#include "Gameplay/Actor/MyCharacter.h"
 #include "KurisuCharacter.generated.h"
 
 class UKurisuAnimInstance;

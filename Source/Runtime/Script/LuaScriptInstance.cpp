@@ -3,7 +3,7 @@
 #include "LuaScriptManager.h"
 #include <sol/sol.hpp>
 #include "GameFramework/Actor.h"
-#include "GameFramework/Actor/ZombieActor.h"
+#include "Gameplay/Actor/ZombieActor.h"
 #include "LuaActorRef.h"
 #include "Engine/World.h"
 #include "LuaBindings.h"

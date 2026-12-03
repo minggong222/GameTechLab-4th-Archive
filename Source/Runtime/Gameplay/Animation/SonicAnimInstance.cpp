@@ -1,5 +1,5 @@
 #include "EnginePCH.h"
-#include "GameFramework/Animation/SonicAnimInstance.h"
+#include "Gameplay/Animation/SonicAnimInstance.h"
 #include "Animation/AnimSequence.h"
 #include "Asset/AssetManager.h"
 
