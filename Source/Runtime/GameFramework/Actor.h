@@ -43,6 +43,13 @@ public:
 	void SetActorEnableCollision(bool bEnabled) { bActorEnableCollision = bEnabled; }
 	bool GetActorEnableCollision() const { return bActorEnableCollision; }
 
+	// 쉼표나 공백으로 구분한 태그 목록 (예: "Player, Pilot"). 에디터에서 편집하고 Lua HasTag로 조회한다.
+	const FString& GetTags() const { return Tags; }
+	void SetTags(const FString& InTags) { Tags = InTags; }
+	bool HasTag(const FString& Tag) const;
+	void AddTag(const FString& Tag);
+	void RemoveTag(const FString& Tag);
+
 	void RemoveOwnedComponent(UActorComponent* Component);
 	
 	FVector GetActorLocation() const;
@@ -110,6 +117,8 @@ protected:
 private:
 	UPROPERTY(EditAnywhere)
 	bool bActorEnableCollision = true;
+	UPROPERTY(EditAnywhere)
+	FString Tags;
 	bool bHasBegunPlay = false;
 	bool bComponentRegistrationDeferred = false;
 

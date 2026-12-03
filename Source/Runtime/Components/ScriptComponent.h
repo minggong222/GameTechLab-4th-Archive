@@ -27,6 +27,8 @@ public:
 	// 함수가 없으면 무시한다.
 	void CallScript(const char* Name, AActor* Other);
 	bool TryCallScript(const char* Name, float X, float Y);
+	// 실행 중인 스크립트 인스턴스. 시작 전이거나 경로가 비었으면 nullptr.
+	FLuaScriptInstance* GetScriptInstance() const { return Instance; }
 
 private:
 	void StartScript();

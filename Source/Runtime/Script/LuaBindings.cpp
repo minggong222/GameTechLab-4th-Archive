@@ -235,10 +235,14 @@ namespace FLuaBindings
 		RegisterCameraAction(Lua);
 		RegisterAnimation(Lua);
 		RegisterZombie(Lua);
+		RegisterGameplayActor(Lua);
+		RegisterGameplayWorld(Lua);
 	}
 
 	void FlushPendingDestroy(UWorld* World)
 	{
+		LuaBindingsDetail::FlushTimedDestroy(World);
+
 		TArray<FLuaActorRef> ToDestroy = std::move(PendingDestroies);
 		PendingDestroies = TArray<FLuaActorRef>();
 

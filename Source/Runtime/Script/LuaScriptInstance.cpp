@@ -139,6 +139,11 @@ void FLuaScriptInstance::ReloadIfChanged(float DeltaTime)
 	}
 }
 
+const sol::environment* FLuaScriptInstance::GetEnvironment() const
+{
+	return Impl->Env.valid() ? &Impl->Env : nullptr;
+}
+
 void FLuaScriptInstance::Call(const char* Name)
 {
 	CallLua(Impl->Env, Path, Name);

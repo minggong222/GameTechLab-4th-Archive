@@ -85,6 +85,62 @@ void AActor::EndPlay()
 	FLuaBindings::ReleaseCallbacks(this);
 }
 
+namespace
+{
+	TArray<FString> SplitTags(const FString& Tags)
+	{
+		TArray<FString> Result;
+		FString Current;
+		for (const char Ch : Tags)
+		{
+			if (Ch == ',' || Ch == ' ' || Ch == '\t')
+			{
+				if (!Current.empty()) Result.Add(Current);
+				Current.clear();
+			}
+			else Current += Ch;
+		}
+		if (!Current.empty()) Result.Add(Current);
+		return Result;
+	}
+
+	FString JoinTags(const TArray<FString>& Tags)
+	{
+		FString Result;
+		for (const FString& Tag : Tags)
+		{
+			if (!Result.empty()) Result += ", ";
+			Result += Tag;
+		}
+		return Result;
+	}
+}
+
+bool AActor::HasTag(const FString& Tag) const
+{
+	if (Tag.empty()) return false;
+	for (const FString& Existing : SplitTags(Tags))
+		if (Existing == Tag) return true;
+	return false;
+}
+
+void AActor::AddTag(const FString& Tag)
+{
+	if (Tag.empty() || HasTag(Tag)) return;
+	TArray<FString> List = SplitTags(Tags);
+	List.Add(Tag);
+	Tags = JoinTags(List);
+}
+
+void AActor::RemoveTag(const FString& Tag)
+{
+	TArray<FString> List = SplitTags(Tags);
+	TArray<FString> Kept;
+	for (const FString& Existing : List)
+		if (Existing != Tag) Kept.Add(Existing);
+	Tags = JoinTags(Kept);
+}
+
 void AActor::CallScripts(const char* Name, AActor* Other)
 {
 	// 스크립트가 컴포넌트를 추가하거나 지워도 안전하도록 복사본을 돈다.

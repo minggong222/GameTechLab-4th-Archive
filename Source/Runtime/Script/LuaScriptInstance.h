@@ -1,6 +1,7 @@
 #pragma once
 
 #include <memory>
+#include <sol/forward.hpp>
 
 class AActor;
 
@@ -22,6 +23,9 @@ struct FLuaScriptInstance
 	void Call(const char* Name, float Value);
 	void Call(const char* Name, AActor* Other);
 	bool TryCall(const char* Name, float X, float Y);
+
+	// 스크립트가 로드돼 있으면 environment, 아니면 nullptr. SendMessage처럼 임의 인자로 호출할 때 쓴다.
+	const sol::environment* GetEnvironment() const;
 
 	AActor* GetOwner() const { return Owner; }
 	const FString& GetPath() const { return Path; }

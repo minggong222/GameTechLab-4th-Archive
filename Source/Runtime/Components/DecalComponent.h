@@ -26,6 +26,13 @@ public:
 	UMaterialInterface* GetDecalMaterial() const { return DecalMaterial; }
 	void SetDecalMaterial(UMaterialInterface* InMaterial) { DecalMaterial = InMaterial; }
 
+	// 페이드 타임라인(Delay → FadeIn → Visible → FadeOut)을 바꾸고 처음부터 다시 재생한다.
+	void SetFadeTiming(float InDelay, float InFadeIn, float InVisible, float InFadeOut)
+	{
+		Delay = InDelay; FadeIn = InFadeIn; Visible = InVisible; FadeOut = InFadeOut;
+		CurrentTime = 0.0f;
+	}
+
 	bool IsUnlit() const { return bUnlit; }
 	void SetUnlit(bool bInUnlit) { bUnlit = bInUnlit; }
 

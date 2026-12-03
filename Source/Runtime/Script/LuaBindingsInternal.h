@@ -27,4 +27,8 @@ namespace LuaBindingsDetail
 	void RegisterCameraAction(sol::state& Lua);
 	void RegisterAnimation(sol::state& Lua);
 	void RegisterZombie(sol::state& Lua);
+	// LuaBindingsGameplay.cpp: 태그, 캐릭터 이동, SendMessage, 범위 탐색, 스폰, 수명, 데칼, require
+	void RegisterGameplayActor(sol::state& Lua); // RegisterActor 다음에 불러야 한다 (Actor usertype에 멤버를 더한다)
+	void RegisterGameplayWorld(sol::state& Lua);
+	void FlushTimedDestroy(UWorld* World);
 }
