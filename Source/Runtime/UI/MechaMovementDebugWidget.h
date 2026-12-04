@@ -17,12 +17,16 @@ public:
     virtual UWidget* HitTest(float X,float Y) override;
     int GetDrawVertexCount() const;
     bool ActivateControl(int Index);
+    void HandleKeyboardInput();
 protected:
     virtual void NativeConstruct() override;
     virtual void NativeTick(float DT) override;
 private:
     AMechaCharacter* Robot() const;
     void AddWrapped(const FString& Text);
+    bool IsControlOnPage(int Index) const;
+    void SwitchPage();
+    int SelectedControl=0;
     UFont* Font=nullptr;
     bool bCombat=false;
     bool bPanelVisible=true,bControlsOpen=false,bDetailed=false;

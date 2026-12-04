@@ -11,6 +11,7 @@ void DispatchGameKeyboardInput(TReceiver&& Receive)
 		EKeyCode::W, EKeyCode::A, EKeyCode::S, EKeyCode::D,
 		EKeyCode::Q, EKeyCode::E, EKeyCode::F, EKeyCode::Space, EKeyCode::Shift,
 		EKeyCode::Control, EKeyCode::F2, EKeyCode::F3,
+		EKeyCode::Up, EKeyCode::Down, EKeyCode::Enter, EKeyCode::Tab,
 		EKeyCode::C, EKeyCode::R, EKeyCode::K, EKeyCode::L
 	};
 	for (EKeyCode Key : Keys)

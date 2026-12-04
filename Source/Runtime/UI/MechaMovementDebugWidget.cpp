@@ -13,6 +13,7 @@
 #include "Components/MechaSpringArmComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Render/LineBatcher.h"
+#include "Input/InputSystem.h"
 #include <algorithm>
 
 AMechaCharacter* UMechaMovementDebugWidget::Robot() const
@@ -42,7 +43,7 @@ void UMechaMovementDebugWidget::NativeConstruct()
     Add("충돌 캡슐",[this]{bCapsule=!bCapsule;});
     Add("방향 화살표",[this]{bDirections=!bDirections;});
     Add("충돌 지점",[this]{bContact=!bContact;});
-    Add("이동 / 전투",[this]{bCombat=!bCombat;});
+    Add("이동 / 전투",[this]{SwitchPage();});
     Add("허수아비 리셋",[this]{if(auto* M=Robot())M->GetMechaCombat()->ResetTargets();});
     Add("단일 배치",[this]{if(auto* M=Robot())M->GetMechaCombat()->SpawnTargets(0);});
     Add("부채꼴 배치",[this]{if(auto* M=Robot())M->GetMechaCombat()->SpawnTargets(1);});
@@ -110,7 +111,7 @@ void UMechaMovementDebugWidget::NativeTick(float DT)
     if(bCombat)Rows=M->GetMechaCombat()->GetDebugRows();
     for(int I=0;I<Buttons.Num();++I)
     {
-        Buttons[I]->Visibility=static_cast<int32>(bControlsOpen && (I==8 || (bCombat?I>=9:I<8))?EUIVisibility::Visible:EUIVisibility::Hidden);
+        Buttons[I]->Visibility=static_cast<int32>(bControlsOpen && IsControlOnPage(I)?EUIVisibility::Visible:EUIVisibility::Hidden);
         const int Slot=bCombat?(I==8?0:I-8):I;
         Buttons[I]->Offsets.X=32.0f+(Slot%3)*174.0f;
         Buttons[I]->Offsets.Y=(bCombat?390.0f:(bDetailed?640.0f:360.0f))+(Slot/3)*38.0f;
@@ -159,8 +160,22 @@ void UMechaMovementDebugWidget::Paint(FUIDrawList& List,float Opacity) const
         List.AddText({X+12*S,Top,536*S,22*S},Rows[I],*Font,18*S,Color,0);Top+=22*S;
         if(!bCombat&&I==4){List.AddRect({X+12*S,Top,520*S,8*S},FLinearColor(.15f,.2f,.25f,Opacity));List.AddRect({X+12*S,Top,520*S*EnergyFraction,8*S},FLinearColor(.2f,.8f,1,Opacity));Top+=14*S;}
     }
-    if(bControlsOpen&&!bCombat)List.AddText({X+12*S,Y+(bDetailed?584:304)*S,536*S,24*S},"디버그 조작 중: 이동 입력 차단 / F2로 복귀",*Font,18*S,FLinearColor(1,.7f,.2f,Opacity),0);
+    if(bControlsOpen)
+    {
+        const float HelpY=bCombat?680.0f:(bDetailed?584.0f:304.0f);
+        List.AddText({X+12*S,Y+HelpY*S,536*S,24*S},"↑↓ 선택 / Enter 실행 / Tab 이동·전투 / F2 복귀",*Font,16*S,FLinearColor(1,.7f,.2f,Opacity),0);
+    }
     Super::Paint(List,Opacity);
+    if(bControlsOpen && SelectedControl>=0 && SelectedControl<Buttons.Num())
+    {
+        const auto& R=Buttons[SelectedControl]->GetCachedRect();
+        const float T=2*S;
+        const FLinearColor Color(1,.75f,.2f,Opacity);
+        List.AddRect({R.X-T,R.Y-T,R.W+2*T,T},Color);
+        List.AddRect({R.X-T,R.Y+R.H,R.W+2*T,T},Color);
+        List.AddRect({R.X-T,R.Y,T,R.H},Color);
+        List.AddRect({R.X+R.W,R.Y,T,R.H},Color);
+    }
 }
 UWidget* UMechaMovementDebugWidget::HitTest(float X,float Y)
 {
@@ -175,9 +190,39 @@ int UMechaMovementDebugWidget::GetDrawVertexCount() const
 
 bool UMechaMovementDebugWidget::ActivateControl(int Index)
 {
-    if(!bPanelVisible||!bControlsOpen||Index<0||Index>=Buttons.Num())return false;
-    auto* Button=Buttons[Index];const auto& R=Button->GetCachedRect();
-    if(R.W<=0||R.H<=0||HitTest(R.X+R.W*.5f,R.Y+R.H*.5f)!=Button)return false;
-    if(!Button->OnMouseButtonDown())return false;
-    Button->OnMouseButtonUp(true);return true;
+    if(!bPanelVisible||!bControlsOpen||Index<0||Index>=Buttons.Num()||!IsControlOnPage(Index))return false;
+    // Keyboard activation must not depend on pointer coordinates or cached layout.
+    if(!Buttons[Index]->OnClicked)return false;
+    Buttons[Index]->OnClicked();return true;
+}
+
+bool UMechaMovementDebugWidget::IsControlOnPage(int Index) const
+{
+    return Index==8 || (bCombat?Index>=9:Index<8);
+}
+
+void UMechaMovementDebugWidget::SwitchPage()
+{
+    bCombat=!bCombat;
+    SelectedControl=bCombat?9:0;
+}
+
+void UMechaMovementDebugWidget::HandleKeyboardInput()
+{
+    if(!bPanelVisible||!bControlsOpen||Buttons.Num()==0)return;
+    auto* M=Robot();auto* PC=M?M->GetController():nullptr;
+    if(!PC)return;
+    const auto Pressed=[PC](EKeyCode Key)
+    {
+        return PC->IsKeyDown(static_cast<int32>(Key)) && FInputSystem::IsKeyPressed(Key);
+    };
+    if(Pressed(EKeyCode::Tab)){SwitchPage();return;}
+    const int Step=Pressed(EKeyCode::Down)?1:(Pressed(EKeyCode::Up)?-1:0);
+    if(Step)
+    {
+        const int Count=static_cast<int>(Buttons.Num());
+        do {SelectedControl=(SelectedControl+Step+Count)%Count;}
+        while(!IsControlOnPage(SelectedControl));
+    }
+    if(Pressed(EKeyCode::Enter))ActivateControl(SelectedControl);
 }

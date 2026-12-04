@@ -306,7 +306,8 @@ void AMechaCharacter::SetDebugControlsOpen(bool Open)
         CombatComponent->Cancel("디버그 조작 중");
         bOldFreeLook=PC->UsesFreeCursorInput();bOldCursorLocked=PC->GetCursorMode()==ECursorMode::Locked;
         GetMechaMovement()->StopMovementImmediately();
-        PC->SetPlayerMouseMode(EPlayerMouseMode::RightDragLook);PC->SetCursorMode(ECursorMode::Free);
+        // Keyboard controls keep PIE input focused without requiring a viewport click.
+        PC->SetPlayerMouseMode(EPlayerMouseMode::Default);PC->SetCursorMode(ECursorMode::Locked);
     }
     else
     {
@@ -344,6 +345,7 @@ void AMechaCharacter::UpdateDebugKeys()
         DebugWidget->SetPanelVisible(true);SetDebugControlsOpen(!bDebugControlsOpen);
     }
     bWasF2=F2;bWasF3=F3;
+    DebugWidget->HandleKeyboardInput();
     if(GetMechaMovement()->IsAssaultBoosting())NotifyCameraBoost(0.1f);
 }
 void AMechaCharacter::DebugResetMovement()
