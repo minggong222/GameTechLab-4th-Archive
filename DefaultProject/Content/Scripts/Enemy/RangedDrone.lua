@@ -19,11 +19,19 @@ require("Enemy/RangedBrain")({
     boltRadius = 0.8,
     boltLifetime = 3.2,
     boltColor = { 0.3, 0.8, 1.0, 1.0 },
-    muzzleFlash = 1.0,
+    muzzleFx = "Particles/EnemyDroneOrbBurst.particle",
+    chargeFx = "Particles/EnemyDroneCharge.particle",  -- 조준 시작부터 기수 앞에 빛이 모이고, 발사 순간 가장 밝다
+    chargeAt = 0.0,
+    chargeLifetime = 1.2,
+    chargeMuzzle = { 0.7, 0.0, 0.0 },
+    trailFx = "Particles/EnemyDroneOrbTrail.particle",
+    trailHeight = 1.4,
+    impactFx = "Particles/EnemyDroneImpact.particle",
+    deathParticle = "Particles/EnemyRobotExplosion.particle",
     fireSound = "Sounds/Weapons_Rifle_Noise-Exterior-Close_01.WAV",
 
     animAt = ANIM_AT,
     volleys = {
-        { t = ANIM_AT + 11.5 * FRAME, muzzles = { { 0.9, 0.0 } }, pitch = 0.7 },
+        { t = ANIM_AT + 11.5 * FRAME, muzzles = { { 0.7, 0.0, 0.0 } }, pitch = 0.7 },
     },
 })

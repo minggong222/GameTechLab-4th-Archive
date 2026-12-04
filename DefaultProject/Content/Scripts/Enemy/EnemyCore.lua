@@ -46,6 +46,7 @@ local DEFAULTS = {
     deathSound = nil,           -- 사망 사운드 경로 (선택)
     hitFx = nil,                -- 맞을 때 켤, 이 액터에 붙은 파티클 컴포넌트 이름 (선택, 에디터에서 붙인다)
     deathFx = nil,              -- 죽을 때 켤 파티클 컴포넌트 이름 (선택)
+    deathParticle = nil,        -- 죽을 때 몸 위치에 띄울 파티클 에셋 경로 (선택, 예: "Particles/EnemyRobotExplosion.particle")
     hitShake = 0.0,             -- 맞을 때 카메라 흔들림 세기. 0이면 안 흔든다
     deathShake = 0.0,
     deathHitStop = 0.0,         -- 죽을 때 히트스톱 시간 (초)
@@ -109,6 +110,22 @@ function Core.Anim(variable)
         local graph = obj:GetAnimGraph()
         if graph then graph:SetBool(variable, true) end
     end)
+end
+
+-- 파티클 에셋을 월드에 띄운다. 만든 액터를 돌려준다 (실패하거나 path가 없으면 nil).
+-- 돌려받은 액터의 Location을 옮기면 따라다닌다. lifetime 뒤에 저절로 지워진다.
+function Core.SpawnFx(path, location, direction, lifetime)
+    if not path then return nil end
+    local actor
+    local ok, err = pcall(function()
+        local rotation = FRotator()
+        if direction then
+            rotation = FRotator(0.0, math.deg(atan2(direction.y, direction.x)), 0.0)
+        end
+        actor = SpawnParticle(path, location, rotation, { lifetime = lifetime or 2.0 })
+    end)
+    if not ok then print("[EnemyCore] particle failed: " .. tostring(err)) end
+    return actor
 end
 
 function Core.PlaySound(path, location, volume, pitch)
@@ -264,6 +281,7 @@ local function Die(instigator)
     end
     Core.PlaySound(cfg.deathSound)
     Core.ActivateFx(cfg.deathFx)
+    Core.SpawnFx(cfg.deathParticle, obj.Location, nil, 3.0)
     Core.Shake(cfg.deathShake)
     Core.HitStop(cfg.deathHitStop)
 
@@ -395,6 +413,10 @@ function Core.FireGroundProjectile(spec)
         remaining = lifetime,
         groundTimer = 0.0,
         groundZ = GroundAt(spec.from).z,
+        -- 선택: 따라다니는 궤적 파티클(trail)과 맞았을 때 파티클(impact). trailHeight는 바닥에서의 높이
+        trail = Core.SpawnFx(spec.trail, spec.from, direction, lifetime + 0.8),
+        trailHeight = spec.trailHeight or 0.8,
+        impact = spec.impact,
     }
 end
 
@@ -419,11 +441,16 @@ local function UpdateProjectiles(dt)
         local alive = p.remaining > 0.0 and p.decal:IsValid()
         if alive then
             p.decal.Location = FVector(p.position.x, p.position.y, p.groundZ + 0.5)
+            if p.trail and p.trail:IsValid() then
+                p.trail.Location = FVector(p.position.x, p.position.y, p.groundZ + p.trailHeight)
+            end
             local probe = FVector(p.position.x, p.position.y, p.groundZ + 1.0)
             if #Core.DamageInRadius(probe, p.radius + 0.3, cfg.targetTag, p.damage, obj, 2.0) > 0 then
                 alive = false
+                Core.SpawnFx(p.impact, FVector(p.position.x, p.position.y, p.groundZ + p.trailHeight), p.direction, 1.5)
             end
         end
+        -- 궤적 파티클은 멈춘 자리에서 남은 입자만 사라지고, lifetime이 지나면 지워진다
         if not alive then
             if p.decal:IsValid() then p.decal:Destroy() end
             table.remove(projectiles, i)

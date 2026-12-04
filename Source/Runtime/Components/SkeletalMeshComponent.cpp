@@ -1331,6 +1331,14 @@ void USkeletalMeshComponent::OnDestroyPhysicsState()
 	Super::OnDestroyPhysicsState();
 }
 
+void USkeletalMeshComponent::OnUnregister()
+{
+	// physics state 없이 StartRagdoll로 만든 bone body가 남아 있으면 여기서 PhysX 액터를 놓는다.
+	// 그대로 두면 컴포넌트가 지워진 뒤에도 PhysX 액터가 씬에 남아, userData(해제된 FBodyInstance)로 접촉 콜백이 터진다.
+	TermArticulated();
+	Super::OnUnregister();
+}
+
 bool USkeletalMeshComponent::IsSimulatingRagdoll() const
 {
 	// 부분 시뮬레이션은 메시 전체를 이동시키지 않고 선택한 본들의 포즈만 갱신한다.

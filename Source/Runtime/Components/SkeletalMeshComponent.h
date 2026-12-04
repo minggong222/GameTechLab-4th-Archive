@@ -167,6 +167,9 @@ public:
 protected:
 	virtual void OnCreatePhysicsState() override;
 	virtual void OnDestroyPhysicsState() override;
+	// 메시 CollisionEnabled가 NoCollision이면 physics state 없이 StartRagdoll이 bone body를 만든다.
+	// 그 경우 OnDestroyPhysicsState가 불리지 않으므로 등록 해제 때 직접 정리한다.
+	virtual void OnUnregister() override;
 	// bone body는 component의 object type과 response를 따른다(CollisionEnabled는 ragdoll 상태가 정한다).
 	void OnCollisionSettingsChanged() override;
 

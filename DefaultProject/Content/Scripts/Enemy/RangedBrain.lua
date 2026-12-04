@@ -13,10 +13,18 @@
 --
 -- volley 항목:
 --   t        발사 시각
---   muzzles  { {앞, 오른쪽}, ... } 액터 기준 총구 위치(m). 생략하면 { {1.0, 0.0} }
+--   muzzles  { {앞, 오른쪽, 위}, ... } 액터(캡슐 중심) 기준 총구 위치(m). 생략하면 { {1.0, 0.0, 0.0} }
 --   shots    총구마다 쏘는 발 수 (2 이상이면 부채꼴, 기본 cfg.shots)
 --   spread   부채꼴 사이 각도 (기본 cfg.spreadDegrees)
 --   speed, radius, damage, lifetime, color  탄 설정 덮어쓰기 (기본 cfg.bolt*)
+--   muzzleFx, trail, impact  파티클 덮어쓰기 (기본 cfg.muzzleFx, cfg.trailFx, cfg.impactFx)
+--
+-- 파티클 (모두 선택, Particles/*.particle 경로):
+--   muzzleFx   사격마다 총구에서 (총구 방향을 바라본다)
+--   chargeFx   조준 시작 뒤 chargeAt초에 chargeMuzzle 위치에서 (충전 연출)
+--   trailFx    탄을 따라다니는 궤적. trailHeight는 바닥에서의 높이
+--   impactFx   탄이 대상에 맞은 자리에서
+--   deathParticle  죽을 때 몸에서 (EnemyCore)
 --   pitch    사격음 높이 (기본 1.4)
 
 local Core = require("Enemy/EnemyCore")
@@ -46,7 +54,14 @@ local DEFAULTS = {
     shots = 1,
     spreadDegrees = 15.0,
 
-    muzzleFlash = 0.0,      -- 0보다 크면 총구 아래 바닥에 이 반지름의 섬광 데칼
+    muzzleFx = nil,
+    chargeFx = nil,
+    chargeAt = 0.0,
+    chargeLifetime = 1.2,
+    chargeMuzzle = nil,
+    trailFx = nil,
+    trailHeight = 0.8,
+    impactFx = nil,
     aimMontage = nil,
     fireSound = "Sounds/Weapons_Rifle_Noise-Exterior-Close_01.WAV",
     fireVolume = 0.6,
@@ -66,6 +81,7 @@ return function(config)
     local attackTime
     local nextVolley
     local animStarted
+    local chargeStarted
     local cfg
 
     local function Enter(newState, duration)
@@ -86,7 +102,7 @@ return function(config)
 
     local function MuzzlePosition(muzzle)
         local right = Rotate(aimDirection, 90.0)
-        return obj.Location + aimDirection * muzzle[1] + right * (muzzle[2] or 0.0)
+        return obj.Location + aimDirection * muzzle[1] + right * (muzzle[2] or 0.0) + FVector(0.0, 0.0, muzzle[3] or 0.0)
     end
 
     -- volley 하나가 쏘는 (총구 위치, 방향) 목록
@@ -139,6 +155,7 @@ return function(config)
         attackTime = 0.0
         nextVolley = 1
         animStarted = false
+        chargeStarted = false
         Enter("attack")
     end
 
@@ -152,13 +169,13 @@ return function(config)
                 damage = volley.damage or cfg.boltDamage,
                 lifetime = volley.lifetime or cfg.boltLifetime,
                 color = volley.color or cfg.boltColor,
+                trail = volley.trail or cfg.trailFx,
+                trailHeight = cfg.trailHeight,
+                impact = volley.impact or cfg.impactFx,
             })
         end
-        if cfg.muzzleFlash > 0.0 then
-            for _, muzzle in ipairs(volley.muzzles or { { 1.0, 0.0 } }) do
-                Core.SpawnGroundDecal(MuzzlePosition(muzzle), cfg.muzzleFlash, 0.15, { 1.0, 0.85, 0.4, 1.0 },
-                    Core.ORB_TEXTURE, { 0.0, 0.0, 0.15, 0.1 })
-            end
+        for _, muzzle in ipairs(volley.muzzles or { { 1.0, 0.0 } }) do
+            Core.SpawnFx(volley.muzzleFx or cfg.muzzleFx, MuzzlePosition(muzzle), aimDirection, 1.5)
         end
         Core.PlaySound(cfg.fireSound, obj.Location, cfg.fireVolume, volley.pitch or 1.4)
         Core.ActivateFx(cfg.fireFx)
@@ -166,6 +183,10 @@ return function(config)
 
     local function TickAttack(dt)
         attackTime = attackTime + dt
+        if cfg.chargeFx and not chargeStarted and attackTime >= cfg.chargeAt then
+            chargeStarted = true
+            Core.SpawnFx(cfg.chargeFx, MuzzlePosition(cfg.chargeMuzzle or { 1.0, 0.0 }), aimDirection, cfg.chargeLifetime)
+        end
         if not animStarted and attackTime >= cfg.animAt then
             animStarted = true
             Core.Anim("IsAttacking")

@@ -20,13 +20,17 @@ require("Enemy/RangedBrain")({
     boltColor = { 1.0, 0.55, 0.15, 1.0 },
     shots = 3,
     spreadDegrees = 12.0,
-    muzzleFlash = 0.6,
+    muzzleFx = "Particles/EnemyMechShotgunBlast.particle",
+    trailFx = "Particles/EnemyMechPelletTrail.particle",
+    trailHeight = 1.2,
+    impactFx = "Particles/EnemyMechImpact.particle",
+    deathParticle = "Particles/EnemyRobotExplosion.particle",
     fireSound = "Sounds/Weapons_Rifle_Noise-Exterior-Close_01.WAV",
 
     animAt = 0.0,
     volleys = {
-        -- 총구 위치는 Fire 애니메이션의 총 뼈(ShotgunTop/Bot) 위치를 메시 스케일 0.0035로 옮긴 값
-        { t = 18.5 * FRAME, muzzles = { { 1.0, 0.72 }, { 1.0, -0.72 } }, pitch = 1.1 },
-        { t = 28.5 * FRAME, muzzles = { { 1.0, 0.43 }, { 1.0, -0.43 } }, pitch = 1.25 },
+        -- 총구 위치(앞, 오른쪽, 위)는 총 뼈(ShotgunTop/Bot) 위치를 메시 스케일 0.0035로 옮긴 값 (위는 캡슐 중심 기준)
+        { t = 18.5 * FRAME, muzzles = { { 1.0, 0.72, -0.06 }, { 1.0, -0.72, -0.06 } }, pitch = 1.1 },
+        { t = 28.5 * FRAME, muzzles = { { 1.0, 0.43, -0.38 }, { 1.0, -0.43, -0.38 } }, pitch = 1.25 },
     },
 })

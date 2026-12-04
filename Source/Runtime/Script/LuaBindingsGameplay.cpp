@@ -13,6 +13,8 @@
 #include "Engine/World.h"
 #include "GameFramework/Actor.h"
 #include "GameFramework/Actor/DecalActor.h"
+#include "GameFramework/Actor/ParticleSystemActor.h"
+#include "Components/ParticleSystemComponent.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/Pawn.h"
 #include "Render/Material.h"
@@ -371,6 +373,37 @@ namespace LuaBindingsDetail
 					if (sol::optional<float> Lifetime = (*Options)["lifetime"]; Lifetime && *Lifetime > 0.0f)
 						TimedDestroys.Add({ Ref, EngineTimer::GetTotalTime() + *Lifetime });
 				}
+				return Ref;
+			});
+
+		// SpawnParticle("Particles/X.particle", location, rotation?, { lifetime = 2.0 })
+		// 파티클 시스템 액터를 띄우고 처음부터 재생한다. lifetime(기본 3초) 뒤에 액터를 지운다.
+		// 돌려받은 액터의 Location을 매 프레임 옮기면 따라다니는 이펙트(탄 궤적 등)가 된다.
+		Lua.set_function("SpawnParticle",
+			[](sol::this_environment Env, const FString& Path, const FVector& Location,
+				sol::optional<FRotator> Rotation, sol::optional<sol::table> Options) -> sol::optional<FLuaActorRef>
+			{
+				UWorld* World = WorldFromEnv(Env, "SpawnParticle");
+				UParticleSystem* System = UAssetManager::LoadParticleSystem(Path);
+				if (!System)
+					throw sol::error("SpawnParticle: cannot load " + Path);
+
+				const FTransform Transform(Rotation.value_or(FRotator()), Location);
+				AParticleSystemActor* Spawned = Cast<AParticleSystemActor>(
+					World->SpawnActorDeferred(AParticleSystemActor::StaticClass(), NAME_None, &Transform));
+				if (!Spawned)
+					return sol::nullopt;
+				UParticleSystemComponent* Particles = Spawned->GetParticleSystemComponent();
+				Particles->SetTemplate(System);
+				World->FinishSpawningActor(Spawned);
+				Particles->Activate(true);
+
+				float Lifetime = 3.0f;
+				if (Options)
+					if (sol::optional<float> InLifetime = (*Options)["lifetime"]; InLifetime && *InLifetime > 0.0f)
+						Lifetime = *InLifetime;
+				const FLuaActorRef Ref = FLuaActorRef::Make(Spawned);
+				TimedDestroys.Add({ Ref, EngineTimer::GetTotalTime() + Lifetime });
 				return Ref;
 			});
 
