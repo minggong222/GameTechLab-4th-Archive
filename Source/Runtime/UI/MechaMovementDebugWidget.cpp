@@ -55,8 +55,8 @@ void UMechaMovementDebugWidget::NativeConstruct()
     Add("접근 +0.5m",[this]{if(auto* M=Robot())M->GetMechaCombat()->ApproachDistance=std::min(4.0f,M->GetMechaCombat()->ApproachDistance+.5f);});
     Add("접근 -0.5m",[this]{if(auto* M=Robot())M->GetMechaCombat()->ApproachDistance=std::max(0.0f,M->GetMechaCombat()->ApproachDistance-.5f);});
     Add("보정 전환",[this]{if(auto* M=Robot()){auto* C=M->GetMechaCombat();C->AssistAngle=C->AssistAngle>0?0.0f:18.0f;}});
-    Add("베기 속도 +",[this]{if(auto* M=Robot()){auto* C=M->GetMechaCombat();C->Windup=std::max(.08f,C->Windup-.02f);C->Active=std::max(.10f,C->Active-.02f);C->Recovery=std::max(.12f,C->Recovery-.02f);}});
-    Add("베기 속도 -",[this]{if(auto* M=Robot()){auto* C=M->GetMechaCombat();C->Windup=std::min(.5f,C->Windup+.02f);C->Active=std::min(.5f,C->Active+.02f);C->Recovery=std::min(.8f,C->Recovery+.02f);}});
+    Add("베기 속도 +",[this]{if(auto* M=Robot()){auto* C=M->GetMechaCombat();C->SetTiming(std::max(.08f,C->Windup-.02f),std::max(.10f,C->Active-.02f),std::max(.12f,C->Recovery-.02f));}});
+    Add("베기 속도 -",[this]{if(auto* M=Robot()){auto* C=M->GetMechaCombat();C->SetTiming(std::min(.5f,C->Windup+.02f),std::min(.5f,C->Active+.02f),std::min(.8f,C->Recovery+.02f));}});
     Add("칼 길이 전환",[this]{if(auto* M=Robot()){auto* C=M->GetMechaCombat();C->BladeLength=C->BladeLength>3?3.0f:4.0f;}});
     Add("판정 굵기 전환",[this]{if(auto* M=Robot()){auto* C=M->GetMechaCombat();C->BladeRadius=C->BladeRadius>.3f?.25f:.45f;}});
     Add("감속 시간 +",[this]{if(auto* M=Robot())M->GetMechaMovement()->AttackGlideDuration=std::min(1.5f,M->GetMechaMovement()->AttackGlideDuration+.1f);});

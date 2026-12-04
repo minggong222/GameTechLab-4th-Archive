@@ -245,6 +245,7 @@ namespace LuaBindingsDetail
         Actor["SetMechaAttackHeld"]=[MechaOf](const FLuaActorRef& R,bool Held){MechaOf(R).GetMechaCombat()->SetAttackHeld(Held);};
         Actor["GetMechaCombatExtendedState"]=[MechaOf](const FLuaActorRef& R){auto& M=MechaOf(R);auto* C=M.GetMechaCombat();auto* V=M.GetMechaMovement();int Visible=0;for(auto* T:C->Targets())if(auto* D=Cast<AMechaTrainingDummy>(T->GetOwner()))if(D->IsDummyVisible())++Visible;return std::make_tuple(C->IsAttackHeld(),V->IsAttackGliding(),V->GetAttackGlideElapsed(),V->GetAttackGlideEntrySpeed(),Visible,C->GetGripWorld(),C->GetBladeTipWorld(),C->GetGripError(),C->GetTipError());};
         Actor["TryMechaAttack"]=[MechaOf](const FLuaActorRef& R){return MechaOf(R).GetMechaCombat()->RequestAttack();};
+        Actor["GetMechaAttackAnimationState"]=[MechaOf](const FLuaActorRef& R){auto& M=MechaOf(R);auto* A=M.GetMechaAnimInstance();auto* C=M.GetMechaCombat();return std::make_tuple(A&&A->HasAttackSequence(),A?A->GetAttackAnimationTime():0.0f,A?A->GetAttackBlendWeight():0.0f,C->IsBladeActive(),C->GetSampledBladeError(),A?A->GetAttackClipIndex():0,A?A->GetPreviousClipIndex():0,C->Windup+C->Active+C->Recovery,C->GetChainTime(),C->HasCalibratedGrip());};
         Actor["GetMechaCombatState"]=[MechaOf](const FLuaActorRef& R){auto* C=MechaOf(R).GetMechaCombat();return std::make_tuple(C->Combo,C->Elapsed,C->bQueued,C->HitCount,C->DuplicateCount,C->AttackId,C->Message);};
         Actor["SpawnMechaTargets"]=[MechaOf](const FLuaActorRef& R,int Preset){MechaOf(R).GetMechaCombat()->SpawnTargets(Preset);};
         Actor["ResetMechaTargets"]=[MechaOf](const FLuaActorRef& R){MechaOf(R).GetMechaCombat()->ResetTargets();};
@@ -252,7 +253,7 @@ namespace LuaBindingsDetail
         Actor["ApplyMechaCombatTuning"]=[MechaOf](const FLuaActorRef& R,float W,float A,float Recovery,float Damage,float Lunge,float Assist,float Length,float Radius){
             for(float V:{W,A,Recovery,Damage,Lunge,Assist,Length,Radius})if(!std::isfinite(V))return false;
             if(W<.05f||W>1||A<.05f||A>1||Recovery<.05f||Recovery>2||Damage<=0||Damage>10000||Lunge<0||Lunge>4||Assist<0||Assist>45||Length<.5f||Length>5||Radius<.05f||Radius>1)return false;
-            auto* C=MechaOf(R).GetMechaCombat();if(C->IsAttacking())return false;C->Windup=W;C->Active=A;C->Recovery=Recovery;C->Damage=Damage;C->ApproachDistance=Lunge;C->AssistAngle=Assist;C->BladeLength=Length;C->BladeRadius=Radius;return true;
+            auto* C=MechaOf(R).GetMechaCombat();if(C->IsAttacking())return false;C->SetTiming(W,A,Recovery);C->Damage=Damage;C->ApproachDistance=Lunge;C->AssistAngle=Assist;C->BladeLength=Length;C->BladeRadius=Radius;return true;
         };
         // ---- 태그 ----
 		Actor["Tags"] = sol::property(

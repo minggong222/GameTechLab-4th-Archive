@@ -1,6 +1,8 @@
 #pragma once
 #include "Animation/AnimInstance.h"
 #include "Containers/Map.h"
+#include "Animation/BonePose.h"
+class UAnimSequence;
 #include "MechaAnimInstance.generated.h"
 
 UCLASS()
@@ -13,6 +15,13 @@ public:
     bool SetDirectionalPose(float Side, float Yaw, float Back);
     float GetStanceYaw() const { return StanceYaw; }
     float GetSideLean() const { return SideLean; }
+    bool HasAttackSequence() const { return AttackSequence && AttackSequence2 && AttackSequence3; }
+    int GetAttackClipIndex() const { return AttackIndex; }
+    int GetPreviousClipIndex() const { return PreviousIndex; }
+    float GetAttackAnimationTime() const { return AttackTime; }
+    float GetAttackBlendWeight() const { return AttackWeight; }
+    // Component-space wrist transform, evaluated from the same pose as the visible mesh.
+    bool SampleAttackAttachment(float CombatTime, FTransform& OutPalm) const;
     void RequestLanding() { LandingTime = 0.3f; }
     float GetLandingAlpha() const { return LandingAlpha; }
 protected:
@@ -20,6 +29,22 @@ protected:
     virtual void NativeUpdateAnimation(float DeltaTime) override;
     virtual void NativeEvaluateAnimation(FPoseContext& Output) override;
 private:
+    UAnimSequence* Sequence(int Index) const;
+    int AttackIndex=0, PreviousIndex=0;
+    uint64 LastAttackId=0;
+    float AttackCombatTime=0, PreviousTime=0, PreviousRate=1;
+    float AttackEnvelope(float CombatTime) const;
+    void BlendAttackPose(FCompactPose& Pose, const TArray<FBoneInfo>& Bones, float Time, float Weight, float CombatTime) const;
+    void ApplyMovementPose(FCompactPose& Pose, const TArray<FBoneInfo>& Bones) const;
+    UPROPERTY()
+    UAnimSequence* AttackSequence = nullptr;
+    UPROPERTY()
+    UAnimSequence* AttackSequence2 = nullptr;
+    UPROPERTY()
+    UAnimSequence* AttackSequence3 = nullptr;
+    TArray<uint8> UpperBodyMask;
+    FCompactPose MovementPose;
+    float AttackTime = 0.0f, AttackWeight = 0.0f;
     TMap<FString, FVector> Offsets;
     TMap<FString, FQuat> CurrentOffsets;
     float MoveLean = 6.0f;

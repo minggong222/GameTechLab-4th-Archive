@@ -123,6 +123,16 @@ void AMechaCharacter::BeginPlay()
     if (!SkeletalMeshComponent->GetAnimInstance())
         SkeletalMeshComponent->SetAnimInstance(NewObject<UMechaAnimInstance>(SkeletalMeshComponent));
     Super::BeginPlay();
+    // The mesh is constructed before movement, but both tick in PrePhysics.
+    // Append animation after movement so its pose uses this frame's attack time.
+    auto& AnimationTick = SkeletalMeshComponent->PrimaryComponentTick;
+    if (AnimationTick.IsTickFunctionRegistered())
+    {
+        const bool bWasEnabled = AnimationTick.IsTickFunctionEnabled();
+        AnimationTick.UnRegisterTickFunction();
+        AnimationTick.RegisterTickFunction(GetWorld()->GetTickTaskManager());
+        AnimationTick.SetTickFunctionEnable(bWasEnabled);
+    }
     GetMechaMovement()->SetFacingIntent(GetActorRotation().Yaw);
     DebugStartLocation=GetActorLocation();DebugStartRotation=GetActorRotation();
 
@@ -140,7 +150,11 @@ void AMechaCharacter::UpdateMoveIntent(float DeltaTime)
     {
         const bool Down=GetController()->IsKeyDown(VK_LBUTTON);
         if(!Down)bAttackInputNeedsRelease=false;
+        const bool WasHeld=CombatComponent->IsAttackHeld();
         CombatComponent->SetAttackHeld(Down&&!bAttackInputNeedsRelease);
+        // A fresh click during an attack uses the same buffered combo input as scripts.
+        if(!WasHeld&&CombatComponent->IsAttackHeld()&&CombatComponent->IsAttacking())
+            CombatComponent->RequestAttack();
     }
     bHadCombatFocus=InputAllowed;
     if (ControllerScript) ControllerScript->TickComponent(DeltaTime);

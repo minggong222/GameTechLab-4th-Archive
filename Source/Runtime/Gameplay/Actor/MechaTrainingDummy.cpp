@@ -20,6 +20,8 @@ AMechaTrainingDummy::AMechaTrainingDummy()
 void AMechaTrainingDummy::BeginPlay()
 {
     Super::BeginPlay();SpawnTransform=GetActorTransform();
+    // Match the scaled unit cube: the melee scene uses robot-height targets.
+    Receiver->HurtHalfHeight=std::max(Receiver->HurtRadius,std::abs(SpawnTransform.Scale.Z)*.5f);
 }
 void AMechaTrainingDummy::ResetDummy()
 {
