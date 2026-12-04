@@ -2392,7 +2392,7 @@
                                 "bHiddenInGame": false,
                                 "bInheritPitch": false,
                                 "bInheritRoll": false,
-                                "bInheritYaw": true,
+                                "bInheritYaw": false,
                                 "bUsePawnControlRotation": true,
                                 "bVisible": true
                             }
