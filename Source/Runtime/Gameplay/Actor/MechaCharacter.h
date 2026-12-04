@@ -7,6 +7,7 @@ class UScriptComponent;
 class UAudioComponent;
 class UParticleSystemComponent;
 class UMechaMovementComponent;
+class UMechaAnimInstance;
 
 UCLASS()
 class AMechaCharacter : public ACharacter
@@ -31,6 +32,7 @@ public:
     bool ApplyCameraResponseTuning(float Slow, float Fast, float Forward, float Side, float Back, float Vertical, float Blend);
     void NotifyCameraBoost(float Duration);
     void ResetMechaCamera();
+    UMechaAnimInstance* GetMechaAnimInstance() const;
 private:
     void EnsureVisualAssets();
     void UpdateMovementPresentation(float DeltaTime);

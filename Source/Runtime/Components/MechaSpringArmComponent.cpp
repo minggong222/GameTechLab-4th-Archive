@@ -9,6 +9,7 @@
 
 void UMechaSpringArmComponent::ResetCameraLag()
 {
+    CameraRoll = AirAlpha = 0.0f;
     bInitialized = false;
     BoostRemaining = ResponseAlpha = 0.0f;
     LagOffset = FVector::ZeroVector;
@@ -37,9 +38,10 @@ void UMechaSpringArmComponent::TickComponent(float DeltaTime)
     const float Speed = FVector(Velocity.X, Velocity.Y, 0).Size();
     APlayerController* Controller = Mecha->GetController();
     const bool bReset = !bInitialized || Controller != LastController ||
-        (Origin - LastOrigin).Size() > std::max(2.0f, Speed * DeltaTime * 3.0f + 0.5f);
+        (Origin - LastOrigin).Size() > std::max(2.0f, Velocity.Size() * DeltaTime * 3.0f + 0.5f);
     if (bReset)
     {
+        CameraRoll = AirAlpha = 0.0f;
         FollowOrigin = Origin;
         ResponseAlpha = BoostRemaining = 0.0f;
         AllowedDistance = TargetArmLength;
@@ -49,23 +51,36 @@ void UMechaSpringArmComponent::TickComponent(float DeltaTime)
     LastOrigin = Origin;
     const float MaxSpeed = std::max(Mecha->GetMechaMovement()->CruiseSpeed * CmToWorld, 0.01f);
     const float SpeedRatio = std::clamp(Speed / MaxSpeed, 0.0f, 1.0f);
-    const float TargetResponse = BoostRemaining > 0 ? 1.0f : SpeedRatio * SpeedRatio * (3.0f - 2.0f * SpeedRatio);
+    const bool bBoosting = BoostRemaining > 0;
+    const float TargetResponse = bBoosting ? 1.0f : SpeedRatio * SpeedRatio * (3.0f - 2.0f * SpeedRatio);
     ResponseAlpha += (TargetResponse - ResponseAlpha) * (1.0f - std::exp(-BlendSpeed * DeltaTime));
     BoostRemaining = std::max(0.0f, BoostRemaining - DeltaTime);
     const float FollowSpeed = SlowFollow + (FastFollow - SlowFollow) * ResponseAlpha;
+    AirAlpha += ((Mecha->IsFalling() ? 1.0f : 0.0f) - AirAlpha) * (1.0f - std::exp(-BlendSpeed * DeltaTime));
+    const float PreviousZ = FollowOrigin.Z;
     FollowOrigin += (Origin - FollowOrigin) * (1.0f - std::exp(-FollowSpeed * DeltaTime));
+    const float VerticalFollow = 18.0f + (AirVerticalFollow - 18.0f) * AirAlpha;
+    FollowOrigin.Z = PreviousZ + (Origin.Z - PreviousZ) * (1.0f - std::exp(-VerticalFollow * DeltaTime));
 
     const FRotator Rotation = GetTargetRotation(); // Direct mouse input; no look-at recentering.
     const auto Yaw = FRotator(0, Rotation.Yaw, 0).Quaternion();
     const FVector Forward = Yaw.GetForwardVector();
     const FVector Right = Yaw.GetRightVector();
+    const float LateralSpeed = Velocity.Dot(Right) / MaxSpeed;
+    const float MaxAccel = std::max(Mecha->GetMechaMovement()->MaxAcceleration * CmToWorld, 0.01f);
+    const float LateralAccel = Mecha->GetMechaMovement()->GetPlanarAcceleration().Dot(Right) / MaxAccel;
+    const float TargetRoll = -std::clamp(LateralSpeed + 0.2f * LateralAccel, -1.0f, 1.0f) * (bBoosting ? BoostRollLimit : RollLimit);
+    const float RollRate = std::abs(TargetRoll) > std::abs(CameraRoll) || TargetRoll * CameraRoll < 0 ? RollEnter : RollExit;
+    CameraRoll += (TargetRoll - CameraRoll) * (1.0f - std::exp(-RollRate * DeltaTime));
+    const float UpLimit = VerticalLimit + (RiseLimit - VerticalLimit) * AirAlpha;
+    const float DownLimit = VerticalLimit + (FallLimit - VerticalLimit) * AirAlpha;
     const FVector RawLag = FollowOrigin - Origin;
     const float LimitScale = 0.25f + 0.75f * ResponseAlpha;
     // Negative camera-forward lag = robot travels forward; positive lag = retreat toward camera.
     const float X = std::clamp(RawLag.Dot(Forward), -ForwardLimit * LimitScale,
         std::min(BackLimit * LimitScale, TargetArmLength * 0.2f));
     const float Y = std::clamp(RawLag.Dot(Right), -SideLimit * LimitScale, SideLimit * LimitScale);
-    LagOffset = bEnableCameraLag ? Forward * X + Right * Y + FVector(0,0,std::clamp(RawLag.Z,-VerticalLimit,VerticalLimit)) : FVector::ZeroVector;
+    LagOffset = bEnableCameraLag ? Forward * X + Right * Y + FVector(0,0,std::clamp(RawLag.Z,-UpLimit,DownLimit)) : FVector::ZeroVector;
     FollowOrigin = Origin + LagOffset; // Bound internal state as well, avoiding a long recovery after a boost.
     const auto Q = Rotation.Quaternion();
     const FVector Desired = FollowOrigin - Q.GetForwardVector() * TargetArmLength + Q.RotateVector(SocketOffset);
@@ -88,6 +103,17 @@ void UMechaSpringArmComponent::TickComponent(float DeltaTime)
     if (bReset || SafeDistance < AllowedDistance) AllowedDistance = SafeDistance;
     else AllowedDistance += (SafeDistance - AllowedDistance) * (1.0f - std::exp(-12.0f * DeltaTime));
     CameraPosition = Length > SMALL_NUMBER ? Origin + ToCamera * (std::min(AllowedDistance, SafeDistance) / Length) : Origin;
+    // Apply bank only to the final view: neither the orbit/collision ray nor movement yaw tilts.
+    ViewRotation = Rotation;
+    ViewRotation.Roll += CameraRoll;
     for (USceneComponent* Child : GetAttachChildren())
-        if (Child) Child->SetWorldLocationAndRotation(CameraPosition, Rotation, false);
+        if (Child) Child->SetWorldLocationAndRotation(CameraPosition, ViewRotation, false);
+}
+
+bool UMechaSpringArmComponent::ApplyMotionTuning(float Roll, float BoostRoll, float Enter, float Exit, float AirFollow, float Rise, float Fall)
+{
+    for (float V : {Roll,BoostRoll,Enter,Exit,AirFollow,Rise,Fall}) if (!std::isfinite(V) || V < 0) return false;
+    if (Roll > 10 || BoostRoll > 10 || Enter <= 0 || Exit <= 0 || AirFollow <= 0) return false;
+    RollLimit=Roll; BoostRollLimit=BoostRoll; RollEnter=Enter; RollExit=Exit;
+    AirVerticalFollow=AirFollow; RiseLimit=Rise; FallLimit=Fall; return true;
 }

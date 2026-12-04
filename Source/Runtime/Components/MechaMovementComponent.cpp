@@ -3,6 +3,7 @@
 #include "Gameplay/Actor/MechaCharacter.h"
 #include "Collision/HitResult.h"
 #include "Components/CapsuleComponent.h"
+#include "Components/PrimitiveComponent.h"
 #include "Engine/World.h"
 #include "Physics/PhysScene.h"
 #include <algorithm>
@@ -44,6 +45,8 @@ void UMechaMovementComponent::UpdateFacingRotation(float DeltaTime)
 void UMechaMovementComponent::TickComponent(float DeltaTime)
 {
     if (!std::isfinite(DeltaTime) || DeltaTime <= 0.0f) return;
+    DiagnosticCooldown = std::max(0.0f, DiagnosticCooldown - DeltaTime);
+    const FVector FrameStart = UpdatedComponent ? UpdatedComponent->GetWorldLocation() : FVector::ZeroVector;
     MoveIntent = FVector::ZeroVector; // Missing/broken scripts cannot leave a stale movement command.
     if (auto* Mecha = Cast<AMechaCharacter>(GetOwner())) Mecha->UpdateMoveIntent(DeltaTime);
     const FVector Before = Velocity;
@@ -56,6 +59,17 @@ void UMechaMovementComponent::TickComponent(float DeltaTime)
         AddInputVector(MoveIntent);
         UpdateFacingRotation(Step);
         Super::TickComponent(Step);
+    }
+    if (UpdatedComponent && MoveIntent.SizeSquared() > 0.001f && DiagnosticCooldown <= 0.0f)
+    {
+        const FVector ActualMove = UpdatedComponent->GetWorldLocation() - FrameStart;
+        if (ActualMove.X * ActualMove.X + ActualMove.Y * ActualMove.Y < 0.000001f)
+        {
+            DiagnosticCooldown = 0.5f;
+            KRS_LOG(Warning, "[MechaMoveDiag] FrameStalled actor={} mode={} input=({:.3f},{:.3f}) velocity=({:.3f},{:.3f},{:.3f}) actualDelta=({:.6f},{:.6f},{:.6f})",
+                GetOwner()->GetName(), static_cast<int>(GetMovementMode()), MoveIntent.X, MoveIntent.Y,
+                Velocity.X, Velocity.Y, Velocity.Z, ActualMove.X, ActualMove.Y, ActualMove.Z);
+        }
     }
     PlanarAcceleration = (Velocity - Before) / DeltaTime;
     PlanarAcceleration.Z = 0.0f;
@@ -143,20 +157,57 @@ bool UMechaMovementComponent::MoveWithGeometrySweep(
         return true;
     }
 
+    // TEMP: observe collision decisions without changing the solver's behavior.
+    const FVector DiagnosticStart = UpdatedComponent->GetWorldLocation();
+    const bool bCaptureTrace = DiagnosticCooldown <= 0.0f;
+    FString RecoveryTrace;
+    int DiagnosticAttempts = 0;
+    auto LogDiagnostic = [&](const char* Reason)
+    {
+        if (DiagnosticCooldown > 0.0f) return;
+        DiagnosticCooldown = 0.5f;
+        const FVector End = UpdatedComponent->GetWorldLocation();
+        AActor* HitActor = OutHit.HitComponent ? OutHit.HitComponent->GetOwner() : nullptr;
+        KRS_LOG(Warning, "[MechaMoveDiag] reason={} actor={} mode={} hitActor={} hitComponent={} blocking={} initialOverlap={} depth={:.8f} time={:.8f} distance={:.8f} attempts={}",
+            Reason, GetOwner()->GetName(), static_cast<int>(GetMovementMode()),
+            HitActor ? HitActor->GetName() : FString("none"),
+            OutHit.HitComponent ? OutHit.HitComponent->GetName() : FString("none"),
+            OutHit.bBlockingHit, OutHit.bStartPenetrating, OutHit.PenetrationDepth, OutHit.Time, OutHit.Distance, DiagnosticAttempts);
+        KRS_LOG(Warning, "[MechaMoveDiag] input=({:.3f},{:.3f}) requested=({:.6f},{:.6f},{:.6f}) normal=({:.5f},{:.5f},{:.5f}) impactNormal=({:.5f},{:.5f},{:.5f}) start=({:.5f},{:.5f},{:.5f}) end=({:.5f},{:.5f},{:.5f}) velocity=({:.4f},{:.4f},{:.4f}) stepSupport={}",
+            MoveIntent.X, MoveIntent.Y, Delta.X, Delta.Y, Delta.Z,
+            OutHit.Normal.X, OutHit.Normal.Y, OutHit.Normal.Z,
+            OutHit.ImpactNormal.X, OutHit.ImpactNormal.Y, OutHit.ImpactNormal.Z,
+            DiagnosticStart.X, DiagnosticStart.Y, DiagnosticStart.Z, End.X, End.Y, End.Z,
+            Velocity.X, Velocity.Y, Velocity.Z, bStepSupport);
+        if (!RecoveryTrace.empty()) KRS_LOG(Warning, "[MechaMoveDiag] recoveryTrace={}", RecoveryTrace);
+    };
+
     // Resolve initial capsule overlap using PhysX MTD, then retry the intended motion.
     // Several iterations allow separation from intersecting floor/wall planes.
     bool bBlocked = false;
     for (int Attempt = 0; Attempt < 8; ++Attempt)
     {
+        DiagnosticAttempts = Attempt + 1;
         bBlocked = SweepGroundCapsule(UpdatedComponent->GetWorldLocation(), Delta, OutHit);
+        if (bCaptureTrace && bBlocked && OutHit.bStartPenetrating)
+        {
+            const FVector P = UpdatedComponent->GetWorldLocation();
+            RecoveryTrace += std::format(" #{} pos=({:.5f},{:.5f},{:.5f}) depth={:.8f} n=({:.5f},{:.5f},{:.5f});",
+                Attempt, P.X, P.Y, P.Z, OutHit.PenetrationDepth, OutHit.Normal.X, OutHit.Normal.Y, OutHit.Normal.Z);
+        }
         if (!bBlocked)
         {
             MoveUpdatedComponent(Delta, Rotation, false, nullptr);
+            if (DiagnosticAttempts > 1) LogDiagnostic("RecoveredAndMoved");
             return true;
         }
         if (!OutHit.bStartPenetrating) break;
-        if (!std::isfinite(OutHit.PenetrationDepth) || OutHit.PenetrationDepth <= 0.0f ||
-            OutHit.Normal.SizeSquared() <= SMALL_NUMBER) return false;
+        if (!std::isfinite(OutHit.PenetrationDepth) || OutHit.PenetrationDepth < 0.0f ||
+            OutHit.Normal.SizeSquared() <= SMALL_NUMBER)
+        {
+            LogDiagnostic("InitialOverlapWithoutUsableMTD");
+            return false;
+        }
         const FVector Separation = OutHit.Normal * (OutHit.PenetrationDepth + 0.003f);
         MoveUpdatedComponent(Separation, Rotation, false, nullptr);
     }
@@ -173,5 +224,6 @@ bool UMechaMovementComponent::MoveWithGeometrySweep(
         }
     }
 
+    LogDiagnostic(OutHit.bStartPenetrating ? "RecoveryIterationLimit" : "SweepBlocked");
     return false;
 }

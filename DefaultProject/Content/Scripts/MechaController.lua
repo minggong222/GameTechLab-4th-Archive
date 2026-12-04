@@ -1,10 +1,19 @@
 local tuning = require("MechaTuning")
+local pose = require("MechaPoseTuning")
 local function ApplyTuning()
+    assert(obj:SetMechaPoseResponse(pose.MoveLean, pose.LandingBend, pose.ResponseRate))
+    assert(obj:SetMechaDirectionalPose(pose.SideLean,pose.StanceYaw,pose.BackBend))
+    for name, angles in pairs(pose.Bones) do
+        assert(obj:SetMechaPoseBoneOffset(name,FVector(angles[1],angles[2],angles[3])),name)
+    end
     assert(obj:ApplyMovementTuning(tuning.Speed, tuning.Acceleration, tuning.Braking, tuning.TurnRate))
     assert(obj:ApplyCameraTuning(tuning.CameraDistance, tuning.CameraHeight, tuning.CameraFOV))
     assert(obj:ApplyCameraResponseTuning(tuning.CameraSlowFollow, tuning.CameraFastFollow,
         tuning.CameraForwardLag, tuning.CameraSideLag, tuning.CameraBackLag,
         tuning.CameraVerticalLag, tuning.CameraResponseBlend))
+    assert(obj:ApplyMechaCameraMotionTuning(tuning.CameraRoll,tuning.CameraBoostRoll,
+        tuning.CameraRollEnter,tuning.CameraRollExit,tuning.CameraAirVerticalFollow,
+        tuning.CameraRiseLag,tuning.CameraFallLag))
 end
 function BeginPlay() ApplyTuning() end
 function OnReload() ApplyTuning() end

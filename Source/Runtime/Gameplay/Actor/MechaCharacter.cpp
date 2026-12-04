@@ -1,5 +1,6 @@
 #include "EnginePCH.h"
 #include "MechaCharacter.h"
+#include "Gameplay/Animation/MechaAnimInstance.h"
 #include "Components/MechaMovementComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -110,6 +111,8 @@ void AMechaCharacter::BeginPlay()
         if (auto* Effect = UAssetManager::LoadParticleSystem("Particles/MechaThruster.particle"))
             Thruster->InitializeSystem(Effect);
     }
+    if (!SkeletalMeshComponent->GetAnimInstance())
+        SkeletalMeshComponent->SetAnimInstance(NewObject<UMechaAnimInstance>(SkeletalMeshComponent));
     Super::BeginPlay();
     GetMechaMovement()->SetFacingIntent(GetActorRotation().Yaw);
 }
@@ -157,7 +160,7 @@ bool AMechaCharacter::ApplyCameraTuning(float Distance, float Height, float FOV)
 void AMechaCharacter::Landed(const FHitResult& Hit)
 {
     Super::Landed(Hit);
-    LandingTime = 0.25f;
+    if (auto* Pose = GetMechaAnimInstance()) Pose->RequestLanding();
     LandingAudio->Play();
 }
 void AMechaCharacter::Tick(float DeltaTime)
@@ -168,18 +171,10 @@ void AMechaCharacter::Tick(float DeltaTime)
 void AMechaCharacter::UpdateMovementPresentation(float DeltaTime)
 {
     if (DeltaTime <= 0) return;
-    const FVector Velocity = GetVelocity();
-    const auto Rotation = GetActorQuat();
     const float Speed = std::max(GetMechaMovement()->CruiseSpeed * CmToWorld, 0.01f);
-    const float TargetPitch = std::clamp(Velocity.Dot(Rotation.GetForwardVector()) / Speed, -1.0f, 1.0f) * 7.0f;
-    const float TargetRoll = -std::clamp(Velocity.Dot(Rotation.GetRightVector()) / Speed, -1.0f, 1.0f) * 7.0f;
-    const float Alpha = 1.0f - std::exp(-10.0f * DeltaTime);
-    MeshTilt.Pitch += (TargetPitch - MeshTilt.Pitch) * Alpha;
-    MeshTilt.Roll += (TargetRoll - MeshTilt.Roll) * Alpha;
-    SkeletalMeshComponent->SetRelativeRotation(MeshTilt);
-    LandingTime = std::max(0.0f, LandingTime - DeltaTime);
-    const float LandingDip = 0.12f * std::sin(LandingTime / 0.25f * 3.14159265f);
-    SkeletalMeshComponent->SetRelativeLocation(MeshRestLocation - FVector(0, 0, LandingDip));
+    // Bone animation owns lean and landing compression. Keep the mesh/capsule alignment unchanged.
+    SkeletalMeshComponent->SetRelativeRotation(FRotator(0,0,0));
+    SkeletalMeshComponent->SetRelativeLocation(MeshRestLocation);
     const float Ratio = std::clamp(GetMechaMovement()->GetPlanarSpeed() / Speed, 0.0f, 1.0f);
     if (Ratio > 0.02f)
     {
@@ -201,3 +196,8 @@ bool AMechaCharacter::ApplyCameraResponseTuning(float Slow, float Fast, float Fo
 }
 void AMechaCharacter::NotifyCameraBoost(float Duration) { SpringArmComponent->NotifyBoost(Duration); }
 void AMechaCharacter::ResetMechaCamera() { SpringArmComponent->ResetCameraLag(); }
+
+UMechaAnimInstance* AMechaCharacter::GetMechaAnimInstance() const
+{
+    return Cast<UMechaAnimInstance>(SkeletalMeshComponent->GetAnimInstance());
+}

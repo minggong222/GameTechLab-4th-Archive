@@ -22,6 +22,8 @@ protected:
     virtual bool FindGeometryFloor(const FVector& Center, float Distance, FHitResult& OutFloor) const override;
     virtual bool TryGeometryStepUp(const FVector& Remaining, const FHitResult& OldFloor, const FRotator& Rotation) override;
 private:
+    // TEMP: throttle Output Log collision diagnostics per robot (seconds).
+    float DiagnosticCooldown = 0.0f;
     mutable bool bStepSupport = false;
     mutable float StepTop = 0.0f;
     FVector StepDirection;

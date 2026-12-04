@@ -1,6 +1,7 @@
 #include "EnginePCH.h"
 #include "Gameplay/Actor/MechaCharacter.h"
 #include "Components/MechaSpringArmComponent.h"
+#include "Gameplay/Animation/MechaAnimInstance.h"
 #include "LuaBindingsInternal.h"
 
 #include "Asset/AssetManager.h"
@@ -173,6 +174,32 @@ namespace LuaBindingsDetail
         Actor["GetMechaCameraState"] = [MechaOf](const FLuaActorRef& Ref) {
             auto* Arm = MechaOf(Ref).GetMechaCameraArm();
             return std::make_tuple(Arm->GetLagOffset(), Arm->GetResponseAlpha(), Arm->IsCameraBlocked(), Arm->GetCameraPosition());
+        };
+
+        Actor["SetMechaPoseBoneOffset"] = [MechaOf](const FLuaActorRef& Ref, const FString& Name, const FVector& Degrees) {
+            auto* Pose = MechaOf(Ref).GetMechaAnimInstance(); return Pose && Pose->SetBoneOffset(Name, Degrees);
+        };
+        Actor["SetMechaPoseResponse"] = [MechaOf](const FLuaActorRef& Ref, float Lean, float Bend, float Rate) {
+            auto* Pose = MechaOf(Ref).GetMechaAnimInstance(); return Pose && Pose->SetResponse(Lean,Bend,Rate);
+        };
+
+        Actor["GetMechaBonePose"] = [MechaOf](const FLuaActorRef& Ref, const FString& Name) {
+            auto* Mesh = MechaOf(Ref).GetSkeletalMeshComponent();
+            const int Index = Mesh->FindBoneIndex(Name);
+            if (Index < 0) throw sol::error("GetMechaBonePose: unknown bone");
+            return std::make_tuple(FTransform(Mesh->GetBoneComponentMatrix(Index)).Location,
+                FTransform(Mesh->GetBones()[Index].InverseBindPose.Inverse()).Location);
+        };
+
+        Actor["ApplyMechaCameraMotionTuning"] = [MechaOf](const FLuaActorRef& Ref, float Roll, float Boost, float Enter, float Exit, float AirFollow, float Rise, float Fall) {
+            return MechaOf(Ref).GetMechaCameraArm()->ApplyMotionTuning(Roll,Boost,Enter,Exit,AirFollow,Rise,Fall);
+        };
+        Actor["SetMechaDirectionalPose"] = [MechaOf](const FLuaActorRef& Ref, float Side, float Yaw, float Back) {
+            auto* Pose=MechaOf(Ref).GetMechaAnimInstance(); return Pose && Pose->SetDirectionalPose(Side,Yaw,Back);
+        };
+        Actor["GetMechaMotionState"] = [MechaOf](const FLuaActorRef& Ref) {
+            auto* Arm=MechaOf(Ref).GetMechaCameraArm(); auto* Pose=MechaOf(Ref).GetMechaAnimInstance();
+            return std::make_tuple(Arm->GetCameraRoll(),Arm->GetAirAlpha(),Arm->GetViewRotation(),Pose ? Pose->GetStanceYaw() : 0.0f,Pose ? Pose->GetSideLean() : 0.0f);
         };
 
         // ---- 태그 ----

@@ -6,5 +6,8 @@ return {
     -- Maximum camera-pivot lag in metres, measured in camera yaw axes.
     CameraForwardLag = 1.6, CameraSideLag = 1.1,
     CameraBackLag = 0.45, CameraVerticalLag = 0.18,
+    CameraRoll = 2, CameraBoostRoll = 4,
+    CameraRollEnter = 10, CameraRollExit = 6,
+    CameraAirVerticalFollow = 6, CameraRiseLag = 0.8, CameraFallLag = 0.5,
     CameraDistance = 3.8, CameraHeight = 2.5, CameraFOV = 75,
 }
