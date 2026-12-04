@@ -308,6 +308,13 @@ namespace LuaBindingsDetail
 				}
 				return sol::nullopt;
 			});
+		Lua.set_function("GetPlayerPawn", [](sol::this_environment Env) -> sol::optional<FLuaActorRef>
+			{
+				UWorld* World = WorldFromEnv(Env, "GetPlayerPawn");
+				APlayerController* Controller = World->GetPlayerController();
+				APawn* Pawn = Controller ? Controller->GetPawn() : nullptr;
+				return Pawn ? sol::optional<FLuaActorRef>(FLuaActorRef::Make(Pawn)) : sol::nullopt;
+			});
 		Lua.set_function("GetComponentByName", [](sol::this_environment Env, const std::string& Name) -> sol::optional<FLuaComponentRef>
 			{
 				AActor* Owner = OwnerFromEnv(Env);

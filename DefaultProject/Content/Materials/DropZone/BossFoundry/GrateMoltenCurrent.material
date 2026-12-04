@@ -1,0 +1,73 @@
+{
+  "Class": "UMaterial",
+  "Object": {
+    "BaseColor": {
+      "X": 1.45,
+      "Y": 1.19,
+      "Z": 0.67,
+      "W": 1
+    },
+    "BlendState": "Opaque",
+    "EmissiveColor": {
+      "X": 0.125,
+      "Y": 0.039,
+      "Z": 0.006
+    },
+    "EmissiveFactor": 1.4,
+    "ExpressionConnections": [],
+    "ExpressionNodes": [
+      {
+        "CoordinateIndex": 0,
+        "Id": 1,
+        "ParameterGroup": "Default",
+        "ParameterName": "",
+        "Position": [
+          650,
+          150
+        ],
+        "ScalarValue": 0,
+        "TexturePath": "",
+        "Type": 12,
+        "VectorValue": {
+          "W": 0,
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      }
+    ],
+    "FlipNormalY": false,
+    "OutputNodeId": 1,
+    "OverrideShadingModel": true,
+    "PSOType": 0,
+    "Properties": {},
+    "SamplerState": "LinearWrap",
+    "ShadingModel": 3,
+    "Shininess": 19,
+    "SpecularColor": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "SpecularFactor": 0,
+    "Textures": [
+      "Textures/DropZone/Foundry/Lava004_Color.png",
+      "FlatNormalTexture"
+    ],
+    "UVScrollSpeed": [
+      0,
+      0.32
+    ],
+    "UVTiling": [
+      1.1,
+      1.32
+    ],
+    "UsageFlags": 3,
+    "WorldUVLocalSpace": false,
+    "WorldUVTileSize": [
+      0,
+      0
+    ]
+  },
+  "Version": 1
+}

@@ -1,0 +1,13 @@
+newmtl mining-drill-rig_auger_pbr
+Kd 0.650 0.620 0.550
+Ks 0.060 0.060 0.060
+Ns 24.0
+map_Kd ../../../Textures/DropZone/MainQuarry/mining-drill-rig_auger_basecolor.jpg
+map_bump ../../../Textures/DropZone/MainQuarry/mining-drill-rig_auger_normal.jpg
+
+newmtl mining-drill-rig_body_pbr
+Kd 0.700 0.660 0.590
+Ks 0.060 0.060 0.060
+Ns 24.0
+map_Kd ../../../Textures/DropZone/MainQuarry/mining-drill-rig_body_basecolor.jpg
+map_bump ../../../Textures/DropZone/MainQuarry/mining-drill-rig_body_normal.jpg

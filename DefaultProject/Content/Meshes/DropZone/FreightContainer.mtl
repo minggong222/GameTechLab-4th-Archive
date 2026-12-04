@@ -1,0 +1,4 @@
+newmtl shipping-container_body_pbr.001
+Kd 0.860 0.870 0.920
+map_Kd ../../Textures/DropZone/Expansion/Container/container_body_pbr.001_BaseColor.png
+map_bump ../../Textures/DropZone/Expansion/Container/container_body_pbr.001_Normal.png

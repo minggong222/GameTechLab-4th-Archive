@@ -1,0 +1,5 @@
+newmtl Material.001
+Kd 0.590 0.650 0.690
+Ks 0.060 0.060 0.060
+Ns 24.0
+map_Kd ../../../Textures/DropZone/MainQuarry/PipeStraight.png
