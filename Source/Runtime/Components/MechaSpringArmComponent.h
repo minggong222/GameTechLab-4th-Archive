@@ -14,6 +14,11 @@ public:
     void NotifyBoost(float Duration);
     bool ApplyResponseTuning(float Slow, float Fast, float Forward, float Side, float Back, float Vertical, float Blend);
     bool ApplyMotionTuning(float Roll, float BoostRoll, float Enter, float Exit, float AirFollow, float Rise, float Fall);
+    bool ApplyAssaultTuning(float StartFollow, float Follow, float StartTime, float Forward, float Side, float Roll, float Enter, float Exit);
+    float GetAssaultAlpha() const { return AssaultAlpha; }
+    float GetAssaultStartRemaining() const { return AssaultStartRemaining; }
+    float GetTargetCameraRoll() const { return TargetCameraRoll; }
+    float GetAppliedFollowRate() const { return AppliedFollowRate; }
     float GetCameraRoll() const { return CameraRoll; }
     float GetAirAlpha() const { return AirAlpha; }
     FRotator GetViewRotation() const { return ViewRotation; }
@@ -22,6 +27,12 @@ public:
     float GetResponseAlpha() const { return ResponseAlpha; }
     bool IsCameraBlocked() const { return bCameraBlocked; }
 private:
+    float AssaultStartFollow=1.8f, AssaultFollow=4.5f, AssaultStartTime=0.22f;
+    float AssaultForwardLimit=2.0f, AssaultSideLimit=1.5f, AssaultRollLimit=5.0f;
+    float AssaultEnter=10.0f, AssaultExit=4.0f;
+    float AssaultAlpha=0, AssaultStartRemaining=0, LastDriveYaw=0;
+    float TargetCameraRoll=0, AppliedFollowRate=0;
+    bool bWasAssaulting=false;
     float RollLimit = 2.0f, BoostRollLimit = 4.0f;
     float RollEnter = 10.0f, RollExit = 6.0f;
     float AirVerticalFollow = 6.0f, RiseLimit = 0.8f, FallLimit = 0.5f;

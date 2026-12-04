@@ -2,6 +2,8 @@
 #include "CharacterMovementComponent.h"
 #include "MechaMovementComponent.generated.h"
 
+class UMechaEnergyComponent;
+
 UCLASS()
 class UMechaMovementComponent : public UCharacterMovementComponent
 {
@@ -11,6 +13,36 @@ public:
     virtual void TickComponent(float DeltaTime) override;
     void SetMoveIntent(const FVector& Direction);
     void SetFacingIntent(float Yaw);
+    bool TryJump();
+    void SetAscendHeld(bool Value) { bAscendHeld=Value; if(!Value)bRiseExhausted=false; }
+    bool TryAssaultBoost();
+    void StopAssaultBoost(const FString& Reason);
+    bool IsAssaultBoosting() const { return bAssaultBoosting; }
+    bool IsAscending() const { return bAscending; }
+    bool IsBraking() const { return bBraking; }
+    float GetAssaultSpeed() const { return AssaultSpeed; }
+    FVector GetDriveDirection() const { return bAssaultBoosting ? AssaultDirection : (bQuickBoosting ? QuickBoostDirection : MoveIntent); }
+    FVector GetMoveIntent() const { return MoveIntent; }
+    FString GetDriveLabel() const;
+    const FString& GetLastMessage() const { return LastMessage; }
+    bool IsMessageError() const { return bMessageError && MessageTime>0; }
+    const TArray<FString>& GetHistory() const { return History; }
+    void ClearHistory() { History.Reset(); LastMessage="없음"; MessageTime=0; }
+    bool ApplyFlightTuning(float Jump,float Thrust,float MaxRise,float Air,float Assault,float Accel,float Turn,float Brake);
+    float GetFloorAngle() const { return DebugFloorAngle; }
+    bool HasDebugFloor() const { return bDebugFloor; }
+    FVector LastContactNormal, LastContactPoint;
+    float ContactTime=0;
+    int RecoveryCount=0;
+    bool TryQuickBoost(const FVector& Direction);
+    bool ApplyQuickBoostTuning(float Multiplier, float Duration, float Cooldown);
+    bool IsQuickBoosting() const { return bQuickBoosting; }
+    float GetQuickBoostCooldown() const { return QuickBoostCooldown; }
+    float GetQuickBoostPeakSpeed() const { return CruiseSpeed*CmToWorld*QuickBoostMultiplier; }
+    float GetQuickBoostRemaining() const { return bQuickBoosting?std::max(0.0f,QuickBoostDuration-QuickBoostElapsed):0.0f; }
+    float GetQuickBoostDuration() const { return QuickBoostDuration; }
+    FVector GetQuickBoostDirection() const { return QuickBoostDirection; }
+    virtual void StopMovementImmediately() override;
     float GetPlanarSpeed() const;
     FVector GetPlanarAcceleration() const { return PlanarAcceleration; }
     float CruiseSpeed = 1200.0f; // cm/s; Velocity remains m/s.
@@ -22,6 +54,33 @@ protected:
     virtual bool FindGeometryFloor(const FVector& Center, float Distance, FHitResult& OutFloor) const override;
     virtual bool TryGeometryStepUp(const FVector& Remaining, const FHitResult& OldFloor, const FRotator& Rotation) override;
 private:
+    UMechaEnergyComponent* Energy() const;
+    void UpdateFlight(float DT);
+    void UpdateAssault(float DT);
+    void UpdateBraking(float DT);
+    bool Reject(const FString& Reason);
+    void Record(const FString& Message,bool Error=false);
+    bool bRiseExhausted=false;
+    bool bAscendHeld=false,bAscending=false,bAssaultBoosting=false,bBraking=false,bAssaultBlocked=false;
+    float RiseAcceleration=22,MaxRiseSpeed=10,AssaultSpeed=36,AssaultAcceleration=90,AssaultTurnRate=90,BrakeAcceleration=80;
+    float AssaultCurrentSpeed=0;
+    FVector AssaultDirection;
+    FString LastMessage="없음", PreviousDriveLabel="일반 이동";
+    float MessageTime=0;
+    bool bMessageError=false,bDebugFloor=false;
+    float DebugFloorAngle=0;
+    TArray<FString> History;
+
+    void UpdateQuickBoost(float DeltaTime);
+    void FinishQuickBoost();
+    bool bQuickBoosting = false;
+    float QuickBoostMultiplier = 2.5f;
+    float QuickBoostDuration = 0.3f;
+    float QuickBoostInterval = 0.5f;
+    float QuickBoostElapsed = 0.0f;
+    float QuickBoostCooldown = 0.0f;
+    float QuickBoostStartSpeed = 0.0f;
+    FVector QuickBoostDirection;
     // TEMP: throttle Output Log collision diagnostics per robot (seconds).
     float DiagnosticCooldown = 0.0f;
     mutable bool bStepSupport = false;

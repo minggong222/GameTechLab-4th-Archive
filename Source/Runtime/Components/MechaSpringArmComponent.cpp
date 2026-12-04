@@ -9,6 +9,8 @@
 
 void UMechaSpringArmComponent::ResetCameraLag()
 {
+    AssaultAlpha=AssaultStartRemaining=TargetCameraRoll=AppliedFollowRate=0;
+    bWasAssaulting=false;
     CameraRoll = AirAlpha = 0.0f;
     bInitialized = false;
     BoostRemaining = ResponseAlpha = 0.0f;
@@ -36,11 +38,17 @@ void UMechaSpringArmComponent::TickComponent(float DeltaTime)
     const FVector Origin = GetWorldLocation() + TargetOffset;
     const FVector Velocity = Mecha->GetVelocity();
     const float Speed = FVector(Velocity.X, Velocity.Y, 0).Size();
+    auto* Move=Mecha->GetMechaMovement();
+    const bool bAssaulting=Move->IsAssaultBoosting();
+    const FVector Drive=Move->GetDriveDirection();
+    const float DriveYaw=FMath::RadiansToDegrees(std::atan2(Drive.Y,Drive.X));
     APlayerController* Controller = Mecha->GetController();
     const bool bReset = !bInitialized || Controller != LastController ||
         (Origin - LastOrigin).Size() > std::max(2.0f, Velocity.Size() * DeltaTime * 3.0f + 0.5f);
     if (bReset)
     {
+        AssaultAlpha=AssaultStartRemaining=TargetCameraRoll=0;
+        bWasAssaulting=false;LastDriveYaw=DriveYaw;
         CameraRoll = AirAlpha = 0.0f;
         FollowOrigin = Origin;
         ResponseAlpha = BoostRemaining = 0.0f;
@@ -55,7 +63,16 @@ void UMechaSpringArmComponent::TickComponent(float DeltaTime)
     const float TargetResponse = bBoosting ? 1.0f : SpeedRatio * SpeedRatio * (3.0f - 2.0f * SpeedRatio);
     ResponseAlpha += (TargetResponse - ResponseAlpha) * (1.0f - std::exp(-BlendSpeed * DeltaTime));
     BoostRemaining = std::max(0.0f, BoostRemaining - DeltaTime);
-    const float FollowSpeed = SlowFollow + (FastFollow - SlowFollow) * ResponseAlpha;
+    if(bAssaulting && !bWasAssaulting) {AssaultStartRemaining=AssaultStartTime;LastDriveYaw=DriveYaw;}
+    const float AssaultBlend=bAssaulting?AssaultEnter:AssaultExit;
+    AssaultAlpha+=((bAssaulting?1.0f:0.0f)-AssaultAlpha)*(1.0f-std::exp(-AssaultBlend*DeltaTime));
+    // The launch timer runs once per activation, independent of presentation boost notifications.
+    const float LaunchWeight=AssaultStartTime>0?std::clamp(AssaultStartRemaining/AssaultStartTime,0.0f,1.0f):0;
+    const float AssaultRate=AssaultFollow+(AssaultStartFollow-AssaultFollow)*LaunchWeight;
+    const float NormalRate=SlowFollow+(FastFollow-SlowFollow)*ResponseAlpha;
+    const float FollowSpeed=NormalRate+(AssaultRate-NormalRate)*(bAssaulting?1.0f:AssaultAlpha);
+    AppliedFollowRate=FollowSpeed;
+    AssaultStartRemaining=bAssaulting?std::max(0.0f,AssaultStartRemaining-DeltaTime):0.0f;
     AirAlpha += ((Mecha->IsFalling() ? 1.0f : 0.0f) - AirAlpha) * (1.0f - std::exp(-BlendSpeed * DeltaTime));
     const float PreviousZ = FollowOrigin.Z;
     FollowOrigin += (Origin - FollowOrigin) * (1.0f - std::exp(-FollowSpeed * DeltaTime));
@@ -69,7 +86,13 @@ void UMechaSpringArmComponent::TickComponent(float DeltaTime)
     const float LateralSpeed = Velocity.Dot(Right) / MaxSpeed;
     const float MaxAccel = std::max(Mecha->GetMechaMovement()->MaxAcceleration * CmToWorld, 0.01f);
     const float LateralAccel = Mecha->GetMechaMovement()->GetPlanarAcceleration().Dot(Right) / MaxAccel;
-    const float TargetRoll = -std::clamp(LateralSpeed + 0.2f * LateralAccel, -1.0f, 1.0f) * (bBoosting ? BoostRollLimit : RollLimit);
+    const float NormalRoll=-std::clamp(LateralSpeed+0.2f*LateralAccel,-1.0f,1.0f)*(bBoosting?BoostRollLimit:RollLimit);
+    const float TurnRate=bAssaulting && bWasAssaulting && DeltaTime>SMALL_NUMBER
+        ?std::remainder(DriveYaw-LastDriveYaw,360.0f)/DeltaTime:0;
+    const float AssaultRoll=-std::clamp(0.65f*LateralAccel+0.35f*TurnRate/90.0f,-1.0f,1.0f)*AssaultRollLimit;
+    const float TargetRoll=NormalRoll+(AssaultRoll-NormalRoll)*AssaultAlpha;
+    TargetCameraRoll=TargetRoll;
+    LastDriveYaw=DriveYaw;bWasAssaulting=bAssaulting;
     const float RollRate = std::abs(TargetRoll) > std::abs(CameraRoll) || TargetRoll * CameraRoll < 0 ? RollEnter : RollExit;
     CameraRoll += (TargetRoll - CameraRoll) * (1.0f - std::exp(-RollRate * DeltaTime));
     const float UpLimit = VerticalLimit + (RiseLimit - VerticalLimit) * AirAlpha;
@@ -77,9 +100,11 @@ void UMechaSpringArmComponent::TickComponent(float DeltaTime)
     const FVector RawLag = FollowOrigin - Origin;
     const float LimitScale = 0.25f + 0.75f * ResponseAlpha;
     // Negative camera-forward lag = robot travels forward; positive lag = retreat toward camera.
-    const float X = std::clamp(RawLag.Dot(Forward), -ForwardLimit * LimitScale,
+    const float ForwardCap=ForwardLimit*LimitScale+(AssaultForwardLimit-ForwardLimit*LimitScale)*AssaultAlpha;
+    const float SideCap=SideLimit*LimitScale+(AssaultSideLimit-SideLimit*LimitScale)*AssaultAlpha;
+    const float X = std::clamp(RawLag.Dot(Forward), -ForwardCap,
         std::min(BackLimit * LimitScale, TargetArmLength * 0.2f));
-    const float Y = std::clamp(RawLag.Dot(Right), -SideLimit * LimitScale, SideLimit * LimitScale);
+    const float Y = std::clamp(RawLag.Dot(Right), -SideCap, SideCap);
     LagOffset = bEnableCameraLag ? Forward * X + Right * Y + FVector(0,0,std::clamp(RawLag.Z,-UpLimit,DownLimit)) : FVector::ZeroVector;
     FollowOrigin = Origin + LagOffset; // Bound internal state as well, avoiding a long recovery after a boost.
     const auto Q = Rotation.Quaternion();
@@ -116,4 +141,13 @@ bool UMechaSpringArmComponent::ApplyMotionTuning(float Roll, float BoostRoll, fl
     if (Roll > 10 || BoostRoll > 10 || Enter <= 0 || Exit <= 0 || AirFollow <= 0) return false;
     RollLimit=Roll; BoostRollLimit=BoostRoll; RollEnter=Enter; RollExit=Exit;
     AirVerticalFollow=AirFollow; RiseLimit=Rise; FallLimit=Fall; return true;
+}
+
+// Rates are 1/s, distances are metres, and the launch duration is in seconds.
+bool UMechaSpringArmComponent::ApplyAssaultTuning(float StartFollow,float Follow,float StartTime,float Forward,float Side,float Roll,float Enter,float Exit)
+{
+    for(float V:{StartFollow,Follow,StartTime,Forward,Side,Roll,Enter,Exit})if(!std::isfinite(V)||V<0)return false;
+    if(StartFollow<=0||Follow<=0||StartFollow>Follow||StartTime>1||Forward>5||Side>3||Roll>10||Enter<=0||Exit<=0)return false;
+    AssaultStartFollow=StartFollow;AssaultFollow=Follow;AssaultStartTime=StartTime;
+    AssaultForwardLimit=Forward;AssaultSideLimit=Side;AssaultRollLimit=Roll;AssaultEnter=Enter;AssaultExit=Exit;return true;
 }

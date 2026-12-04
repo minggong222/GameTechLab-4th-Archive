@@ -1,3 +1,4 @@
+﻿#include "Render/LineBatcher.h"
 #include "EnginePCH.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/Engine.h"
@@ -409,8 +410,17 @@ bool FGameViewportClient::Draw(FRenderer* Renderer, FUIRenderer* UIRenderer)
 		[this, UIRenderer, &SceneView](FScenePassCallbacks& Callbacks)
 		{
 			// 게임 UI는 씬 위에 그려야 하므로 그 시점에 불릴 함수로 등록한다.
-			Callbacks.Overlays.GameUI = [this, UIRenderer]
+			Callbacks.Overlays.GameUI = [this, UIRenderer, &SceneView]
 				{
+					if (World->LineBatcher)
+					{
+						auto& Lines=*World->LineBatcher;
+						Lines.BeginFrame();
+						for (auto* Widget : ViewportWidgets) Widget->DrawWorldDebug(Lines);
+						Lines.SetDepthTest(false);
+						Lines.OnRender(SceneView.ViewProjectionMatrix);
+						Lines.SetDepthTest(true);
+					}
 					if (!UIRenderer) return;
 					PaintUI(UIDrawList);
 					UIRenderer->Render(UIDrawList, Width, Height);

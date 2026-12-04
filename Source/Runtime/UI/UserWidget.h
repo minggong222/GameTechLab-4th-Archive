@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "UI/PanelWidget.h"
 
@@ -8,12 +8,16 @@
 class UWorld;
 class FGameViewportClient;
 
+class FLineBatcher;
 UCLASS()
 class UUserWidget : public UWidget
 {
 	GENERATED_BODY()
 
 public:
+	// Called by the viewport inside the scene overlay pass, after BeginFrame.
+	virtual void DrawWorldDebug(FLineBatcher& Batch) const {}
+
 	UUserWidget();
 	virtual ~UUserWidget() override;
 

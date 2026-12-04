@@ -1,5 +1,7 @@
 #include "EnginePCH.h"
 #include "MechaCharacter.h"
+#include "Components/MechaEnergyComponent.h"
+#include "UI/MechaMovementDebugWidget.h"
 #include "Gameplay/Animation/MechaAnimInstance.h"
 #include "Components/MechaMovementComponent.h"
 #include "Components/CapsuleComponent.h"
@@ -29,6 +31,7 @@ AMechaCharacter::AMechaCharacter()
     // Replace the base movement rather than ticking two movement components.
     DestroyComponent(CharacterMovementComponent);
     CharacterMovementComponent = CreateDefaultSubobject<UMechaMovementComponent>("MechaMovementComponent");
+    EnergyComponent=CreateDefaultSubobject<UMechaEnergyComponent>("MechaEnergyComponent");
     CapsuleComponent->CapsuleHalfHeight = 2.0f;
     CapsuleComponent->CapsuleRadius = 0.85f;
     SpringArmComponent = CreateDefaultSubobject<UMechaSpringArmComponent>("SpringArmComponent");
@@ -59,6 +62,10 @@ AMechaCharacter::AMechaCharacter()
     LandingAudio->SetupAttachment(CapsuleComponent);
     LandingAudio->SoundPath = "Audio/MechaLanding.wav";
     LandingAudio->VolumeMultiplier = 0.4f;
+    QuickBoostAudio = CreateDefaultSubobject<UAudioComponent>("QuickBoostAudio");
+    QuickBoostAudio->SetupAttachment(CapsuleComponent);
+    QuickBoostAudio->SoundPath = "Audio/MechaQuickBoost.wav";
+    QuickBoostAudio->VolumeMultiplier = 0.4f;
     Thruster = CreateDefaultSubobject<UParticleSystemComponent>("MechaThruster");
     Thruster->SetupAttachment(CapsuleComponent);
     Thruster->SetRelativeLocation(FVector(-0.55f, 0.0f, 0.4f));
@@ -115,6 +122,8 @@ void AMechaCharacter::BeginPlay()
         SkeletalMeshComponent->SetAnimInstance(NewObject<UMechaAnimInstance>(SkeletalMeshComponent));
     Super::BeginPlay();
     GetMechaMovement()->SetFacingIntent(GetActorRotation().Yaw);
+    DebugStartLocation=GetActorLocation();DebugStartRotation=GetActorRotation();
+
 }
 void AMechaCharacter::UpdateMoveIntent(float DeltaTime)
 {
@@ -125,7 +134,7 @@ FVector AMechaCharacter::ReadMechaInput()
     APlayerController* PC = GetController();
     DWORD ForegroundProcess = 0;
     GetWindowThreadProcessId(GetForegroundWindow(), &ForegroundProcess);
-    if (!PC || PC->GetPawn() != this || ForegroundProcess != GetCurrentProcessId() || PC->UsesFreeCursorInput() ||
+    if (bDebugControlsOpen || !PC || PC->GetPawn() != this || ForegroundProcess != GetCurrentProcessId() || PC->UsesFreeCursorInput() ||
         (GetWorld()->GetGameMode() && !GetWorld()->GetGameMode()->AllowsPlayerControllerInput()))
         return FVector(0.0f, 0.0f, GetActorRotation().Yaw);
     float Forward = float(PC->IsKeyDown('W')) - float(PC->IsKeyDown('S'));
@@ -166,6 +175,7 @@ void AMechaCharacter::Landed(const FHitResult& Hit)
 void AMechaCharacter::Tick(float DeltaTime)
 {
     Super::Tick(DeltaTime);
+    UpdateDebugKeys();
     UpdateMovementPresentation(DeltaTime);
 }
 void AMechaCharacter::UpdateMovementPresentation(float DeltaTime)
@@ -175,7 +185,19 @@ void AMechaCharacter::UpdateMovementPresentation(float DeltaTime)
     // Bone animation owns lean and landing compression. Keep the mesh/capsule alignment unchanged.
     SkeletalMeshComponent->SetRelativeRotation(FRotator(0,0,0));
     SkeletalMeshComponent->SetRelativeLocation(MeshRestLocation);
-    const float Ratio = std::clamp(GetMechaMovement()->GetPlanarSpeed() / Speed, 0.0f, 1.0f);
+    const bool bBoosting = GetMechaMovement()->IsQuickBoosting() || GetMechaMovement()->IsAssaultBoosting() || GetMechaMovement()->IsAscending();
+    const float Scale = bBoosting ? 3.2f : 2.0f;
+    Thruster->SetRelativeScale3D(FVector(Scale,Scale,Scale));
+    if (bBoosting)
+    {
+        const FVector Dir=GetMechaMovement()->IsAscending() ? FVector(0,0,1) : GetMechaMovement()->GetDriveDirection();
+        const FQuat Local=GetActorQuat().Inverse();
+        const FVector LocalDir=Local.RotateVector(Dir);
+        FRotator JetRotation;JetRotation.LookDirection(LocalDir);
+        Thruster->SetRelativeRotation(JetRotation);
+    }
+    else Thruster->SetRelativeRotation(FRotator(0,0,0));
+    const float Ratio = bBoosting ? 1.0f : std::clamp(GetMechaMovement()->GetPlanarSpeed() / Speed, 0.0f, 1.0f);
     if (Ratio > 0.02f)
     {
         if (!ThrusterAudio->IsPlaying()) ThrusterAudio->Play();
@@ -200,4 +222,105 @@ void AMechaCharacter::ResetMechaCamera() { SpringArmComponent->ResetCameraLag();
 UMechaAnimInstance* AMechaCharacter::GetMechaAnimInstance() const
 {
     return Cast<UMechaAnimInstance>(SkeletalMeshComponent->GetAnimInstance());
+}
+
+bool AMechaCharacter::IsQuickBoostKeyDown() const
+{
+    const auto* PC=GetController();
+    DWORD Process=0; GetWindowThreadProcessId(GetForegroundWindow(),&Process);
+    return !bDebugControlsOpen && PC && PC->GetPawn()==this && Process==GetCurrentProcessId() && !PC->UsesFreeCursorInput() &&
+        (!GetWorld()->GetGameMode() || GetWorld()->GetGameMode()->AllowsPlayerControllerInput()) &&
+        PC->IsKeyDown(static_cast<int32>(EKeyCode::Shift));
+}
+bool AMechaCharacter::RequestQuickBoost(const FVector& Direction)
+{
+    if (bDebugControlsOpen || !GetController() || GetController()->GetPawn()!=this ||
+        (GetWorld()->GetGameMode() && !GetWorld()->GetGameMode()->AllowsPlayerControllerInput())) return false;
+    if (!GetMechaMovement()->TryQuickBoost(Direction)) return false;
+    NotifyCameraBoost(GetMechaMovement()->GetQuickBoostDuration()+0.05f);
+    QuickBoostAudio->Play();
+    return true;
+}
+
+bool AMechaCharacter::CanOperate() const
+{
+    return !bDebugControlsOpen && GetController() && GetController()->GetPawn()==this &&
+        (!GetWorld()->GetGameMode()||GetWorld()->GetGameMode()->AllowsPlayerControllerInput());
+}
+void AMechaCharacter::Jump() {TryMechaJump();}
+bool AMechaCharacter::TryMechaJump() {return CanOperate() && GetMechaMovement()->TryJump();}
+void AMechaCharacter::SetMechaAscendHeld(bool Value) {GetMechaMovement()->SetAscendHeld(CanOperate()&&Value);}
+bool AMechaCharacter::TryMechaAssault()
+{
+    if(!CanOperate()||!GetMechaMovement()->TryAssaultBoost())return false;
+    NotifyCameraBoost(0.25f);QuickBoostAudio->Play();return true;
+}
+void AMechaCharacter::StopMechaAssault(const FString& Reason) {GetMechaMovement()->StopAssaultBoost(Reason);}
+FVector AMechaCharacter::ReadMechaActionInput() const
+{
+    DWORD Process=0;GetWindowThreadProcessId(GetForegroundWindow(),&Process);
+    if(!CanOperate()||Process!=GetCurrentProcessId()||GetController()->UsesFreeCursorInput())return FVector::ZeroVector;
+    return FVector(float(GetController()->IsKeyDown(VK_SPACE)),float(GetController()->IsKeyDown(VK_CONTROL)),float(GetController()->IsKeyDown('S')));
+}
+void AMechaCharacter::SetDebugControlsOpen(bool Open)
+{
+    auto* PC=GetController();if(!PC&&!Open&&GetWorld())PC=GetWorld()->GetPlayerController();
+    if(!PC||Open==bDebugControlsOpen)return;
+    if(Open)
+    {
+        bOldFreeLook=PC->UsesFreeCursorInput();bOldCursorLocked=PC->GetCursorMode()==ECursorMode::Locked;
+        GetMechaMovement()->StopMovementImmediately();
+        PC->SetPlayerMouseMode(EPlayerMouseMode::RightDragLook);PC->SetCursorMode(ECursorMode::Free);
+    }
+    else
+    {
+        PC->SetPlayerMouseMode(bOldFreeLook?EPlayerMouseMode::RightDragLook:EPlayerMouseMode::Default);
+        PC->SetCursorMode(bOldCursorLocked?ECursorMode::Locked:ECursorMode::Free);
+    }
+    bDebugControlsOpen=Open;
+    if(DebugWidget)DebugWidget->SetControlsOpen(Open);
+}
+void AMechaCharacter::UpdateDebugKeys()
+{
+    auto* PC=GetController();
+    if(!PC || PC->GetPawn()!=this || GetWorld()->GetPlayerController()!=PC)
+    {
+        if(DebugWidget){SetDebugControlsOpen(false);DebugWidget->Destroy();}
+        return;
+    }
+    if(!DebugWidget)
+    {
+        DebugWidget=NewObject<UMechaMovementDebugWidget>(this);
+        DebugWidget->SetOwningWorld(GetWorld());
+        DebugWidget->OnDestroyed=[this]{DebugWidget=nullptr;};
+        DebugWidget->AddToViewport(100);
+    }
+    DWORD Process=0;GetWindowThreadProcessId(GetForegroundWindow(),&Process);
+    if(Process!=GetCurrentProcessId())return;
+    const bool F2=PC->IsKeyDown(VK_F2),F3=PC->IsKeyDown(VK_F3);
+    if(F3&&!bWasF3)
+    {
+        DebugWidget->SetPanelVisible(!DebugWidget->IsPanelVisible());
+        if(!DebugWidget->IsPanelVisible())SetDebugControlsOpen(false);
+    }
+    if(F2&&!bWasF2)
+    {
+        DebugWidget->SetPanelVisible(true);SetDebugControlsOpen(!bDebugControlsOpen);
+    }
+    bWasF2=F2;bWasF3=F3;
+    if(GetMechaMovement()->IsAssaultBoosting())NotifyCameraBoost(0.1f);
+}
+void AMechaCharacter::DebugResetMovement()
+{
+    GetMechaMovement()->StopMovementImmediately();
+    GetRootComponent()->SetWorldLocationAndRotation(DebugStartLocation,DebugStartRotation,false);
+    GetMechaMovement()->SetMovementMode(ECharacterMovementMode::Walking);
+    if(GetController())GetController()->ControlRotation=DebugStartRotation;
+    ResetMechaCamera();
+}
+void AMechaCharacter::EndPlay()
+{
+    SetDebugControlsOpen(false);
+    if(DebugWidget)DebugWidget->Destroy();
+    Super::EndPlay();
 }

@@ -1,11 +1,20 @@
 local tuning = require("MechaTuning")
 local pose = require("MechaPoseTuning")
+local wasQuickBoostDown, wasSpaceDown, wasControlDown = false, false, false
 local function ApplyTuning()
+    assert(obj:ApplyMechaFlightTuning(tuning.JumpSpeed,tuning.RiseAcceleration,tuning.MaxRiseSpeed,
+        tuning.AirControl,tuning.AssaultSpeed,tuning.AssaultAcceleration,tuning.AssaultTurnRate,tuning.BrakeAcceleration))
+    assert(obj:ApplyMechaEnergyTuning(tuning.MaxEnergy,tuning.QuickBoostEnergy,tuning.RiseEnergyPerSecond,
+        tuning.AssaultEnergyPerSecond,tuning.GroundEnergyRecovery,tuning.AirEnergyRecovery,tuning.EnergyRecoveryDelay))
+    assert(obj:ApplyQuickBoostTuning(tuning.QuickBoostMultiplier,tuning.QuickBoostDuration,tuning.QuickBoostCooldown))
     assert(obj:SetMechaPoseResponse(pose.MoveLean, pose.LandingBend, pose.ResponseRate))
     assert(obj:SetMechaDirectionalPose(pose.SideLean,pose.StanceYaw,pose.BackBend))
     for name, angles in pairs(pose.Bones) do
         assert(obj:SetMechaPoseBoneOffset(name,FVector(angles[1],angles[2],angles[3])),name)
     end
+    assert(obj:ApplyMechaAssaultCameraTuning(tuning.CameraAssaultStartFollow,tuning.CameraAssaultFollow,
+        tuning.CameraAssaultStartTime,tuning.CameraAssaultForwardLag,tuning.CameraAssaultSideLag,
+        tuning.CameraAssaultRoll,tuning.CameraAssaultEnter,tuning.CameraAssaultExit))
     assert(obj:ApplyMovementTuning(tuning.Speed, tuning.Acceleration, tuning.Braking, tuning.TurnRate))
     assert(obj:ApplyCameraTuning(tuning.CameraDistance, tuning.CameraHeight, tuning.CameraFOV))
     assert(obj:ApplyCameraResponseTuning(tuning.CameraSlowFollow, tuning.CameraFastFollow,
@@ -15,7 +24,12 @@ local function ApplyTuning()
         tuning.CameraRollEnter,tuning.CameraRollExit,tuning.CameraAirVerticalFollow,
         tuning.CameraRiseLag,tuning.CameraFallLag))
 end
-function BeginPlay() ApplyTuning() end
+function BeginPlay()
+    ApplyTuning()
+    wasQuickBoostDown = obj:IsQuickBoostKeyDown()
+    local actions = obj:ReadMechaActionInput()
+    wasSpaceDown, wasControlDown = actions.x > 0, actions.y > 0
+end
 function OnReload() ApplyTuning() end
 function ReadMoveInput()
     local input = obj:ReadMechaInput()
@@ -30,5 +44,24 @@ function BuildCameraRelativeMove(forward, right, yaw)
 end
 function Tick(dt)
     local forward, right, yaw = ReadMoveInput()
-    obj:SetMechaIntent(BuildCameraRelativeMove(forward, right, yaw), yaw)
+    local move = BuildCameraRelativeMove(forward, right, yaw)
+    obj:SetMechaIntent(move, yaw)
+    local actions = obj:ReadMechaActionInput()
+    local space, control = actions.x > 0, actions.y > 0
+    if space and not wasSpaceDown then
+        if obj:IsMechaAssaulting() then obj:StopMechaAssault("상승 추진으로 전환") end
+        if obj:IsOnGround() then obj:TryMechaJump() end
+    end
+    obj:SetMechaAscendHeld(space)
+    if control and not wasControlDown then
+        if obj:IsMechaAssaulting() then obj:StopMechaAssault("입력으로 돌진 중단")
+        else obj:TryMechaAssault() end
+    end
+    if actions.z > 0 and obj:IsMechaAssaulting() then obj:StopMechaAssault("후진 입력으로 돌진 중단") end
+    wasSpaceDown, wasControlDown = space, control
+    local down = obj:IsQuickBoostKeyDown()
+    if down and not wasQuickBoostDown and forward * forward + right * right > 0.001 then
+        obj:TryQuickBoost(move)
+    end
+    wasQuickBoostDown = down
 end

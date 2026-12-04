@@ -63,11 +63,12 @@ void UMechaAnimInstance::NativeUpdateAnimation(float DeltaTime)
         const float Side = std::clamp(V.Dot(Q.GetRightVector()) / MaxSpeed, -1.0f, 1.0f);
         const float Brake = std::clamp(A.Dot(Q.GetForwardVector()) / 60.0f, -1.0f, 1.0f);
         const float Alpha = 1.0f - std::exp(-ResponseRate * LastDelta);
-        ForwardLean += (Forward * MoveLean + Brake * 3.0f - ForwardLean) * Alpha;
+        QuickBoostAlpha += (((Mecha->GetMechaMovement()->IsQuickBoosting() || Mecha->GetMechaMovement()->IsAssaultBoosting()) ? 1.0f : 0.0f)-QuickBoostAlpha) * (1.0f-std::exp(-18.0f*LastDelta));
+        ForwardLean += (Forward * (MoveLean + QuickBoostAlpha * 4.0f) + Brake * 3.0f - ForwardLean) * Alpha;
         SideLean += (-Side * SideLeanLimit - SideLean) * Alpha;
         const float TargetYaw = std::clamp(FMath::RadiansToDegrees(std::atan2(Side, std::max(std::abs(Forward),0.2f))), -StanceYawLimit, StanceYawLimit);
         StanceYaw += (TargetYaw - StanceYaw) * Alpha;
-        DirectionBend += (BackBend * std::max(-Forward,0.0f) + std::abs(Side) * 3.0f - DirectionBend) * Alpha;
+        DirectionBend += (BackBend * std::max(-Forward,0.0f) + std::abs(Side) * 3.0f + (Mecha->IsFalling()?3.0f:0.0f) - DirectionBend) * Alpha;
     }
 }
 void UMechaAnimInstance::NativeEvaluateAnimation(FPoseContext& Output)
@@ -85,7 +86,7 @@ void UMechaAnimInstance::NativeEvaluateAnimation(FPoseContext& Output)
         if (Pair.first == "LG_LeftUpLeg" || Pair.first == "LG_RightUpLeg") Degrees.X -= LandingBend * LandingAlpha;
         if (Pair.first == "LG_LeftLeg" || Pair.first == "LG_RightLeg") Degrees.X += 2 * LandingBend * LandingAlpha;
         if (Pair.first == "LG_LeftFoot" || Pair.first == "LG_RightFoot") Degrees.X -= LandingBend * LandingAlpha;
-        const float Bend = DirectionBend;
+        const float Bend = DirectionBend + QuickBoostAlpha * 6.0f;
         if (Pair.first == "LG_LeftUpLeg" || Pair.first == "LG_RightUpLeg") Degrees.X -= Bend;
         if (Pair.first == "LG_LeftLeg" || Pair.first == "LG_RightLeg") Degrees.X += 2 * Bend;
         if (Pair.first == "LG_LeftFoot" || Pair.first == "LG_RightFoot") Degrees.X -= Bend;

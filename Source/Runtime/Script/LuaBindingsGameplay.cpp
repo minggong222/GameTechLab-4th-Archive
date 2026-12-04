@@ -1,6 +1,10 @@
 #include "EnginePCH.h"
 #include "Gameplay/Actor/MechaCharacter.h"
 #include "Components/MechaSpringArmComponent.h"
+#include "Components/MechaMovementComponent.h"
+#include "Components/MechaEnergyComponent.h"
+#include "UI/MechaMovementDebugWidget.h"
+#include "GameFramework/PlayerController.h"
 #include "Gameplay/Animation/MechaAnimInstance.h"
 #include "LuaBindingsInternal.h"
 
@@ -191,6 +195,13 @@ namespace LuaBindingsDetail
                 FTransform(Mesh->GetBones()[Index].InverseBindPose.Inverse()).Location);
         };
 
+        Actor["ApplyMechaAssaultCameraTuning"] = [MechaOf](const FLuaActorRef& Ref,float Start,float Follow,float Time,float Forward,float Side,float Roll,float Enter,float Exit) {
+            return MechaOf(Ref).GetMechaCameraArm()->ApplyAssaultTuning(Start,Follow,Time,Forward,Side,Roll,Enter,Exit);
+        };
+        Actor["GetMechaAssaultCameraState"] = [MechaOf](const FLuaActorRef& Ref) {
+            auto* Arm=MechaOf(Ref).GetMechaCameraArm();
+            return std::make_tuple(Arm->GetAssaultAlpha(),Arm->GetAssaultStartRemaining(),Arm->GetTargetCameraRoll(),Arm->GetAppliedFollowRate());
+        };
         Actor["ApplyMechaCameraMotionTuning"] = [MechaOf](const FLuaActorRef& Ref, float Roll, float Boost, float Enter, float Exit, float AirFollow, float Rise, float Fall) {
             return MechaOf(Ref).GetMechaCameraArm()->ApplyMotionTuning(Roll,Boost,Enter,Exit,AirFollow,Rise,Fall);
         };
@@ -201,6 +212,32 @@ namespace LuaBindingsDetail
             auto* Arm=MechaOf(Ref).GetMechaCameraArm(); auto* Pose=MechaOf(Ref).GetMechaAnimInstance();
             return std::make_tuple(Arm->GetCameraRoll(),Arm->GetAirAlpha(),Arm->GetViewRotation(),Pose ? Pose->GetStanceYaw() : 0.0f,Pose ? Pose->GetSideLean() : 0.0f);
         };
+
+        Actor["IsQuickBoostKeyDown"] = [MechaOf](const FLuaActorRef& Ref) { return MechaOf(Ref).IsQuickBoostKeyDown(); };
+        Actor["TryQuickBoost"] = [MechaOf](const FLuaActorRef& Ref,const FVector& Direction) { return MechaOf(Ref).RequestQuickBoost(Direction); };
+        Actor["ApplyQuickBoostTuning"] = [MechaOf](const FLuaActorRef& Ref,float Speed,float Duration,float Cooldown) { return MechaOf(Ref).GetMechaMovement()->ApplyQuickBoostTuning(Speed,Duration,Cooldown); };
+        Actor["GetQuickBoostState"] = [MechaOf](const FLuaActorRef& Ref) {
+            auto* Move=MechaOf(Ref).GetMechaMovement();
+            return std::make_tuple(Move->IsQuickBoosting(),Move->GetQuickBoostCooldown(),Move->Velocity,Move->GetQuickBoostDirection());
+        };
+
+        Actor["ReadMechaActionInput"]=[MechaOf](const FLuaActorRef& R){return MechaOf(R).ReadMechaActionInput();};
+        Actor["TryMechaJump"]=[MechaOf](const FLuaActorRef& R){return MechaOf(R).TryMechaJump();};
+        Actor["SetMechaAscendHeld"]=[MechaOf](const FLuaActorRef& R,bool V){MechaOf(R).SetMechaAscendHeld(V);};
+        Actor["TryMechaAssault"]=[MechaOf](const FLuaActorRef& R){return MechaOf(R).TryMechaAssault();};
+        Actor["StopMechaAssault"]=[MechaOf](const FLuaActorRef& R,const FString& Why){MechaOf(R).StopMechaAssault(Why);};
+        Actor["IsMechaAssaulting"]=[MechaOf](const FLuaActorRef& R){return MechaOf(R).GetMechaMovement()->IsAssaultBoosting();};
+        Actor["ApplyMechaFlightTuning"]=[MechaOf](const FLuaActorRef& R,float J,float T,float M,float Air,float S,float A,float Turn,float B){return MechaOf(R).GetMechaMovement()->ApplyFlightTuning(J,T,M,Air,S,A,Turn,B);};
+        Actor["ApplyMechaEnergyTuning"]=[MechaOf](const FLuaActorRef& R,float M,float Q,float Rise,float AB,float G,float Air,float D){return MechaOf(R).GetMechaEnergy()->Configure(M,Q,Rise,AB,G,Air,D);};
+        Actor["GetMechaFlightState"]=[MechaOf](const FLuaActorRef& R){auto& M=MechaOf(R);return std::make_tuple(M.GetMechaMovement()->GetDriveLabel(),M.GetMechaEnergy()->GetCurrent(),M.GetMechaEnergy()->GetRechargeWait(),M.GetMechaMovement()->Velocity,M.GetMechaMovement()->GetLastMessage());};
+        Actor["RefillMechaEnergy"]=[MechaOf](const FLuaActorRef& R){MechaOf(R).GetMechaEnergy()->Refill();};
+        Actor["SetMechaInfiniteEnergy"]=[MechaOf](const FLuaActorRef& R,bool V){MechaOf(R).GetMechaEnergy()->SetInfinite(V);};
+        Actor["SetMechaControlRotation"]=[MechaOf](const FLuaActorRef& R,const FRotator& Rot){if(auto* PC=MechaOf(R).GetController())PC->ControlRotation=Rot;};
+        Actor["GetMechaDebugState"]=[MechaOf](const FLuaActorRef& R){auto* W=MechaOf(R).GetMovementDebugWidget();return std::make_tuple(W&&W->IsInViewport(),W?W->GetDrawVertexCount():0,MechaOf(R).IsDebugControlsOpen());};
+        Actor["SetMechaDebugControls"]=[MechaOf](const FLuaActorRef& R,bool V){MechaOf(R).SetDebugControlsOpen(V);};
+        Actor["ResetMechaMovement"]=[MechaOf](const FLuaActorRef& R){MechaOf(R).DebugResetMovement();};
+
+        Actor["ActivateMechaDebugControl"]=[MechaOf](const FLuaActorRef& R,int Index){auto* W=MechaOf(R).GetMovementDebugWidget();return W&&W->ActivateControl(Index);};
 
         // ---- 태그 ----
 		Actor["Tags"] = sol::property(

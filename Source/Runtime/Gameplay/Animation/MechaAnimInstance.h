@@ -31,5 +31,6 @@ private:
     float SideLean = 0.0f;
     float SideLeanLimit = 1.0f, StanceYawLimit = 25.0f, BackBend = 5.0f;
     float StanceYaw = 0.0f, DirectionBend = 0.0f;
+    float QuickBoostAlpha = 0.0f;
     float LastDelta = 0.0f;
 };
