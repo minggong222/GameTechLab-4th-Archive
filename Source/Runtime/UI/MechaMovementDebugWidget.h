@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 #include "UI/UserWidget.h"
 #include "MechaMovementDebugWidget.generated.h"
 class AMechaCharacter;
@@ -24,6 +24,7 @@ private:
     AMechaCharacter* Robot() const;
     void AddWrapped(const FString& Text);
     UFont* Font=nullptr;
+    bool bCombat=false;
     bool bPanelVisible=true,bControlsOpen=false,bDetailed=false;
     bool bCapsule=false,bDirections=false,bContact=false;
     float EnergyFraction=1;

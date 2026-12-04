@@ -1,4 +1,4 @@
-﻿#include "EnginePCH.h"
+#include "EnginePCH.h"
 #include "MechaMovementComponent.h"
 #include "MechaEnergyComponent.h"
 #include "GameFramework/PlayerController.h"
@@ -70,11 +70,12 @@ void UMechaMovementComponent::TickComponent(float DeltaTime)
             (GetWorld()->GetGameMode() && !GetWorld()->GetGameMode()->AllowsPlayerControllerInput()))
         {
             if (bAssaultBoosting) StopAssaultBoost("조작 중단");
-            FinishQuickBoost();bAscendHeld=false;
+            FinishQuickBoost();bAttackGliding=false;bAscendHeld=false;
         }
         bAscending=false;
         if (bQuickBoosting) UpdateQuickBoost(Step);
         else if (bAssaultBoosting) UpdateAssault(Step);
+        else if (bAttackGliding) UpdateAttackGlide(Step);
         else if (bBraking) UpdateBraking(Step);
         else UpdateFlight(Step);
         if (auto* E=Energy()) E->UpdateEnergy(Step,IsMovingOnGround());
@@ -281,7 +282,7 @@ bool UMechaMovementComponent::TryQuickBoost(const FVector& Direction)
     if (QuickBoostDirection.SizeSquared() < SMALL_NUMBER) return false;
     if (!Energy() || !Energy()->TryConsume(Energy()->QuickCost)) return Reject("에너지가 부족합니다");
     if (bAssaultBoosting) StopAssaultBoost("퀵부스트로 전환");
-    bBraking=false;bLaunchActive=false;
+    bAttackGliding=false;bBraking=false;bLaunchActive=false;
     Record("퀵부스트 발동");
     QuickBoostStartSpeed=std::clamp(Velocity.Dot(QuickBoostDirection),0.0f,CruiseSpeed*CmToWorld);
     QuickBoostElapsed=0; QuickBoostCooldown=QuickBoostInterval; bQuickBoosting=true;
@@ -290,7 +291,7 @@ bool UMechaMovementComponent::TryQuickBoost(const FVector& Direction)
 void UMechaMovementComponent::FinishQuickBoost() { bQuickBoosting=false; }
 void UMechaMovementComponent::StopMovementImmediately()
 {
-    FinishQuickBoost();bAssaultBoosting=bBraking=bAscending=bAscendHeld=false;
+    FinishQuickBoost();bAttackGliding=false;bAssaultBoosting=bBraking=bAscending=bAscendHeld=false;
     Super::StopMovementImmediately();
 }
 void UMechaMovementComponent::UpdateQuickBoost(float DeltaTime)
@@ -335,6 +336,7 @@ FString UMechaMovementComponent::GetDriveLabel() const
 {
     if(bQuickBoosting)return "퀵부스트";
     if(bAssaultBoosting)return "어설트 부스트";
+    if(bAttackGliding)return "돌진 베기 감속";
     if(bBraking)return "제동";
     if(bAscending)return "상승 추진";
     return IsFalling()?"공중 이동 / 낙하":"일반 이동";
@@ -358,6 +360,11 @@ bool UMechaMovementComponent::TryJump()
 void UMechaMovementComponent::UpdateFlight(float DT)
 {
     MaxWalkSpeed=CruiseSpeed*MoveIntent.Size();
+    ApplyRiseThrust(DT);
+    AddInputVector(MoveIntent);Super::TickComponent(DT);
+}
+void UMechaMovementComponent::ApplyRiseThrust(float DT)
+{
     if(bAscendHeld && IsFalling() && !bRiseExhausted)
     {
         if(Energy()&&Energy()->TryConsume(Energy()->RiseCost*DT))
@@ -367,7 +374,30 @@ void UMechaMovementComponent::UpdateFlight(float DT)
         }
         else {if(Energy())Energy()->TryConsume(Energy()->GetCurrent());bRiseExhausted=true;Reject("에너지가 부족해 상승 추진 중단");}
     }
-    AddInputVector(MoveIntent);Super::TickComponent(DT);
+}
+void UMechaMovementComponent::BeginAttackGlide()
+{
+    if(!bAssaultBoosting)return;
+    bAssaultBoosting=false;bBraking=false;bAttackGliding=true;AttackGlideElapsed=0;
+    AttackGlideEntrySpeed=GetPlanarSpeed();AttackGlideDirection=FVector(Velocity.X,Velocity.Y,0).GetSafeNormal();
+    Record("돌진 속도를 유지하며 베기 / 점진 감속");
+}
+void UMechaMovementComponent::UpdateAttackGlide(float DT)
+{
+    AttackGlideElapsed+=DT;
+    const float T=std::clamp(AttackGlideElapsed/std::max(AttackGlideDuration,.05f),0.0f,1.0f);
+    const float Smooth=T*T*(3-2*T);
+    const float EndSpeed=std::min(AttackGlideEntrySpeed,CruiseSpeed*CmToWorld*MoveIntent.Size());
+    const float Speed=AttackGlideEntrySpeed+(EndSpeed-AttackGlideEntrySpeed)*Smooth;
+    Velocity.X=AttackGlideDirection.X*Speed;Velocity.Y=AttackGlideDirection.Y*Speed;
+    ApplyRiseThrust(DT);Acceleration=FVector::ZeroVector;ConsumeInputVector();
+    const FVector Before=UpdatedComponent->GetWorldLocation();
+    const float F=GroundFriction,B=BrakingDecelerationWalking;GroundFriction=BrakingDecelerationWalking=0;
+    PerformMovement(DT,std::nullopt);GroundFriction=F;BrakingDecelerationWalking=B;
+    const FVector Moved=UpdatedComponent->GetWorldLocation()-Before;
+    const float Actual=FVector(Moved.X,Moved.Y,0).Size();
+    if(Speed>1&&Actual<Speed*DT*.25f){bAttackGliding=false;Velocity.X=Moved.X/DT;Velocity.Y=Moved.Y/DT;Record("돌진 베기: 벽 충돌로 감속 종료");}
+    else if(T>=1){bAttackGliding=false;Record("돌진 베기 감속 완료");}
 }
 bool UMechaMovementComponent::TryAssaultBoost()
 {
@@ -377,7 +407,7 @@ bool UMechaMovementComponent::TryAssaultBoost()
     if(!Energy()||!Energy()->CanConsume(Energy()->AssaultCost*0.05f))return Reject("에너지가 부족합니다");
     AssaultDirection=PC->ControlRotation.Quaternion().GetForwardVector().GetSafeNormal();
     AssaultCurrentSpeed=std::clamp(Velocity.Dot(AssaultDirection),0.0f,AssaultSpeed);
-    bAssaultBoosting=true;bBraking=false;bLaunchActive=false;Record("어설트 부스트 시작");return true;
+    bAttackGliding=false;bAssaultBoosting=true;bBraking=false;bLaunchActive=false;Record("어설트 부스트 시작");return true;
 }
 void UMechaMovementComponent::StopAssaultBoost(const FString& Reason)
 {

@@ -1,5 +1,6 @@
-﻿#include "EnginePCH.h"
+#include "EnginePCH.h"
 #include "MechaMovementDebugWidget.h"
+#include "Components/MechaCombatComponent.h"
 #include "UI/Button.h"
 #include "UI/TextBlock.h"
 #include "Text/Font.h"
@@ -41,6 +42,27 @@ void UMechaMovementDebugWidget::NativeConstruct()
     Add("충돌 캡슐",[this]{bCapsule=!bCapsule;});
     Add("방향 화살표",[this]{bDirections=!bDirections;});
     Add("충돌 지점",[this]{bContact=!bContact;});
+    Add("이동 / 전투",[this]{bCombat=!bCombat;});
+    Add("허수아비 리셋",[this]{if(auto* M=Robot())M->GetMechaCombat()->ResetTargets();});
+    Add("단일 배치",[this]{if(auto* M=Robot())M->GetMechaCombat()->SpawnTargets(0);});
+    Add("부채꼴 배치",[this]{if(auto* M=Robot())M->GetMechaCombat()->SpawnTargets(1);});
+    Add("앞뒤 겹침 배치",[this]{if(auto* M=Robot())M->GetMechaCombat()->SpawnTargets(2);});
+    Add("허수아비 무적",[this]{if(auto* M=Robot())M->GetMechaCombat()->ToggleInvincible();});
+    Add("밀려남 전환",[this]{if(auto* M=Robot())M->GetMechaCombat()->ToggleKnockback();});
+    Add("판정 표시",[this]{if(auto* M=Robot())M->GetMechaCombat()->bDrawDebug=!M->GetMechaCombat()->bDrawDebug;});
+    Add("피해 +5",[this]{if(auto* M=Robot())M->GetMechaCombat()->Damage+=5;});
+    Add("피해 -5",[this]{if(auto* M=Robot())M->GetMechaCombat()->Damage=std::max(1.0f,M->GetMechaCombat()->Damage-5);});
+    Add("접근 +0.5m",[this]{if(auto* M=Robot())M->GetMechaCombat()->ApproachDistance=std::min(4.0f,M->GetMechaCombat()->ApproachDistance+.5f);});
+    Add("접근 -0.5m",[this]{if(auto* M=Robot())M->GetMechaCombat()->ApproachDistance=std::max(0.0f,M->GetMechaCombat()->ApproachDistance-.5f);});
+    Add("보정 전환",[this]{if(auto* M=Robot()){auto* C=M->GetMechaCombat();C->AssistAngle=C->AssistAngle>0?0.0f:18.0f;}});
+    Add("베기 속도 +",[this]{if(auto* M=Robot()){auto* C=M->GetMechaCombat();C->Windup=std::max(.08f,C->Windup-.02f);C->Active=std::max(.10f,C->Active-.02f);C->Recovery=std::max(.12f,C->Recovery-.02f);}});
+    Add("베기 속도 -",[this]{if(auto* M=Robot()){auto* C=M->GetMechaCombat();C->Windup=std::min(.5f,C->Windup+.02f);C->Active=std::min(.5f,C->Active+.02f);C->Recovery=std::min(.8f,C->Recovery+.02f);}});
+    Add("칼 길이 전환",[this]{if(auto* M=Robot()){auto* C=M->GetMechaCombat();C->BladeLength=C->BladeLength>3?3.0f:4.0f;}});
+    Add("판정 굵기 전환",[this]{if(auto* M=Robot()){auto* C=M->GetMechaCombat();C->BladeRadius=C->BladeRadius>.3f?.25f:.45f;}});
+    Add("감속 시간 +",[this]{if(auto* M=Robot())M->GetMechaMovement()->AttackGlideDuration=std::min(1.5f,M->GetMechaMovement()->AttackGlideDuration+.1f);});
+    Add("감속 시간 -",[this]{if(auto* M=Robot())M->GetMechaMovement()->AttackGlideDuration=std::max(.2f,M->GetMechaMovement()->AttackGlideDuration-.1f);});
+    Add("검 손잡이 +Z",[this]{if(auto* M=Robot())M->GetMechaCombat()->GripOffset.Z+=.05f;});
+    Add("검 손잡이 -Z",[this]{if(auto* M=Robot())M->GetMechaCombat()->GripOffset.Z-=.05f;});
     KRS_LOG(Info,"[MechaDebug] Runtime panel constructed; F3 visibility, F2 controls");
 }
 void UMechaMovementDebugWidget::AddWrapped(const FString& Text)
@@ -85,19 +107,23 @@ void UMechaMovementDebugWidget::NativeTick(float DT)
         const auto& History=Move->GetHistory();
         for(int I=std::max(0,static_cast<int>(History.Num())-3);I<static_cast<int>(History.Num());++I)Rows.Add(History[I]);
     }
+    if(bCombat)Rows=M->GetMechaCombat()->GetDebugRows();
     for(int I=0;I<Buttons.Num();++I)
     {
-        Buttons[I]->Visibility=static_cast<int32>(bControlsOpen?EUIVisibility::Visible:EUIVisibility::Hidden);
-        Buttons[I]->Offsets.Y=(bDetailed?640.0f:360.0f)+(I/3)*38.0f;
+        Buttons[I]->Visibility=static_cast<int32>(bControlsOpen && (I==8 || (bCombat?I>=9:I<8))?EUIVisibility::Visible:EUIVisibility::Hidden);
+        const int Slot=bCombat?(I==8?0:I-8):I;
+        Buttons[I]->Offsets.X=32.0f+(Slot%3)*174.0f;
+        Buttons[I]->Offsets.Y=(bCombat?390.0f:(bDetailed?640.0f:360.0f))+(Slot/3)*38.0f;
     }
     const bool Active[]={bDetailed,false,false,bInfinite,false,bCapsule,bDirections,bContact};
-    for(int I=0;I<Buttons.Num();++I)Buttons[I]->NormalColor=Active[I]?FLinearColor(.1f,.35f,.4f,.95f):FLinearColor(.12f,.15f,.2f,.9f);
+    for(int I=0;I<Buttons.Num();++I)Buttons[I]->NormalColor=(I<8&&Active[I])?FLinearColor(.1f,.35f,.4f,.95f):FLinearColor(.12f,.15f,.2f,.9f);
     if(bDirections)Rows.Add("흰색: 입력 / 파랑: 속도 / 주황: 추진");
 }
 void UMechaMovementDebugWidget::DrawWorldDebug(FLineBatcher& Batch) const
 {
     if(!bPanelVisible)return;
     auto* M=Robot();if(!M)return;auto* Move=M->GetMechaMovement();
+    if(bCombat){M->GetMechaCombat()->DrawDebug(Batch);return;}
     auto* Lines=&Batch;
     const FVector Center=M->GetActorLocation();
     if(bCapsule)
@@ -121,19 +147,19 @@ void UMechaMovementDebugWidget::Paint(FUIDrawList& List,float Opacity) const
 {
     if(!bPanelVisible||!Font)return;
     const float S=CachedScale;const float X=CachedRect.X+20*S,Y=CachedRect.Y+20*S;
-    const float Height=bControlsOpen?(bDetailed?800:520):(bDetailed?640:360);
+    const float Height=bCombat?(bControlsOpen?720.0f:390.0f):bControlsOpen?(bDetailed?800:520):(bDetailed?640:360);
     List.AddRect({X,Y,560*S,Height*S},FLinearColor(.025f,.04f,.06f,.91f*Opacity));
-    List.AddText({X+12*S,Y+8*S,536*S,30*S},"로봇 이동 디버그  [F3 표시 / F2 조작]",*Font,22*S,FLinearColor(.75f,.9f,1,Opacity),0);
+    List.AddText({X+12*S,Y+8*S,536*S,30*S},bCombat?"로봇 전투 디버그 [F3 표시 / F2 조작]":"로봇 이동 디버그 [F3 표시 / F2 조작]",*Font,22*S,FLinearColor(.75f,.9f,1,Opacity),0);
     float Top=Y+48*S;
     for(int I=0;I<Rows.Num();++I)
     {
         FLinearColor Color(1,1,1,Opacity);
-        if(I==0)Color=bGround?FLinearColor(.3f,1,.5f,Opacity):FLinearColor(.3f,.7f,1,Opacity);
-        if((I>=8&&I<=10&&bWarning)||(I==4&&bInfinite))Color=FLinearColor(1,.6f,.2f,Opacity);
+        if(!bCombat&&I==0)Color=bGround?FLinearColor(.3f,1,.5f,Opacity):FLinearColor(.3f,.7f,1,Opacity);
+        if(!bCombat&&((I>=8&&I<=10&&bWarning)||(I==4&&bInfinite)))Color=FLinearColor(1,.6f,.2f,Opacity);
         List.AddText({X+12*S,Top,536*S,22*S},Rows[I],*Font,18*S,Color,0);Top+=22*S;
-        if(I==4){List.AddRect({X+12*S,Top,520*S,8*S},FLinearColor(.15f,.2f,.25f,Opacity));List.AddRect({X+12*S,Top,520*S*EnergyFraction,8*S},FLinearColor(.2f,.8f,1,Opacity));Top+=14*S;}
+        if(!bCombat&&I==4){List.AddRect({X+12*S,Top,520*S,8*S},FLinearColor(.15f,.2f,.25f,Opacity));List.AddRect({X+12*S,Top,520*S*EnergyFraction,8*S},FLinearColor(.2f,.8f,1,Opacity));Top+=14*S;}
     }
-    if(bControlsOpen)List.AddText({X+12*S,Y+(bDetailed?584:304)*S,536*S,24*S},"디버그 조작 중: 이동 입력 차단 / F2로 복귀",*Font,18*S,FLinearColor(1,.7f,.2f,Opacity),0);
+    if(bControlsOpen&&!bCombat)List.AddText({X+12*S,Y+(bDetailed?584:304)*S,536*S,24*S},"디버그 조작 중: 이동 입력 차단 / F2로 복귀",*Font,18*S,FLinearColor(1,.7f,.2f,Opacity),0);
     Super::Paint(List,Opacity);
 }
 UWidget* UMechaMovementDebugWidget::HitTest(float X,float Y)

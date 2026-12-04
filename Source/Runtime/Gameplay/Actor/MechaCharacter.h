@@ -9,6 +9,7 @@ class UParticleSystemComponent;
 class UMechaMovementComponent;
 class UMechaAnimInstance;
 class UMechaEnergyComponent;
+class UMechaCombatComponent;
 class UMechaMovementDebugWidget;
 
 UCLASS()
@@ -22,6 +23,8 @@ public:
     virtual bool UsesScriptMovementInput() const override { return true; }
     virtual void AddControllerYawInput(float Value) override {}
     virtual void AddControllerPitchInput(float Value) override {}
+    virtual void Attack() override;
+    UMechaCombatComponent* GetMechaCombat() const { return CombatComponent; }
     virtual void Jump() override;
     // Space release is handled by Lua thrust input; preserve vertical momentum.
     virtual void StopJumping() override {}
@@ -51,6 +54,8 @@ public:
     void ResetMechaCamera();
     UMechaAnimInstance* GetMechaAnimInstance() const;
 private:
+    UMechaCombatComponent* CombatComponent=nullptr;
+    bool bHadCombatFocus=false,bAttackInputNeedsRelease=true;
     bool CanOperate() const;
     void UpdateDebugKeys();
     UMechaEnergyComponent* EnergyComponent=nullptr;

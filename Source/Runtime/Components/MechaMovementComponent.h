@@ -17,6 +17,13 @@ public:
     void SetAscendHeld(bool Value) { bAscendHeld=Value; if(!Value)bRiseExhausted=false; }
     bool TryAssaultBoost();
     void StopAssaultBoost(const FString& Reason);
+    void BeginAttackGlide();
+    bool IsAttackGliding() const { return bAttackGliding; }
+    FVector GetAttackGlideDirection() const { return AttackGlideDirection; }
+    float GetAttackGlideElapsed() const { return AttackGlideElapsed; }
+    float GetAttackGlideEntrySpeed() const { return AttackGlideEntrySpeed; }
+    UPROPERTY(EditAnywhere)
+    float AttackGlideDuration=.7f;
     bool IsAssaultBoosting() const { return bAssaultBoosting; }
     bool IsAscending() const { return bAscending; }
     bool IsBraking() const { return bBraking; }
@@ -56,6 +63,11 @@ protected:
 private:
     UMechaEnergyComponent* Energy() const;
     void UpdateFlight(float DT);
+    void ApplyRiseThrust(float DT);
+    void UpdateAttackGlide(float DT);
+    bool bAttackGliding=false;
+    float AttackGlideElapsed=0,AttackGlideEntrySpeed=0;
+    FVector AttackGlideDirection;
     void UpdateAssault(float DT);
     void UpdateBraking(float DT);
     bool Reject(const FString& Reason);

@@ -1,5 +1,6 @@
 #include "EnginePCH.h"
 #include "MechaAnimInstance.h"
+#include "Components/MechaCombatComponent.h"
 #include "Animation/AnimNodeBase.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/MechaMovementComponent.h"
@@ -92,6 +93,12 @@ void UMechaAnimInstance::NativeEvaluateAnimation(FPoseContext& Output)
         if (Pair.first == "LG_LeftFoot" || Pair.first == "LG_RightFoot") Degrees.X -= Bend;
         if (Pair.first == "AL_LeftForeArm") Degrees.Z += Bend;
         if (Pair.first == "AR_RightForeArm") Degrees.Z -= Bend;
+        if(auto* M=Cast<AMechaCharacter>(TryGetPawnOwner()))if(M->GetMechaCombat()->IsAttacking())
+        {
+            const float Swing=M->GetMechaCombat()->GetSwing();
+            if(Pair.first=="AR_RightArm"){Degrees.Y=65;Degrees.X=Swing;}
+            if(Pair.first=="AR_RightForeArm")Degrees.Z=-35;
+        }
         const FQuat Target = Offset(Degrees);
         auto* Existing = CurrentOffsets.Find(Pair.first);
         const FQuat Current = Existing ? FMath::QInterpTo(*Existing,Target,LastDelta,ResponseRate) : Target;

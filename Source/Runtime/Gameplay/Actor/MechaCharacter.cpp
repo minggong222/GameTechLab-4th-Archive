@@ -1,5 +1,6 @@
 #include "EnginePCH.h"
 #include "MechaCharacter.h"
+#include "Components/MechaCombatComponent.h"
 #include "Components/MechaEnergyComponent.h"
 #include "UI/MechaMovementDebugWidget.h"
 #include "Gameplay/Animation/MechaAnimInstance.h"
@@ -31,6 +32,7 @@ AMechaCharacter::AMechaCharacter()
     // Replace the base movement rather than ticking two movement components.
     DestroyComponent(CharacterMovementComponent);
     CharacterMovementComponent = CreateDefaultSubobject<UMechaMovementComponent>("MechaMovementComponent");
+    CombatComponent=CreateDefaultSubobject<UMechaCombatComponent>("MechaCombat");
     EnergyComponent=CreateDefaultSubobject<UMechaEnergyComponent>("MechaEnergyComponent");
     CapsuleComponent->CapsuleHalfHeight = 2.0f;
     CapsuleComponent->CapsuleRadius = 0.85f;
@@ -127,7 +129,22 @@ void AMechaCharacter::BeginPlay()
 }
 void AMechaCharacter::UpdateMoveIntent(float DeltaTime)
 {
+    DWORD Foreground=0;GetWindowThreadProcessId(GetForegroundWindow(),&Foreground);
+    const bool InputAllowed=CanOperate()&&Foreground==GetCurrentProcessId()&&!GetController()->UsesFreeCursorInput();
+    if(!InputAllowed)
+    {
+        if(bHadCombatFocus)CombatComponent->Cancel("조작 중단");
+        bAttackInputNeedsRelease=true;CombatComponent->SetAttackHeld(false);
+    }
+    else
+    {
+        const bool Down=GetController()->IsKeyDown(VK_LBUTTON);
+        if(!Down)bAttackInputNeedsRelease=false;
+        CombatComponent->SetAttackHeld(Down&&!bAttackInputNeedsRelease);
+    }
+    bHadCombatFocus=InputAllowed;
     if (ControllerScript) ControllerScript->TickComponent(DeltaTime);
+    CombatComponent->Update(DeltaTime);
 }
 FVector AMechaCharacter::ReadMechaInput()
 {
@@ -176,6 +193,7 @@ void AMechaCharacter::Tick(float DeltaTime)
 {
     Super::Tick(DeltaTime);
     UpdateDebugKeys();
+    CombatComponent->UpdateBlade(DeltaTime);
     UpdateMovementPresentation(DeltaTime);
 }
 void AMechaCharacter::UpdateMovementPresentation(float DeltaTime)
@@ -236,7 +254,9 @@ bool AMechaCharacter::RequestQuickBoost(const FVector& Direction)
 {
     if (bDebugControlsOpen || !GetController() || GetController()->GetPawn()!=this ||
         (GetWorld()->GetGameMode() && !GetWorld()->GetGameMode()->AllowsPlayerControllerInput())) return false;
+    if (!CombatComponent->CanEvade()) return false;
     if (!GetMechaMovement()->TryQuickBoost(Direction)) return false;
+    if(CombatComponent->IsAttacking())CombatComponent->Cancel("퀵부스트로 회복 취소");
     NotifyCameraBoost(GetMechaMovement()->GetQuickBoostDuration()+0.05f);
     QuickBoostAudio->Play();
     return true;
@@ -247,12 +267,13 @@ bool AMechaCharacter::CanOperate() const
     return !bDebugControlsOpen && GetController() && GetController()->GetPawn()==this &&
         (!GetWorld()->GetGameMode()||GetWorld()->GetGameMode()->AllowsPlayerControllerInput());
 }
+void AMechaCharacter::Attack() { if(CanOperate())CombatComponent->RequestAttack(); }
 void AMechaCharacter::Jump() {TryMechaJump();}
-bool AMechaCharacter::TryMechaJump() {return CanOperate() && GetMechaMovement()->TryJump();}
+bool AMechaCharacter::TryMechaJump() {return CanOperate() && !CombatComponent->IsAttacking() && GetMechaMovement()->TryJump();}
 void AMechaCharacter::SetMechaAscendHeld(bool Value) {GetMechaMovement()->SetAscendHeld(CanOperate()&&Value);}
 bool AMechaCharacter::TryMechaAssault()
 {
-    if(!CanOperate()||!GetMechaMovement()->TryAssaultBoost())return false;
+    if(!CanOperate()||CombatComponent->IsAttacking()||!GetMechaMovement()->TryAssaultBoost())return false;
     NotifyCameraBoost(0.25f);QuickBoostAudio->Play();return true;
 }
 void AMechaCharacter::StopMechaAssault(const FString& Reason) {GetMechaMovement()->StopAssaultBoost(Reason);}
@@ -268,6 +289,7 @@ void AMechaCharacter::SetDebugControlsOpen(bool Open)
     if(!PC||Open==bDebugControlsOpen)return;
     if(Open)
     {
+        CombatComponent->Cancel("디버그 조작 중");
         bOldFreeLook=PC->UsesFreeCursorInput();bOldCursorLocked=PC->GetCursorMode()==ECursorMode::Locked;
         GetMechaMovement()->StopMovementImmediately();
         PC->SetPlayerMouseMode(EPlayerMouseMode::RightDragLook);PC->SetCursorMode(ECursorMode::Free);
@@ -312,6 +334,7 @@ void AMechaCharacter::UpdateDebugKeys()
 }
 void AMechaCharacter::DebugResetMovement()
 {
+    CombatComponent->Cancel("시작 위치 복귀");
     GetMechaMovement()->StopMovementImmediately();
     GetRootComponent()->SetWorldLocationAndRotation(DebugStartLocation,DebugStartRotation,false);
     GetMechaMovement()->SetMovementMode(ECharacterMovementMode::Walking);
@@ -320,6 +343,7 @@ void AMechaCharacter::DebugResetMovement()
 }
 void AMechaCharacter::EndPlay()
 {
+    CombatComponent->Cancel("종료");
     SetDebugControlsOpen(false);
     if(DebugWidget)DebugWidget->Destroy();
     Super::EndPlay();
