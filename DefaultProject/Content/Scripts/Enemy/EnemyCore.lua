@@ -1,0 +1,503 @@
+-- 적 공통 모듈: 체력, 피격(경직 저항 포함), 사망, 대상 탐색, 이동, 공격 예고, 지면 발사체, 연출.
+-- 사용: local Core = require("Enemy/EnemyCore")
+-- require는 부른 스크립트의 environment에서 실행되고 거기서 캐시되므로, 아래 지역 변수는 액터마다 따로 있다.
+--
+-- ===== 데미지 규약 (C++ 없이 SendMessage로 주고받는다) =====
+--   피해 주기 : target:SendMessage("OnDamage", amount, instigator, direction)
+--               amount      숫자 (기본 1)
+--               instigator  때린 액터 (없으면 nil)
+--               direction   맞은 쪽으로 밀 방향 FVector (없으면 instigator → target 방향)
+--               반환값      실제로 피해를 받았으면 true, 이미 죽었거나 무적이면 nil
+--   생존 확인 : target:SendMessage("IsDead") → true면 죽은 상태. 응답이 없으면(nil) 살아 있는 것으로 본다.
+--   태그     : 적은 "Enemy", 플레이어는 "Player". 죽은 적은 "Enemy"를 떼고 "Dead"를 붙인다.
+--   게임 값   : 일반 적이 죽을 때마다 GetGameValue("EnemyKilled")를 1 올린다 (cfg.countKill = false면 안 올림).
+--               cfg.healthKey가 있으면 체력 비율(0~1)을 그 이름으로 계속 써 둔다 (보스 체력바용).
+--
+-- 플레이어 공격 스크립트에서 쓰는 예:
+--   local Core = require("Enemy/EnemyCore")
+--   Core.DamageInRadius(obj.Location + obj:GetForwardVector() * 1.0, 1.2, "Enemy", 1, obj)
+
+local Core = {}
+
+-- true면 피해·사망·상태 변화를 로그에 남긴다 (테스트용)
+Core.DEBUG = true
+function Core.Log(message)
+    if Core.DEBUG then print("[Enemy] " .. obj.Name .. " " .. message) end
+end
+
+local DEFAULTS = {
+    maxHealth = 5,
+    walkSpeed = 400.0,          -- CharacterMovement 단위(cm/s)
+    detectionRadius = 25.0,     -- 이 안의 대상만 쫓는다
+    loseRadius = 35.0,          -- 쫓던 대상이 이보다 멀어지면 포기
+    targetTag = "Player",
+    retargetInterval = 0.5,     -- 대상을 다시 찾는 간격 (초)
+    hitStun = 0.35,             -- 경직이 걸렸을 때 움직이지 않는 시간 (초)
+    knockback = 5.5,            -- 경직이 걸렸을 때 Launch 세기. 0이면 밀리지 않는다
+    poise = 0,                  -- 경직 저항: 누적 피해가 이 값을 넘을 때만 경직·넉백. 0이면 매번
+    poiseResetTime = 2.0,       -- 이 시간 동안 안 맞으면 누적 피해를 비운다
+    deathLifeSpan = 5.0,        -- 죽고 나서 이 시간 뒤 액터를 지운다
+    countKill = true,           -- 죽을 때 EnemyKilled 값을 올릴지 (보스는 false)
+    healthKey = nil,            -- 체력 비율을 써 둘 게임 값 이름 (선택)
+
+    hitMontage = nil,           -- 피격 몽타주 경로 (선택)
+    deathMontage = nil,         -- 래그돌이 안 될 때 쓸 사망 몽타주 경로 (선택)
+    hitSound = nil,             -- 피격 사운드 경로 (선택)
+    deathSound = nil,           -- 사망 사운드 경로 (선택)
+    hitFx = nil,                -- 맞을 때 켤, 이 액터에 붙은 파티클 컴포넌트 이름 (선택, 에디터에서 붙인다)
+    deathFx = nil,              -- 죽을 때 켤 파티클 컴포넌트 이름 (선택)
+    hitShake = 0.0,             -- 맞을 때 카메라 흔들림 세기. 0이면 안 흔든다
+    deathShake = 0.0,
+    deathHitStop = 0.0,         -- 죽을 때 히트스톱 시간 (초)
+}
+
+-- 예고·발사체 데칼 텍스처
+Core.RING_TEXTURE = "Textures/ShockwaveRing.png"
+Core.ORB_TEXTURE = "Textures/Particles/EnergyOrb.png"
+Core.COLOR_DANGER = { 1.0, 0.15, 0.1, 0.85 }
+Core.COLOR_WARN = { 1.0, 0.6, 0.1, 0.8 }
+Core.COLOR_BOLT = { 1.0, 0.3, 0.9, 1.0 }
+
+local atan2 = math.atan2 or math.atan
+
+local cfg = {}
+local health = 0
+local dead = false
+local invulnerable = false
+local target = nil
+local retargetTimer = 0.0
+local stunTimer = 0.0
+local poiseDamage = 0.0
+local poiseTimer = 0.0
+local projectiles = {}
+local onDamaged, onDeath, onStagger -- 각 적 스크립트가 넘기는 콜백
+
+-- ---------- 내부 도구 ----------
+
+local function Horizontal(v)
+    return FVector(v.x, v.y, 0.0)
+end
+Core.Horizontal = Horizontal
+
+local function IsAlive(actor)
+    if not actor or not actor:IsValid() then return false end
+    return actor:SendMessage("IsDead") ~= true
+end
+Core.IsAlive = IsAlive
+
+local function WriteHealth()
+    if cfg.healthKey then
+        SetGameValue(cfg.healthKey, cfg.maxHealth > 0 and health / cfg.maxHealth or 0)
+    end
+end
+
+-- ---------- 연출 (모두 실패해도 적 동작은 멈추지 않는다) ----------
+
+function Core.PlayMontage(path, rate)
+    if not path then return end
+    local ok, err = pcall(function()
+        local graph = obj:GetAnimGraph()
+        if graph then graph:PlayMontage(path, rate or 1.0) end
+    end)
+    if not ok then print("[EnemyCore] " .. obj.Name .. " montage failed: " .. tostring(err)) end
+end
+
+-- 애님 블루프린트의 Bool 변수를 켠다. 상태에 들어가면 블루프린트의 OnEnter가 다시 끈다.
+-- 좀비·BossBull 블루프린트 공통: IsAttacking(공격), IsHit(피격), IsDead(사망). BossBull만: IsRaging(포효), IsCasting(포격)
+function Core.Anim(variable)
+    pcall(function()
+        local graph = obj:GetAnimGraph()
+        if graph then graph:SetBool(variable, true) end
+    end)
+end
+
+function Core.PlaySound(path, location, volume, pitch)
+    if not path then return end
+    -- 엔진 함수는 부른 스크립트의 environment로 액터를 찾으므로 pcall에 직접 넘기지 말고 함수로 감싼다
+    pcall(function() PlaySoundAtLocation(path, location or obj.Location, volume or 1.0, pitch or 1.0) end)
+end
+
+-- 이 액터에 붙은 파티클(또는 다른) 컴포넌트를 처음부터 다시 켠다.
+function Core.ActivateFx(componentName)
+    if not componentName then return end
+    pcall(function()
+        local component = GetComponentByName(componentName)
+        if component then component:Activate(true) end
+    end)
+end
+
+function Core.Shake(scale)
+    if scale and scale > 0.0 then pcall(function() StartCameraShake(scale) end) end
+end
+
+function Core.HitStop(duration, dilation)
+    if duration and duration > 0.0 then pcall(function() StartHitStop(duration, dilation or 0.05) end) end
+end
+
+local function GroundAt(location)
+    local hit = RaycastGround(location + FVector(0, 0, 3.0), FVector(0, 0, -1), 10.0)
+    return hit and hit.Position or location
+end
+Core.GroundAt = GroundAt
+
+local function DownRotation()
+    local rotation = FRotator()
+    rotation:LookDirection(FVector(0, 0, -1))
+    return rotation
+end
+
+-- 바닥 데칼 하나를 띄운다. 만든 데칼 액터를 돌려준다 (실패하면 nil).
+-- fade = { delay, fadeIn, visible, fadeOut }
+function Core.SpawnGroundDecal(center, radius, lifetime, color, texture, fade)
+    local decal
+    local ok, err = pcall(function()
+        decal = SpawnActor("DecalActor", GroundAt(center) + FVector(0, 0, 0.5), DownRotation(), { lifetime = lifetime })
+        if not decal then return end
+        color = color or Core.COLOR_DANGER
+        decal:SetDecalTexture(texture or Core.RING_TEXTURE, color[1], color[2], color[3], color[4])
+        decal:SetDecalSize(FVector(2.0, radius * 2.0, radius * 2.0))
+        fade = fade or { 0.0, lifetime * 0.3, lifetime * 0.7, 0.0 }
+        decal:SetDecalFade(fade[1], fade[2], fade[3], fade[4])
+    end)
+    if not ok then print("[EnemyCore] decal failed: " .. tostring(err)) end
+    return decal
+end
+
+-- 원형 공격 예고: 바깥 고리(범위)와 안에서 커지는 고리(남은 시간)를 함께 보여 준다.
+function Core.ShowTelegraph(center, radius, duration, color)
+    color = color or Core.COLOR_DANGER
+    Core.SpawnGroundDecal(center, radius, duration, color, Core.RING_TEXTURE, { 0.0, 0.1, duration - 0.1, 0.0 })
+    -- 커지는 안쪽 고리: 단계별로 작은 고리를 띄워 차오르는 느낌을 낸다
+    local steps = 3
+    for i = 1, steps do
+        local delay = duration * (i - 1) / steps
+        local inner = radius * i / (steps + 1)
+        Core.SpawnGroundDecal(center, inner, duration, { color[1], color[2], color[3], color[4] * 0.6 },
+            Core.RING_TEXTURE, { delay, 0.05, math.max(0.0, duration - delay - 0.05), 0.0 })
+    end
+end
+
+-- 직선 공격 예고: 시작점에서 방향으로 length만큼 작은 고리를 늘어놓는다.
+function Core.ShowLineTelegraph(from, direction, length, width, duration, color)
+    direction = Horizontal(direction):Normalize()
+    local count = math.max(2, math.floor(length / (width * 1.2)))
+    for i = 0, count do
+        local point = from + direction * (length * i / count)
+        Core.SpawnGroundDecal(point, width * 0.5, duration, color or Core.COLOR_WARN, Core.RING_TEXTURE,
+            { duration * 0.4 * i / count, 0.1, duration * (1.0 - 0.4 * i / count) - 0.1, 0.0 })
+    end
+end
+
+-- ---------- 설정 ----------
+
+-- config의 값이 기본값을 덮고, SpawnActor의 args가 다시 그 위를 덮는다 (스포너가 웨이브별로 체력을 올리는 등).
+-- callbacks: { onDamaged = function(amount, instigator, direction) end,
+--              onStagger = function() end,       -- 경직이 걸렸을 때
+--              onDeath = function(instigator) end }
+function Core.Setup(config, callbacks)
+    cfg = {}
+    for k, v in pairs(DEFAULTS) do cfg[k] = v end
+    for k, v in pairs(config or {}) do cfg[k] = v end
+    local args = GetSpawnArgs()
+    if type(args) == "table" then
+        for k, v in pairs(args) do cfg[k] = v end
+    end
+
+    callbacks = callbacks or {}
+    onDamaged = callbacks.onDamaged
+    onStagger = callbacks.onStagger
+    onDeath = callbacks.onDeath
+
+    Core.ClearProjectiles()
+    health = cfg.maxHealth
+    dead = false
+    invulnerable = false
+    target = nil
+    retargetTimer = 0.0
+    stunTimer = 0.0
+    poiseDamage = 0.0
+    poiseTimer = 0.0
+
+    obj:AddTag("Enemy")
+    obj:RemoveTag("Dead")
+    Core.SetWalkSpeed(cfg.walkSpeed)
+    Core.Log("ready at " .. tostring(obj.Location))
+    WriteHealth()
+    return cfg
+end
+
+function Core.Config() return cfg end
+
+-- ---------- 상태 조회·변경 ----------
+
+function Core.IsDead() return dead end
+function Core.GetHealth() return health end
+function Core.GetMaxHealth() return cfg.maxHealth end
+function Core.GetHealthRatio() return cfg.maxHealth > 0 and health / cfg.maxHealth or 0 end
+function Core.IsStunned() return stunTimer > 0.0 end
+function Core.GetTarget() return target end
+function Core.SetInvulnerable(value) invulnerable = value and true or false end
+function Core.IsInvulnerable() return invulnerable end
+
+function Core.SetWalkSpeed(speed)
+    pcall(function() obj:SetMaxWalkSpeed(speed) end)
+end
+
+-- ---------- 피해·사망 ----------
+
+local function Die(instigator)
+    Core.Log("died")
+    dead = true
+    target = nil
+    stunTimer = 0.0
+    obj:RemoveTag("Enemy")
+    obj:AddTag("Dead")
+    Core.ClearProjectiles()
+    pcall(function() obj:StopMovement() end)
+    pcall(function() obj:CancelNavigationMove() end)
+
+    Core.Anim("IsDead")
+    local ragdoll = false
+    pcall(function() ragdoll = obj:StartRagdoll() end)
+    if not ragdoll then
+        Core.PlayMontage(cfg.deathMontage)
+    end
+    Core.PlaySound(cfg.deathSound)
+    Core.ActivateFx(cfg.deathFx)
+    Core.Shake(cfg.deathShake)
+    Core.HitStop(cfg.deathHitStop)
+
+    if cfg.countKill then
+        SetGameValue("EnemyKilled", GetGameValue("EnemyKilled", 0) + 1)
+    end
+    WriteHealth()
+    if onDeath then onDeath(instigator) end
+    obj:SetLifeSpan(cfg.deathLifeSpan)
+end
+
+local function Stagger(instigator, direction)
+    stunTimer = cfg.hitStun
+    poiseDamage = 0.0
+    if cfg.knockback > 0.0 then
+        local push = direction
+        if not push and instigator and instigator:IsValid() then
+            push = obj.Location - instigator.Location
+        end
+        if push then
+            push = Horizontal(push):Normalize()
+            if push:Length() > 0.0 then
+                pcall(function() obj:Launch((push + FVector(0, 0, 0.25)):Normalize(), cfg.knockback) end)
+            end
+        end
+    end
+    Core.Anim("IsHit")
+    Core.PlayMontage(cfg.hitMontage)
+    if onStagger then onStagger() end
+end
+
+-- 이 적이 피해를 받는다. OnDamage 메시지 핸들러에서 그대로 부르면 된다.
+function Core.ApplyDamage(amount, instigator, direction)
+    if dead or invulnerable then return nil end
+    amount = tonumber(amount) or 1
+    if amount <= 0 then return nil end
+
+    health = health - amount
+    Core.Log(string.format("took %s damage, hp %s/%s", tostring(amount), tostring(math.max(0, health)), tostring(cfg.maxHealth)))
+    if instigator and instigator:IsValid() and instigator:HasTag(cfg.targetTag) then
+        target = instigator -- 맞으면 때린 쪽을 바로 노린다
+    end
+    Core.PlaySound(cfg.hitSound)
+    Core.ActivateFx(cfg.hitFx)
+    Core.Shake(cfg.hitShake)
+
+    if health <= 0 then
+        health = 0
+        Die(instigator)
+        return true
+    end
+    WriteHealth()
+
+    poiseDamage = poiseDamage + amount
+    poiseTimer = cfg.poiseResetTime
+    if poiseDamage > cfg.poise then
+        Stagger(instigator, direction)
+    end
+    if onDamaged then onDamaged(amount, instigator, direction) end
+    return true
+end
+
+-- 바닥 원 안(수평 거리 radius, 높이 차 height 이내)의 tag 액터 목록. 바닥 예고 데칼과 판정이 일치한다.
+Core.DEFAULT_HEIGHT = 3.0
+function Core.FindInCylinder(center, radius, tag, height)
+    height = height or Core.DEFAULT_HEIGHT
+    local result = {}
+    for _, actor in ipairs(FindActorsInRadius(center, radius + height, tag)) do
+        local offset = actor.Location - center
+        if Horizontal(offset):Length() <= radius and math.abs(offset.z) <= height then
+            result[#result + 1] = actor
+        end
+    end
+    return result
+end
+
+-- 바닥 원 안의 tag 액터 모두에게 OnDamage를 보낸다. 피해를 받은 액터 목록을 돌려준다.
+-- 적·플레이어 어느 스크립트에서나 쓸 수 있다.
+function Core.DamageInRadius(center, radius, tag, amount, instigator, height)
+    local hit = {}
+    for _, actor in ipairs(Core.FindInCylinder(center, radius, tag, height)) do
+        if actor:IsValid() and (not instigator or actor.UUID ~= instigator.UUID) then
+            local direction = Horizontal(actor.Location - center)
+            if actor:SendMessage("OnDamage", amount, instigator, direction) then
+                hit[#hit + 1] = actor
+            end
+        end
+    end
+    return hit
+end
+
+-- 플레이어의 기존 C++ 총알(ProjectileActor)은 Lua 적을 모르므로, 물리 충돌(OnHit)로 들어온 총알을 피해로 바꾼다.
+-- 각 적의 OnHit(other)에서 부른다. 같은 총알은 풀에서 재사용되므로 짧은 간격으로만 중복을 막는다.
+local recentHits = {}
+local BULLET_DAMAGE = 1
+local BULLET_HIT_INTERVAL = 0.25
+
+local function IsBullet(actor)
+    return actor:HasComponent("UProjectileMovementComponent") or actor:HasComponent("ProjectileMovementComponent")
+end
+
+function Core.HandleHit(other)
+    if dead or not other or not other:IsValid() or not IsBullet(other) then return end
+    local now = GetTime()
+    local last = recentHits[other.UUID]
+    if last and now - last < BULLET_HIT_INTERVAL then return end
+    recentHits[other.UUID] = now
+    Core.ApplyDamage(BULLET_DAMAGE, nil, other.Velocity)
+end
+
+-- ---------- 지면 발사체 ----------
+-- 바닥을 미끄러지는 데칼 구체. 이 적의 Tick(Core.Tick)이 움직이고 판정한다.
+-- spec = { from, direction, speed, radius, damage, lifetime, color, texture }
+function Core.FireGroundProjectile(spec)
+    local direction = Horizontal(spec.direction):Normalize()
+    if direction:Length() <= 0.0 then return end
+    local lifetime = spec.lifetime or 3.0
+    local radius = spec.radius or 0.6
+    local decal = Core.SpawnGroundDecal(spec.from, radius, lifetime + 0.2, spec.color or Core.COLOR_BOLT,
+        spec.texture or Core.ORB_TEXTURE, { 0.0, 0.05, lifetime + 0.2, 0.0 })
+    if not decal then return end
+    projectiles[#projectiles + 1] = {
+        decal = decal,
+        position = spec.from,
+        direction = direction,
+        speed = spec.speed or 8.0,
+        radius = radius,
+        damage = spec.damage or 1,
+        remaining = lifetime,
+        groundTimer = 0.0,
+        groundZ = GroundAt(spec.from).z,
+    }
+end
+
+function Core.ClearProjectiles()
+    for _, p in ipairs(projectiles) do
+        if p.decal and p.decal:IsValid() then p.decal:Destroy() end
+    end
+    projectiles = {}
+end
+
+local function UpdateProjectiles(dt)
+    for i = #projectiles, 1, -1 do
+        local p = projectiles[i]
+        p.remaining = p.remaining - dt
+        p.position = p.position + p.direction * (p.speed * dt)
+        -- 바닥 높이는 가끔만 다시 잰다
+        p.groundTimer = p.groundTimer - dt
+        if p.groundTimer <= 0.0 then
+            p.groundTimer = 0.1
+            p.groundZ = GroundAt(p.position).z
+        end
+        local alive = p.remaining > 0.0 and p.decal:IsValid()
+        if alive then
+            p.decal.Location = FVector(p.position.x, p.position.y, p.groundZ + 0.5)
+            local probe = FVector(p.position.x, p.position.y, p.groundZ + 1.0)
+            if #Core.DamageInRadius(probe, p.radius + 0.3, cfg.targetTag, p.damage, obj, 2.0) > 0 then
+                alive = false
+            end
+        end
+        if not alive then
+            if p.decal:IsValid() then p.decal:Destroy() end
+            table.remove(projectiles, i)
+        end
+    end
+end
+
+-- ---------- 대상 탐색·이동 ----------
+
+-- 살아 있는 가장 가까운 대상을 고른다. 쫓던 대상은 loseRadius까지 유지한다.
+function Core.UpdateTarget(dt)
+    if dead then return nil end
+    retargetTimer = retargetTimer - dt
+    if target and (not IsAlive(target) or Core.DistanceTo(target) > cfg.loseRadius) then
+        target = nil
+    end
+    if target or retargetTimer > 0.0 then return target end
+
+    retargetTimer = cfg.retargetInterval
+    for _, actor in ipairs(FindActorsInRadius(obj.Location, cfg.detectionRadius, cfg.targetTag)) do
+        if actor.UUID ~= obj.UUID and IsAlive(actor) then
+            target = actor
+            break
+        end
+    end
+    return target
+end
+
+function Core.DistanceTo(actor)
+    return Horizontal(actor.Location - obj.Location):Length()
+end
+
+function Core.DirectionTo(location)
+    return Horizontal(location - obj.Location):Normalize()
+end
+
+function Core.FaceLocation(location)
+    local d = Horizontal(location - obj.Location)
+    if d:Length() < 0.001 then return end
+    obj.Rotation = FRotator(0.0, math.deg(atan2(d.y, d.x)), 0.0)
+end
+
+function Core.FaceDirection(direction)
+    Core.FaceLocation(obj.Location + direction)
+end
+
+function Core.MoveToward(location, scale)
+    local d = Horizontal(location - obj.Location)
+    if d:Length() < 0.001 then return end
+    Core.FaceLocation(location)
+    obj:AddMovementInput(d:Normalize(), scale or 1.0)
+end
+
+-- 바라보는 방향은 그대로 두고 direction으로 움직인다 (뒷걸음질·옆걸음)
+function Core.MoveInDirection(direction, scale)
+    local d = Horizontal(direction)
+    if d:Length() < 0.001 then return end
+    obj:AddMovementInput(d:Normalize(), scale or 1.0)
+end
+
+function Core.Stop()
+    pcall(function()
+        if obj:IsOnGround() then obj:StopMovement() end
+    end)
+end
+
+-- 경직·경직 저항·발사체를 갱신한다. 각 적의 Tick 맨 앞에서 부른다 (죽은 뒤에도 불러도 된다).
+function Core.Tick(dt)
+    if stunTimer > 0.0 then stunTimer = math.max(0.0, stunTimer - dt) end
+    if poiseTimer > 0.0 then
+        poiseTimer = poiseTimer - dt
+        if poiseTimer <= 0.0 then poiseDamage = 0.0 end
+    end
+    if #projectiles > 0 then UpdateProjectiles(dt) end
+end
+
+return Core
