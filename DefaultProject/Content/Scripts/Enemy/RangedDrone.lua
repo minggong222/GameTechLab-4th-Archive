@@ -1,0 +1,29 @@
+-- 원거리 적 (EnemyDrone): 기수를 숙여 에너지를 모았다가, 크고 느린 에너지 구체를 한 발 쏜다.
+-- Fire 애니메이션(30프레임, 30fps): 1~12프레임 충전(기수 숙임), 13프레임에 뒤로 튕기며 기수가 들린다.
+-- 조준 예고는 애니메이션보다 0.3초 먼저 시작한다.
+-- 메시 EnemyDrone, 애님 블루프린트 Animations/EnemyDrone.animblueprint 와 함께 쓴다.
+
+local FRAME = 1.0 / 30.0
+local ANIM_AT = 0.3
+
+require("Enemy/RangedBrain")({
+    maxHealth = 2,
+    walkSpeed = 420.0,
+    preferMin = 7.0,
+    preferMax = 13.0,
+    fireRange = 18.0,
+    cooldown = 2.2,
+    recover = 0.4,
+
+    boltSpeed = 6.5,
+    boltRadius = 0.8,
+    boltLifetime = 3.2,
+    boltColor = { 0.3, 0.8, 1.0, 1.0 },
+    muzzleFlash = 1.0,
+    fireSound = "Sounds/Weapons_Rifle_Noise-Exterior-Close_01.WAV",
+
+    animAt = ANIM_AT,
+    volleys = {
+        { t = ANIM_AT + 11.5 * FRAME, muzzles = { { 0.9, 0.0 } }, pitch = 0.7 },
+    },
+})

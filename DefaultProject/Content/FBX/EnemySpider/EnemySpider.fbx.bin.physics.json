@@ -1,0 +1,37 @@
+{
+    "Class": "UPhysicsAsset",
+    "Object": {
+        "Bodies": [
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": 2.957125186920166,
+                                    "Y": -2.3126602172851563e-05,
+                                    "Z": 1.3113021850585938e-06
+                                },
+                                "Length": 0.2718174457550049,
+                                "Radius": 1.4966334104537964,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": -90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "Armature"
+                }
+            }
+        ],
+        "PreviewMeshPath": "",
+        "Properties": {
+            "Constraints": []
+        }
+    },
+    "Version": 1
+}

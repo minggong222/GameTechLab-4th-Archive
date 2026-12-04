@@ -1,0 +1,32 @@
+-- 원거리 적 (EnemyMech): 위·아래 쌍산탄총을 차례로 쏜다.
+-- Fire 애니메이션(44프레임, 30fps): 19프레임에 위 총 한 쌍, 29프레임에 아래 총 한 쌍이 반동으로 튄다.
+-- 산탄은 짧고 넓게 퍼지므로 가까이서 위험하고, 멀리서는 사이로 피할 수 있다.
+-- 메시 EnemyMech, 애님 블루프린트 Animations/EnemyMech.animblueprint 와 함께 쓴다.
+
+local FRAME = 1.0 / 30.0
+
+require("Enemy/RangedBrain")({
+    maxHealth = 4,
+    walkSpeed = 300.0,
+    preferMin = 5.0,
+    preferMax = 9.0,
+    fireRange = 11.0,
+    cooldown = 2.6,
+    recover = 0.5,
+
+    boltSpeed = 11.0,
+    boltRadius = 0.35,
+    boltLifetime = 1.0,
+    boltColor = { 1.0, 0.55, 0.15, 1.0 },
+    shots = 3,
+    spreadDegrees = 12.0,
+    muzzleFlash = 0.6,
+    fireSound = "Sounds/Weapons_Rifle_Noise-Exterior-Close_01.WAV",
+
+    animAt = 0.0,
+    volleys = {
+        -- 총구 위치는 Fire 애니메이션의 총 뼈(ShotgunTop/Bot) 위치를 메시 스케일 0.0035로 옮긴 값
+        { t = 18.5 * FRAME, muzzles = { { 1.0, 0.72 }, { 1.0, -0.72 } }, pitch = 1.1 },
+        { t = 28.5 * FRAME, muzzles = { { 1.0, 0.43 }, { 1.0, -0.43 } }, pitch = 1.25 },
+    },
+})
