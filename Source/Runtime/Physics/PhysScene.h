@@ -150,7 +150,7 @@ public:
 		float Radius,
 		float HalfHeigth,
 		const AActor* IgnoreActor,
-		FHitResult& OutHit);
+		FHitResult& OutHit, bool bComputeMTD = false);
 
 	bool RaycastGround(
 		const FVector& Origin, const FVector& Direction,

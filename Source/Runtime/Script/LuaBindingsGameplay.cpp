@@ -1,4 +1,6 @@
 #include "EnginePCH.h"
+#include "Gameplay/Actor/MechaCharacter.h"
+#include "Components/MechaSpringArmComponent.h"
 #include "LuaBindingsInternal.h"
 
 #include "Asset/AssetManager.h"
@@ -153,7 +155,27 @@ namespace LuaBindingsDetail
 	{
 		sol::usertype<FLuaActorRef> Actor = Lua["Actor"];
 
-		// ---- 태그 ----
+		auto MechaOf = [](const FLuaActorRef& Ref) -> AMechaCharacter& {
+            auto* Mecha = Cast<AMechaCharacter>(&Deref(Ref));
+            if (!Mecha) throw sol::error("Mecha API requires AMechaCharacter");
+            return *Mecha;
+        };
+        Actor["ReadMechaInput"] = [MechaOf](const FLuaActorRef& Ref) { return MechaOf(Ref).ReadMechaInput(); };
+        Actor["SetMechaIntent"] = [MechaOf](const FLuaActorRef& Ref, const FVector& Move, float Yaw) { MechaOf(Ref).SetMechaIntent(Move, Yaw); };
+        Actor["ApplyMovementTuning"] = [MechaOf](const FLuaActorRef& Ref, float S, float A, float B, float R) { return MechaOf(Ref).ApplyMovementTuning(S, A, B, R); };
+        Actor["ApplyCameraTuning"] = [MechaOf](const FLuaActorRef& Ref, float D, float H, float F) { return MechaOf(Ref).ApplyCameraTuning(D, H, F); };
+
+        Actor["ApplyCameraResponseTuning"] = [MechaOf](const FLuaActorRef& Ref, float S, float F, float Front, float Side, float Back, float Vertical, float Blend) {
+            return MechaOf(Ref).ApplyCameraResponseTuning(S, F, Front, Side, Back, Vertical, Blend);
+        };
+        Actor["NotifyCameraBoost"] = [MechaOf](const FLuaActorRef& Ref, float Duration) { MechaOf(Ref).NotifyCameraBoost(Duration); };
+        Actor["ResetMechaCamera"] = [MechaOf](const FLuaActorRef& Ref) { MechaOf(Ref).ResetMechaCamera(); };
+        Actor["GetMechaCameraState"] = [MechaOf](const FLuaActorRef& Ref) {
+            auto* Arm = MechaOf(Ref).GetMechaCameraArm();
+            return std::make_tuple(Arm->GetLagOffset(), Arm->GetResponseAlpha(), Arm->IsCameraBlocked(), Arm->GetCameraPosition());
+        };
+
+        // ---- 태그 ----
 		Actor["Tags"] = sol::property(
 			[](const FLuaActorRef& Ref) { return Deref(Ref).GetTags(); },
 			[](const FLuaActorRef& Ref, const FString& Tags) { Deref(Ref).SetTags(Tags); });
