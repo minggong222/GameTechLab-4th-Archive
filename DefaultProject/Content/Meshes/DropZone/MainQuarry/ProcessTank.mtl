@@ -1,0 +1,6 @@
+newmtl tank_2
+Kd 0.820 0.830 0.810
+Ks 0.060 0.060 0.060
+Ns 24.0
+map_Kd ../../../Textures/DropZone/MainQuarry/ProcessTank_Color.jpg
+map_bump ../../../Textures/DropZone/MainQuarry/ProcessTank_Normal.jpg

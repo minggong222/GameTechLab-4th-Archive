@@ -106,6 +106,7 @@ void UPrimitiveComponent::PostEditChangeProperty(const FProperty& Property)
 {
 	Super::PostEditChangeProperty(Property);
 	if (Property.Name == "bCastShadow" ||
+		Property.Name == "bCastHiddenShadow" ||
 		Property.Name == "bReceiveShadow" || 
 		Property.Name == "bReceivesDecals")
 	{
@@ -118,6 +119,15 @@ void UPrimitiveComponent::SetCastShadow(bool NewValue)
 	if (bCastShadow != NewValue)
 	{
 		bCastShadow = NewValue;
+	}
+}
+
+void UPrimitiveComponent::SetCastHiddenShadow(bool NewValue)
+{
+	if (bCastHiddenShadow != NewValue)
+	{
+		bCastHiddenShadow = NewValue;
+		MarkRenderStateDirty();
 	}
 }
 

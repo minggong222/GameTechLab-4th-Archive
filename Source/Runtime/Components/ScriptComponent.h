@@ -30,6 +30,11 @@ public:
 	// 실행 중인 스크립트 인스턴스. 시작 전이거나 경로가 비었으면 nullptr.
 	FLuaScriptInstance* GetScriptInstance() const { return Instance; }
 
+	// Lua Tick을 부르는 간격 (초). 0이면 매 프레임. 0보다 크면 그동안 모인 시간을 dt로 한 번에 넘긴다.
+	// 저장하지 않는 런타임 값이다 (EnemySpawner가 플레이어에게서 먼 적을 느리게 돌리는 LOD에 쓴다).
+	void SetTickInterval(float Seconds) { TickInterval = Seconds > 0.0f ? Seconds : 0.0f; }
+	float GetTickInterval() const { return TickInterval; }
+
 private:
 	void StartScript();
 	void StopScript();
@@ -40,4 +45,6 @@ private:
 	FString ScriptPath;
 
 	FLuaScriptInstance* Instance = nullptr;
+	float TickInterval = 0.0f;
+	float TickAccumulated = 0.0f;
 };

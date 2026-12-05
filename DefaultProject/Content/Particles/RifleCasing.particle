@@ -1,0 +1,323 @@
+{
+    "Emitters": [
+        {
+            "LODLevels": [
+                {
+                    "Modules": [
+                        {
+                            "Class": "UParticleModuleLifetime",
+                            "Data": {
+                                "Properties": {
+                                    "Lifetime": {
+                                        "Constant": 1.4,
+                                        "CurveKeys": [],
+                                        "MinValue": 1.2,
+                                        "MaxValue": 1.6,
+                                        "Mode": "Uniform"
+                                    },
+                                    "bEnabled": true
+                                }
+                            }
+                        },
+                        {
+                            "Class": "UParticleModuleSize",
+                            "Data": {
+                                "Properties": {
+                                    "StartSize": {
+                                        "Constant": {
+                                            "X": 1,
+                                            "Y": 1,
+                                            "Z": 1
+                                        },
+                                        "CurveKeysX": [],
+                                        "CurveKeysY": [],
+                                        "CurveKeysZ": [],
+                                        "MinValue": {
+                                            "X": 1,
+                                            "Y": 1,
+                                            "Z": 1
+                                        },
+                                        "MaxValue": {
+                                            "X": 1,
+                                            "Y": 1,
+                                            "Z": 1
+                                        },
+                                        "Mode": "Constant",
+                                        "bLockAxes": true
+                                    },
+                                    "bEnabled": true
+                                }
+                            }
+                        },
+                        {
+                            "Class": "UParticleModuleVelocity",
+                            "Data": {
+                                "Properties": {
+                                    "StartVelocity": {
+                                        "Constant": {
+                                            "X": 0,
+                                            "Y": 2.4,
+                                            "Z": 1.6
+                                        },
+                                        "CurveKeysX": [],
+                                        "CurveKeysY": [],
+                                        "CurveKeysZ": [],
+                                        "MinValue": {
+                                            "X": -0.25,
+                                            "Y": 1.8,
+                                            "Z": 1.2
+                                        },
+                                        "MaxValue": {
+                                            "X": 0.15,
+                                            "Y": 2.8,
+                                            "Z": 1.8
+                                        },
+                                        "Mode": "Uniform",
+                                        "bLockAxes": false
+                                    },
+                                    "StartVelocityRadial": {
+                                        "Constant": 0,
+                                        "CurveKeys": [],
+                                        "MinValue": 0,
+                                        "MaxValue": 0,
+                                        "Mode": "Constant"
+                                    },
+                                    "bEnabled": true
+                                }
+                            }
+                        },
+                        {
+                            "Class": "UParticleModuleColor",
+                            "Data": {
+                                "Properties": {
+                                    "StartAlpha": {
+                                        "Constant": 1.0,
+                                        "CurveKeys": [],
+                                        "MaxValue": 0.0,
+                                        "MinValue": 0.0,
+                                        "Mode": "Constant"
+                                    },
+                                    "StartColor": {
+                                        "Constant": {
+                                            "X": 1.0,
+                                            "Y": 1.0,
+                                            "Z": 1.0
+                                        },
+                                        "CurveKeysX": [],
+                                        "CurveKeysY": [],
+                                        "CurveKeysZ": [],
+                                        "MaxValue": {
+                                            "X": 0.0,
+                                            "Y": 0.0,
+                                            "Z": 0.0
+                                        },
+                                        "MinValue": {
+                                            "X": 0.0,
+                                            "Y": 0.0,
+                                            "Z": 0.0
+                                        },
+                                        "Mode": "Constant",
+                                        "bLockAxes": false
+                                    },
+                                    "bClampAlpha": true,
+                                    "bEnabled": true
+                                }
+                            }
+                        },
+                        {
+                            "Class": "UParticleModuleAcceleration",
+                            "Data": {
+                                "Properties": {
+                                    "Acceleration": {
+                                        "Constant": {
+                                            "X": 0,
+                                            "Y": 0,
+                                            "Z": -9.81
+                                        },
+                                        "CurveKeysX": [],
+                                        "CurveKeysY": [],
+                                        "CurveKeysZ": [],
+                                        "MinValue": {
+                                            "X": 0,
+                                            "Y": 0,
+                                            "Z": -9.81
+                                        },
+                                        "MaxValue": {
+                                            "X": 0,
+                                            "Y": 0,
+                                            "Z": -9.81
+                                        },
+                                        "Mode": "Constant",
+                                        "bLockAxes": false
+                                    },
+                                    "bAlwaysInWorldSpace": true,
+                                    "bEnabled": true
+                                }
+                            }
+                        },
+                        {
+                            "Class": "UParticleModuleMeshRotationRate",
+                            "Data": {
+                                "Properties": {
+                                    "StartRotationRate": {
+                                        "Constant": {
+                                            "X": 540,
+                                            "Y": 0,
+                                            "Z": 0
+                                        },
+                                        "CurveKeysX": [],
+                                        "CurveKeysY": [],
+                                        "CurveKeysZ": [],
+                                        "MinValue": {
+                                            "X": 300,
+                                            "Y": -450,
+                                            "Z": -650
+                                        },
+                                        "MaxValue": {
+                                            "X": 800,
+                                            "Y": 450,
+                                            "Z": 650
+                                        },
+                                        "Mode": "Uniform",
+                                        "bLockAxes": false
+                                    },
+                                    "bEnabled": true
+                                }
+                            }
+                        },
+                        {
+                            "Class": "UParticleModuleCollision",
+                            "Data": {
+                                "Properties": {
+                                    "Restitution": {
+                                        "Constant": 0.35,
+                                        "CurveKeys": [],
+                                        "MinValue": 0.35,
+                                        "MaxValue": 0.35,
+                                        "Mode": "Constant"
+                                    },
+                                    "Friction": {
+                                        "Constant": 0.45,
+                                        "CurveKeys": [],
+                                        "MinValue": 0.45,
+                                        "MaxValue": 0.45,
+                                        "Mode": "Constant"
+                                    },
+                                    "RotationDamping": {
+                                        "Constant": 0.45,
+                                        "CurveKeys": [],
+                                        "MinValue": 0.45,
+                                        "MaxValue": 0.45,
+                                        "Mode": "Constant"
+                                    },
+                                    "DelayAmount": {
+                                        "Constant": 0.03,
+                                        "CurveKeys": [],
+                                        "MinValue": 0.03,
+                                        "MaxValue": 0.03,
+                                        "Mode": "Constant"
+                                    },
+                                    "MaxCollisions": 3,
+                                    "CompletionOption": "Freeze",
+                                    "RadiusScale": 0.5,
+                                    "MinBounceSpeed": 0.25,
+                                    "SurfaceOffset": 0.001,
+                                    "bIgnoreSourceActor": true,
+                                    "bEnabled": true
+                                }
+                            }
+                        }
+                    ],
+                    "Properties": {
+                        "bEnabled": true
+                    },
+                    "RequiredModule": {
+                        "Properties": {
+                            "EmitterDelay": 0.0,
+                            "EmitterDuration": 0.1,
+                            "EmitterLoops": 1,
+                            "InterpolationMethod": "None",
+                            "Material": {},
+                            "MaxActiveParticles": 1,
+                            "RandomImageTime": 0.0,
+                            "SortMode": "None",
+                            "SubImages_Horizontal": 1,
+                            "SubImages_Vertical": 1,
+                            "bDelayFirstLoopOnly": false,
+                            "bEnabled": true,
+                            "bUseLocalSpace": false
+                        }
+                    },
+                    "SpawnModule": {
+                        "Properties": {
+                            "BurstList": [
+                                {
+                                    "Count": 1,
+                                    "CountLow": 1,
+                                    "Time": 0.0
+                                }
+                            ],
+                            "Rate": {
+                                "Constant": 0,
+                                "CurveKeys": [],
+                                "MinValue": 0,
+                                "MaxValue": 0,
+                                "Mode": "Constant"
+                            },
+                            "RateScale": {
+                                "Constant": 1.0,
+                                "CurveKeys": [],
+                                "MaxValue": 0.0,
+                                "MinValue": 0.0,
+                                "Mode": "Constant"
+                            },
+                            "bEnabled": true
+                        }
+                    },
+                    "TypeDataModule": {
+                        "Class": "UParticleModuleTypeDataMesh",
+                        "Data": {
+                            "Properties": {
+                                "Mesh": "FBX/model/RifleCasing_Centered.fbx.bin",
+                                "RollPitchYaw": {
+                                    "Constant": {
+                                        "X": 0,
+                                        "Y": 0,
+                                        "Z": 0
+                                    },
+                                    "CurveKeysX": [],
+                                    "CurveKeysY": [],
+                                    "CurveKeysZ": [],
+                                    "MinValue": {
+                                        "X": -180,
+                                        "Y": -180,
+                                        "Z": -180
+                                    },
+                                    "MaxValue": {
+                                        "X": 180,
+                                        "Y": 180,
+                                        "Z": 180
+                                    },
+                                    "Mode": "Uniform",
+                                    "bLockAxes": false
+                                },
+                                "bCastShadows": false,
+                                "bEnabled": true,
+                                "bOverrideMaterial": false
+                            }
+                        }
+                    }
+                }
+            ],
+            "Properties": {}
+        }
+    ],
+    "Properties": {
+        "LODDistanceCheckTime": 0.25,
+        "LODDistances": [
+            0.0
+        ],
+        "LODMethod": "Automatic"
+    },
+    "Version": 1
+}

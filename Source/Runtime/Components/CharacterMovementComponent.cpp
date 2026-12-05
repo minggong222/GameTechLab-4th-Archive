@@ -47,6 +47,8 @@ void UCharacterMovementComponent::TickComponent(float DeltaTime)
 	: std::nullopt;
 
 	ControlledCharacterMove(ConsumeInputVector(), DeltaTime, PathSpeedLimit);
+	GroundVelocityOverride.reset();
+	AirVelocityOverride.reset();
 
 	if (Intent)
 	{
@@ -62,6 +64,7 @@ void UCharacterMovementComponent::ControlledCharacterMove(
 	std::optional<float> PathSpeedLimit)
 {
 	Acceleration = ScaleInputAcceleration(ConstrainInputAcceleration(InputVector));
+	if (AirVelocityOverride && IsFalling()) Acceleration = FVector::ZeroVector;
 	PerformMovement(DeltaTime, PathSpeedLimit);
 }
 
@@ -89,7 +92,9 @@ void UCharacterMovementComponent::PerformMovement(
 
 	// 루트 모션은 회전까지 직접 정하므로 PhysicsRotation을 하지 않는다
 	const FVector WalkStart = UpdatedComponent->GetWorldLocation();
-	const bool bRootMotion = ApplyRootMotion(DeltaTime);
+	if (GroundVelocityOverride)
+		DiscardRootMotion();
+	const bool bRootMotion = !GroundVelocityOverride && ApplyRootMotion(DeltaTime);
 	if (!bRootMotion)
 		PhysWalking(DeltaTime, PathSpeedLimit);
 
@@ -104,7 +109,10 @@ void UCharacterMovementComponent::PerformMovement(
 
 void UCharacterMovementComponent::PhysWalking(float DeltaTime, std::optional<float> PathSpeedLimit)
 {
-	CalcVelocity(DeltaTime, GroundFriction, BrakingDecelerationWalking * CmToWorld);
+	if (GroundVelocityOverride)
+		Velocity = *GroundVelocityOverride;
+	else
+		CalcVelocity(DeltaTime, GroundFriction, BrakingDecelerationWalking * CmToWorld);
 	Velocity.Z = 0.0f;
 
 	if (PathSpeedLimit)
@@ -123,12 +131,13 @@ void UCharacterMovementComponent::PhysWalking(float DeltaTime, std::optional<flo
 
 void UCharacterMovementComponent::PhysFalling(float DeltaTime)
 {
+	if (AirVelocityOverride) Velocity = *AirVelocityOverride;
 	// 수평: 입력은 AirControl 비율만 쓰고, 마찰·제동은 없다 (UE FallingLateralFriction/BrakingDecelerationFalling = 0)
 	const float VerticalSpeed = Velocity.Z;
 	Velocity.Z = 0.0f;
 	const FVector InputAcceleration = Acceleration;
 	Acceleration = InputAcceleration * AirControl;
-	CalcVelocity(DeltaTime, 0.0f, 0.0f);
+	if (!AirVelocityOverride) CalcVelocity(DeltaTime, 0.0f, 0.0f);
 	Acceleration = InputAcceleration;   // 회전(bOrientRotationToMovement)은 원래 입력 방향을 쓴다
 
 	const FRotator Rotation = UpdatedComponent->GetWorldRotation();
@@ -139,7 +148,7 @@ void UCharacterMovementComponent::PhysFalling(float DeltaTime)
 		SafeMoveWithSlide(Horizontal, Rotation);   // 벽에 막히면 미끄러진다 (Velocity.Z는 아직 0)
 
 	// 수직: 중력 적분 (사다리꼴)
-	const float GravityZ = -Gravity * GravityScale;   // 월드 단위 m/s²
+	const float GravityZ = -Gravity * (AirVelocityOverride ? AirOverrideGravityScale : GravityScale);   // 월드 단위 m/s²
 	const float NewVerticalSpeed = std::max(VerticalSpeed + GravityZ * DeltaTime, -TerminalVelocity * CmToWorld);
 	const float DeltaZ = 0.5f * (VerticalSpeed + NewVerticalSpeed) * DeltaTime;
 	Velocity.Z = NewVerticalSpeed;
@@ -304,6 +313,8 @@ void UCharacterMovementComponent::Launch(const FVector& LaunchVelocity)
 void UCharacterMovementComponent::StopMovementImmediately()
 {
 	Super::StopMovementImmediately();
+	GroundVelocityOverride.reset();
+	AirVelocityOverride.reset();
 	bLaunchActive = false;
 }
 

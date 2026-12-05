@@ -141,6 +141,11 @@ public:
 	UPROPERTY()
 	float BlendSpaceInputY = 0.0f;
 
+	// 애니메이션 갱신 간격 (프레임). 1이면 매 프레임, N이면 N 프레임마다 그동안 모인 시간으로 한 번 평가한다.
+	// 래그돌 중에는 매 프레임 평가한다. 저장하지 않는 런타임 값이다 (EnemySpawner의 거리 LOD가 쓴다)
+	void SetAnimUpdateRate(int32 Rate) { AnimUpdateRate = Rate > 1 ? Rate : 1; }
+	int32 GetAnimUpdateRate() const { return AnimUpdateRate; }
+
 	// 루트 모션: 이번 Tick까지 모인 이동량(월드 공간). CharacterMovement가 가져가 Actor를 움직인다
 	bool HasPendingRootMotion() const { return bHasPendingRootMotion; }
 	FTransform ConsumeRootMotion();
@@ -167,6 +172,9 @@ public:
 protected:
 	virtual void OnCreatePhysicsState() override;
 	virtual void OnDestroyPhysicsState() override;
+	// 메시 CollisionEnabled가 NoCollision이면 physics state 없이 StartRagdoll이 bone body를 만든다.
+	// 그 경우 OnDestroyPhysicsState가 불리지 않으므로 등록 해제 때 직접 정리한다.
+	virtual void OnUnregister() override;
 	// bone body는 component의 object type과 response를 따른다(CollisionEnabled는 ragdoll 상태가 정한다).
 	void OnCollisionSettingsChanged() override;
 
@@ -197,6 +205,9 @@ private:
     FString AnimBlueprintError;
     bool bBlueprintReloadRequested = false;
     bool bUpdatingAnimation = false;
+    int32 AnimUpdateRate = 1;
+    int32 AnimFramesSinceUpdate = 0;
+    float AnimAccumulatedTime = 0.0f;
 
 	UPROPERTY()
 	UAnimInstance* AnimInstance = nullptr;

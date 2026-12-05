@@ -6,7 +6,8 @@ cbuffer CameraOverlayConstants : register(b0)
     float VignettePower; // 가장자리 경도
     float LetterboxAmount; // 0~1
     float LetterboxAspect; // 2.39 = 시네마스코프
-    float2 Padding;
+    float DamageVignetteOpacity;
+    float DamageVignetteCoverage;
 };
 
 struct FPSInput
@@ -37,9 +38,17 @@ float4 mainPS(FPSInput Input) : SV_Target
     float2 D = (UV - 0.5f) * float2(ViewAspect, 1.0f);
     float V = pow(saturate(1.0f - dot(D, D) * VignetteIntensity), VignettePower);
 
-    // 3) Fade + Vignette를 블렌드 식 하나로 (위 유도)
+    // 3) Damage vignette: lower health moves the inner boundary toward the center.
+    // Normalize each screen axis so all four edges are covered at any aspect ratio.
+    const float Radius = length((UV - 0.5f) * 2.0f);
+    const float InnerRadius = lerp(0.95f, 0.15f, saturate(DamageVignetteCoverage));
+    const float DamageAlpha = saturate(DamageVignetteOpacity) * smoothstep(InnerRadius, 1.05f, Radius);
+    const float3 DamageColor = float3(0.72f, 0.005f, 0.005f);
+
+    // Keep fades above the damage effect; preserve the existing black vignette underneath.
     const float a = FadeColor.a;
-    const float Alpha = 1.0f - V * (1.0f - a);
-    const float3 Src = (Alpha > 1e-4f) ? FadeColor.rgb * (a / Alpha) : float3(0.0f, 0.0f, 0.0f);
+    const float Alpha = 1.0f - V * (1.0f - DamageAlpha) * (1.0f - a);
+    const float3 Premultiplied = FadeColor.rgb * a + DamageColor * DamageAlpha * (1.0f - a);
+    const float3 Src = (Alpha > 1e-4f) ? Premultiplied / Alpha : float3(0.0f, 0.0f, 0.0f);
     return float4(Src, Alpha);
 }

@@ -6,6 +6,7 @@
 #include "Components/PathFollowingComponent.h"
 #include "GameFramework/Actor.h"
 #include "GameFramework/Character.h"
+#include "Components/CapsuleComponent.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "Script/LuaActorRef.h"
 #include "Engine/World.h"
@@ -17,6 +18,8 @@
 #include "Gameplay/TestCharacter.h"
 #include "Gameplay/Actor/ZombieActor.h"
 #include "Navigation/NavigationSystem.h"
+#include <algorithm>
+#include <cmath>
 
 namespace
 {
@@ -117,6 +120,13 @@ namespace LuaBindingsDetail
 			},
 			"UUID", sol::property([](const FLuaActorRef& Ref) { return Ref.UUID; }),
 			"IsValid", [](const FLuaActorRef& Ref) { return Ref.Get() != nullptr; },
+			// 캐릭터 캡슐 반지름(m, 월드 스케일 포함). 캐릭터가 아니면 0
+			"GetCapsuleRadius", [](const FLuaActorRef& Ref)
+			{
+				auto* Character = Cast<ACharacter>(Ref.Get());
+				UCapsuleComponent* Capsule = Character ? Character->GetCapsuleComponent() : nullptr;
+				return Capsule ? Capsule->CapsuleRadius * Capsule->GetWorldScale3D().X : 0.0f;
+			},
 			"MoveToLocation", sol::overload(
 				[](const FLuaActorRef& Ref, const FVector& Goal)
 				{
@@ -308,6 +318,13 @@ namespace LuaBindingsDetail
 				}
 				return sol::nullopt;
 			});
+		Lua.set_function("GetPlayerPawn", [](sol::this_environment Env) -> sol::optional<FLuaActorRef>
+			{
+				UWorld* World = WorldFromEnv(Env, "GetPlayerPawn");
+				APlayerController* Controller = World->GetPlayerController();
+				APawn* Pawn = Controller ? Controller->GetPawn() : nullptr;
+				return Pawn ? sol::optional<FLuaActorRef>(FLuaActorRef::Make(Pawn)) : sol::nullopt;
+			});
 		Lua.set_function("GetComponentByName", [](sol::this_environment Env, const std::string& Name) -> sol::optional<FLuaComponentRef>
 			{
 				AActor* Owner = OwnerFromEnv(Env);
@@ -426,6 +443,19 @@ namespace LuaBindingsDetail
 			"Activate", [](const FLuaComponentRef& R, sol::optional<bool> bReset) { Deref(R).Activate(bReset.value_or(false)); },
 			"Deactivate", [](const FLuaComponentRef& R) { Deref(R).Deactivate(); },
 			"IsActive", sol::property([](const FLuaComponentRef& R) { return Deref(R).IsActive(); }),
+			"FieldOfView", sol::property(
+				[](const FLuaComponentRef& Ref)
+				{
+					if (auto* Camera = Cast<UCameraComponent>(&Deref(Ref))) return Camera->GetFieldOfView();
+					throw sol::error("FieldOfView requires a CameraComponent.");
+				},
+				[](const FLuaComponentRef& Ref, float Value)
+				{
+					auto* Camera = Cast<UCameraComponent>(&Deref(Ref));
+					if (!Camera) throw sol::error("FieldOfView requires a CameraComponent.");
+					if (!std::isfinite(Value)) throw sol::error("FieldOfView must be finite.");
+					Camera->SetFieldOfView(std::clamp(Value, 1.0f, 179.0f));
+				}),
 			"Location", sol::property(
 				// Getter
 				[](const FLuaComponentRef& Ref)

@@ -5,6 +5,13 @@
 #include "Asset/AssetUtils.h"
 #include "Core/Misc/Paths.h"
 #include "Physics/PhysicsAssetFile.h"
+#include "Components/SkinnedMeshComponent.h"
+#include "UObject/UObjectIterator.h"
+#include "Serialization/MemoryReader.h"
+#include "Serialization/MemoryWriter.h"
+#include "Serialization/StructuredArchive.h"
+#include "Serialization/Formatter/JsonArchiveInputFormatter.h"
+#include "Serialization/Formatter/JsonArchiveOutputFormatter.h"
 #include "json.hpp"
 #include <fstream>
 
@@ -192,6 +199,7 @@ bool USkeletalMesh::Build(FSkeletalMeshData&& ImportData, FString& OutError)
 	RefSkeleton = std::move(ImportData.Bones);
 	MaterialSlots = std::move(ImportData.MaterialSlots);
 	Materials = std::move(NewMaterials);
+	DefaultMaterialOverrides.Reset();
 	RenderData.LODRenderData.Empty();
 	RenderData.LODRenderData.Add(std::move(LOD));
 	RenderStates.Reset();
@@ -210,11 +218,145 @@ int32 USkeletalMesh::FindBoneIndex(const FString& Name) const
 
 UMaterialInterface* USkeletalMesh::GetMaterial(uint32 SlotIndex) const
 {
+	if (SlotIndex < DefaultMaterialOverrides.size() && DefaultMaterialOverrides[SlotIndex])
+		return DefaultMaterialOverrides[SlotIndex];
 	if (SlotIndex < Materials.size() && Materials[SlotIndex])
 	{
 		return Materials[SlotIndex];
 	}
 	return UAssetManager::GetAssetByPath<UMaterial>("DefaultMaterial");
+}
+
+void USkeletalMesh::RefreshMaterialDefaults()
+{
+	RenderStates.Empty();
+	UMaterialInterface::BumpRenderDataRevision();
+	for (TObjectIterator<USkinnedMeshComponent> It; It; ++It)
+		if (It->GetSkeletalMesh() == this) It->MarkRenderStateDirty();
+}
+
+void USkeletalMesh::SetDefaultMaterial(int32 SlotIndex, UMaterialInterface* Material)
+{
+	if (SlotIndex < 0 || SlotIndex >= MaterialSlots.Num()) return;
+	DefaultMaterialOverrides.SetNum(MaterialSlots.Num());
+	DefaultMaterialOverrides[SlotIndex] = Material;
+	RefreshMaterialDefaults();
+}
+
+void USkeletalMesh::ResetDefaultMaterials()
+{
+	DefaultMaterialOverrides.Reset();
+	RefreshMaterialDefaults();
+}
+
+bool USkeletalMesh::SaveMaterialDefaults(FString& OutError) const
+{
+	OutError.clear();
+	const FString MeshFile = FAssetUtils::ResolveAssetFilePath(GetPath());
+	if (MeshFile.empty()) { OutError = "Cannot resolve the skeletal mesh path."; return false; }
+	TArray<uint8> Bytes;
+	FMemoryWriter Writer(Bytes);
+	Writer.SetIsPersistent(true);
+	{
+		FJsonArchiveOutputFormatter Formatter(Writer);
+		FStructuredArchive Archive(Formatter);
+		auto Root = Archive.Open().EnterRecord();
+		int32 Version = 1;
+		Root << SA_VALUE("Version", Version);
+		int32 Count = MaterialSlots.Num();
+		auto Slots = Root.EnterArray("Slots", Count);
+		for (int32 Index = 0; Index < Count; ++Index)
+		{
+			auto Entry = Slots.EnterElement().EnterRecord();
+			FString Name = MaterialSlots[Index].Name;
+			Entry << SA_VALUE("Name", Name);
+			UMaterialInterface* Material = Index < DefaultMaterialOverrides.Num() ? DefaultMaterialOverrides[Index] : nullptr;
+			UMaterial::SerializeMaterialReference(Entry.EnterField("Material"), Material);
+		}
+		Archive.Close();
+	}
+	if (Writer.IsError()) { OutError = "Cannot serialize material defaults."; return false; }
+	const auto Target = FPaths::FromUtf8(MeshFile + ".materials.json");
+	auto Temporary = Target;
+	Temporary += L".tmp." + std::to_wstring(GetCurrentProcessId()) + L"." + std::to_wstring(GetTickCount64());
+	std::ofstream File(Temporary, std::ios::binary | std::ios::trunc);
+	if (!File) { OutError = "Cannot create material defaults file."; return false; }
+	File.write(reinterpret_cast<const char*>(Bytes.GetData()), Bytes.Num());
+	File.flush();
+	File.close();
+	if (!File || !MoveFileExW(Temporary.c_str(), Target.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH))
+	{
+		std::error_code Error;
+		std::filesystem::remove(Temporary, Error);
+		OutError = "Cannot save material defaults. Check write access.";
+		return false;
+	}
+	return true;
+}
+
+bool USkeletalMesh::LoadMaterialDefaults(FString& OutError)
+{
+	OutError.clear();
+	const FString MeshFile = FAssetUtils::ResolveAssetFilePath(GetPath());
+	if (MeshFile.empty()) { OutError = "Cannot resolve the skeletal mesh path."; return false; }
+	const auto Path = FPaths::FromUtf8(MeshFile + ".materials.json");
+	std::error_code Error;
+	if (!std::filesystem::exists(Path, Error))
+	{
+		if (Error) { OutError = "Cannot access material defaults file."; return false; }
+		ResetDefaultMaterials();
+		return true;
+	}
+	std::ifstream File(Path, std::ios::binary);
+	json Settings = File ? json::parse(File, nullptr, false) : json();
+	if (!Settings.is_object() || !Settings.contains("Version") || Settings["Version"] != 1 ||
+		!Settings.contains("Slots") || !Settings["Slots"].is_array() || Settings["Slots"].size() != MaterialSlots.size())
+	{
+		OutError = "Invalid material defaults or material slot count has changed.";
+		return false;
+	}
+	for (int32 Index = 0; Index < MaterialSlots.Num(); ++Index)
+	{
+		const auto& Entry = Settings["Slots"][Index];
+		if (!Entry.is_object() || !Entry.contains("Name") || !Entry["Name"].is_string() ||
+			Entry["Name"].get<FString>() != MaterialSlots[Index].Name ||
+			!Entry.contains("Material") || !Entry["Material"].is_object())
+		{
+			OutError = "Material defaults do not match the skeletal mesh slots.";
+			return false;
+		}
+	}
+	const FString Text = Settings.dump();
+	TArray<uint8> Bytes;
+	Bytes.SetNum(static_cast<int32>(Text.size()));
+	memcpy(Bytes.GetData(), Text.data(), Text.size());
+	FMemoryReader Reader(Bytes, true);
+	FJsonArchiveInputFormatter Formatter(Reader);
+	FStructuredArchive Archive(Formatter);
+	auto Root = Archive.Open().EnterRecord();
+	int32 Version = 0, Count = 0;
+	Root << SA_VALUE("Version", Version);
+	auto Slots = Root.EnterArray("Slots", Count);
+	TArray<UMaterialInterface*> Loaded;
+	Loaded.SetNum(Count);
+	for (int32 Index = 0; Index < Count; ++Index)
+	{
+		auto Entry = Slots.EnterElement().EnterRecord();
+		FString Name;
+		Entry << SA_VALUE("Name", Name);
+		UMaterial::SerializeMaterialReference(Entry.EnterField("Material"), Loaded[Index]);
+		const auto& Material = Settings["Slots"][Index]["Material"];
+		if (!Loaded[Index] && !Material.empty())
+		{
+			OutError = "Cannot load material for slot: " + Name;
+			return false;
+		}
+	}
+	Archive.Close();
+	if (Reader.IsError()) { OutError = "Cannot read material defaults."; return false; }
+	DefaultMaterialOverrides = std::move(Loaded);
+	RefreshMaterialDefaults();
+	return true;
 }
 
 size_t USkeletalMesh::FMaterialSlotsHash::operator()(const TArray<UMaterialInterface*>& Slots) const

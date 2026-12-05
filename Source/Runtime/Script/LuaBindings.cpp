@@ -13,10 +13,12 @@
 #include "UI/UserWidget.h"
 #include "UI/Button.h"
 #include "UI/TextBlock.h"
+#include "UI/ProgressBar.h"
 #include "Asset/AssetManager.h"
 #include "Audio/SoundWave.h"
 #include "GameFramework/PlayerController.h"
 #include "Input/MouseCapture.h"
+#include <cmath>
 
 namespace
 {
@@ -139,6 +141,13 @@ namespace LuaBindingsDetail
 		Lua.new_usertype<FLuaWidgetRef>("Widget", sol::no_constructor,
 			"IsValid", [](const FLuaWidgetRef& R) { return R.Get() != nullptr; },
 			"Name", sol::property([](const FLuaWidgetRef& R) { return DerefWidget<UWidget>(R).WidgetName; }),
+			"SetOffsets", [](const FLuaWidgetRef& R, float X, float Y, float Width, float Height)
+			{
+				if (!std::isfinite(X) || !std::isfinite(Y) || !std::isfinite(Width) || !std::isfinite(Height)
+					|| Width < 0.0f || Height < 0.0f)
+					throw sol::error("SetOffsets: expected finite position and non-negative size.");
+				DerefWidget<UWidget>(R).Offsets = FVector4(X, Y, Width, Height);
+			},
 			"Visible", sol::property(
 				[](const FLuaWidgetRef& R) { return DerefWidget<UWidget>(R).IsVisible(); },
 				[](const FLuaWidgetRef& R, bool b) { DerefWidget<UWidget>(R).Visibility = b ? 0 : 1; }),
@@ -151,6 +160,13 @@ namespace LuaBindingsDetail
 			"RemoveFromViewport", [](const FLuaWidgetRef& R) { DerefWidget<UUserWidget>(R).RemoveFromViewport(); },
 			"Destroy", [](const FLuaWidgetRef& R) { DerefWidget<UUserWidget>(R).Destroy(); },
 			"SetText", [](const FLuaWidgetRef& R, const std::string& T) { DerefWidget<UTextBlock>(R).SetText(T); },
+			// TextBlock 글자색 (0~1)
+			"SetTextColor", [](const FLuaWidgetRef& R, float Red, float Green, float Blue, sol::optional<float> Alpha)
+				{ DerefWidget<UTextBlock>(R).ColorAndOpacity = FLinearColor(Red, Green, Blue, Alpha.value_or(1.0f)); },
+			// ProgressBar 채움 비율 (0~1로 잘린다)과 채움 색
+			"SetPercent", [](const FLuaWidgetRef& R, float Percent) { DerefWidget<UProgressBar>(R).SetPercent(Percent); },
+			"SetFillColor", [](const FLuaWidgetRef& R, float Red, float Green, float Blue, sol::optional<float> Alpha)
+				{ DerefWidget<UProgressBar>(R).SetFillColorAndOpacity(FLinearColor(Red, Green, Blue, Alpha.value_or(1.0f))); },
 			"BindClick", [](sol::this_environment Env, const FLuaWidgetRef& R, sol::protected_function Fn)
 			{
 				AActor* Owner = OwnerFromEnv(Env);

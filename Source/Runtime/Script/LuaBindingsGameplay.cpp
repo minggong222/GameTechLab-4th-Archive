@@ -13,29 +13,40 @@
 #include "GameFramework/PlayerController.h"
 #include "Gameplay/Animation/MechaAnimInstance.h"
 #include "LuaBindingsInternal.h"
+#include <unordered_map>
 
 #include "Asset/AssetManager.h"
 #include "Components/CharacterMovementComponent.h"
+#include "Components/CapsuleComponent.h"
+#include "Collision/Ray.h"
+#include "Collision/HitResult.h"
 #include "Components/DecalComponent.h"
 #include "Components/PrimitiveComponent.h"
 #include "Components/SceneComponent.h"
 #include "Components/ScriptComponent.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Camera/CameraComponent.h"
+#include "Camera/PlayerCameraManager.h"
+#include "GameFramework/PlayerController.h"
 #include "Core/EngineTimer.h"
 #include "Engine/Level.h"
 #include "Engine/World.h"
 #include "GameFramework/Actor.h"
 #include "GameFramework/Actor/DecalActor.h"
+#include "GameFramework/Actor/ParticleSystemActor.h"
+#include "Components/ParticleSystemComponent.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/Pawn.h"
 #include "Render/Material.h"
 #include "Render/MaterialInstance.h"
+#include "Render/LineBatcher.h"
 #include "Script/LuaActorRef.h"
 #include "Script/LuaScriptInstance.h"
 #include "Script/LuaScriptManager.h"
 #include "UObject/UObjectHash.h"
 
 #include <algorithm>
+#include <cmath>
 #include <fstream>
 #include <vector>
 
@@ -142,6 +153,32 @@ namespace
 		}
 		return Result;
 	}
+
+	// 태그별 액터 목록 캐시. 적마다 0.3~0.5초에 한 번씩 태그 검색을 해서, 매번 레벨의 모든 액터(수천 개)를 훑지 않게 한다.
+	// 태그가 바뀌거나 액터가 레벨에 들어오고 나가면(AActor::GetTagGeneration) 통째로 버린다.
+	// 지워진 액터는 레벨에서 빠질 때 값이 오르므로 캐시에 남지 않는다.
+	const TArray<AActor*>& ActorsWithTag(UWorld* World, const FString& Tag)
+	{
+		struct FTagCache
+		{
+			UWorld* World = nullptr;
+			uint64 Generation = 0;
+			std::unordered_map<FString, TArray<AActor*>> ByTag;
+		};
+		static FTagCache Cache;
+
+		const uint64 Generation = AActor::GetTagGeneration();
+		if (Cache.World != World || Cache.Generation != Generation)
+		{
+			Cache.World = World;
+			Cache.Generation = Generation;
+			Cache.ByTag.clear();
+		}
+		auto Found = Cache.ByTag.find(Tag);
+		if (Found == Cache.ByTag.end())
+			Found = Cache.ByTag.emplace(Tag, CollectActors(World, [&](AActor* Actor) { return Actor->HasTag(Tag); })).first;
+		return Found->second;
+	}
 }
 
 namespace LuaBindingsDetail
@@ -165,6 +202,133 @@ namespace LuaBindingsDetail
 	void RegisterGameplayActor(sol::state& Lua)
 	{
 		sol::usertype<FLuaActorRef> Actor = Lua["Actor"];
+		Lua.set_function("SetDamageVignette", [](sol::this_environment Env, float Opacity, float Coverage)
+		{
+			if (!std::isfinite(Opacity) || !std::isfinite(Coverage))
+				throw sol::error("SetDamageVignette: opacity and coverage must be finite.");
+			AActor* Owner = OwnerFromEnv(Env);
+			UWorld* World = Owner ? Owner->GetWorld() : nullptr;
+			APlayerController* PC = World ? World->GetPlayerController() : nullptr;
+			APlayerCameraManager* Camera = PC ? PC->GetCameraManager() : nullptr;
+			if (!Camera || PC->GetPawn() != Owner) return false;
+			Camera->DamageVignetteOpacity = std::clamp(Opacity, 0.0f, 1.0f);
+			Camera->DamageVignetteCoverage = std::clamp(Coverage, 0.0f, 1.0f);
+			return true;
+		});
+
+		Actor["GetSocketWorldPosition"] = [](const FLuaActorRef& Ref, const FString& ComponentName,
+			const FString& SocketName, const FVector& LocalOffset)
+		{
+			auto* Mesh = Cast<USkeletalMeshComponent>(Deref(Ref).FindComponentByName(FName(ComponentName)));
+			if (!Mesh || !Mesh->DoesSocketExist(SocketName))
+				throw sol::error("GetSocketWorldPosition: skeletal component or socket/bone not found.");
+			return Mesh->GetSocketWorldMatrix(SocketName).TransformPosition(LocalOffset);
+		};
+		// Align an animated socket-local barrel axis and muzzle point to the camera's center ray.
+		Actor["AlignMuzzleToCamera"] = [](const FLuaActorRef& Ref, const FString& ComponentName,
+			const FString& CameraName, const FString& SocketName, const FVector& LocalMuzzle,
+			const FVector& LocalForward, float Alpha, float MinDistance)
+		{
+			AActor& Owner = Deref(Ref);
+			auto* Mesh = Cast<USkeletalMeshComponent>(Owner.FindComponentByName(FName(ComponentName)));
+			auto* Camera = Cast<UCameraComponent>(Owner.FindComponentByName(FName(CameraName)));
+			if (!Mesh || !Camera || !Mesh->DoesSocketExist(SocketName))
+				throw sol::error("AlignMuzzleToCamera: mesh, camera or socket/bone not found.");
+			if (!std::isfinite(Alpha) || !std::isfinite(MinDistance) || LocalForward.Dot(LocalForward) < 1.e-8f)
+				throw sol::error("AlignMuzzleToCamera: invalid weight, distance or barrel direction.");
+			const float Weight = std::clamp(Alpha, 0.0f, 1.0f);
+			if (Weight <= 0.0f) return;
+			const FVector ViewOrigin = Camera->GetWorldLocation();
+			const FVector ViewForward = Camera->GetWorldRotation().Quaternion().GetForwardVector().GetSafeNormal();
+			const FMatrix SocketWorld = Mesh->GetSocketWorldMatrix(SocketName);
+			const FVector From = (SocketWorld.TransformPosition(LocalMuzzle + LocalForward)
+				- SocketWorld.TransformPosition(LocalMuzzle)).GetSafeNormal();
+			if (From.Dot(From) < 1.e-8f) return;
+			const float CosAngle = std::clamp(From.Dot(ViewForward), -1.0f, 1.0f);
+			FVector Axis = From.Cross(ViewForward);
+			if (Axis.Dot(Axis) < 1.e-8f && CosAngle < 0.0f)
+			{
+				Axis = From.Cross(FVector(0, 0, 1));
+				if (Axis.Dot(Axis) < 1.e-8f) Axis = From.Cross(FVector(0, 1, 0));
+			}
+			if (Axis.Dot(Axis) > 1.e-8f)
+			{
+				const FQuat Correction = FQuat::MakeFromAxisAngle(Axis.GetSafeNormal(), std::acos(CosAngle) * Weight);
+				Mesh->SetWorldRotation((Correction * Mesh->GetWorldRotation().Quaternion()).Normalized().ToFRotator(), false);
+			}
+			// Re-read after rotation, then remove the sideways/vertical offset from the center ray.
+			const FVector Muzzle = Mesh->GetSocketWorldMatrix(SocketName).TransformPosition(LocalMuzzle);
+			const float Depth = std::max((Muzzle - ViewOrigin).Dot(ViewForward), std::max(MinDistance, 0.01f));
+			const FVector Target = ViewOrigin + ViewForward * Depth;
+			Mesh->SetWorldLocation(Mesh->GetWorldLocation() + (Target - Muzzle) * Weight, false);
+		};
+		Lua.set_function("DrawDebugLine", [](sol::this_environment Env, const FVector& Start,
+			const FVector& End, float R, float G, float B, float Duration)
+		{
+			UWorld* World = WorldFromEnv(Env, "DrawDebugLine");
+			if (World->LineBatcher && std::isfinite(Duration) && Duration > 0.0f)
+				World->LineBatcher->AddDebugLine(Start, End, FVector4(R, G, B, 1.0f), Duration);
+		});
+
+        // Reusable, manually triggered effect attached to a component or skeletal socket/bone.
+        Actor["EnsureParticleSystemComponent"] = [](const FLuaActorRef& Ref,
+            const FString& Name, const FString& ParticlePath, const FString& ParentName,
+            sol::optional<sol::table> Options)
+        {
+            AActor& Owner = Deref(Ref);
+            if (Name.empty() || FName(Name).IsNone())
+                throw sol::error("EnsureParticleSystemComponent: component name is required.");
+            USceneComponent* Parent = Cast<USceneComponent>(Owner.FindComponentByName(FName(ParentName)));
+            if (!Parent)
+                throw sol::error("EnsureParticleSystemComponent: parent not found: " + ParentName);
+            const FString Socket = Options ? Options->get_or<FString>("Socket", "") : "";
+            if (!Socket.empty())
+            {
+                USkeletalMeshComponent* Skeletal = Cast<USkeletalMeshComponent>(Parent);
+                if (!Skeletal || !Skeletal->DoesSocketExist(Socket))
+                    throw sol::error("EnsureParticleSystemComponent: socket/bone not found: " + Socket);
+            }
+            FVector Location(0, 0, 0), Scale(1, 1, 1);
+            FRotator Rotation(0, 0, 0);
+            if (Options)
+            {
+                if (sol::optional<FVector> Value = (*Options)["Location"]) Location = *Value;
+                if (sol::optional<FVector> Value = (*Options)["Scale"]) Scale = *Value;
+                if (sol::optional<FRotator> Value = (*Options)["Rotation"]) Rotation = *Value;
+            }
+            UActorComponent* Existing = Owner.FindComponentByName(FName(Name));
+            UParticleSystemComponent* Component = Cast<UParticleSystemComponent>(Existing);
+            if (Existing && !Component)
+                throw sol::error("EnsureParticleSystemComponent: name is used by another component type: " + Name);
+            for (USceneComponent* Ancestor = Parent; Ancestor; Ancestor = Ancestor->GetAttachParent())
+                if (Ancestor == Component)
+                    throw sol::error("EnsureParticleSystemComponent: attachment would create a cycle.");
+            UParticleSystem* System = UAssetManager::LoadParticleSystem(ParticlePath);
+            if (!System)
+                throw sol::error("EnsureParticleSystemComponent: cannot load " + ParticlePath);
+            if (!Component)
+                Component = Cast<UParticleSystemComponent>(Owner.AddComponent(UParticleSystemComponent::StaticClass(), FName(Name)));
+            if (!Component)
+                throw sol::error("EnsureParticleSystemComponent: component creation failed: " + Name);
+
+            Component->Deactivate();
+            if (Component->IsRegistered()) Component->UnregisterComponent();
+            Component->SetAutoActivate(false);
+            Component->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            Component->bGenerateOverlapEvents = false;
+            Component->SetupAttachmentToSocket(Parent, Socket, EAttachmentRule::KeepRelative);
+            Component->SetRelativeLocationAndRotation(Location, Rotation);
+            Component->SetRelativeScale3D(Scale);
+            Component->SetTemplate(System);
+            Component->SetVisibility(true);
+            Component->SetHiddenInGame(false);
+            Component->SetCastShadow(false);
+            if (!Owner.IsComponentRegistrationDeferred()) Component->RegisterComponent();
+            // SetTemplate may create emitters with spawning enabled even though AutoActivate is false.
+            // Disable the newly created emitters after setup; fire explicitly calls Activate(true).
+            Component->Deactivate();
+            return FLuaComponentRef::Make(Component);
+        };
 
 		auto MechaOf = [](const FLuaActorRef& Ref) -> AMechaCharacter& {
             auto* Mecha = Cast<AMechaCharacter>(&Deref(Ref));
@@ -281,6 +445,51 @@ namespace LuaBindingsDetail
 		Actor["RemoveTag"] = [](const FLuaActorRef& Ref, const FString& Tag) { Deref(Ref).RemoveTag(Tag); };
 
 		// ---- 캐릭터 이동 ----
+		Actor["Jump"] = [](const FLuaActorRef& Ref) { CharacterOf(Ref, "Jump").Jump(); };
+		Actor["StopJumping"] = [](const FLuaActorRef& Ref) { CharacterOf(Ref, "StopJumping").StopJumping(); };
+		Actor["SetJumpZVelocity"] = [](const FLuaActorRef& Ref, float Value)
+		{
+			if (!std::isfinite(Value) || Value < 0.0f) throw sol::error("SetJumpZVelocity: invalid velocity.");
+			MovementOf(Ref, "SetJumpZVelocity").JumpZVelocity = Value;
+		};
+		Actor["GetCapsuleHalfHeight"] = [](const FLuaActorRef& Ref)
+		{
+			auto* Capsule = CharacterOf(Ref, "GetCapsuleHalfHeight").GetCapsuleComponent();
+			if (!Capsule) throw sol::error("GetCapsuleHalfHeight: capsule missing.");
+			return Capsule->CapsuleHalfHeight;
+		};
+		// Keep the feet in place when crouching; sweep the added top volume before standing.
+		Actor["TrySetCapsuleHalfHeight"] = [](const FLuaActorRef& Ref, float HalfHeight)
+		{
+			ACharacter& Character = CharacterOf(Ref, "TrySetCapsuleHalfHeight");
+			auto* Capsule = Character.GetCapsuleComponent();
+			if (!Capsule || !std::isfinite(HalfHeight) || HalfHeight <= 0.0f) return false;
+			const float ScaleZ = std::abs(Capsule->GetWorldScale3D().Z);
+			if (ScaleZ < 1.e-6f) return false;
+			const float OldHalf = Capsule->GetScaledCapsuleHalfHeight();
+			const float Radius = Capsule->GetScaledCapsuleRadius();
+			const float NewHalf = std::max(HalfHeight * ScaleZ, Radius);
+			const float Difference = NewHalf - OldHalf;
+			if (std::abs(Difference) < 1.e-5f) return true;
+			if (Difference > 0.0f)
+			{
+				UWorld* World = Character.GetWorld();
+				if (!World) return false;
+				FCollisionQueryParams Params(&Character);
+				FCollisionResponseParams Responses;
+				Capsule->InitSweepCollisionParams(Params, Responses);
+				const FVector Top = Capsule->GetWorldLocation() + FVector(0, 0, OldHalf - Radius);
+				FHitResult Hit;
+				if (World->SweepSingle(FRay(Top, FVector(0, 0, 1)), Difference * 2.0f,
+					std::max(Radius - 0.002f, 0.001f), Hit, Capsule->GetCollisionObjectType(), Params, Responses))
+					return false;
+			}
+			Capsule->CapsuleHalfHeight = NewHalf / ScaleZ;
+			Capsule->UpdateBodySetup();
+			Capsule->SetWorldLocation(Capsule->GetWorldLocation() + FVector(0, 0, Difference), false);
+			Capsule->RecreatePhysicsState();
+			return true;
+		};
 		Actor["AddMovementInput"] = [](const FLuaActorRef& Ref, const FVector& Direction, sol::optional<float> Scale)
 		{
 			APawn* Pawn = Cast<APawn>(&Deref(Ref));
@@ -294,7 +503,21 @@ namespace LuaBindingsDetail
 		};
 		Actor["GetMaxWalkSpeed"] = [](const FLuaActorRef& Ref) { return MovementOf(Ref, "GetMaxWalkSpeed").MaxWalkSpeed; };
 		Actor["StopMovement"] = [](const FLuaActorRef& Ref) { MovementOf(Ref, "StopMovement").StopMovementImmediately(); };
+		// World m/s, consumed by the next movement update. Does not bypass sweeps or gravity.
+		Actor["OverrideGroundVelocity"] = [](const FLuaActorRef& Ref, const FVector& Velocity)
+		{
+			if (!std::isfinite(Velocity.X) || !std::isfinite(Velocity.Y))
+				throw sol::error("OverrideGroundVelocity: velocity must be finite.");
+			MovementOf(Ref, "OverrideGroundVelocity").OverrideGroundVelocity(Velocity);
+		};
 		Actor["IsOnGround"] = [](const FLuaActorRef& Ref) { return MovementOf(Ref, "IsOnGround").IsMovingOnGround(); };
+		Actor["OverrideAirVelocity"] = [](const FLuaActorRef& Ref, const FVector& Velocity, float GravityScale)
+		{
+			if (!std::isfinite(Velocity.X) || !std::isfinite(Velocity.Y) || !std::isfinite(Velocity.Z)
+				|| !std::isfinite(GravityScale) || GravityScale < 0.0f)
+				throw sol::error("OverrideAirVelocity: invalid velocity or gravity scale.");
+			MovementOf(Ref, "OverrideAirVelocity").OverrideAirVelocity(Velocity, GravityScale);
+		};
 		Actor["IsFalling"] = [](const FLuaActorRef& Ref) { return MovementOf(Ref, "IsFalling").IsFalling(); };
 		Actor["Launch"] = [](const FLuaActorRef& Ref, const FVector& Direction, float Strength)
 		{
@@ -420,11 +643,20 @@ namespace LuaBindingsDetail
 			{
 				UWorld* World = WorldFromEnv(Env, "FindActorsInRadius");
 				const float RadiusSquared = Radius * Radius;
-				TArray<AActor*> Actors = CollectActors(World, [&](AActor* Actor)
+				TArray<AActor*> Actors;
+				if (Tag)
 				{
-					if (Tag && !Actor->HasTag(*Tag)) return false;
-					return (Actor->GetActorLocation() - Center).SizeSquared() <= RadiusSquared;
-				});
+					for (AActor* Actor : ActorsWithTag(World, *Tag))
+						if (IsValid(Actor) && (Actor->GetActorLocation() - Center).SizeSquared() <= RadiusSquared)
+							Actors.Add(Actor);
+				}
+				else
+				{
+					Actors = CollectActors(World, [&](AActor* Actor)
+					{
+						return (Actor->GetActorLocation() - Center).SizeSquared() <= RadiusSquared;
+					});
+				}
 				std::sort(Actors.begin(), Actors.end(), [&](AActor* A, AActor* B)
 				{
 					return (A->GetActorLocation() - Center).SizeSquared() < (B->GetActorLocation() - Center).SizeSquared();
@@ -436,7 +668,10 @@ namespace LuaBindingsDetail
 			[](sol::this_environment Env, sol::this_state State, const FString& Tag)
 			{
 				UWorld* World = WorldFromEnv(Env, "GetActorsWithTag");
-				return ActorsToTable(State, CollectActors(World, [&](AActor* Actor) { return Actor->HasTag(Tag); }));
+				TArray<AActor*> Actors;
+				for (AActor* Actor : ActorsWithTag(World, Tag))
+					if (IsValid(Actor)) Actors.Add(Actor);
+				return ActorsToTable(State, Actors);
 			});
 
 		// SpawnActor("Character", location, rotation?, { script = "Content/Scripts/X.lua", name = "...",
@@ -486,6 +721,37 @@ namespace LuaBindingsDetail
 					if (sol::optional<float> Lifetime = (*Options)["lifetime"]; Lifetime && *Lifetime > 0.0f)
 						TimedDestroys.Add({ Ref, EngineTimer::GetTotalTime() + *Lifetime });
 				}
+				return Ref;
+			});
+
+		// SpawnParticle("Particles/X.particle", location, rotation?, { lifetime = 2.0 })
+		// 파티클 시스템 액터를 띄우고 처음부터 재생한다. lifetime(기본 3초) 뒤에 액터를 지운다.
+		// 돌려받은 액터의 Location을 매 프레임 옮기면 따라다니는 이펙트(탄 궤적 등)가 된다.
+		Lua.set_function("SpawnParticle",
+			[](sol::this_environment Env, const FString& Path, const FVector& Location,
+				sol::optional<FRotator> Rotation, sol::optional<sol::table> Options) -> sol::optional<FLuaActorRef>
+			{
+				UWorld* World = WorldFromEnv(Env, "SpawnParticle");
+				UParticleSystem* System = UAssetManager::LoadParticleSystem(Path);
+				if (!System)
+					throw sol::error("SpawnParticle: cannot load " + Path);
+
+				const FTransform Transform(Rotation.value_or(FRotator()), Location);
+				AParticleSystemActor* Spawned = Cast<AParticleSystemActor>(
+					World->SpawnActorDeferred(AParticleSystemActor::StaticClass(), NAME_None, &Transform));
+				if (!Spawned)
+					return sol::nullopt;
+				UParticleSystemComponent* Particles = Spawned->GetParticleSystemComponent();
+				Particles->SetTemplate(System);
+				World->FinishSpawningActor(Spawned);
+				Particles->Activate(true);
+
+				float Lifetime = 3.0f;
+				if (Options)
+					if (sol::optional<float> InLifetime = (*Options)["lifetime"]; InLifetime && *InLifetime > 0.0f)
+						Lifetime = *InLifetime;
+				const FLuaActorRef Ref = FLuaActorRef::Make(Spawned);
+				TimedDestroys.Add({ Ref, EngineTimer::GetTotalTime() + Lifetime });
 				return Ref;
 			});
 

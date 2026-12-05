@@ -283,7 +283,7 @@ void FSceneRenderer::AddInteractingPrimitives(FScene& Scene, FProjectedShadowInf
 		},
 		[&](FPrimitiveSceneProxy* Proxy)
 		{
-			if (!Proxy->bCastsShadow || !Proxy->IsShown(View.bGameView)) return;
+			if (!Proxy->ShouldCastShadow(View.bGameView)) return;
 			if (Proxy->IsSkinned() && !CachedViewContext.bShowSkeletalMesh) return;
 			// 그릴 배치가 없는 프록시는 제외한다.
 			if (!Proxy->HasStaticRelevance() && !Proxy->HasDynamicRelevance()) return;
@@ -377,7 +377,7 @@ void FSceneRenderer::RenderShadowDepthMaps(FRenderer* Renderer, FTexture2DArray*
 		bool bHasDynamic = false;
 		for (FPrimitiveSceneProxy* Proxy : Shadow.DynamicSubjectPrimitives)
 		{
-			if (!Proxy || !Proxy->IsVisible() || !Proxy->bCastsShadow)
+			if (!Proxy || !Proxy->ShouldCastShadow(View.bGameView))
 				continue;
 			if (Proxy->HasStaticRelevance() && Proxy->GetPackedIndex() >= 0 && static_cast<uint32>(Proxy->GetPackedIndex()) < NumPrimitives)
 			{

@@ -49,6 +49,28 @@ bool ACharacter::StartRagdoll()
 		InheritedVelocity.X, InheritedVelocity.Y, InheritedVelocity.Z);
 	if (!SkeletalMeshComponent || !CapsuleComponent)
 		return false;
+	// UE 게임 코드처럼 쓰러진 동안 mesh를 Ragdoll profile의 object type과 response로 바꾼다.
+	// CharacterMesh는 capsule이 대신 막는 Pawn·Vehicle을 Ignore하므로 그대로 두면 차량과 부딪히지 않는다.
+	// response만 바꾸는 일이라 bone body의 broad phase 등록은 그대로다.
+	const ECollisionChannel MeshObjectType = SkeletalMeshComponent->GetCollisionObjectType();
+	const FCollisionResponseContainer MeshResponses = SkeletalMeshComponent->GetCollisionResponseToChannels();
+	const FCollisionProfileData Ragdoll = CollisionProfile::Get(ECollisionProfile::Ragdoll);
+	SkeletalMeshComponent->SetCollisionObjectType(Ragdoll.ObjectType);
+	SkeletalMeshComponent->SetCollisionResponseToChannels(Ragdoll.Responses);
+	// capsule은 ragdoll이 실제로 시작된 뒤에만 끈다. physics asset이 없는 mesh(드론 등)에서
+	// capsule을 껐다가 같은 프레임에 다시 켜면, PhysX AABBManager가 broad phase 제거와 추가를
+	// 서로 상쇄하면서 그 사이 바뀐 bounds를 갱신 대상으로 표시하지 않는다.
+	// 그러면 ABP가 들고 있던 옛 bounds와 새 bounds가 어긋나 BpBroadPhaseABP assert가 난다.
+	if (!SkeletalMeshComponent->StartRagdoll())
+	{
+		SkeletalMeshComponent->SetCollisionObjectType(MeshObjectType);
+		SkeletalMeshComponent->SetCollisionResponseToChannels(MeshResponses);
+		return false;
+	}
+	MeshObjectTypeBeforeRagdoll = MeshObjectType;
+	MeshResponsesBeforeRagdoll = MeshResponses;
+	bMeshResponsesSavedForRagdoll = true;
+	// bone body는 다음 scene step부터 시뮬레이션되므로, 같은 프레임 안에서 capsule을 꺼도 겹친 채 시작하지 않는다.
 	if (CharacterMovementComponent)
 	{
 		bMovementTickBeforeRagdoll = CharacterMovementComponent->IsComponentTickEnabled();
@@ -59,19 +81,6 @@ bool ACharacter::StartRagdoll()
 	CapsuleCollisionBeforeRagdoll = static_cast<uint8>(CapsuleComponent->BodyInstance.CollisionEnabled);
 	CapsuleComponent->bGenerateOverlapEvents = false;
 	CapsuleComponent->BodyInstance.SetCollisionEnabled(ECollisionEnabled::NoCollision);
-	// UE 게임 코드처럼 쓰러진 동안 mesh를 Ragdoll profile의 object type과 response로 바꾼다.
-	// CharacterMesh는 capsule이 대신 막는 Pawn·Vehicle을 Ignore하므로 그대로 두면 차량과 부딪히지 않는다.
-	MeshObjectTypeBeforeRagdoll = SkeletalMeshComponent->GetCollisionObjectType();
-	MeshResponsesBeforeRagdoll = SkeletalMeshComponent->GetCollisionResponseToChannels();
-	bMeshResponsesSavedForRagdoll = true;
-	const FCollisionProfileData Ragdoll = CollisionProfile::Get(ECollisionProfile::Ragdoll);
-	SkeletalMeshComponent->SetCollisionObjectType(Ragdoll.ObjectType);
-	SkeletalMeshComponent->SetCollisionResponseToChannels(Ragdoll.Responses);
-	if (!SkeletalMeshComponent->StartRagdoll())
-	{
-		RestoreRagdollMovementAndCollision();
-		return false;
-	}
 	SkeletalMeshComponent->SetRagdollLinearVelocity(InheritedVelocity);
 	return true;
 }

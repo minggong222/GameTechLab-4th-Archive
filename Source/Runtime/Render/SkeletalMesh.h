@@ -46,6 +46,10 @@ public:
 	const FSkeletalMeshRenderData& GetRenderData() const { return RenderData; }
 	const TArray<FSkeletalMaterialSlot>& GetMaterialSlots() const { return MaterialSlots; }
 	UMaterialInterface* GetMaterial(uint32 SlotIndex) const;
+	void SetDefaultMaterial(int32 SlotIndex, UMaterialInterface* Material);
+	void ResetDefaultMaterials();
+	bool LoadMaterialDefaults(FString& OutError);
+	bool SaveMaterialDefaults(FString& OutError) const;
 
 	TSharedPtr<const FMeshRenderState> GetRenderState(const TArray<UMaterialInterface*>& Materials);
 
@@ -74,6 +78,8 @@ private:
 	TArray<FBoneInfo> RefSkeleton;
 	TArray<FSkeletalMaterialSlot> MaterialSlots;
 	TArray<UMaterialInterface*> Materials;
+	TArray<UMaterialInterface*> DefaultMaterialOverrides;
+	void RefreshMaterialDefaults();
 	FSkeletalMeshRenderData RenderData;
 	TArray<FSkeletalMeshSocket> Sockets;
 	// UStaticMesh와 같은 캐시: 같은 머티리얼 조합의 컴포넌트끼리 섹션 목록 공유

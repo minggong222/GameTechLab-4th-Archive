@@ -45,10 +45,14 @@ public:
 
 	// 쉼표나 공백으로 구분한 태그 목록 (예: "Player, Pilot"). 에디터에서 편집하고 Lua HasTag로 조회한다.
 	const FString& GetTags() const { return Tags; }
-	void SetTags(const FString& InTags) { Tags = InTags; }
+	void SetTags(const FString& InTags);
 	bool HasTag(const FString& Tag) const;
 	void AddTag(const FString& Tag);
 	void RemoveTag(const FString& Tag);
+	// 어떤 액터의 태그가 바뀌거나 레벨에 액터가 들어오고 나갈 때마다 오르는 값.
+	// Lua 태그 검색(FindActorsInRadius·GetActorsWithTag)이 태그별 액터 목록을 캐시해 두고 이 값이 바뀌면 버린다
+	static uint64 GetTagGeneration();
+	static void BumpTagGeneration();
 
 	void RemoveOwnedComponent(UActorComponent* Component);
 	

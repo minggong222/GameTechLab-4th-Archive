@@ -10,12 +10,84 @@
 #include <cmath>
 #include <fstream>
 #include <limits>
+#include <unordered_map>
+#include <vector>
 
 namespace
 {
 	constexpr uint32 AnimSequenceMagic = 0x4D494E41; // ANIM
 	constexpr uint32 AnimSequenceVersion = 5;        // 2: 미리보기 메시 경로, 3: Notify, 4: 루트 모션 설정, 5: Root Lock 기준
 	constexpr int64 BytesPerBoneKey = 10 * sizeof(float);
+	// 트랙 → 스켈레톤 본 인덱스 표. 매 샘플마다 트랙 수 x 본 수만큼 이름(FString)을 비교하면
+	// 본이 많은 메시(EnemyToiletMech 224본)는 클립 하나에 수만 번 비교하게 되어 매우 느리다.
+	// (트랙 배열, 스켈레톤 배열) 주소·개수로 표를 캐시한다. 스레드마다 따로 두어 잠금이 필요 없다.
+	struct FTrackBoneMapKey
+	{
+		const void* Tracks = nullptr;
+		const void* Skeleton = nullptr;
+		int32 NumTracks = 0;
+		int32 NumBones = 0;
+		bool operator==(const FTrackBoneMapKey& O) const
+		{
+			return Tracks == O.Tracks && Skeleton == O.Skeleton && NumTracks == O.NumTracks && NumBones == O.NumBones;
+		}
+	};
+	struct FTrackBoneMapKeyHash
+	{
+		size_t operator()(const FTrackBoneMapKey& K) const
+		{
+			size_t H = std::hash<const void*>()(K.Tracks);
+			H ^= std::hash<const void*>()(K.Skeleton) + 0x9e3779b97f4a7c15ull + (H << 6) + (H >> 2);
+			H ^= static_cast<size_t>(K.NumTracks) * 31u + static_cast<size_t>(K.NumBones);
+			return H;
+		}
+	};
+
+	int32 FindBoneIndexByName(const TArray<FBoneInfo>& RefSkeleton, const FString& Name)
+	{
+		for (int32 Index = 0; Index < RefSkeleton.Num(); ++Index)
+		{
+			if (RefSkeleton[Index].Name == Name)
+				return Index;
+		}
+		return -1;
+	}
+
+	const std::vector<int32>& GetTrackBoneMap(const TArray<FBoneAnimationTrack>& Tracks, const TArray<FBoneInfo>& RefSkeleton)
+	{
+		thread_local std::unordered_map<FTrackBoneMapKey, std::vector<int32>, FTrackBoneMapKeyHash> Cache;
+		static const std::vector<int32> Empty;
+		if (Tracks.IsEmpty() || RefSkeleton.IsEmpty())
+			return Empty;
+
+		const FTrackBoneMapKey Key{ &Tracks[0], &RefSkeleton[0], Tracks.Num(), RefSkeleton.Num() };
+		auto It = Cache.find(Key);
+		if (It != Cache.end())
+		{
+			// 같은 주소에 다른 에셋이 다시 만들어진 경우를 걸러낸다: 첫·끝 트랙 이름만 확인한다
+			const std::vector<int32>& Map = It->second;
+			const int32 Probe[2] = { 0, Tracks.Num() - 1 };
+			bool bValid = true;
+			for (int32 TrackIndex : Probe)
+			{
+				const int32 BoneIndex = Map[TrackIndex];
+				const bool bMatch = BoneIndex >= 0 ? RefSkeleton[BoneIndex].Name == Tracks[TrackIndex].Name
+					: FindBoneIndexByName(RefSkeleton, Tracks[TrackIndex].Name) < 0;
+				if (!bMatch) { bValid = false; break; }
+			}
+			if (bValid)
+				return Map;
+			Cache.erase(It);
+		}
+
+		if (Cache.size() > 512)
+			Cache.clear();
+		std::vector<int32> Map(static_cast<size_t>(Tracks.Num()), -1);
+		for (int32 TrackIndex = 0; TrackIndex < Tracks.Num(); ++TrackIndex)
+			Map[TrackIndex] = FindBoneIndexByName(RefSkeleton, Tracks[TrackIndex].Name);
+		return Cache.emplace(Key, std::move(Map)).first->second;
+	}
+
 
 	void SerializeName(FArchive& Ar, FString& Name)
 	{
@@ -356,17 +428,12 @@ void UAnimSequence::GetAnimationPose(float Time, FCompactPose& OutPose, const TA
 
     const double Frame = static_cast<double>(FMath::Clamp(Time, 0.0f, Length)) * Rate.AsDecimal();
 
-    for (const FBoneAnimationTrack& Track : Model->GetBoneAnimationTracks())
+    const TArray<FBoneAnimationTrack>& Tracks = Model->GetBoneAnimationTracks();
+    const std::vector<int32>& TrackToBone = GetTrackBoneMap(Tracks, RefSkeleton);
+    for (int32 TrackIndex = 0; TrackIndex < static_cast<int32>(TrackToBone.size()); ++TrackIndex)
     {
-        int32 BoneIndex = -1;
-        for (int32 Index = 0; Index < RefSkeleton.Num(); ++Index)
-        {
-			if (RefSkeleton[Index].Name == Track.Name)
-            {
-                BoneIndex = Index;
-                break;
-            }
-        }
+        const FBoneAnimationTrack& Track = Tracks[TrackIndex];
+        const int32 BoneIndex = TrackToBone[TrackIndex];
 		if (BoneIndex < 0)
 		{
 			continue;

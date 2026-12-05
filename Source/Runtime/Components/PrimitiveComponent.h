@@ -79,6 +79,7 @@ public:
 	virtual void PostEditChangeProperty(const FProperty& Property) override;
 
 	void SetCastShadow(bool NewValue);
+	void SetCastHiddenShadow(bool NewValue);
 	void SetReceiveShadow(bool NewValue);
 
 	virtual UBodySetup* GetBodySetup() { return nullptr; }
@@ -105,6 +106,9 @@ public:
 
 	UPROPERTY(EditAnywhere)
 	bool bCastShadow = true;
+	// Keep casting shadows when visibility is disabled or the component is hidden in game.
+	UPROPERTY(EditAnywhere)
+	bool bCastHiddenShadow = false;
 	UPROPERTY(EditAnywhere)
 	bool bReceiveShadow = true;
 	UPROPERTY(EditAnywhere)

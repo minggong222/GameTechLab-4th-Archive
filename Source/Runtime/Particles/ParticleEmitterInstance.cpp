@@ -401,6 +401,11 @@ void FParticleEmitterInstance::UpdateEmitterTime(float DeltaTime)
 	// 큰 DeltaTime에 루프를 여러 번 넘을 수 있으므로 while
 	while (EmitterTime >= Duration && !HasCompletedLoops())
 	{
+		// 이 루프에서 아직 안 터진 Burst를 루프를 넘기기 전에 모아 둔다 (느린 프레임에서 피격 이펙트가 통째로 사라지지 않게)
+		if (bSpawningEnabled && CurrentLODLevel->IsEnabled())
+		{
+			PendingLoopBursts += CollectDueBursts();
+		}
 		++LoopCount;
 		EmitterTime -= Duration + Required->GetDelayForLoop(LoopCount);
 		BurstFired.Init(0, BurstFired.Num());
@@ -408,6 +413,18 @@ void FParticleEmitterInstance::UpdateEmitterTime(float DeltaTime)
 }
 
 int32 FParticleEmitterInstance::ComputeBurstCount()
+{
+	int32 Total = PendingLoopBursts;
+	PendingLoopBursts = 0;
+	// 루프가 끝났으면 BurstFired가 초기화돼 있으므로 새로 터뜨리지 않는다
+	if (IsLoopActive())
+	{
+		Total += CollectDueBursts();
+	}
+	return Total;
+}
+
+int32 FParticleEmitterInstance::CollectDueBursts()
 {
 	const UParticleModuleSpawn* SpawnModule = CurrentLODLevel->GetSpawnModule();
 	if (!SpawnModule)
@@ -482,12 +499,22 @@ void FParticleEmitterInstance::Spawn(float DeltaTime)
 {
 	// 꺼진 LOD 레벨은 생성만 멈춘다. bSpawningEnabled(Deactivate)와는 따로 둬야
 	// 꺼진 레벨에서 돌아왔을 때 Deactivate한 이펙트가 다시 살아나지 않는다
-	if (!bSpawningEnabled || !CurrentLODLevel->IsEnabled() || EmitterTime < 0.0f || HasCompletedLoops())
+	if (!bSpawningEnabled || !CurrentLODLevel->IsEnabled())
+	{
+		PendingLoopBursts = 0;
+		return;
+	}
+	// 루프가 끝났어도 이번 Tick에 넘긴 루프의 Burst는 낸다
+	const bool bLoopActive = IsLoopActive();
+	if (!bLoopActive && PendingLoopBursts <= 0)
 		return;
 
 	UParticleModuleSpawn* SpawnModule = CurrentLODLevel->GetSpawnModule();
 	if (!SpawnModule || !SpawnModule->IsEnabled())
+	{
+		PendingLoopBursts = 0;
 		return;
+	}
 
 	const UParticleModuleSpawnPerUnit* SpawnPerUnitMod = nullptr;
 	for (UParticleModule* Module : CurrentLODLevel->GetModules())
@@ -536,7 +563,11 @@ void FParticleEmitterInstance::Spawn(float DeltaTime)
 		bHasPreviousOrigin = true;
 	}
 
-	const float Rate = bSuppressRateWhenMoving ? 0.0f : SpawnModule->GetSpawnRate(EmitterTime, RandomStream);
+	if (!bLoopActive)
+	{
+		UnitSpawnNumber = 0;
+	}
+	const float Rate = (bSuppressRateWhenMoving || !bLoopActive) ? 0.0f : SpawnModule->GetSpawnRate(EmitterTime, RandomStream);
 	const float OldLeftover = SpawnFraction;
 	const float NewLeftover = OldLeftover + DeltaTime * Rate;
 	int32 Number = FMath::FloorToInt(NewLeftover);

@@ -31,6 +31,7 @@
 #include "Components/ParticleSystemComponent.h"
 #include "Particles/ParticleSystem.h"
 #include "Particles/ParticleSystemFile.h"
+#include "Particles/Module/ParticleModuleSpawn.h"
 #include "Landscape/LandscapeProxy.h"
 
 #include "Animation/AnimSingleNodeInstance.h"
@@ -38,6 +39,7 @@
 #include "Animation/AnimSequenceFile.h"
 #include "Animation/AnimBlueprintFile.h"
 #include <algorithm>
+#include <cmath>
 #include <vector>
 
 #include "Asset/AssetManager.h"
@@ -2394,6 +2396,65 @@ namespace
 			return false;
 		}
 
+		if (const FArrayProperty* ArrayProperty = CastField<FArrayProperty>(&Property))
+		{
+			const FStructProperty* Inner = CastField<FStructProperty>(ArrayProperty->Inner);
+			if (Inner && Inner->Struct == FParticleBurst::StaticStruct())
+			{
+				auto& Bursts = *static_cast<TArray<FParticleBurst>*>(ValuePtr);
+				bool bChanged = false;
+				ImGui::PushID(Label);
+				if (ImGui::SmallButton("Add Burst"))
+				{
+					FParticleBurst Burst;
+					Burst.Count = 1;
+					Bursts.Add(Burst);
+					bChanged = true;
+				}
+				ImGui::SameLine();
+				if (ImGui::SmallButton("Clear Bursts") && !Bursts.IsEmpty())
+				{
+					Bursts.Empty();
+					bChanged = true;
+				}
+				if (Bursts.IsEmpty()) ImGui::TextDisabled("No bursts. Add Burst creates one particle at time 0.");
+				int32 RemoveIndex = INDEX_NONE;
+				for (int32 Index = 0; Index < Bursts.Num(); ++Index)
+				{
+					ImGui::PushID(Index);
+					ImGui::Separator();
+					ImGui::Text("Burst %d", Index);
+					ImGui::SameLine();
+					if (ImGui::SmallButton("Remove")) RemoveIndex = Index;
+					FParticleBurst& Burst = Bursts[Index];
+					if (ImGui::InputInt("Count", &Burst.Count))
+					{
+						Burst.Count = std::max(Burst.Count, 0);
+						Burst.CountLow = std::clamp(Burst.CountLow, -1, Burst.Count);
+						bChanged = true;
+					}
+					if (ImGui::InputInt("Count Low (-1 = fixed)", &Burst.CountLow))
+					{
+						Burst.CountLow = std::clamp(Burst.CountLow, -1, Burst.Count);
+						bChanged = true;
+					}
+					if (ImGui::DragFloat("Time (seconds)", &Burst.Time, 0.01f, 0.0f, FLT_MAX, "%.3f"))
+					{
+						Burst.Time = std::isfinite(Burst.Time) ? std::max(Burst.Time, 0.0f) : 0.0f;
+						bChanged = true;
+					}
+					ImGui::PopID();
+				}
+				if (RemoveIndex != INDEX_NONE)
+				{
+					Bursts.RemoveAt(RemoveIndex);
+					bChanged = true;
+				}
+				ImGui::PopID();
+				return bChanged;
+			}
+		}
+
 		if (const FStructProperty* StructProperty = CastField<FStructProperty>(&Property))
 		{
 			// USTRUCT: 구조체의 프로퍼티를 한 단계 들여 그린다. 컨테이너가 객체가 아니라 이 멤버의 주소다.
@@ -3862,6 +3923,11 @@ namespace
 // 보조 함수들이 이 파일의 익명 네임스페이스에 있어 구현은 옮기지 않고 넘겨 준다.
 namespace FPropertyEditor
 {
+	void DrawMeshMaterialSlots(UMeshComponent* Component)
+	{
+		if (Component) DrawMaterialSlots(Component);
+	}
+
 	void RegisterStructDrawer(const UScriptStruct* Struct, FStructDrawer Drawer)
 	{
 		if (Struct && Drawer)

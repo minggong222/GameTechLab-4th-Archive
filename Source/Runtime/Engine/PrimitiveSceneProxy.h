@@ -48,6 +48,7 @@ public:
 	UStaticMesh* GetMesh() const { return Mesh; }
 	bool IsVisible() const { return bVisible; }
 	bool IsShown(bool bGameView) const { return bVisible && !(bGameView && bHiddenInGame); }
+	bool ShouldCastShadow(bool bGameView) const { return bCastsShadow && (IsShown(bGameView) || bCastHiddenShadow); }
 	const FMeshRenderState* GetRenderState() const { return RenderState.get(); }
 	uint32 GetLODCount() const { return RenderState ? RenderState->LODCount : 0u; }
 	const FCachedMeshLOD& GetLOD(uint32 LODIndex) const;
@@ -61,6 +62,7 @@ public:
 	void SetReceiveShadow(bool NewValue);
 
 	bool bCastsShadow = true;
+	bool bCastHiddenShadow = false;
 	bool bReceiveShadow = true;
 	bool bReceivesDecals = true;
 protected:

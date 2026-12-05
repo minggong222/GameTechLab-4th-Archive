@@ -1,0 +1,3564 @@
+{
+    "Class": "UPhysicsAsset",
+    "Object": {
+        "Bodies": [
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -1.9073486328125e-06,
+                                    "Y": 4.0043721199035645,
+                                    "Z": -2.718141555786133
+                                },
+                                "Length": 16.69219207763672,
+                                "Radius": 18.496980667114258,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 0.0,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "pelvis"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": 3.814697265625e-06,
+                                    "Y": -6.040398597717285,
+                                    "Z": 0.08366537094116211
+                                },
+                                "Length": 7.4231719970703125,
+                                "Radius": 8.249597549438477,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 0.0,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "spine_01"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -0.011187553405761719,
+                                    "Y": -5.010087966918945,
+                                    "Z": -0.17485904693603516
+                                },
+                                "Length": 8.694165229797363,
+                                "Radius": 7.738230228424072,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 0.0,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "spine_02"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -0.23903274536132813,
+                                    "Y": -4.667610168457031,
+                                    "Z": 0.5115065574645996
+                                },
+                                "Length": 6.900474548339844,
+                                "Radius": 8.310775756835938,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 0.0,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "spine_03"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": 8.58306884765625e-06,
+                                    "Y": -5.8616766929626465,
+                                    "Z": 0.6577548980712891
+                                },
+                                "Length": 9.735336303710938,
+                                "Radius": 7.682344436645508,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 0.0,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "spine_04"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -3.62396240234375e-05,
+                                    "Y": -17.70410919189453,
+                                    "Z": 8.566082000732422
+                                },
+                                "Length": 13.224906921386719,
+                                "Radius": 40.44935607910156,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 0.0,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "spine_05"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": 13.762469291687012,
+                                    "Y": -15.834171295166016,
+                                    "Z": 8.319757461547852
+                                },
+                                "Length": 12.206188201904297,
+                                "Radius": 22.07356834411621,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "upperarm_l"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": 0.009134292602539063,
+                                    "Y": -15.471412658691406,
+                                    "Z": 1.6086108684539795
+                                },
+                                "Length": 21.3848876953125,
+                                "Radius": 9.990814208984375,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "lowerarm_l"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -5.570507049560547,
+                                    "Y": -14.843334197998047,
+                                    "Z": 3.359760284423828
+                                },
+                                "Length": 0.0,
+                                "Radius": 10.153886795043945,
+                                "Rotation": {
+                                    "Pitch": -90.00001525878906,
+                                    "Roll": 0.0,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "hand_l"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -12.117122650146484,
+                                    "Y": 17.663036346435547,
+                                    "Z": -8.397677421569824
+                                },
+                                "Length": 14.214561462402344,
+                                "Radius": 22.713043212890625,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": -90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "upperarm_r"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -1.7536182403564453,
+                                    "Y": 53.282833099365234,
+                                    "Z": 0.40362977981567383
+                                },
+                                "Length": 89.54082489013672,
+                                "Radius": 9.723846435546875,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": -90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "lowerarm_r"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": 0.002248525619506836,
+                                    "Y": -4.561995983123779,
+                                    "Z": -0.004314124584197998
+                                },
+                                "Length": 7.766077041625977,
+                                "Radius": 1.7454503774642944,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "wiresToilet35"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -0.07284402847290039,
+                                    "Y": -4.588916301727295,
+                                    "Z": 0.04527688026428223
+                                },
+                                "Length": 4.3053765296936035,
+                                "Radius": 1.7301781177520752,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "wiresToilet36"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -0.055968284606933594,
+                                    "Y": -6.608163356781006,
+                                    "Z": 0.009289264678955078
+                                },
+                                "Length": 9.105199813842773,
+                                "Radius": 1.8704731464385986,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "wiresToilet37"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -0.21802711486816406,
+                                    "Y": -3.7137014865875244,
+                                    "Z": -0.01366877555847168
+                                },
+                                "Length": 2.819376230239868,
+                                "Radius": 1.8914471864700317,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "wiresToilet39"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -0.35364818572998047,
+                                    "Y": -3.916696786880493,
+                                    "Z": 0.04242229461669922
+                                },
+                                "Length": 3.6581006050109863,
+                                "Radius": 1.8962445259094238,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "wiresToilet40"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -0.17325162887573242,
+                                    "Y": -5.861870765686035,
+                                    "Z": -0.08587265014648438
+                                },
+                                "Length": 6.407347202301025,
+                                "Radius": 1.7401883602142334,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "wiresToilet41"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -0.06090521812438965,
+                                    "Y": -5.68247127532959,
+                                    "Z": -0.3662300109863281
+                                },
+                                "Length": 6.869466781616211,
+                                "Radius": 1.7198915481567383,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "wiresToilet42"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": 0.07490354776382446,
+                                    "Y": -6.010895729064941,
+                                    "Z": -0.22869491577148438
+                                },
+                                "Length": 8.377212524414063,
+                                "Radius": 1.6513015031814575,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "wiresToilet43"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -0.36495327949523926,
+                                    "Y": -5.494458198547363,
+                                    "Z": -0.07509994506835938
+                                },
+                                "Length": 6.421982288360596,
+                                "Radius": 1.8725574016571045,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "wiresToilet44"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": 5.14984130859375e-05,
+                                    "Y": -9.716651916503906,
+                                    "Z": -0.22865939140319824
+                                },
+                                "Length": 17.80106544494629,
+                                "Radius": 1.8438714742660522,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "wiresToilet47"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -0.3154783248901367,
+                                    "Y": -5.574939727783203,
+                                    "Z": 0.10647916793823242
+                                },
+                                "Length": 6.888134002685547,
+                                "Radius": 1.8709639310836792,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "wiresToilet49"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -0.051100730895996094,
+                                    "Y": -6.67449951171875,
+                                    "Z": -1.6689300537109375e-06
+                                },
+                                "Length": 8.187420845031738,
+                                "Radius": 1.9499478340148926,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "wiresToilet50"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -0.22395563125610352,
+                                    "Y": -4.623767852783203,
+                                    "Z": -0.1642618179321289
+                                },
+                                "Length": 5.1058220863342285,
+                                "Radius": 1.8697326183319092,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "wiresToilet52"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -0.16904902458190918,
+                                    "Y": -5.348949909210205,
+                                    "Z": -0.4465761184692383
+                                },
+                                "Length": 6.4450883865356445,
+                                "Radius": 1.9961310625076294,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "wiresToilet53"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -0.005159437656402588,
+                                    "Y": -5.845556735992432,
+                                    "Z": -6.67572021484375e-06
+                                },
+                                "Length": 6.95972204208374,
+                                "Radius": 1.7439906597137451,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "wiresToilet54"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": 7.009506225585938e-05,
+                                    "Y": -3.596226215362549,
+                                    "Z": -0.007843971252441406
+                                },
+                                "Length": 3.1692566871643066,
+                                "Radius": 1.8450396060943604,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "wiresToilet55"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -0.07379758358001709,
+                                    "Y": -4.090238571166992,
+                                    "Z": 0.02283191680908203
+                                },
+                                "Length": 5.996891021728516,
+                                "Radius": 1.979152798652649,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "wiresToilet57"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": 0.11598193645477295,
+                                    "Y": -4.173223495483398,
+                                    "Z": 0.006456494331359863
+                                },
+                                "Length": 3.8011109828948975,
+                                "Radius": 1.902429461479187,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "wiresToilet58"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -0.18204116821289063,
+                                    "Y": -4.4722795486450195,
+                                    "Z": -0.3766978979110718
+                                },
+                                "Length": 3.7175281047821045,
+                                "Radius": 1.9208201169967651,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "wiresToilet59"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -0.1797475814819336,
+                                    "Y": -4.307400703430176,
+                                    "Z": -0.26273012161254883
+                                },
+                                "Length": 3.1122207641601563,
+                                "Radius": 2.0702362060546875,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "wiresToilet60"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -0.1975560188293457,
+                                    "Y": -5.761432647705078,
+                                    "Z": -0.43523454666137695
+                                },
+                                "Length": 6.929638862609863,
+                                "Radius": 1.8917956352233887,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "wiresToilet61"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -0.07708263397216797,
+                                    "Y": -3.0479626655578613,
+                                    "Z": -0.24042558670043945
+                                },
+                                "Length": 1.6327965259552002,
+                                "Radius": 1.9791964292526245,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "wiresToilet62"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -0.34926509857177734,
+                                    "Y": -5.085715293884277,
+                                    "Z": -0.2058277130126953
+                                },
+                                "Length": 4.537357807159424,
+                                "Radius": 2.070101499557495,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "wiresToilet63"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -0.07365548610687256,
+                                    "Y": -3.0780293941497803,
+                                    "Z": -0.12743520736694336
+                                },
+                                "Length": 1.4330501556396484,
+                                "Radius": 1.8789188861846924,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "wiresToilet64"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -0.05585622787475586,
+                                    "Y": -4.463141441345215,
+                                    "Z": 0.12169361114501953
+                                },
+                                "Length": 4.860730171203613,
+                                "Radius": 1.8942533731460571,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "wiresToilet65"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -0.11194682121276855,
+                                    "Y": -4.954111099243164,
+                                    "Z": 0.18192291259765625
+                                },
+                                "Length": 5.996459007263184,
+                                "Radius": 1.871859073638916,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "wiresToilet66"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -0.1848740577697754,
+                                    "Y": -5.43476676940918,
+                                    "Z": 0.2537117004394531
+                                },
+                                "Length": 6.197400093078613,
+                                "Radius": 1.9095215797424316,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "wiresToilet67"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -0.25031590461730957,
+                                    "Y": -3.3369078636169434,
+                                    "Z": 0.11779594421386719
+                                },
+                                "Length": 1.5555834770202637,
+                                "Radius": 1.9532029628753662,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "wiresToilet68"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -0.2588691711425781,
+                                    "Y": -4.214446544647217,
+                                    "Z": -0.21260547637939453
+                                },
+                                "Length": 3.9939489364624023,
+                                "Radius": 2.074406623840332,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "wiresToilet69"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -0.6188545227050781,
+                                    "Y": -4.895172595977783,
+                                    "Z": 0.41871023178100586
+                                },
+                                "Length": 4.507842540740967,
+                                "Radius": 2.1087329387664795,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "wiresToilet70"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": 0.021493911743164063,
+                                    "Y": -3.478910446166992,
+                                    "Z": 0.046701669692993164
+                                },
+                                "Length": 2.8499977588653564,
+                                "Radius": 1.8716014623641968,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "wiresToilet71"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": 0.11829793453216553,
+                                    "Y": -2.4058597087860107,
+                                    "Z": 0.03245198726654053
+                                },
+                                "Length": 3.5575406551361084,
+                                "Radius": 1.752583384513855,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "wiresToilet19"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": 0.22111690044403076,
+                                    "Y": -4.47856330871582,
+                                    "Z": -0.06413596868515015
+                                },
+                                "Length": 4.61812162399292,
+                                "Radius": 1.8322041034698486,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "wiresToilet20"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -0.20470833778381348,
+                                    "Y": -5.8436126708984375,
+                                    "Z": 0.4338148236274719
+                                },
+                                "Length": 7.798196315765381,
+                                "Radius": 1.934814691543579,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "wiresToilet21"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -0.26153993606567383,
+                                    "Y": -4.435739994049072,
+                                    "Z": 0.18382441997528076
+                                },
+                                "Length": 3.200705051422119,
+                                "Radius": 2.0330545902252197,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "wiresToilet22"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -0.26586341857910156,
+                                    "Y": -4.6544508934021,
+                                    "Z": 0.14090144634246826
+                                },
+                                "Length": 4.945747375488281,
+                                "Radius": 1.9626070261001587,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "wiresToilet23"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -0.3616509437561035,
+                                    "Y": -5.2291259765625,
+                                    "Z": 0.28056812286376953
+                                },
+                                "Length": 4.373415946960449,
+                                "Radius": 1.8783258199691772,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "wiresToilet24"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -0.31641578674316406,
+                                    "Y": -4.115612030029297,
+                                    "Z": 0.19593477249145508
+                                },
+                                "Length": 5.278611660003662,
+                                "Radius": 2.0072338581085205,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "wiresToilet25"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -0.1717153787612915,
+                                    "Y": -4.396575927734375,
+                                    "Z": 0.13835716247558594
+                                },
+                                "Length": 6.842053413391113,
+                                "Radius": 1.9323650598526,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "wiresToilet26"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": 0.007601022720336914,
+                                    "Y": -6.873497009277344,
+                                    "Z": -0.09068584442138672
+                                },
+                                "Length": 0.24653220176696777,
+                                "Radius": 1.782425045967102,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "wiresToilet27"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -0.1548251509666443,
+                                    "Y": -1.1300945281982422,
+                                    "Z": -0.16794204711914063
+                                },
+                                "Length": 0.2512385845184326,
+                                "Radius": 1.7767149209976196,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "wiresToilet29"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -0.5008789300918579,
+                                    "Y": -4.420271396636963,
+                                    "Z": -1.0938892364501953
+                                },
+                                "Length": 7.140761375427246,
+                                "Radius": 2.0198116302490234,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "wiresToilet30"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": 1.4372434616088867,
+                                    "Y": -6.215848922729492,
+                                    "Z": 0.007952690124511719
+                                },
+                                "Length": 8.927739143371582,
+                                "Radius": 1.9117628335952759,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "wiresToilet31"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": 0.006974220275878906,
+                                    "Y": -3.1496992111206055,
+                                    "Z": -0.05236315727233887
+                                },
+                                "Length": 3.5493478775024414,
+                                "Radius": 1.8510823249816895,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "wiresToilet33"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -0.14521372318267822,
+                                    "Y": -4.207004547119141,
+                                    "Z": -1.4066696166992188e-05
+                                },
+                                "Length": 7.286588191986084,
+                                "Radius": 1.7800076007843018,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "wiresToilet"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -0.870732307434082,
+                                    "Y": -4.178096771240234,
+                                    "Z": -1.728534698486328e-05
+                                },
+                                "Length": 4.78104305267334,
+                                "Radius": 1.78756582736969,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "wiresToilet1"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -0.9560461044311523,
+                                    "Y": -8.497869491577148,
+                                    "Z": -0.718382716178894
+                                },
+                                "Length": 5.331760406494141,
+                                "Radius": 2.2803077697753906,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "wiresToilet2"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -0.4996623992919922,
+                                    "Y": -5.270318984985352,
+                                    "Z": -0.1095426082611084
+                                },
+                                "Length": 6.531885147094727,
+                                "Radius": 1.8725253343582153,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "wiresToilet3"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -0.1909799575805664,
+                                    "Y": -6.660887241363525,
+                                    "Z": -0.08012771606445313
+                                },
+                                "Length": 7.941343307495117,
+                                "Radius": 1.9228423833847046,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "wiresToilet4"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -0.15648961067199707,
+                                    "Y": -7.003080368041992,
+                                    "Z": -0.08642101287841797
+                                },
+                                "Length": 8.580510139465332,
+                                "Radius": 1.9135833978652954,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "wiresToilet5"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -0.1651148796081543,
+                                    "Y": -6.226832389831543,
+                                    "Z": 0.01161050796508789
+                                },
+                                "Length": 8.517621994018555,
+                                "Radius": 1.8422200679779053,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "wiresToilet6"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -0.10780453681945801,
+                                    "Y": -4.731569290161133,
+                                    "Z": 0.01687335968017578
+                                },
+                                "Length": 5.342170238494873,
+                                "Radius": 1.8763372898101807,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "wiresToilet7"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": 0.002164483070373535,
+                                    "Y": -2.583523750305176,
+                                    "Z": -0.006143331527709961
+                                },
+                                "Length": 3.254319190979004,
+                                "Radius": 1.9594860076904297,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "wiresToilet9"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -0.011493206024169922,
+                                    "Y": -6.56675910949707,
+                                    "Z": -0.19346582889556885
+                                },
+                                "Length": 9.137279510498047,
+                                "Radius": 1.9392940998077393,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "wiresToilet10"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -0.48069286346435547,
+                                    "Y": -5.59134578704834,
+                                    "Z": -0.4345287084579468
+                                },
+                                "Length": 6.647785663604736,
+                                "Radius": 2.1435468196868896,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "wiresToilet11"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -0.3802614212036133,
+                                    "Y": -3.942154884338379,
+                                    "Z": -0.22273874282836914
+                                },
+                                "Length": 2.2448363304138184,
+                                "Radius": 2.1121675968170166,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "wiresToilet12"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -0.2574024200439453,
+                                    "Y": -3.870388984680176,
+                                    "Z": -0.0450286865234375
+                                },
+                                "Length": 3.1948273181915283,
+                                "Radius": 1.8688796758651733,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "wiresToilet13"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -0.2712557315826416,
+                                    "Y": -3.613532066345215,
+                                    "Z": 0.15552043914794922
+                                },
+                                "Length": 3.2208383083343506,
+                                "Radius": 1.973836064338684,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "wiresToilet14"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": 0.05001556873321533,
+                                    "Y": -5.500767707824707,
+                                    "Z": 0.176116943359375
+                                },
+                                "Length": 5.948858261108398,
+                                "Radius": 1.9075793027877808,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "wiresToilet15"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -0.0006440281867980957,
+                                    "Y": -3.785585403442383,
+                                    "Z": 0.009138107299804688
+                                },
+                                "Length": 3.090775489807129,
+                                "Radius": 1.8332724571228027,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "wiresToilet16"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": 0.5509355068206787,
+                                    "Y": -4.160281658172607,
+                                    "Z": 0.030859947204589844
+                                },
+                                "Length": 3.9329094886779785,
+                                "Radius": 1.9232075214385986,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "wiresToilet17"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": 28.199840545654297,
+                                    "Y": -0.000110626220703125,
+                                    "Z": -0.05772894620895386
+                                },
+                                "Length": 0.0,
+                                "Radius": 1.5347826480865479,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 0.0,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "toilet_joint"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -3.699374198913574,
+                                    "Y": 19.500003814697266,
+                                    "Z": -3.738311767578125
+                                },
+                                "Length": 36.15815353393555,
+                                "Radius": 15.107484817504883,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": -90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "thigh_l"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": 0.14734554290771484,
+                                    "Y": 16.100950241088867,
+                                    "Z": -2.718764305114746
+                                },
+                                "Length": 18.37209129333496,
+                                "Radius": 10.811163902282715,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": -90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "calf_l"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": 0.21017742156982422,
+                                    "Y": 5.613565444946289,
+                                    "Z": -12.607481956481934
+                                },
+                                "Length": 16.841432571411133,
+                                "Radius": 8.2421293258667,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 180.0,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "foot_l"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": 0.0643453598022461,
+                                    "Y": -4.050975799560547,
+                                    "Z": 0.6193265914916992
+                                },
+                                "Length": 0.0,
+                                "Radius": 7.975242614746094,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "ball_l"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": 3.6861352920532227,
+                                    "Y": 0.000530242919921875,
+                                    "Z": -0.43024203181266785
+                                },
+                                "Length": 0.0,
+                                "Radius": 3.6921768188476563,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "fingers_leg_b_l"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": 7.154715538024902,
+                                    "Y": 0.19940662384033203,
+                                    "Z": 0.23721086978912354
+                                },
+                                "Length": 8.281603813171387,
+                                "Radius": 6.013041973114014,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "fingers_leg_f_l"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": 0.08255672454833984,
+                                    "Y": -0.5735942125320435,
+                                    "Z": -2.1187045574188232
+                                },
+                                "Length": 11.616395950317383,
+                                "Radius": 3.1633825302124023,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 0.0,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "calf_correctiveRoot_l"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -0.1506357192993164,
+                                    "Y": -16.101024627685547,
+                                    "Z": 2.7186975479125977
+                                },
+                                "Length": 18.3701171875,
+                                "Radius": 10.812091827392578,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "calf_r"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -0.23904132843017578,
+                                    "Y": -5.614208221435547,
+                                    "Z": 12.607487678527832
+                                },
+                                "Length": 16.830984115600586,
+                                "Radius": 8.247132301330566,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 0.0,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "foot_r"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -0.07105636596679688,
+                                    "Y": 4.051106929779053,
+                                    "Z": -0.619234561920166
+                                },
+                                "Length": 0.0,
+                                "Radius": 7.975119113922119,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": -90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "ball_r"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -3.686220169067383,
+                                    "Y": 0.0007152557373046875,
+                                    "Z": 0.43054118752479553
+                                },
+                                "Length": 0.0,
+                                "Radius": 3.6921844482421875,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": -90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "fingers_reg_b_r"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -7.188470840454102,
+                                    "Y": -0.20070362091064453,
+                                    "Z": -0.23694491386413574
+                                },
+                                "Length": 8.275849342346191,
+                                "Radius": 6.015882968902588,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": -90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "fingers_reg_f_r"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -0.11084365844726563,
+                                    "Y": -2.124840259552002,
+                                    "Z": 1.0551867485046387
+                                },
+                                "Length": 9.723828315734863,
+                                "Radius": 5.147088527679443,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 180.0,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "calf_correctiveRoot_r"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": 3.6959333419799805,
+                                    "Y": -19.499759674072266,
+                                    "Z": 3.7195401191711426
+                                },
+                                "Length": 36.17015075683594,
+                                "Radius": 15.10098934173584,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "thigh_correctiveRoot_r"
+                }
+            }
+        ],
+        "PreviewMeshPath": "",
+        "Properties": {
+            "Constraints": [
+                {
+                    "ChildBone": "spine_01",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "pelvis",
+                    "Swing1LimitDeg": 20.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 20.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 15.0,
+                    "TwistMinDeg": -15.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "spine_02",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "spine_01",
+                    "Swing1LimitDeg": 20.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 20.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 15.0,
+                    "TwistMinDeg": -15.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "spine_03",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "spine_02",
+                    "Swing1LimitDeg": 20.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 20.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 15.0,
+                    "TwistMinDeg": -15.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "spine_04",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "spine_03",
+                    "Swing1LimitDeg": 20.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 20.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 15.0,
+                    "TwistMinDeg": -15.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "spine_05",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "spine_04",
+                    "Swing1LimitDeg": 20.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 20.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 15.0,
+                    "TwistMinDeg": -15.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "upperarm_l",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "spine_05",
+                    "Swing1LimitDeg": 60.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 50.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 40.0,
+                    "TwistMinDeg": -40.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "lowerarm_l",
+                    "FrameOffset": {
+                        "Pitch": 3.8296284675598145,
+                        "Roll": 3.8296289443969727,
+                        "Yaw": 90.00001525878906
+                    },
+                    "ParentBone": "upperarm_l",
+                    "Swing1LimitDeg": 0.0,
+                    "Swing1Motion": "Locked",
+                    "Swing2LimitDeg": 0.0,
+                    "Swing2Motion": "Locked",
+                    "TwistMaxDeg": 120.0,
+                    "TwistMinDeg": -5.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "hand_l",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "lowerarm_l",
+                    "Swing1LimitDeg": 35.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 25.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 20.0,
+                    "TwistMinDeg": -20.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "upperarm_r",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "spine_05",
+                    "Swing1LimitDeg": 60.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 50.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 40.0,
+                    "TwistMinDeg": -40.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "lowerarm_r",
+                    "FrameOffset": {
+                        "Pitch": 3.8292157649993896,
+                        "Roll": -3.829216241836548,
+                        "Yaw": -90.0000228881836
+                    },
+                    "ParentBone": "upperarm_r",
+                    "Swing1LimitDeg": 0.0,
+                    "Swing1Motion": "Locked",
+                    "Swing2LimitDeg": 0.0,
+                    "Swing2Motion": "Locked",
+                    "TwistMaxDeg": 120.0,
+                    "TwistMinDeg": -5.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "wiresToilet35",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "spine_05",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "wiresToilet36",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "wiresToilet35",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "wiresToilet37",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "wiresToilet36",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "wiresToilet39",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "wiresToilet37",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "wiresToilet40",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "wiresToilet39",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "wiresToilet41",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "wiresToilet40",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "wiresToilet42",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "wiresToilet41",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "wiresToilet43",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "wiresToilet42",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "wiresToilet44",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "wiresToilet43",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "wiresToilet47",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "spine_05",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "wiresToilet49",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "wiresToilet47",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "wiresToilet50",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "wiresToilet49",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "wiresToilet52",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "wiresToilet50",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "wiresToilet53",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "wiresToilet52",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "wiresToilet54",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "wiresToilet53",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "wiresToilet55",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "wiresToilet54",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "wiresToilet57",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "spine_05",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "wiresToilet58",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "wiresToilet57",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "wiresToilet59",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "wiresToilet58",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "wiresToilet60",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "wiresToilet59",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "wiresToilet61",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "wiresToilet60",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "wiresToilet62",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "wiresToilet61",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "wiresToilet63",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "wiresToilet62",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "wiresToilet64",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "wiresToilet63",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "wiresToilet65",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "wiresToilet64",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "wiresToilet66",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "wiresToilet65",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "wiresToilet67",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "wiresToilet66",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "wiresToilet68",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "wiresToilet67",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "wiresToilet69",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "wiresToilet68",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "wiresToilet70",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "wiresToilet69",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "wiresToilet71",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "wiresToilet70",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "wiresToilet19",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "spine_05",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "wiresToilet20",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "wiresToilet19",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "wiresToilet21",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "wiresToilet20",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "wiresToilet22",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "wiresToilet21",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "wiresToilet23",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "wiresToilet22",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "wiresToilet24",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "wiresToilet23",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "wiresToilet25",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "wiresToilet24",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "wiresToilet26",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "wiresToilet25",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "wiresToilet27",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "wiresToilet26",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "wiresToilet29",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "wiresToilet27",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "wiresToilet30",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "wiresToilet29",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "wiresToilet31",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "wiresToilet30",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "wiresToilet33",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "wiresToilet31",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "wiresToilet",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "spine_05",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "wiresToilet1",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "wiresToilet",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "wiresToilet2",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "wiresToilet1",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "wiresToilet3",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "wiresToilet2",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "wiresToilet4",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "wiresToilet3",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "wiresToilet5",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "wiresToilet4",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "wiresToilet6",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "wiresToilet5",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "wiresToilet7",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "wiresToilet6",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "wiresToilet9",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "spine_05",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "wiresToilet10",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "wiresToilet9",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "wiresToilet11",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "wiresToilet10",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "wiresToilet12",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "wiresToilet11",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "wiresToilet13",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "wiresToilet12",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "wiresToilet14",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "wiresToilet13",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "wiresToilet15",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "wiresToilet14",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "wiresToilet16",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "wiresToilet15",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "wiresToilet17",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "wiresToilet16",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "toilet_joint",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "spine_05",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "thigh_l",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "pelvis",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 35.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 25.0,
+                    "TwistMinDeg": -25.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "calf_l",
+                    "FrameOffset": {
+                        "Pitch": -0.451753705739975,
+                        "Roll": 0.451753705739975,
+                        "Yaw": -90.00001525878906
+                    },
+                    "ParentBone": "thigh_l",
+                    "Swing1LimitDeg": 0.0,
+                    "Swing1Motion": "Locked",
+                    "Swing2LimitDeg": 0.0,
+                    "Swing2Motion": "Locked",
+                    "TwistMaxDeg": 115.0,
+                    "TwistMinDeg": -5.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "foot_l",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "calf_l",
+                    "Swing1LimitDeg": 25.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 15.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 15.0,
+                    "TwistMinDeg": -15.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "ball_l",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "foot_l",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "fingers_leg_b_l",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "ball_l",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "fingers_leg_f_l",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "ball_l",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "calf_correctiveRoot_l",
+                    "FrameOffset": {
+                        "Pitch": -89.81387329101563,
+                        "Roll": 89.8118667602539,
+                        "Yaw": -89.99791717529297
+                    },
+                    "ParentBone": "calf_l",
+                    "Swing1LimitDeg": 0.0,
+                    "Swing1Motion": "Locked",
+                    "Swing2LimitDeg": 0.0,
+                    "Swing2Motion": "Locked",
+                    "TwistMaxDeg": 115.0,
+                    "TwistMinDeg": -5.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "calf_r",
+                    "FrameOffset": {
+                        "Pitch": -0.4526132643222809,
+                        "Roll": -0.45261329412460327,
+                        "Yaw": 90.0000228881836
+                    },
+                    "ParentBone": "pelvis",
+                    "Swing1LimitDeg": 0.0,
+                    "Swing1Motion": "Locked",
+                    "Swing2LimitDeg": 0.0,
+                    "Swing2Motion": "Locked",
+                    "TwistMaxDeg": 115.0,
+                    "TwistMinDeg": -5.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "foot_r",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "calf_r",
+                    "Swing1LimitDeg": 25.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 15.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 15.0,
+                    "TwistMinDeg": -15.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "ball_r",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "foot_r",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "fingers_reg_b_r",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "ball_r",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "fingers_reg_f_r",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "ball_r",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "calf_correctiveRoot_r",
+                    "FrameOffset": {
+                        "Pitch": 89.81388854980469,
+                        "Roll": -89.81499481201172,
+                        "Yaw": -90.00212097167969
+                    },
+                    "ParentBone": "calf_r",
+                    "Swing1LimitDeg": 0.0,
+                    "Swing1Motion": "Locked",
+                    "Swing2LimitDeg": 0.0,
+                    "Swing2Motion": "Locked",
+                    "TwistMaxDeg": 115.0,
+                    "TwistMinDeg": -5.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "thigh_correctiveRoot_r",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "pelvis",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 35.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 25.0,
+                    "TwistMinDeg": -25.0,
+                    "TwistMotion": "Limited"
+                }
+            ]
+        }
+    },
+    "Version": 1
+}

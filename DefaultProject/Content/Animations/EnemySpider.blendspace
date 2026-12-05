@@ -1,0 +1,31 @@
+{
+  "Properties": {},
+  "Version": 1,
+  "PreviewMesh": "FBX/EnemySpider/EnemySpider.fbx.bin",
+  "Samples": [
+    {
+      "Animation": "FBX/EnemySpider/EnemySpider_Armature_Idle.anim.bin",
+      "SampleValue": {
+        "X": 0.0,
+        "Y": 0.0,
+        "Z": 0.0
+      }
+    },
+    {
+      "Animation": "FBX/EnemySpider/EnemySpider_Armature_Walk.anim.bin",
+      "SampleValue": {
+        "X": 300.0,
+        "Y": 0.0,
+        "Z": 0.0
+      }
+    },
+    {
+      "Animation": "FBX/EnemySpider/EnemySpider_Armature_Walk.anim.bin",
+      "SampleValue": {
+        "X": 1400.0,
+        "Y": 0.0,
+        "Z": 0.0
+      }
+    }
+  ]
+}

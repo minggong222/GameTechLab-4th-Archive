@@ -13,6 +13,7 @@ void ULevel::AddActor(AActor* Actor)
 		return;
 
 	Actors.Add(Actor);
+	AActor::BumpTagGeneration();
 }
 
 void ULevel::ClearActors()
@@ -25,6 +26,7 @@ void ULevel::ClearActors()
 		delete Actor;
 	}
 	Actors.Reset();
+	AActor::BumpTagGeneration();
 }
 
 void ULevel::Serialize(FStructuredArchive::FRecord Record)

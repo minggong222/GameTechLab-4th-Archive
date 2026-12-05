@@ -55,6 +55,9 @@ struct FParticleEmitterInstance
 	bool bHasPreviousOrigin = false;
 	float DistanceSpawnAccumulator = 0.0f;
 	TArray<uint8> BurstFired;     // Burst별 이번 루프에 터졌는지
+	// 느린 프레임(DeltaTime ≥ 루프 길이)에 루프를 통째로 넘기면 그 루프의 Burst가 터질 기회가 없다.
+	// UpdateEmitterTime이 루프를 넘기기 전에 모아 두고, 같은 Tick의 ComputeBurstCount가 함께 돌려준다
+	int32 PendingLoopBursts = 0;
 	mutable FRandomStream RandomStream;
 
 	FBox BoundingBox;   // 월드 공간. 파티클 크기와 컴포넌트 스케일까지 포함
@@ -114,7 +117,10 @@ protected:
 	// 서브클래스가 파티클마다 추가로 필요한 바이트 수. Init 안에서 불린다
 	virtual int32 GetInstancePayloadSize() const { return 0; }
 	virtual void UpdateEmitterTime(float DeltaTime);
-	int32 ComputeBurstCount();
+	int32 ComputeBurstCount();     // 이번 Tick에 낼 Burst 수 (넘긴 루프에서 못 낸 것 포함)
+	int32 CollectDueBursts();      // 아직 안 터진 Burst 중 EmitterTime에 이른 것을 터뜨리고 개수를 돌려준다
+	// 이번 Tick에 생성할 것이 있는지: 루프가 진행 중이거나, 넘긴 루프에서 못 낸 Burst가 있다
+	bool IsLoopActive() const { return EmitterTime >= 0.0f && !HasCompletedLoops(); }
 	virtual void KillParticles();
 	virtual void ResetParticleParameters(float DeltaTime);
 	virtual void Spawn(float DeltaTime);                                        // 이번 프레임 개수 결정

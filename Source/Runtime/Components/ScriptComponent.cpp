@@ -31,8 +31,15 @@ void UScriptComponent::EndPlay()
 void UScriptComponent::TickComponent(float DeltaTime)
 {
 	Super::TickComponent(DeltaTime);
-	if (Instance)
-		Instance->Tick(DeltaTime);
+	if (!Instance)
+		return;
+
+	TickAccumulated += DeltaTime;
+	if (TickAccumulated < TickInterval)
+		return;
+	const float ScriptDeltaTime = TickAccumulated;
+	TickAccumulated = 0.0f;
+	Instance->Tick(ScriptDeltaTime);
 }
 
 void UScriptComponent::SetScriptPath(const FString& InPath)
@@ -64,6 +71,7 @@ void UScriptComponent::StartScript()
 		return;
 
 	// 로드에 실패해도 인스턴스는 남긴다. 파일을 고치면 핫 리로드가 다시 읽는다.
+	TickAccumulated = 0.0f;
 	Instance = new FLuaScriptInstance();
 	if (!Instance->Load(GetOwner(), ScriptPath))
 	{

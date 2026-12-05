@@ -2094,19 +2094,20 @@ void UMaterial::SerializeMaterialReference(FStructuredArchive::FSlot Slot, UMate
 		return;
 	}
 
-	if (TOptional<FStructuredArchive::FSlot> LegacyBaseSlot = Record.TryEnterField("Base", false))
+	UMaterial* InlineMaterial = Ar.IsSaving() ? Cast<UMaterial>(Material) : nullptr;
+	if (TOptional<FStructuredArchive::FSlot> LegacyBaseSlot = Record.TryEnterField("Base", InlineMaterial != nullptr))
 	{
-		FString BasePath;
+		FString BasePath = InlineMaterial && InlineMaterial->Parent ? InlineMaterial->Parent->GetPath() : FString("DefaultMaterial");
 		LegacyBaseSlot.GetValue() << BasePath;
 		UMaterial* Base = UAssetManager::GetAssetByPath<UMaterial>(BasePath);
 		if (!Base)
 		{
 			Base = UAssetManager::GetAssetByPath<UMaterial>("DefaultMaterial");
 		}
-		UMaterial* LegacyMat = UMaterial::CreateInstance(Base);
+		UMaterial* LegacyMat = Ar.IsSaving() ? InlineMaterial : UMaterial::CreateInstance(Base);
 		if (LegacyMat)
 		{
-			if (TOptional<FStructuredArchive::FSlot> LegacyInstSlot = Record.TryEnterField("Instance", false))
+			if (TOptional<FStructuredArchive::FSlot> LegacyInstSlot = Record.TryEnterField("Instance", Ar.IsSaving()))
 			{
 				LegacyMat->Serialize(LegacyInstSlot.GetValue().EnterRecord());
 			}

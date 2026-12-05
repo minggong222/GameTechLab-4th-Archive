@@ -58,7 +58,7 @@ namespace
 			Character = static_cast<char>(std::tolower(static_cast<unsigned char>(Character)));
 		}
 		return Lower.ends_with(".physics.json") || Lower.ends_with(".fbx.bin.sockets.json")
-			|| Lower.ends_with(".fbx.bin.physicsasset.json");
+			|| Lower.ends_with(".fbx.bin.physicsasset.json") || Lower.ends_with(".fbx.bin.materials.json");
 	}
 
 	EAssetType GetAssetTypeFromPath(const FString& Path) {
@@ -723,6 +723,9 @@ URenderAsset* UAssetManager::LoadFbxMesh(const FString& Path, FString& OutError)
 		if (!ResolvedFile.empty())
 		{
 			SkelMesh->LoadSocketsFromFile(ResolvedFile + ".sockets.json");
+			FString MaterialError;
+			if (!SkelMesh->LoadMaterialDefaults(MaterialError))
+				KRS_LOG(Warning, "[SkeletalMaterials] {}", MaterialError);
 
 			FString PhysicsError;
 			if (!SkelMesh->LoadPhysicsAssetReference(PhysicsError))

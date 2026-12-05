@@ -1,0 +1,31 @@
+{
+  "Properties": {},
+  "Version": 1,
+  "PreviewMesh": "FBX/EnemyDrone/EnemyDrone.fbx.bin",
+  "Samples": [
+    {
+      "Animation": "FBX/EnemyDrone/EnemyDrone_Rig_Idle.anim.bin",
+      "SampleValue": {
+        "X": 0.0,
+        "Y": 0.0,
+        "Z": 0.0
+      }
+    },
+    {
+      "Animation": "FBX/EnemyDrone/EnemyDrone_Rig_Idle.anim.bin",
+      "SampleValue": {
+        "X": 300.0,
+        "Y": 0.0,
+        "Z": 0.0
+      }
+    },
+    {
+      "Animation": "FBX/EnemyDrone/EnemyDrone_Rig_Idle.anim.bin",
+      "SampleValue": {
+        "X": 1400.0,
+        "Y": 0.0,
+        "Z": 0.0
+      }
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "Properties": {},
+  "Version": 1,
+  "PreviewMesh": "FBX/BossGolem/BossGolem.fbx.bin",
+  "Samples": [
+    {
+      "Animation": "FBX/BossGolem/BossGolem_root_Idle1.anim.bin",
+      "SampleValue": {
+        "X": 0.0,
+        "Y": 0.0,
+        "Z": 0.0
+      }
+    },
+    {
+      "Animation": "FBX/BossGolem/BossGolem_root_WalkF.anim.bin",
+      "SampleValue": {
+        "X": 300.0,
+        "Y": 0.0,
+        "Z": 0.0
+      }
+    },
+    {
+      "Animation": "FBX/BossGolem/BossGolem_root_JogF.anim.bin",
+      "SampleValue": {
+        "X": 1400.0,
+        "Y": 0.0,
+        "Z": 0.0
+      }
+    }
+  ]
+}
