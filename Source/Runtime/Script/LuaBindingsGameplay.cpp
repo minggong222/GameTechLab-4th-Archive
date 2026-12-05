@@ -436,6 +436,20 @@ namespace LuaBindingsDetail
 			if (!Root) throw sol::error("SetCollisionEnabled: root component is not a primitive.");
 			Root->SetCollisionEnabled(bEnabled ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);
 		};
+		// 캐릭터가 다른 캐릭터(Pawn, 스포너 적의 Destructible)를 몸으로 막을지 정한다. 죽는 애니메이션 동안 길을 막지 않게 끈다.
+		// 바닥·벽·총알 충돌은 그대로다
+		Actor["SetBlocksPawns"] = [](const FLuaActorRef& Ref, bool bBlock)
+		{
+			ACharacter& Character = CharacterOf(Ref, "SetBlocksPawns");
+			const ECollisionResponse Response = bBlock ? ECollisionResponse::Block : ECollisionResponse::Ignore;
+			if (UCapsuleComponent* Capsule = Character.GetCapsuleComponent())
+			{
+				Capsule->SetCollisionResponseToChannel(ECollisionChannel::Pawn, Response);
+				Capsule->SetCollisionResponseToChannel(ECollisionChannel::Destructible, Response);
+			}
+			if (USkeletalMeshComponent* Mesh = Character.GetSkeletalMeshComponent())
+				Mesh->SetCollisionResponseToChannel(ECollisionChannel::Destructible, Response);
+		};
 
 		// ---- 수명 ----
 		// Seconds 뒤에 Destroy한다. 0 이하면 다음 정리 시점에 바로 지운다.

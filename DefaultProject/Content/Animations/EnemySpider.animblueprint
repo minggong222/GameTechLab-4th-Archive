@@ -1,1028 +1,1028 @@
 {
-  "Format": "KurisuAnimBlueprint",
-  "Version": 1,
-  "PreviewMeshPath": "FBX/EnemySpider/EnemySpider.fbx.bin",
-  "RootMotionMode": 0,
-  "RootGraphId": 1,
-  "NextId": 65,
-  "Variables": [
-    {
-      "Name": "GroundSpeed",
-      "Type": 0,
-      "DefaultFloat": 0.0,
-      "bDefaultBool": false
-    },
-    {
-      "Name": "Direction",
-      "Type": 0,
-      "DefaultFloat": 0.0,
-      "bDefaultBool": false
-    },
-    {
-      "Name": "AimPitch",
-      "Type": 0,
-      "DefaultFloat": 0.0,
-      "bDefaultBool": false
-    },
-    {
-      "Name": "IsAiming",
-      "Type": 0,
-      "DefaultFloat": 0.0,
-      "bDefaultBool": false
-    },
-    {
-      "Name": "IsFalling",
-      "Type": 1,
-      "DefaultFloat": 0.0,
-      "bDefaultBool": false
-    },
-    {
-      "Name": "IsAttacking",
-      "Type": 1,
-      "DefaultFloat": 0.0,
-      "bDefaultBool": false
-    },
-    {
-      "Name": "IsHit",
-      "Type": 1,
-      "DefaultFloat": 0.0,
-      "bDefaultBool": false
-    },
-    {
-      "Name": "IsDead",
-      "Type": 1,
-      "DefaultFloat": 0.0,
-      "bDefaultBool": false
-    },
-    {
-      "Name": "IsRaging",
-      "Type": 1,
-      "DefaultFloat": 0.0,
-      "bDefaultBool": false
-    }
-  ],
-  "Graphs": [
-    {
-      "Id": 1,
-      "Name": "AnimGraph",
-      "Type": 0,
-      "ParentGraphId": -1,
-      "OwnerNodeId": -1,
-      "EditorSettings": "",
-      "Nodes": [
+    "Format": "KurisuAnimBlueprint",
+    "Graphs": [
         {
-          "Id": 3,
-          "Type": 4,
-          "Name": "Locomotion",
-          "InputPosePinId": -1,
-          "SecondInputPosePinId": -1,
-          "OutputPosePinId": 4,
-          "TransitionInputPinId": -1,
-          "TransitionOutputPinId": -1,
-          "SequencePath": "",
-          "BlendSpacePath": "",
-          "AimOffsetPath": "",
-          "SlotName": "UpperBody",
-          "StartBoneName": "spine_01",
-          "bLooping": true,
-          "bResetOnEntry": true,
-          "bMeshSpaceRotationBlend": true,
-          "bSyncByNormalizedTime": false,
-          "PlayRate": 1.0,
-          "ChildGraphId": 2,
-          "Position": {
-            "X": 126.66665649414062,
-            "Y": 116.00000762939453
-          },
-          "FloatInput": {
-            "bUseVariable": false,
-            "Variable": "GroundSpeed",
-            "Constant": 0.0
-          },
-          "SecondFloatInput": {
-            "bUseVariable": false,
-            "Variable": "Direction",
-            "Constant": 0.0
-          }
+            "EditorSettings": "{\"view\":{\"scroll\":{\"x\":-285.8497314453125,\"y\":-389.9369201660156},\"visible_rect\":{\"max\":{\"x\":864.9130859375,\"y\":737.4361572265625},\"min\":{\"x\":-144.7447052001953,\"y\":-197.56382751464844}},\"zoom\":1.9689840078353882}}",
+            "Id": 1,
+            "Links": [
+                {
+                    "FromNodeId": 3,
+                    "FromPinId": 4,
+                    "Id": 7,
+                    "ToNodeId": 5,
+                    "ToPinId": 6
+                }
+            ],
+            "Name": "AnimGraph",
+            "Nodes": [
+                {
+                    "AimOffsetPath": "",
+                    "BlendSpacePath": "",
+                    "ChildGraphId": 2,
+                    "FloatInput": {
+                        "Constant": 0.0,
+                        "Variable": "GroundSpeed",
+                        "bUseVariable": false
+                    },
+                    "Id": 3,
+                    "InputPosePinId": -1,
+                    "Name": "Locomotion",
+                    "OutputPosePinId": 4,
+                    "PlayRate": 1.0,
+                    "Position": {
+                        "X": 126.0,
+                        "Y": 116.0
+                    },
+                    "SecondFloatInput": {
+                        "Constant": 0.0,
+                        "Variable": "Direction",
+                        "bUseVariable": false
+                    },
+                    "SecondInputPosePinId": -1,
+                    "SequencePath": "",
+                    "SlotName": "UpperBody",
+                    "StartBoneName": "spine_01",
+                    "TransitionInputPinId": -1,
+                    "TransitionOutputPinId": -1,
+                    "Type": 4,
+                    "bLooping": true,
+                    "bMeshSpaceRotationBlend": true,
+                    "bResetOnEntry": true,
+                    "bSyncByNormalizedTime": false
+                },
+                {
+                    "AimOffsetPath": "",
+                    "BlendSpacePath": "",
+                    "ChildGraphId": -1,
+                    "FloatInput": {
+                        "Constant": 0.0,
+                        "Variable": "GroundSpeed",
+                        "bUseVariable": false
+                    },
+                    "Id": 5,
+                    "InputPosePinId": 6,
+                    "Name": "Output Pose",
+                    "OutputPosePinId": -1,
+                    "PlayRate": 1.0,
+                    "Position": {
+                        "X": 440.0,
+                        "Y": 120.0
+                    },
+                    "SecondFloatInput": {
+                        "Constant": 0.0,
+                        "Variable": "Direction",
+                        "bUseVariable": false
+                    },
+                    "SecondInputPosePinId": -1,
+                    "SequencePath": "",
+                    "SlotName": "UpperBody",
+                    "StartBoneName": "spine_01",
+                    "TransitionInputPinId": -1,
+                    "TransitionOutputPinId": -1,
+                    "Type": 0,
+                    "bLooping": true,
+                    "bMeshSpaceRotationBlend": true,
+                    "bResetOnEntry": true,
+                    "bSyncByNormalizedTime": false
+                }
+            ],
+            "OwnerNodeId": -1,
+            "ParentGraphId": -1,
+            "Transitions": [],
+            "Type": 0
         },
         {
-          "Id": 5,
-          "Type": 0,
-          "Name": "Output Pose",
-          "InputPosePinId": 6,
-          "SecondInputPosePinId": -1,
-          "OutputPosePinId": -1,
-          "TransitionInputPinId": -1,
-          "TransitionOutputPinId": -1,
-          "SequencePath": "",
-          "BlendSpacePath": "",
-          "AimOffsetPath": "",
-          "SlotName": "UpperBody",
-          "StartBoneName": "spine_01",
-          "bLooping": true,
-          "bResetOnEntry": true,
-          "bMeshSpaceRotationBlend": true,
-          "bSyncByNormalizedTime": false,
-          "PlayRate": 1.0,
-          "ChildGraphId": -1,
-          "Position": {
-            "X": 440.0,
-            "Y": 120.0
-          },
-          "FloatInput": {
-            "bUseVariable": false,
-            "Variable": "GroundSpeed",
-            "Constant": 0.0
-          },
-          "SecondFloatInput": {
-            "bUseVariable": false,
-            "Variable": "Direction",
-            "Constant": 0.0
-          }
+            "EditorSettings": "{\"view\":{\"scroll\":{\"x\":-358.0182189941406,\"y\":-235.29360961914063},\"visible_rect\":{\"max\":{\"x\":1026.052978515625,\"y\":1010.9454345703125},\"min\":{\"x\":-225.35397338867188,\"y\":-147.92788696289063}},\"zoom\":1.5886119604110718}}",
+            "Id": 2,
+            "Links": [
+                {
+                    "FromNodeId": 8,
+                    "FromPinId": 9,
+                    "Id": 48,
+                    "ToNodeId": 12,
+                    "ToPinId": 13
+                }
+            ],
+            "Name": "Locomotion",
+            "Nodes": [
+                {
+                    "AimOffsetPath": "",
+                    "BlendSpacePath": "",
+                    "ChildGraphId": -1,
+                    "FloatInput": {
+                        "Constant": 0.0,
+                        "Variable": "GroundSpeed",
+                        "bUseVariable": false
+                    },
+                    "Id": 8,
+                    "InputPosePinId": -1,
+                    "Name": "Entry",
+                    "OutputPosePinId": -1,
+                    "PlayRate": 1.0,
+                    "Position": {
+                        "X": -160.0,
+                        "Y": 200.0
+                    },
+                    "SecondFloatInput": {
+                        "Constant": 0.0,
+                        "Variable": "Direction",
+                        "bUseVariable": false
+                    },
+                    "SecondInputPosePinId": -1,
+                    "SequencePath": "",
+                    "SlotName": "UpperBody",
+                    "StartBoneName": "spine_01",
+                    "TransitionInputPinId": -1,
+                    "TransitionOutputPinId": 9,
+                    "Type": 5,
+                    "bLooping": true,
+                    "bMeshSpaceRotationBlend": true,
+                    "bResetOnEntry": true,
+                    "bSyncByNormalizedTime": false
+                },
+                {
+                    "AimOffsetPath": "",
+                    "BlendSpacePath": "",
+                    "ChildGraphId": -1,
+                    "FloatInput": {
+                        "Constant": 0.0,
+                        "Variable": "GroundSpeed",
+                        "bUseVariable": false
+                    },
+                    "Id": 10,
+                    "InputPosePinId": -1,
+                    "Name": "Any State",
+                    "OutputPosePinId": -1,
+                    "PlayRate": 1.0,
+                    "Position": {
+                        "X": 30.0,
+                        "Y": 420.0
+                    },
+                    "SecondFloatInput": {
+                        "Constant": 0.0,
+                        "Variable": "Direction",
+                        "bUseVariable": false
+                    },
+                    "SecondInputPosePinId": -1,
+                    "SequencePath": "",
+                    "SlotName": "UpperBody",
+                    "StartBoneName": "spine_01",
+                    "TransitionInputPinId": -1,
+                    "TransitionOutputPinId": 11,
+                    "Type": 8,
+                    "bLooping": true,
+                    "bMeshSpaceRotationBlend": true,
+                    "bResetOnEntry": true,
+                    "bSyncByNormalizedTime": false
+                },
+                {
+                    "AimOffsetPath": "",
+                    "BlendSpacePath": "",
+                    "ChildGraphId": 15,
+                    "FloatInput": {
+                        "Constant": 0.0,
+                        "Variable": "GroundSpeed",
+                        "bUseVariable": false
+                    },
+                    "Id": 12,
+                    "InputPosePinId": -1,
+                    "Name": "Locomotion",
+                    "OnEnter": {
+                        "Assignments": [],
+                        "EventName": ""
+                    },
+                    "OnExit": {
+                        "Assignments": [],
+                        "EventName": ""
+                    },
+                    "OutputPosePinId": -1,
+                    "PlayRate": 1.0,
+                    "Position": {
+                        "X": 120.0,
+                        "Y": 220.0
+                    },
+                    "SecondFloatInput": {
+                        "Constant": 0.0,
+                        "Variable": "Direction",
+                        "bUseVariable": false
+                    },
+                    "SecondInputPosePinId": -1,
+                    "SequencePath": "",
+                    "SlotName": "UpperBody",
+                    "StartBoneName": "spine_01",
+                    "TransitionInputPinId": 13,
+                    "TransitionOutputPinId": 14,
+                    "Type": 6,
+                    "bLooping": true,
+                    "bMeshSpaceRotationBlend": true,
+                    "bResetOnEntry": true,
+                    "bSyncByNormalizedTime": false
+                },
+                {
+                    "AimOffsetPath": "",
+                    "BlendSpacePath": "",
+                    "ChildGraphId": 24,
+                    "FloatInput": {
+                        "Constant": 0.0,
+                        "Variable": "GroundSpeed",
+                        "bUseVariable": false
+                    },
+                    "Id": 21,
+                    "InputPosePinId": -1,
+                    "Name": "Attack",
+                    "OnEnter": {
+                        "Assignments": [
+                            {
+                                "FloatValue": 0.0,
+                                "Variable": "IsAttacking",
+                                "bBoolValue": false
+                            }
+                        ],
+                        "EventName": ""
+                    },
+                    "OnExit": {
+                        "Assignments": [],
+                        "EventName": ""
+                    },
+                    "OutputPosePinId": -1,
+                    "PlayRate": 1.0,
+                    "Position": {
+                        "X": 470.0,
+                        "Y": 120.0
+                    },
+                    "SecondFloatInput": {
+                        "Constant": 0.0,
+                        "Variable": "Direction",
+                        "bUseVariable": false
+                    },
+                    "SecondInputPosePinId": -1,
+                    "SequencePath": "",
+                    "SlotName": "UpperBody",
+                    "StartBoneName": "spine_01",
+                    "TransitionInputPinId": 22,
+                    "TransitionOutputPinId": 23,
+                    "Type": 6,
+                    "bLooping": true,
+                    "bMeshSpaceRotationBlend": true,
+                    "bResetOnEntry": true,
+                    "bSyncByNormalizedTime": false
+                },
+                {
+                    "AimOffsetPath": "",
+                    "BlendSpacePath": "",
+                    "ChildGraphId": 33,
+                    "FloatInput": {
+                        "Constant": 0.0,
+                        "Variable": "GroundSpeed",
+                        "bUseVariable": false
+                    },
+                    "Id": 30,
+                    "InputPosePinId": -1,
+                    "Name": "Hit",
+                    "OnEnter": {
+                        "Assignments": [
+                            {
+                                "FloatValue": 0.0,
+                                "Variable": "IsHit",
+                                "bBoolValue": false
+                            }
+                        ],
+                        "EventName": ""
+                    },
+                    "OnExit": {
+                        "Assignments": [],
+                        "EventName": ""
+                    },
+                    "OutputPosePinId": -1,
+                    "PlayRate": 1.0,
+                    "Position": {
+                        "X": 470.0,
+                        "Y": 420.0
+                    },
+                    "SecondFloatInput": {
+                        "Constant": 0.0,
+                        "Variable": "Direction",
+                        "bUseVariable": false
+                    },
+                    "SecondInputPosePinId": -1,
+                    "SequencePath": "",
+                    "SlotName": "UpperBody",
+                    "StartBoneName": "spine_01",
+                    "TransitionInputPinId": 31,
+                    "TransitionOutputPinId": 32,
+                    "Type": 6,
+                    "bLooping": true,
+                    "bMeshSpaceRotationBlend": true,
+                    "bResetOnEntry": true,
+                    "bSyncByNormalizedTime": false
+                },
+                {
+                    "AimOffsetPath": "",
+                    "BlendSpacePath": "",
+                    "ChildGraphId": 42,
+                    "FloatInput": {
+                        "Constant": 0.0,
+                        "Variable": "GroundSpeed",
+                        "bUseVariable": false
+                    },
+                    "Id": 39,
+                    "InputPosePinId": -1,
+                    "Name": "Death",
+                    "OnEnter": {
+                        "Assignments": [],
+                        "EventName": ""
+                    },
+                    "OnExit": {
+                        "Assignments": [],
+                        "EventName": ""
+                    },
+                    "OutputPosePinId": -1,
+                    "PlayRate": 1.0,
+                    "Position": {
+                        "X": 780.0,
+                        "Y": 420.0
+                    },
+                    "SecondFloatInput": {
+                        "Constant": 0.0,
+                        "Variable": "Direction",
+                        "bUseVariable": false
+                    },
+                    "SecondInputPosePinId": -1,
+                    "SequencePath": "",
+                    "SlotName": "UpperBody",
+                    "StartBoneName": "spine_01",
+                    "TransitionInputPinId": 40,
+                    "TransitionOutputPinId": 41,
+                    "Type": 6,
+                    "bLooping": true,
+                    "bMeshSpaceRotationBlend": true,
+                    "bResetOnEntry": true,
+                    "bSyncByNormalizedTime": false
+                },
+                {
+                    "AimOffsetPath": "",
+                    "BlendSpacePath": "",
+                    "ChildGraphId": 57,
+                    "FloatInput": {
+                        "Constant": 0.0,
+                        "Variable": "GroundSpeed",
+                        "bUseVariable": false
+                    },
+                    "Id": 54,
+                    "InputPosePinId": -1,
+                    "Name": "Rage",
+                    "OnEnter": {
+                        "Assignments": [
+                            {
+                                "FloatValue": 0.0,
+                                "Variable": "IsRaging",
+                                "bBoolValue": false
+                            }
+                        ],
+                        "EventName": ""
+                    },
+                    "OnExit": {
+                        "Assignments": [],
+                        "EventName": ""
+                    },
+                    "OutputPosePinId": -1,
+                    "PlayRate": 1.0,
+                    "Position": {
+                        "X": 780.0,
+                        "Y": 620.0
+                    },
+                    "SecondFloatInput": {
+                        "Constant": 0.0,
+                        "Variable": "Direction",
+                        "bUseVariable": false
+                    },
+                    "SecondInputPosePinId": -1,
+                    "SequencePath": "",
+                    "SlotName": "UpperBody",
+                    "StartBoneName": "spine_01",
+                    "TransitionInputPinId": 55,
+                    "TransitionOutputPinId": 56,
+                    "Type": 6,
+                    "bLooping": true,
+                    "bMeshSpaceRotationBlend": true,
+                    "bResetOnEntry": true,
+                    "bSyncByNormalizedTime": false
+                }
+            ],
+            "OwnerNodeId": 3,
+            "ParentGraphId": 1,
+            "Transitions": [
+                {
+                    "Compare": 2,
+                    "CrossfadeDuration": 0.07999999821186066,
+                    "FromPinId": 11,
+                    "FromStateId": 10,
+                    "Id": 49,
+                    "Priority": 0,
+                    "Rule": 1,
+                    "ToPinId": 40,
+                    "ToStateId": 39,
+                    "Value": 0.0,
+                    "Variable": "IsDead",
+                    "bExpected": true
+                },
+                {
+                    "Compare": 2,
+                    "CrossfadeDuration": 0.10000000149011612,
+                    "FromPinId": 14,
+                    "FromStateId": 12,
+                    "Id": 50,
+                    "Priority": 1,
+                    "Rule": 1,
+                    "ToPinId": 22,
+                    "ToStateId": 21,
+                    "Value": 0.0,
+                    "Variable": "IsAttacking",
+                    "bExpected": true
+                },
+                {
+                    "Compare": 2,
+                    "CrossfadeDuration": 0.10000000149011612,
+                    "FromPinId": 23,
+                    "FromStateId": 21,
+                    "Id": 51,
+                    "Priority": 2,
+                    "Rule": 3,
+                    "ToPinId": 13,
+                    "ToStateId": 12,
+                    "Value": 0.10000000149011612,
+                    "Variable": "GroundSpeed",
+                    "bExpected": true
+                },
+                {
+                    "Compare": 2,
+                    "CrossfadeDuration": 0.07999999821186066,
+                    "FromPinId": 11,
+                    "FromStateId": 10,
+                    "Id": 52,
+                    "Priority": 3,
+                    "Rule": 1,
+                    "ToPinId": 31,
+                    "ToStateId": 30,
+                    "Value": 0.0,
+                    "Variable": "IsHit",
+                    "bExpected": true
+                },
+                {
+                    "Compare": 2,
+                    "CrossfadeDuration": 0.10000000149011612,
+                    "FromPinId": 32,
+                    "FromStateId": 30,
+                    "Id": 53,
+                    "Priority": 4,
+                    "Rule": 3,
+                    "ToPinId": 13,
+                    "ToStateId": 12,
+                    "Value": 0.10000000149011612,
+                    "Variable": "GroundSpeed",
+                    "bExpected": true
+                },
+                {
+                    "Compare": 2,
+                    "CrossfadeDuration": 0.07999999821186066,
+                    "FromPinId": 11,
+                    "FromStateId": 10,
+                    "Id": 63,
+                    "Priority": 5,
+                    "Rule": 1,
+                    "ToPinId": 55,
+                    "ToStateId": 54,
+                    "Value": 0.0,
+                    "Variable": "IsRaging",
+                    "bExpected": true
+                },
+                {
+                    "Compare": 2,
+                    "CrossfadeDuration": 0.10000000149011612,
+                    "FromPinId": 56,
+                    "FromStateId": 54,
+                    "Id": 64,
+                    "Priority": 6,
+                    "Rule": 3,
+                    "ToPinId": 13,
+                    "ToStateId": 12,
+                    "Value": 0.10000000149011612,
+                    "Variable": "GroundSpeed",
+                    "bExpected": true
+                }
+            ],
+            "Type": 1
+        },
+        {
+            "EditorSettings": "{\"view\":{\"scroll\":{\"x\":196.93980407714844,\"y\":-379.91961669921875},\"visible_rect\":{\"max\":{\"x\":693.7227783203125,\"y\":454.96783447265625},\"min\":{\"x\":62.546173095703125,\"y\":-120.32994842529297}},\"zoom\":3.1496732234954834}}",
+            "Id": 15,
+            "Links": [
+                {
+                    "FromNodeId": 18,
+                    "FromPinId": 19,
+                    "Id": 20,
+                    "ToNodeId": 16,
+                    "ToPinId": 17
+                }
+            ],
+            "Name": "Locomotion",
+            "Nodes": [
+                {
+                    "AimOffsetPath": "",
+                    "BlendSpacePath": "Animations/EnemySpider.blendspace",
+                    "ChildGraphId": -1,
+                    "FloatInput": {
+                        "Constant": 0.0,
+                        "Variable": "GroundSpeed",
+                        "bUseVariable": true
+                    },
+                    "Id": 18,
+                    "InputPosePinId": -1,
+                    "Name": "zombie",
+                    "OutputPosePinId": 19,
+                    "PlayRate": 1.0,
+                    "Position": {
+                        "X": 100.0,
+                        "Y": 120.0
+                    },
+                    "SecondFloatInput": {
+                        "Constant": 0.0,
+                        "Variable": "Direction",
+                        "bUseVariable": false
+                    },
+                    "SecondInputPosePinId": -1,
+                    "SequencePath": "",
+                    "SlotName": "UpperBody",
+                    "StartBoneName": "spine_01",
+                    "TransitionInputPinId": -1,
+                    "TransitionOutputPinId": -1,
+                    "Type": 2,
+                    "bLooping": true,
+                    "bMeshSpaceRotationBlend": true,
+                    "bResetOnEntry": true,
+                    "bSyncByNormalizedTime": false
+                },
+                {
+                    "AimOffsetPath": "",
+                    "BlendSpacePath": "",
+                    "ChildGraphId": -1,
+                    "FloatInput": {
+                        "Constant": 0.0,
+                        "Variable": "GroundSpeed",
+                        "bUseVariable": false
+                    },
+                    "Id": 16,
+                    "InputPosePinId": 17,
+                    "Name": "Output Animation Pose",
+                    "OutputPosePinId": -1,
+                    "PlayRate": 1.0,
+                    "Position": {
+                        "X": 420.0,
+                        "Y": 120.0
+                    },
+                    "SecondFloatInput": {
+                        "Constant": 0.0,
+                        "Variable": "Direction",
+                        "bUseVariable": false
+                    },
+                    "SecondInputPosePinId": -1,
+                    "SequencePath": "",
+                    "SlotName": "UpperBody",
+                    "StartBoneName": "spine_01",
+                    "TransitionInputPinId": -1,
+                    "TransitionOutputPinId": -1,
+                    "Type": 7,
+                    "bLooping": true,
+                    "bMeshSpaceRotationBlend": true,
+                    "bResetOnEntry": true,
+                    "bSyncByNormalizedTime": false
+                }
+            ],
+            "OwnerNodeId": 12,
+            "ParentGraphId": 2,
+            "Transitions": [],
+            "Type": 0
+        },
+        {
+            "EditorSettings": "{\"view\":{\"scroll\":{\"x\":234.68540954589844,\"y\":-379.2933044433594},\"visible_rect\":{\"max\":{\"x\":683.896728515625,\"y\":449.7782287597656},\"min\":{\"x\":72.2967758178711,\"y\":-116.5977783203125}},\"zoom\":3.250490665435791}}",
+            "Id": 24,
+            "Links": [
+                {
+                    "FromNodeId": 27,
+                    "FromPinId": 28,
+                    "Id": 29,
+                    "ToNodeId": 25,
+                    "ToPinId": 26
+                }
+            ],
+            "Name": "Attack",
+            "Nodes": [
+                {
+                    "AimOffsetPath": "",
+                    "BlendSpacePath": "",
+                    "ChildGraphId": -1,
+                    "FloatInput": {
+                        "Constant": 0.0,
+                        "Variable": "GroundSpeed",
+                        "bUseVariable": false
+                    },
+                    "Id": 27,
+                    "InputPosePinId": -1,
+                    "Name": "Attack",
+                    "OutputPosePinId": 28,
+                    "PlayRate": 1.600000023841858,
+                    "Position": {
+                        "X": 88.0,
+                        "Y": 104.0
+                    },
+                    "SecondFloatInput": {
+                        "Constant": 0.0,
+                        "Variable": "Direction",
+                        "bUseVariable": false
+                    },
+                    "SecondInputPosePinId": -1,
+                    "SequencePath": "FBX/EnemySpider/EnemySpider_Armature_Attack.anim.bin",
+                    "SlotName": "UpperBody",
+                    "StartBoneName": "spine_01",
+                    "TransitionInputPinId": -1,
+                    "TransitionOutputPinId": -1,
+                    "Type": 1,
+                    "bLooping": false,
+                    "bMeshSpaceRotationBlend": true,
+                    "bResetOnEntry": true,
+                    "bSyncByNormalizedTime": false
+                },
+                {
+                    "AimOffsetPath": "",
+                    "BlendSpacePath": "",
+                    "ChildGraphId": -1,
+                    "FloatInput": {
+                        "Constant": 0.0,
+                        "Variable": "GroundSpeed",
+                        "bUseVariable": false
+                    },
+                    "Id": 25,
+                    "InputPosePinId": 26,
+                    "Name": "Output Animation Pose",
+                    "OutputPosePinId": -1,
+                    "PlayRate": 1.0,
+                    "Position": {
+                        "X": 420.0,
+                        "Y": 120.0
+                    },
+                    "SecondFloatInput": {
+                        "Constant": 0.0,
+                        "Variable": "Direction",
+                        "bUseVariable": false
+                    },
+                    "SecondInputPosePinId": -1,
+                    "SequencePath": "",
+                    "SlotName": "UpperBody",
+                    "StartBoneName": "spine_01",
+                    "TransitionInputPinId": -1,
+                    "TransitionOutputPinId": -1,
+                    "Type": 7,
+                    "bLooping": true,
+                    "bMeshSpaceRotationBlend": true,
+                    "bResetOnEntry": true,
+                    "bSyncByNormalizedTime": false
+                }
+            ],
+            "OwnerNodeId": 21,
+            "ParentGraphId": 2,
+            "Transitions": [],
+            "Type": 0
+        },
+        {
+            "EditorSettings": "",
+            "Id": 33,
+            "Links": [
+                {
+                    "FromNodeId": 36,
+                    "FromPinId": 37,
+                    "Id": 38,
+                    "ToNodeId": 34,
+                    "ToPinId": 35
+                }
+            ],
+            "Name": "Hit",
+            "Nodes": [
+                {
+                    "AimOffsetPath": "",
+                    "BlendSpacePath": "",
+                    "ChildGraphId": -1,
+                    "FloatInput": {
+                        "Constant": 0.0,
+                        "Variable": "GroundSpeed",
+                        "bUseVariable": false
+                    },
+                    "Id": 36,
+                    "InputPosePinId": -1,
+                    "Name": "Walkstop",
+                    "OutputPosePinId": 37,
+                    "PlayRate": 1.5,
+                    "Position": {
+                        "X": 100.0,
+                        "Y": 120.0
+                    },
+                    "SecondFloatInput": {
+                        "Constant": 0.0,
+                        "Variable": "Direction",
+                        "bUseVariable": false
+                    },
+                    "SecondInputPosePinId": -1,
+                    "SequencePath": "FBX/EnemySpider/EnemySpider_Armature_Walkstop.anim.bin",
+                    "SlotName": "UpperBody",
+                    "StartBoneName": "spine_01",
+                    "TransitionInputPinId": -1,
+                    "TransitionOutputPinId": -1,
+                    "Type": 1,
+                    "bLooping": false,
+                    "bMeshSpaceRotationBlend": true,
+                    "bResetOnEntry": true,
+                    "bSyncByNormalizedTime": false
+                },
+                {
+                    "AimOffsetPath": "",
+                    "BlendSpacePath": "",
+                    "ChildGraphId": -1,
+                    "FloatInput": {
+                        "Constant": 0.0,
+                        "Variable": "GroundSpeed",
+                        "bUseVariable": false
+                    },
+                    "Id": 34,
+                    "InputPosePinId": 35,
+                    "Name": "Output Animation Pose",
+                    "OutputPosePinId": -1,
+                    "PlayRate": 1.0,
+                    "Position": {
+                        "X": 420.0,
+                        "Y": 120.0
+                    },
+                    "SecondFloatInput": {
+                        "Constant": 0.0,
+                        "Variable": "Direction",
+                        "bUseVariable": false
+                    },
+                    "SecondInputPosePinId": -1,
+                    "SequencePath": "",
+                    "SlotName": "UpperBody",
+                    "StartBoneName": "spine_01",
+                    "TransitionInputPinId": -1,
+                    "TransitionOutputPinId": -1,
+                    "Type": 7,
+                    "bLooping": true,
+                    "bMeshSpaceRotationBlend": true,
+                    "bResetOnEntry": true,
+                    "bSyncByNormalizedTime": false
+                }
+            ],
+            "OwnerNodeId": 30,
+            "ParentGraphId": 2,
+            "Transitions": [],
+            "Type": 0
+        },
+        {
+            "EditorSettings": "",
+            "Id": 42,
+            "Links": [
+                {
+                    "FromNodeId": 45,
+                    "FromPinId": 46,
+                    "Id": 47,
+                    "ToNodeId": 43,
+                    "ToPinId": 44
+                }
+            ],
+            "Name": "Death",
+            "Nodes": [
+                {
+                    "AimOffsetPath": "",
+                    "BlendSpacePath": "",
+                    "ChildGraphId": -1,
+                    "FloatInput": {
+                        "Constant": 0.0,
+                        "Variable": "GroundSpeed",
+                        "bUseVariable": false
+                    },
+                    "Id": 45,
+                    "InputPosePinId": -1,
+                    "Name": "Dead",
+                    "OutputPosePinId": 46,
+                    "PlayRate": 1.0,
+                    "Position": {
+                        "X": 100.0,
+                        "Y": 120.0
+                    },
+                    "SecondFloatInput": {
+                        "Constant": 0.0,
+                        "Variable": "Direction",
+                        "bUseVariable": false
+                    },
+                    "SecondInputPosePinId": -1,
+                    "SequencePath": "FBX/EnemySpider/EnemySpider_Armature_Dead.anim.bin",
+                    "SlotName": "UpperBody",
+                    "StartBoneName": "spine_01",
+                    "TransitionInputPinId": -1,
+                    "TransitionOutputPinId": -1,
+                    "Type": 1,
+                    "bLooping": false,
+                    "bMeshSpaceRotationBlend": true,
+                    "bResetOnEntry": true,
+                    "bSyncByNormalizedTime": false
+                },
+                {
+                    "AimOffsetPath": "",
+                    "BlendSpacePath": "",
+                    "ChildGraphId": -1,
+                    "FloatInput": {
+                        "Constant": 0.0,
+                        "Variable": "GroundSpeed",
+                        "bUseVariable": false
+                    },
+                    "Id": 43,
+                    "InputPosePinId": 44,
+                    "Name": "Output Animation Pose",
+                    "OutputPosePinId": -1,
+                    "PlayRate": 1.0,
+                    "Position": {
+                        "X": 420.0,
+                        "Y": 120.0
+                    },
+                    "SecondFloatInput": {
+                        "Constant": 0.0,
+                        "Variable": "Direction",
+                        "bUseVariable": false
+                    },
+                    "SecondInputPosePinId": -1,
+                    "SequencePath": "",
+                    "SlotName": "UpperBody",
+                    "StartBoneName": "spine_01",
+                    "TransitionInputPinId": -1,
+                    "TransitionOutputPinId": -1,
+                    "Type": 7,
+                    "bLooping": true,
+                    "bMeshSpaceRotationBlend": true,
+                    "bResetOnEntry": true,
+                    "bSyncByNormalizedTime": false
+                }
+            ],
+            "OwnerNodeId": 39,
+            "ParentGraphId": 2,
+            "Transitions": [],
+            "Type": 0
+        },
+        {
+            "EditorSettings": "",
+            "Id": 57,
+            "Links": [
+                {
+                    "FromNodeId": 58,
+                    "FromPinId": 59,
+                    "Id": 62,
+                    "ToNodeId": 60,
+                    "ToPinId": 61
+                }
+            ],
+            "Name": "Rage",
+            "Nodes": [
+                {
+                    "AimOffsetPath": "",
+                    "BlendSpacePath": "",
+                    "ChildGraphId": -1,
+                    "FloatInput": {
+                        "Constant": 0.0,
+                        "Variable": "GroundSpeed",
+                        "bUseVariable": false
+                    },
+                    "Id": 58,
+                    "InputPosePinId": -1,
+                    "Name": "IdleJump",
+                    "OutputPosePinId": 59,
+                    "PlayRate": 1.0,
+                    "Position": {
+                        "X": 100.0,
+                        "Y": 120.0
+                    },
+                    "SecondFloatInput": {
+                        "Constant": 0.0,
+                        "Variable": "Direction",
+                        "bUseVariable": false
+                    },
+                    "SecondInputPosePinId": -1,
+                    "SequencePath": "FBX/EnemySpider/EnemySpider_Armature_IdleJump.anim.bin",
+                    "SlotName": "UpperBody",
+                    "StartBoneName": "spine_01",
+                    "TransitionInputPinId": -1,
+                    "TransitionOutputPinId": -1,
+                    "Type": 1,
+                    "bLooping": false,
+                    "bMeshSpaceRotationBlend": true,
+                    "bResetOnEntry": true,
+                    "bSyncByNormalizedTime": false
+                },
+                {
+                    "AimOffsetPath": "",
+                    "BlendSpacePath": "",
+                    "ChildGraphId": -1,
+                    "FloatInput": {
+                        "Constant": 0.0,
+                        "Variable": "GroundSpeed",
+                        "bUseVariable": false
+                    },
+                    "Id": 60,
+                    "InputPosePinId": 61,
+                    "Name": "Output Animation Pose",
+                    "OutputPosePinId": -1,
+                    "PlayRate": 1.0,
+                    "Position": {
+                        "X": 420.0,
+                        "Y": 120.0
+                    },
+                    "SecondFloatInput": {
+                        "Constant": 0.0,
+                        "Variable": "Direction",
+                        "bUseVariable": false
+                    },
+                    "SecondInputPosePinId": -1,
+                    "SequencePath": "",
+                    "SlotName": "UpperBody",
+                    "StartBoneName": "spine_01",
+                    "TransitionInputPinId": -1,
+                    "TransitionOutputPinId": -1,
+                    "Type": 7,
+                    "bLooping": true,
+                    "bMeshSpaceRotationBlend": true,
+                    "bResetOnEntry": true,
+                    "bSyncByNormalizedTime": false
+                }
+            ],
+            "OwnerNodeId": 54,
+            "ParentGraphId": 2,
+            "Transitions": [],
+            "Type": 0
         }
-      ],
-      "Links": [
+    ],
+    "NextId": 65,
+    "PreviewMeshPath": "FBX/EnemySpider/EnemySpider.fbx.bin",
+    "RootGraphId": 1,
+    "RootMotionMode": 0,
+    "Variables": [
         {
-          "Id": 7,
-          "FromNodeId": 3,
-          "FromPinId": 4,
-          "ToNodeId": 5,
-          "ToPinId": 6
+            "DefaultFloat": 0.0,
+            "Name": "GroundSpeed",
+            "Type": 0,
+            "bDefaultBool": false
+        },
+        {
+            "DefaultFloat": 0.0,
+            "Name": "Direction",
+            "Type": 0,
+            "bDefaultBool": false
+        },
+        {
+            "DefaultFloat": 0.0,
+            "Name": "AimPitch",
+            "Type": 0,
+            "bDefaultBool": false
+        },
+        {
+            "DefaultFloat": 0.0,
+            "Name": "IsAiming",
+            "Type": 0,
+            "bDefaultBool": false
+        },
+        {
+            "DefaultFloat": 0.0,
+            "Name": "IsFalling",
+            "Type": 1,
+            "bDefaultBool": false
+        },
+        {
+            "DefaultFloat": 0.0,
+            "Name": "IsAttacking",
+            "Type": 1,
+            "bDefaultBool": false
+        },
+        {
+            "DefaultFloat": 0.0,
+            "Name": "IsHit",
+            "Type": 1,
+            "bDefaultBool": false
+        },
+        {
+            "DefaultFloat": 0.0,
+            "Name": "IsDead",
+            "Type": 1,
+            "bDefaultBool": false
+        },
+        {
+            "DefaultFloat": 0.0,
+            "Name": "IsRaging",
+            "Type": 1,
+            "bDefaultBool": false
         }
-      ],
-      "Transitions": []
-    },
-    {
-      "Id": 2,
-      "Name": "Locomotion",
-      "Type": 1,
-      "ParentGraphId": 1,
-      "OwnerNodeId": 3,
-      "EditorSettings": "",
-      "Nodes": [
-        {
-          "Id": 8,
-          "Type": 5,
-          "Name": "Entry",
-          "InputPosePinId": -1,
-          "SecondInputPosePinId": -1,
-          "OutputPosePinId": -1,
-          "TransitionInputPinId": -1,
-          "TransitionOutputPinId": 9,
-          "SequencePath": "",
-          "BlendSpacePath": "",
-          "AimOffsetPath": "",
-          "SlotName": "UpperBody",
-          "StartBoneName": "spine_01",
-          "bLooping": true,
-          "bResetOnEntry": true,
-          "bMeshSpaceRotationBlend": true,
-          "bSyncByNormalizedTime": false,
-          "PlayRate": 1.0,
-          "ChildGraphId": -1,
-          "Position": {
-            "X": -160.0,
-            "Y": 200.0
-          },
-          "FloatInput": {
-            "bUseVariable": false,
-            "Variable": "GroundSpeed",
-            "Constant": 0.0
-          },
-          "SecondFloatInput": {
-            "bUseVariable": false,
-            "Variable": "Direction",
-            "Constant": 0.0
-          }
-        },
-        {
-          "Id": 10,
-          "Type": 8,
-          "Name": "Any State",
-          "InputPosePinId": -1,
-          "SecondInputPosePinId": -1,
-          "OutputPosePinId": -1,
-          "TransitionInputPinId": -1,
-          "TransitionOutputPinId": 11,
-          "SequencePath": "",
-          "BlendSpacePath": "",
-          "AimOffsetPath": "",
-          "SlotName": "UpperBody",
-          "StartBoneName": "spine_01",
-          "bLooping": true,
-          "bResetOnEntry": true,
-          "bMeshSpaceRotationBlend": true,
-          "bSyncByNormalizedTime": false,
-          "PlayRate": 1.0,
-          "ChildGraphId": -1,
-          "Position": {
-            "X": 30.0,
-            "Y": 420.0
-          },
-          "FloatInput": {
-            "bUseVariable": false,
-            "Variable": "GroundSpeed",
-            "Constant": 0.0
-          },
-          "SecondFloatInput": {
-            "bUseVariable": false,
-            "Variable": "Direction",
-            "Constant": 0.0
-          }
-        },
-        {
-          "Id": 12,
-          "Type": 6,
-          "Name": "Locomotion",
-          "InputPosePinId": -1,
-          "SecondInputPosePinId": -1,
-          "OutputPosePinId": -1,
-          "TransitionInputPinId": 13,
-          "TransitionOutputPinId": 14,
-          "SequencePath": "",
-          "BlendSpacePath": "",
-          "AimOffsetPath": "",
-          "SlotName": "UpperBody",
-          "StartBoneName": "spine_01",
-          "bLooping": true,
-          "bResetOnEntry": true,
-          "bMeshSpaceRotationBlend": true,
-          "bSyncByNormalizedTime": false,
-          "PlayRate": 1.0,
-          "ChildGraphId": 15,
-          "Position": {
-            "X": 120.0,
-            "Y": 220.0
-          },
-          "FloatInput": {
-            "bUseVariable": false,
-            "Variable": "GroundSpeed",
-            "Constant": 0.0
-          },
-          "SecondFloatInput": {
-            "bUseVariable": false,
-            "Variable": "Direction",
-            "Constant": 0.0
-          },
-          "OnEnter": {
-            "EventName": "",
-            "Assignments": []
-          },
-          "OnExit": {
-            "EventName": "",
-            "Assignments": []
-          }
-        },
-        {
-          "Id": 21,
-          "Type": 6,
-          "Name": "Attack",
-          "InputPosePinId": -1,
-          "SecondInputPosePinId": -1,
-          "OutputPosePinId": -1,
-          "TransitionInputPinId": 22,
-          "TransitionOutputPinId": 23,
-          "SequencePath": "",
-          "BlendSpacePath": "",
-          "AimOffsetPath": "",
-          "SlotName": "UpperBody",
-          "StartBoneName": "spine_01",
-          "bLooping": true,
-          "bResetOnEntry": true,
-          "bMeshSpaceRotationBlend": true,
-          "bSyncByNormalizedTime": false,
-          "PlayRate": 1.0,
-          "ChildGraphId": 24,
-          "Position": {
-            "X": 470.0,
-            "Y": 120.0
-          },
-          "FloatInput": {
-            "bUseVariable": false,
-            "Variable": "GroundSpeed",
-            "Constant": 0.0
-          },
-          "SecondFloatInput": {
-            "bUseVariable": false,
-            "Variable": "Direction",
-            "Constant": 0.0
-          },
-          "OnEnter": {
-            "EventName": "",
-            "Assignments": [
-              {
-                "Variable": "IsAttacking",
-                "bBoolValue": false,
-                "FloatValue": 0.0
-              }
-            ]
-          },
-          "OnExit": {
-            "EventName": "",
-            "Assignments": []
-          }
-        },
-        {
-          "Id": 30,
-          "Type": 6,
-          "Name": "Hit",
-          "InputPosePinId": -1,
-          "SecondInputPosePinId": -1,
-          "OutputPosePinId": -1,
-          "TransitionInputPinId": 31,
-          "TransitionOutputPinId": 32,
-          "SequencePath": "",
-          "BlendSpacePath": "",
-          "AimOffsetPath": "",
-          "SlotName": "UpperBody",
-          "StartBoneName": "spine_01",
-          "bLooping": true,
-          "bResetOnEntry": true,
-          "bMeshSpaceRotationBlend": true,
-          "bSyncByNormalizedTime": false,
-          "PlayRate": 1.0,
-          "ChildGraphId": 33,
-          "Position": {
-            "X": 470.0,
-            "Y": 420.0
-          },
-          "FloatInput": {
-            "bUseVariable": false,
-            "Variable": "GroundSpeed",
-            "Constant": 0.0
-          },
-          "SecondFloatInput": {
-            "bUseVariable": false,
-            "Variable": "Direction",
-            "Constant": 0.0
-          },
-          "OnEnter": {
-            "EventName": "",
-            "Assignments": [
-              {
-                "Variable": "IsHit",
-                "bBoolValue": false,
-                "FloatValue": 0.0
-              }
-            ]
-          },
-          "OnExit": {
-            "EventName": "",
-            "Assignments": []
-          }
-        },
-        {
-          "Id": 39,
-          "Type": 6,
-          "Name": "Death",
-          "InputPosePinId": -1,
-          "SecondInputPosePinId": -1,
-          "OutputPosePinId": -1,
-          "TransitionInputPinId": 40,
-          "TransitionOutputPinId": 41,
-          "SequencePath": "",
-          "BlendSpacePath": "",
-          "AimOffsetPath": "",
-          "SlotName": "UpperBody",
-          "StartBoneName": "spine_01",
-          "bLooping": true,
-          "bResetOnEntry": true,
-          "bMeshSpaceRotationBlend": true,
-          "bSyncByNormalizedTime": false,
-          "PlayRate": 1.0,
-          "ChildGraphId": 42,
-          "Position": {
-            "X": 780.0,
-            "Y": 420.0
-          },
-          "FloatInput": {
-            "bUseVariable": false,
-            "Variable": "GroundSpeed",
-            "Constant": 0.0
-          },
-          "SecondFloatInput": {
-            "bUseVariable": false,
-            "Variable": "Direction",
-            "Constant": 0.0
-          },
-          "OnEnter": {
-            "EventName": "",
-            "Assignments": []
-          },
-          "OnExit": {
-            "EventName": "",
-            "Assignments": []
-          }
-        },
-        {
-          "Id": 54,
-          "Type": 6,
-          "Name": "Rage",
-          "InputPosePinId": -1,
-          "SecondInputPosePinId": -1,
-          "OutputPosePinId": -1,
-          "TransitionInputPinId": 55,
-          "TransitionOutputPinId": 56,
-          "SequencePath": "",
-          "BlendSpacePath": "",
-          "AimOffsetPath": "",
-          "SlotName": "UpperBody",
-          "StartBoneName": "spine_01",
-          "bLooping": true,
-          "bResetOnEntry": true,
-          "bMeshSpaceRotationBlend": true,
-          "bSyncByNormalizedTime": false,
-          "PlayRate": 1.0,
-          "ChildGraphId": 57,
-          "Position": {
-            "X": 780.0,
-            "Y": 620.0
-          },
-          "FloatInput": {
-            "bUseVariable": false,
-            "Variable": "GroundSpeed",
-            "Constant": 0.0
-          },
-          "SecondFloatInput": {
-            "bUseVariable": false,
-            "Variable": "Direction",
-            "Constant": 0.0
-          },
-          "OnEnter": {
-            "EventName": "",
-            "Assignments": [
-              {
-                "Variable": "IsRaging",
-                "bBoolValue": false,
-                "FloatValue": 0.0
-              }
-            ]
-          },
-          "OnExit": {
-            "EventName": "",
-            "Assignments": []
-          }
-        }
-      ],
-      "Links": [
-        {
-          "Id": 48,
-          "FromNodeId": 8,
-          "FromPinId": 9,
-          "ToNodeId": 12,
-          "ToPinId": 13
-        }
-      ],
-      "Transitions": [
-        {
-          "Id": 49,
-          "FromStateId": 10,
-          "ToStateId": 39,
-          "FromPinId": 11,
-          "ToPinId": 40,
-          "Rule": 1,
-          "Variable": "IsDead",
-          "bExpected": true,
-          "Compare": 2,
-          "Value": 0.0,
-          "CrossfadeDuration": 0.07999999821186066,
-          "Priority": 0
-        },
-        {
-          "Id": 50,
-          "FromStateId": 12,
-          "ToStateId": 21,
-          "FromPinId": 14,
-          "ToPinId": 22,
-          "Rule": 1,
-          "Variable": "IsAttacking",
-          "bExpected": true,
-          "Compare": 2,
-          "Value": 0.0,
-          "CrossfadeDuration": 0.10000000149011612,
-          "Priority": 1
-        },
-        {
-          "Id": 51,
-          "FromStateId": 21,
-          "ToStateId": 12,
-          "FromPinId": 23,
-          "ToPinId": 13,
-          "Rule": 3,
-          "Variable": "GroundSpeed",
-          "bExpected": true,
-          "Compare": 2,
-          "Value": 0.10000000149011612,
-          "CrossfadeDuration": 0.10000000149011612,
-          "Priority": 2
-        },
-        {
-          "Id": 52,
-          "FromStateId": 10,
-          "ToStateId": 30,
-          "FromPinId": 11,
-          "ToPinId": 31,
-          "Rule": 1,
-          "Variable": "IsHit",
-          "bExpected": true,
-          "Compare": 2,
-          "Value": 0.0,
-          "CrossfadeDuration": 0.07999999821186066,
-          "Priority": 3
-        },
-        {
-          "Id": 53,
-          "FromStateId": 30,
-          "ToStateId": 12,
-          "FromPinId": 32,
-          "ToPinId": 13,
-          "Rule": 3,
-          "Variable": "GroundSpeed",
-          "bExpected": true,
-          "Compare": 2,
-          "Value": 0.10000000149011612,
-          "CrossfadeDuration": 0.10000000149011612,
-          "Priority": 4
-        },
-        {
-          "Id": 63,
-          "FromStateId": 10,
-          "ToStateId": 54,
-          "FromPinId": 11,
-          "ToPinId": 55,
-          "Rule": 1,
-          "Variable": "IsRaging",
-          "bExpected": true,
-          "Compare": 2,
-          "Value": 0.0,
-          "CrossfadeDuration": 0.07999999821186066,
-          "Priority": 5
-        },
-        {
-          "Id": 64,
-          "FromStateId": 54,
-          "ToStateId": 12,
-          "FromPinId": 56,
-          "ToPinId": 13,
-          "Rule": 3,
-          "Variable": "GroundSpeed",
-          "bExpected": true,
-          "Compare": 2,
-          "Value": 0.10000000149011612,
-          "CrossfadeDuration": 0.10000000149011612,
-          "Priority": 6
-        }
-      ]
-    },
-    {
-      "Id": 15,
-      "Name": "Locomotion",
-      "Type": 0,
-      "ParentGraphId": 2,
-      "OwnerNodeId": 12,
-      "EditorSettings": "",
-      "Nodes": [
-        {
-          "Id": 18,
-          "Type": 2,
-          "Name": "zombie",
-          "InputPosePinId": -1,
-          "SecondInputPosePinId": -1,
-          "OutputPosePinId": 19,
-          "TransitionInputPinId": -1,
-          "TransitionOutputPinId": -1,
-          "SequencePath": "",
-          "BlendSpacePath": "Animations/EnemySpider.blendspace",
-          "AimOffsetPath": "",
-          "SlotName": "UpperBody",
-          "StartBoneName": "spine_01",
-          "bLooping": true,
-          "bResetOnEntry": true,
-          "bMeshSpaceRotationBlend": true,
-          "bSyncByNormalizedTime": false,
-          "PlayRate": 1.0,
-          "ChildGraphId": -1,
-          "Position": {
-            "X": 100.0,
-            "Y": 120.0
-          },
-          "FloatInput": {
-            "bUseVariable": true,
-            "Variable": "GroundSpeed",
-            "Constant": 0.0
-          },
-          "SecondFloatInput": {
-            "bUseVariable": false,
-            "Variable": "Direction",
-            "Constant": 0.0
-          }
-        },
-        {
-          "Id": 16,
-          "Type": 7,
-          "Name": "Output Animation Pose",
-          "InputPosePinId": 17,
-          "SecondInputPosePinId": -1,
-          "OutputPosePinId": -1,
-          "TransitionInputPinId": -1,
-          "TransitionOutputPinId": -1,
-          "SequencePath": "",
-          "BlendSpacePath": "",
-          "AimOffsetPath": "",
-          "SlotName": "UpperBody",
-          "StartBoneName": "spine_01",
-          "bLooping": true,
-          "bResetOnEntry": true,
-          "bMeshSpaceRotationBlend": true,
-          "bSyncByNormalizedTime": false,
-          "PlayRate": 1.0,
-          "ChildGraphId": -1,
-          "Position": {
-            "X": 420.0,
-            "Y": 120.0
-          },
-          "FloatInput": {
-            "bUseVariable": false,
-            "Variable": "GroundSpeed",
-            "Constant": 0.0
-          },
-          "SecondFloatInput": {
-            "bUseVariable": false,
-            "Variable": "Direction",
-            "Constant": 0.0
-          }
-        }
-      ],
-      "Links": [
-        {
-          "Id": 20,
-          "FromNodeId": 18,
-          "FromPinId": 19,
-          "ToNodeId": 16,
-          "ToPinId": 17
-        }
-      ],
-      "Transitions": []
-    },
-    {
-      "Id": 24,
-      "Name": "Attack",
-      "Type": 0,
-      "ParentGraphId": 2,
-      "OwnerNodeId": 21,
-      "EditorSettings": "",
-      "Nodes": [
-        {
-          "Id": 27,
-          "Type": 1,
-          "Name": "Attack",
-          "InputPosePinId": -1,
-          "SecondInputPosePinId": -1,
-          "OutputPosePinId": 28,
-          "TransitionInputPinId": -1,
-          "TransitionOutputPinId": -1,
-          "SequencePath": "FBX/EnemySpider/EnemySpider_Armature_Attack.anim.bin",
-          "BlendSpacePath": "",
-          "AimOffsetPath": "",
-          "SlotName": "UpperBody",
-          "StartBoneName": "spine_01",
-          "bLooping": false,
-          "bResetOnEntry": true,
-          "bMeshSpaceRotationBlend": true,
-          "bSyncByNormalizedTime": false,
-          "PlayRate": 1.6,
-          "ChildGraphId": -1,
-          "Position": {
-            "X": 100.0,
-            "Y": 120.0
-          },
-          "FloatInput": {
-            "bUseVariable": false,
-            "Variable": "GroundSpeed",
-            "Constant": 0.0
-          },
-          "SecondFloatInput": {
-            "bUseVariable": false,
-            "Variable": "Direction",
-            "Constant": 0.0
-          }
-        },
-        {
-          "Id": 25,
-          "Type": 7,
-          "Name": "Output Animation Pose",
-          "InputPosePinId": 26,
-          "SecondInputPosePinId": -1,
-          "OutputPosePinId": -1,
-          "TransitionInputPinId": -1,
-          "TransitionOutputPinId": -1,
-          "SequencePath": "",
-          "BlendSpacePath": "",
-          "AimOffsetPath": "",
-          "SlotName": "UpperBody",
-          "StartBoneName": "spine_01",
-          "bLooping": true,
-          "bResetOnEntry": true,
-          "bMeshSpaceRotationBlend": true,
-          "bSyncByNormalizedTime": false,
-          "PlayRate": 1.0,
-          "ChildGraphId": -1,
-          "Position": {
-            "X": 420.0,
-            "Y": 120.0
-          },
-          "FloatInput": {
-            "bUseVariable": false,
-            "Variable": "GroundSpeed",
-            "Constant": 0.0
-          },
-          "SecondFloatInput": {
-            "bUseVariable": false,
-            "Variable": "Direction",
-            "Constant": 0.0
-          }
-        }
-      ],
-      "Links": [
-        {
-          "Id": 29,
-          "FromNodeId": 27,
-          "FromPinId": 28,
-          "ToNodeId": 25,
-          "ToPinId": 26
-        }
-      ],
-      "Transitions": []
-    },
-    {
-      "Id": 33,
-      "Name": "Hit",
-      "Type": 0,
-      "ParentGraphId": 2,
-      "OwnerNodeId": 30,
-      "EditorSettings": "",
-      "Nodes": [
-        {
-          "Id": 36,
-          "Type": 1,
-          "Name": "Walkstop",
-          "InputPosePinId": -1,
-          "SecondInputPosePinId": -1,
-          "OutputPosePinId": 37,
-          "TransitionInputPinId": -1,
-          "TransitionOutputPinId": -1,
-          "SequencePath": "FBX/EnemySpider/EnemySpider_Armature_Walkstop.anim.bin",
-          "BlendSpacePath": "",
-          "AimOffsetPath": "",
-          "SlotName": "UpperBody",
-          "StartBoneName": "spine_01",
-          "bLooping": false,
-          "bResetOnEntry": true,
-          "bMeshSpaceRotationBlend": true,
-          "bSyncByNormalizedTime": false,
-          "PlayRate": 1.5,
-          "ChildGraphId": -1,
-          "Position": {
-            "X": 100.0,
-            "Y": 120.0
-          },
-          "FloatInput": {
-            "bUseVariable": false,
-            "Variable": "GroundSpeed",
-            "Constant": 0.0
-          },
-          "SecondFloatInput": {
-            "bUseVariable": false,
-            "Variable": "Direction",
-            "Constant": 0.0
-          }
-        },
-        {
-          "Id": 34,
-          "Type": 7,
-          "Name": "Output Animation Pose",
-          "InputPosePinId": 35,
-          "SecondInputPosePinId": -1,
-          "OutputPosePinId": -1,
-          "TransitionInputPinId": -1,
-          "TransitionOutputPinId": -1,
-          "SequencePath": "",
-          "BlendSpacePath": "",
-          "AimOffsetPath": "",
-          "SlotName": "UpperBody",
-          "StartBoneName": "spine_01",
-          "bLooping": true,
-          "bResetOnEntry": true,
-          "bMeshSpaceRotationBlend": true,
-          "bSyncByNormalizedTime": false,
-          "PlayRate": 1.0,
-          "ChildGraphId": -1,
-          "Position": {
-            "X": 420.0,
-            "Y": 120.0
-          },
-          "FloatInput": {
-            "bUseVariable": false,
-            "Variable": "GroundSpeed",
-            "Constant": 0.0
-          },
-          "SecondFloatInput": {
-            "bUseVariable": false,
-            "Variable": "Direction",
-            "Constant": 0.0
-          }
-        }
-      ],
-      "Links": [
-        {
-          "Id": 38,
-          "FromNodeId": 36,
-          "FromPinId": 37,
-          "ToNodeId": 34,
-          "ToPinId": 35
-        }
-      ],
-      "Transitions": []
-    },
-    {
-      "Id": 42,
-      "Name": "Death",
-      "Type": 0,
-      "ParentGraphId": 2,
-      "OwnerNodeId": 39,
-      "EditorSettings": "",
-      "Nodes": [
-        {
-          "Id": 45,
-          "Type": 1,
-          "Name": "Dead",
-          "InputPosePinId": -1,
-          "SecondInputPosePinId": -1,
-          "OutputPosePinId": 46,
-          "TransitionInputPinId": -1,
-          "TransitionOutputPinId": -1,
-          "SequencePath": "FBX/EnemySpider/EnemySpider_Armature_Dead.anim.bin",
-          "BlendSpacePath": "",
-          "AimOffsetPath": "",
-          "SlotName": "UpperBody",
-          "StartBoneName": "spine_01",
-          "bLooping": false,
-          "bResetOnEntry": true,
-          "bMeshSpaceRotationBlend": true,
-          "bSyncByNormalizedTime": false,
-          "PlayRate": 1.0,
-          "ChildGraphId": -1,
-          "Position": {
-            "X": 100.0,
-            "Y": 120.0
-          },
-          "FloatInput": {
-            "bUseVariable": false,
-            "Variable": "GroundSpeed",
-            "Constant": 0.0
-          },
-          "SecondFloatInput": {
-            "bUseVariable": false,
-            "Variable": "Direction",
-            "Constant": 0.0
-          }
-        },
-        {
-          "Id": 43,
-          "Type": 7,
-          "Name": "Output Animation Pose",
-          "InputPosePinId": 44,
-          "SecondInputPosePinId": -1,
-          "OutputPosePinId": -1,
-          "TransitionInputPinId": -1,
-          "TransitionOutputPinId": -1,
-          "SequencePath": "",
-          "BlendSpacePath": "",
-          "AimOffsetPath": "",
-          "SlotName": "UpperBody",
-          "StartBoneName": "spine_01",
-          "bLooping": true,
-          "bResetOnEntry": true,
-          "bMeshSpaceRotationBlend": true,
-          "bSyncByNormalizedTime": false,
-          "PlayRate": 1.0,
-          "ChildGraphId": -1,
-          "Position": {
-            "X": 420.0,
-            "Y": 120.0
-          },
-          "FloatInput": {
-            "bUseVariable": false,
-            "Variable": "GroundSpeed",
-            "Constant": 0.0
-          },
-          "SecondFloatInput": {
-            "bUseVariable": false,
-            "Variable": "Direction",
-            "Constant": 0.0
-          }
-        }
-      ],
-      "Links": [
-        {
-          "Id": 47,
-          "FromNodeId": 45,
-          "FromPinId": 46,
-          "ToNodeId": 43,
-          "ToPinId": 44
-        }
-      ],
-      "Transitions": []
-    },
-    {
-      "Id": 57,
-      "Name": "Rage",
-      "Type": 0,
-      "ParentGraphId": 2,
-      "OwnerNodeId": 54,
-      "EditorSettings": "",
-      "Nodes": [
-        {
-          "Id": 58,
-          "Type": 1,
-          "Name": "IdleJump",
-          "InputPosePinId": -1,
-          "SecondInputPosePinId": -1,
-          "OutputPosePinId": 59,
-          "TransitionInputPinId": -1,
-          "TransitionOutputPinId": -1,
-          "SequencePath": "FBX/EnemySpider/EnemySpider_Armature_IdleJump.anim.bin",
-          "BlendSpacePath": "",
-          "AimOffsetPath": "",
-          "SlotName": "UpperBody",
-          "StartBoneName": "spine_01",
-          "bLooping": false,
-          "bResetOnEntry": true,
-          "bMeshSpaceRotationBlend": true,
-          "bSyncByNormalizedTime": false,
-          "PlayRate": 1.0,
-          "ChildGraphId": -1,
-          "Position": {
-            "X": 100.0,
-            "Y": 120.0
-          },
-          "FloatInput": {
-            "bUseVariable": false,
-            "Variable": "GroundSpeed",
-            "Constant": 0.0
-          },
-          "SecondFloatInput": {
-            "bUseVariable": false,
-            "Variable": "Direction",
-            "Constant": 0.0
-          }
-        },
-        {
-          "Id": 60,
-          "Type": 7,
-          "Name": "Output Animation Pose",
-          "InputPosePinId": 61,
-          "SecondInputPosePinId": -1,
-          "OutputPosePinId": -1,
-          "TransitionInputPinId": -1,
-          "TransitionOutputPinId": -1,
-          "SequencePath": "",
-          "BlendSpacePath": "",
-          "AimOffsetPath": "",
-          "SlotName": "UpperBody",
-          "StartBoneName": "spine_01",
-          "bLooping": true,
-          "bResetOnEntry": true,
-          "bMeshSpaceRotationBlend": true,
-          "bSyncByNormalizedTime": false,
-          "PlayRate": 1.0,
-          "ChildGraphId": -1,
-          "Position": {
-            "X": 420.0,
-            "Y": 120.0
-          },
-          "FloatInput": {
-            "bUseVariable": false,
-            "Variable": "GroundSpeed",
-            "Constant": 0.0
-          },
-          "SecondFloatInput": {
-            "bUseVariable": false,
-            "Variable": "Direction",
-            "Constant": 0.0
-          }
-        }
-      ],
-      "Links": [
-        {
-          "Id": 62,
-          "FromNodeId": 58,
-          "FromPinId": 59,
-          "ToNodeId": 60,
-          "ToPinId": 61
-        }
-      ],
-      "Transitions": []
-    }
-  ]
+    ],
+    "Version": 1
 }

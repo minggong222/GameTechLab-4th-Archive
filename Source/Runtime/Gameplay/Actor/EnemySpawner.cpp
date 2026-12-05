@@ -9,6 +9,7 @@
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/CharacterMovementComponent.h"
 #include "Components/ScriptComponent.h"
+#include "Components/PathFollowingComponent.h"
 #include "Asset/AssetManager.h"
 #include "Render/Material.h"
 #include "Render/SkeletalMesh.h"
@@ -470,6 +471,9 @@ void AEnemySpawner::FinishWaking(FPooledEnemy& Entry, ACharacter* Enemy)
 	{
 		Capsule->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
 		Capsule->bGenerateOverlapEvents = true;
+		// 죽을 때 Lua SetBlocksPawns(false)로 끈 것을 되돌린다 (적끼리는 계속 Destructible Ignore)
+		Capsule->SetCollisionResponseToChannel(ECollisionChannel::Pawn, ECollisionResponse::Block);
+		Capsule->SetCollisionResponseToChannel(ECollisionChannel::Destructible, ECollisionResponse::Ignore);
 	}
 	if (USkeletalMeshComponent* Mesh = Enemy->GetSkeletalMeshComponent())
 	{
@@ -607,6 +611,10 @@ ACharacter* AEnemySpawner::SpawnOne(const FVector& Location, const FRotator& Rot
 		Capsule->bGenerateOverlapEvents = !bParked;
 		if (bParked)
 			Capsule->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		// 적끼리 캡슐이 서로 막으면 좁은 통로에서 꽉 낀다. 쓰지 않던 Destructible 채널을 '스포너 적' 타입으로 쓰고
+		// 서로 무시한다. 플레이어·벽·총알(Weapon)·스폰 검사(Pawn 채널)에는 그대로 막힌다. 간격은 Lua 분리 조향이 맡는다
+		Capsule->SetCollisionObjectType(ECollisionChannel::Destructible);
+		Capsule->SetCollisionResponseToChannel(ECollisionChannel::Destructible, ECollisionResponse::Ignore);
 	}
 
 	if (UCharacterMovementComponent* Movement = Enemy->GetCharacterMovement())
@@ -614,6 +622,9 @@ ACharacter* AEnemySpawner::SpawnOne(const FVector& Location, const FRotator& Rot
 		Movement->bOrientRotationToMovement = true;
 		Movement->RotationRate = FRotator(0.0f, 360.0f, 0.0f);
 		Movement->MaxWalkSpeed = 380.0f; // Lua 두뇌가 MoveSpeed 어트리뷰트로 다시 덮는다
+		// EnemyArena.scene의 적들과 같은 PhysX 지면 이동. 이걸 꺼 두면 내비 에이전트가 계단 높이 0·경사 44.8도로 잡혀
+		// MaxStepHeight가 0보다 큰 내비메시 프리셋(Zombie 0.15m)에 맞지 않아 경로 이동이 안 된다 (NoCompatiblePreset)
+		Movement->bUsePhysXGroundMovement = true;
 	}
 
 	if (USkeletalMeshComponent* Mesh = Enemy->GetSkeletalMeshComponent())
@@ -629,6 +640,8 @@ ACharacter* AEnemySpawner::SpawnOne(const FVector& Location, const FRotator& Rot
 		if (!AnimPath.empty() && !Mesh->SetAnimBlueprint(AnimPath))
 			KRS_LOG(Warning, "[EnemySpawner] {}: cannot load anim blueprint {} ({})", GetName(), AnimPath,
 				Mesh->GetAnimBlueprintError());
+		// 다른 적의 캡슐 이동 스윕이 이 적의 뼈 바디에 걸리지 않게 한다 (CharacterMesh는 이미 Pawn을 무시한다)
+		Mesh->SetCollisionResponseToChannel(ECollisionChannel::Destructible, ECollisionResponse::Ignore);
 		if (bParked)
 		{
 			ParkedEntry->MeshResponses = Mesh->GetCollisionResponseToChannels();
@@ -636,6 +649,10 @@ ACharacter* AEnemySpawner::SpawnOne(const FVector& Location, const FRotator& Rot
 			Mesh->SetCollisionResponseToAllChannels(ECollisionResponse::Ignore);
 		}
 	}
+
+	// 내비메시 경로 이동(Lua MoveToLocation)에 필요하다. 없으면 MoveToLocation이 바로 QueryFailed를 돌려준다.
+	// EnemyArena.scene의 적들처럼 기본값(AutoMatch, 캡슐 크기로 프리셋 선택)을 쓴다
+	Enemy->AddComponent(UPathFollowingComponent::StaticClass(), FName("PathFollowing"));
 
 	// SpawnActor(Lua)와 같은 순서: 스크립트 컴포넌트를 붙인 뒤 등록해야 BeginPlay에서 스크립트가 시작된다
 	if (UScriptComponent* ScriptComponent = Cast<UScriptComponent>(

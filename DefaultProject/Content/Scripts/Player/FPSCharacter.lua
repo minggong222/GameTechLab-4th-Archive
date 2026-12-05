@@ -6,6 +6,7 @@
 -- 사격: WeaponTrace(Weapon 채널)로 맞은 액터를 찾고, "Enemy" 태그면 Combat.ApplyDamage(GAS)로 피해를 준다.
 -- HUD용 게임 값: PlayerAmmo / PlayerMagazineSize / PlayerReloading / PlayerWeapon (1=M4, 2=Mark23) — PlayerHUD.lua가 읽는다.
 local Combat = require("GAS/Combat")
+local EnemyCore = require("Enemy/EnemyCore") -- 총소리 경보(AlertInRadius)만 쓴다
 
 local wallRunConfig = {
     enabled = true,
@@ -32,6 +33,10 @@ local slideConfig = {
 }
 
 local config = {
+    -- 총소리: 쏘면 이 반경 안의 적이 플레이어 위치를 알아채고 쫓아온다 (EnemyCore 어그로). 탄착점 주변도 알아챈다
+    shotNoiseRadius = 30.0,
+    impactNoiseRadius = 8.0,
+    shotNoiseInterval = 0.4, -- 연사 중 경보를 보내는 최소 간격 (초)
     -- 스크립트의 거리/속도는 m, m/s. CharacterMovement API에 넘길 때만 cm/s로 변환한다.
     walkSpeed = 3.5,
     sprintSpeed = 6.0,
@@ -652,6 +657,12 @@ local function fire()
     if target and target:IsValid() and target:HasTag(config.targetTag) and Combat.IsAlive(target) then
         -- 맞은 위치를 넘기면 적이 그 자리에 자기 피격 파티클(hitParticle)을 띄운다
         damaged = Combat.ApplyDamage(obj, target, config.damage, direction, hit.Position) and true or false
+    end
+    local now = GetTime()
+    if now >= (state.nextNoiseTime or 0.0) then
+        state.nextNoiseTime = now + config.shotNoiseInterval
+        EnemyCore.AlertInRadius(obj.Location, config.shotNoiseRadius, obj, 0)
+        if inRange then EnemyCore.AlertInRadius(hit.Position, config.impactNoiseRadius, obj, 0) end
     end
     if config.shotDebugDuration > 0.0 then
         DrawDebugLine(origin, destination, inRange and 1.0 or 0.2,

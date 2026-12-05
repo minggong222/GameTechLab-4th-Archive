@@ -9,8 +9,8 @@
 local CONFIG = {
     maxHealth = 3,
     walkSpeed = 350.0,
-    detectionRadius = 30.0,
-    loseRadius = 40.0,
+    detectionRadius = 40.0,
+    loseRadius = 50.0,
     knockback = 7.0,
 
     preferMin = 6.0,        -- 대상이 이보다 가까우면 물러난다

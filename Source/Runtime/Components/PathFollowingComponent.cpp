@@ -422,6 +422,12 @@ void UPathFollowingComponent::FinishMove(ENavMoveState FinalState)
 	ActivePath.reset();
 	MoveState = FinalState;
 
+	// 취소(새 경로 요청·Lua CancelNavigationMove)는 속도를 지우지 않는다. RequestMoveTo가 매번 CancelMove를 거치므로
+	// 여기서 멈추면 경로를 다시 찾을 때마다(적 AI는 0.4초마다) 그 자리에 섰다가 다시 가속해서 이동이 뚝뚝 끊긴다.
+	// UE도 경로 교체·중단 때 캐릭터의 실제 속도는 그대로 둔다. 멈춰야 하는 쪽은 StopMovement를 따로 부른다
+	if (FinalState == ENavMoveState::Cancelled)
+		return;
+
 	auto* Movement = ResolveCharacterMovement();
 	if (Movement && Movement->IsRegistered() && Movement->IsMovingOnGround())
 		Movement->StopMovementImmediately();

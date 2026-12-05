@@ -41,8 +41,8 @@ local DEFAULTS = {
     strafeTime = { 1.2, 2.5 },  -- 옆걸음 방향을 바꾸는 간격 (초, 최소·최대)
     maxHealth = 3,
     walkSpeed = 350.0,
-    detectionRadius = 30.0,
-    loseRadius = 40.0,
+    detectionRadius = 40.0,     -- 보이면 이 거리에서 알아챈다 (맞거나 경보를 받으면 더 멀리서도: EnemyCore aggro)
+    loseRadius = 50.0,
     knockback = 7.0,
 
     preferMin = 6.0,        -- 대상이 이보다 가까우면 물러난다
@@ -177,7 +177,7 @@ return function(config)
         OnActivate = function(self, targetActor)
             Core.Stop()
             local aim = Core.DirectionTo(targetActor.Location)
-            Core.FaceDirection(aim)
+            Core.FaceDirection(aim, true)
             ShowTelegraphs(aim)
             Core.PlayMontage(cfg.aimMontage)
             self.data.aim = aim
@@ -272,8 +272,8 @@ return function(config)
         local toTarget = Core.DirectionTo(targetActor.Location)
         local seen = Core.CanSee(targetActor)
         if not seen then
-            -- 안 보이면 쏘지 않고 마지막으로 본 곳으로 가서 시야를 잡는다
-            Core.ChaseTo(Core.LastSeenLocation() or targetActor.Location, dt, false)
+            -- 안 보이면 쏘지 않고 (어그로 중엔 지금 위치, 아니면 마지막으로 본 곳으로) 가서 시야를 잡는다
+            Core.ChaseTo(Core.ChaseGoal(targetActor), dt, false)
             return
         end
         if distance <= cfg.fireRange and distance >= cfg.preferMin * 0.5

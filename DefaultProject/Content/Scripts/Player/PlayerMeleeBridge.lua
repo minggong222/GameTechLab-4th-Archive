@@ -30,7 +30,7 @@ local function SwingDirection()
     end
     if best and bestDistance > 0.001 then
         local direction = Core.DirectionTo(best.Location)
-        Core.FaceDirection(direction)
+        Core.FaceDirection(direction, true)
         return direction
     end
     return Core.Horizontal(obj:GetForwardVector()):Normalize()

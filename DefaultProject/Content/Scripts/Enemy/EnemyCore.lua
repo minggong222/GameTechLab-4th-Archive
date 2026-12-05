@@ -49,7 +49,14 @@ local DEFAULTS = {
     memoryTime = 6.0,           -- 대상이 시야에서 사라진 뒤 마지막으로 본 곳을 쫓는 시간 (초)
     eyeHeight = 0.6,            -- 시야 레이를 쏘는 높이 (캡슐 중심 기준, m)
     useNavigation = true,       -- 내비메시가 있으면 경로를 따라 쫓는다. 없으면 벽을 피해 조향한다
-    separationRadius = 1.8,     -- 이 거리 안의 다른 적과 서로 밀어낸다 (줄줄이 붙지 않게)
+    -- 어그로·경보 (Core.Aggro / Core.AlertInRadius)
+    aggroTime = 15.0,           -- 맞거나 경보를 받으면 이 시간 동안 대상 위치를 알고 쫓는다 (시야·memoryTime 무시)
+    aggroLoseRadius = 80.0,     -- 어그로 중에는 loseRadius 대신 이 거리까지 쫓는다
+    alertRadius = 15.0,         -- 대상을 찾거나 맞으면 이 반경 안의 다른 적에게도 알린다 (0이면 안 알림)
+    ignoreAlerts = false,       -- true면 경보(OnAlert)를 받아도 반응하지 않는다 (보스)
+    turnRate = 720.0,           -- 초당 최대 회전(도). FaceLocation이 몸을 순간이동시키지 않고 이 속도로 돌린다 (0이면 즉시)
+    separationRadius = 2.4,     -- 이 거리 안의 다른 적과 서로 밀어낸다 (줄줄이 붙지 않게). 캡슐 지름(1.7m)보다 커야 닿기 전에 벌어진다
+    separationWeight = 0.7,     -- 경로 이동 중에도 이 세기로 밀어낸다 (같은 길로 오는 적끼리 겹쳐 버벅이지 않게)
     hitStun = 0.35,             -- 경직이 걸렸을 때 움직이지 않는 시간 (초)
     knockback = 5.5,            -- 경직이 걸렸을 때 Launch 세기. 0이면 밀리지 않는다
     poise = 0,                  -- 경직 저항(Poise 어트리뷰트): 누적 피해가 이 값을 넘을 때만 경직·넉백. 0이면 매번
@@ -100,17 +107,25 @@ local navState = "unknown"      -- "unknown" | "ok" | "none" (이 액터에서 �
 local navRepathTimer = 0.0
 local navGoal = nil
 local navMoving = false
+local navFailStatus = nil       -- 마지막으로 로그에 남긴 경로 실패 이유 (같은 이유는 한 번만 찍는다)
 local sightCache = {}           -- [UUID] = { time, visible }
 local lastSeenLocation = nil
 local lastSeenTime = -1000.0
 local steerTimer = 0.0
 local steerDirection = nil
-local separation = FVector(0, 0, 0)
+local separation = FVector(0, 0, 0)       -- 실제로 쓰는 분리 힘 (매 프레임 separationGoal 쪽으로 부드럽게 따라간다)
+local separationGoal = FVector(0, 0, 0)   -- 0.15초마다 다시 계산한 분리 힘
 local separationTimer = 0.0
+local frameDt = 0.016                     -- Core.Tick이 받은 이번 프레임 시간 (FaceLocation 회전 속도용)
 local stuckTimer = 0.0
 local stuckCheckLocation = nil
 local unstickTimer = 0.0
 local unstickDirection = nil
+local aggroUntil = -1000.0      -- 이 시각까지 대상 위치를 안다 (맞았거나 경보를 받았다)
+local nextAlertTime = 0.0       -- 다른 적에게 다시 알릴 수 있는 시각
+local navProgressTimer = 0.0    -- 경로 이동 중 끼임 검사
+local navProgressLocation = nil
+local navBlockedTimer = 0.0     -- 0보다 크면 경로 이동을 쉬고 조향으로 빠져나온다
 local onDamaged, onDeath, onStagger -- 각 적 스크립트가 넘기는 콜백
 
 -- ---------- 내부 도구 ----------
@@ -316,6 +331,10 @@ function Core.InstallMessages()
     function OnHit(other)
         Core.HandleHit(other)
     end
+    -- 다른 적·총소리가 보낸 경보 (Core.AlertInRadius)
+    function OnAlert(instigator, hops)
+        Core.ReceiveAlert(instigator, hops)
+    end
 end
 
 -- ---------- 상태 조회·변경 ----------
@@ -379,6 +398,8 @@ Die = function(spec)
     Core.ClearProjectiles()
     pcall(function() obj:StopMovement() end)
     pcall(function() obj:CancelNavigationMove() end)
+    -- 쓰러지는 동안 다른 적·플레이어의 길을 막지 않는다 (래그돌이면 캡슐이 꺼지고 래그돌 profile도 캐릭터를 무시한다)
+    pcall(function() obj:SetBlocksPawns(false) end)
 
     Core.Anim("IsDead")
     local ragdoll = false
@@ -436,8 +457,9 @@ OnDamaged = function(amount, spec)
     Core.Log(string.format("took %s damage, hp %s/%s", tostring(amount), tostring(asc:Get("Health")),
         tostring(asc:Get("MaxHealth"))))
     if instigator and instigator:IsValid() and instigator:HasTag(cfg.targetTag) then
-        target = instigator -- 맞으면 때린 쪽을 바로 노린다
-        Core.NoteSeen(instigator)
+        -- 맞으면 멀리서 쏜 대상이라도 aggroTime 동안 위치를 알고 쫓고, 주변 적에게도 알린다
+        Core.Aggro(instigator, cfg.aggroTime)
+        Core.AlertNearby(instigator, 1)
     end
     if cfg.hitParticle then
         -- 맞은 자리에서 때린 쪽으로 튀도록 방향을 뒤집는다 (죽는 타격에도 띄운다)
@@ -597,17 +619,21 @@ end
 -- ---------- 대상 탐색·이동 ----------
 
 -- 살아 있는 가장 가까운 대상을 고른다. 쫓던 대상은 loseRadius까지 유지한다.
+-- 어그로 중(맞았거나 경보를 받은 뒤 aggroTime)에는 loseRadius 대신 aggroLoseRadius까지 쫓고, 안 보여도 포기하지 않는다.
 function Core.UpdateTarget(dt)
     if Core.IsDead() then return nil end
     retargetTimer = retargetTimer - dt
-    if target and (not IsAlive(target) or Core.DistanceTo(target) > cfg.loseRadius) then
+    local aggro = Core.IsAggro()
+    local loseRadius = aggro and math.max(cfg.loseRadius, cfg.aggroLoseRadius or 0.0) or cfg.loseRadius
+    if target and (not IsAlive(target) or Core.DistanceTo(target) > loseRadius) then
         target = nil
+        aggroUntil = -1000.0
     end
     if target and cfg.requireSight then
         -- 시야에서 사라지면 memoryTime 동안 마지막으로 본 곳으로 간다. 그 뒤로도 못 보면 포기한다
         if Core.CanSee(target) then
             Core.NoteSeen(target)
-        elseif GetTime() - lastSeenTime > cfg.memoryTime then
+        elseif not aggro and GetTime() - lastSeenTime > cfg.memoryTime then
             target = nil
         end
     end
@@ -619,11 +645,62 @@ function Core.UpdateTarget(dt)
             if not cfg.requireSight or Core.DistanceTo(actor) <= cfg.closeSenseRadius or Core.CanSee(actor) then
                 target = actor
                 Core.NoteSeen(actor)
+                Core.AlertNearby(actor, 1) -- 찾았으면 주변 적에게도 알린다
                 break
             end
         end
     end
     return target
+end
+
+-- ---------- 어그로·경보 ----------
+-- Core.Aggro(actor, seconds)        : actor를 대상으로 삼고 seconds 동안 위치를 안다
+-- Core.IsAggro()                    : 어그로 중인지
+-- Core.AlertNearby(actor, hops)     : 이 적 주변(alertRadius)의 다른 적에게 OnAlert를 보낸다 (2초에 한 번)
+-- Core.AlertInRadius(center, radius, instigator, hops) : 어느 스크립트에서나. 총소리 등 (플레이어 FPSCharacter가 쓴다)
+-- 받은 적은 어그로가 되고, hops가 남았으면 한 번 더 주변에 퍼뜨린다 (뭉친 무리가 한꺼번에 반응)
+
+function Core.IsAggro()
+    return GetTime() < aggroUntil
+end
+
+function Core.Aggro(actor, seconds)
+    if Core.IsDead() or not actor or not actor:IsValid() then return end
+    target = actor
+    Core.NoteSeen(actor)
+    aggroUntil = math.max(aggroUntil, GetTime() + (seconds or cfg.aggroTime or 0.0))
+end
+
+function Core.AlertInRadius(center, radius, instigator, hops)
+    if not radius or radius <= 0.0 or not instigator or not instigator:IsValid() then return end
+    for _, other in ipairs(FindActorsInRadius(center, radius, "Enemy")) do
+        if other.UUID ~= instigator.UUID and (not obj or other.UUID ~= obj.UUID) then
+            pcall(function() other:SendMessage("OnAlert", instigator, hops or 0) end)
+        end
+    end
+end
+
+function Core.AlertNearby(actor, hops)
+    local now = GetTime()
+    if now < nextAlertTime then return end
+    nextAlertTime = now + 2.0
+    Core.AlertInRadius(obj.Location, cfg.alertRadius or 0.0, actor, hops)
+end
+
+function Core.ReceiveAlert(instigator, hops)
+    if cfg.ignoreAlerts or Core.IsDead() or not instigator or not instigator:IsValid() then return end
+    if not instigator:HasTag(cfg.targetTag) or not IsAlive(instigator) then return end
+    local hadTarget = target ~= nil
+    Core.Aggro(instigator, cfg.aggroTime)
+    if not hadTarget and (hops or 0) > 0 then
+        Core.AlertNearby(instigator, hops - 1)
+    end
+end
+
+-- 대상을 어디로 쫓을지: 보이거나 어그로 중이면 지금 위치, 아니면 마지막으로 본 곳
+function Core.ChaseGoal(actor)
+    if Core.CanSee(actor) or Core.IsAggro() then return actor.Location end
+    return lastSeenLocation or actor.Location
 end
 
 function Core.DistanceTo(actor)
@@ -634,14 +711,26 @@ function Core.DirectionTo(location)
     return Horizontal(location - obj.Location):Normalize()
 end
 
-function Core.FaceLocation(location)
+-- location 쪽으로 몸을 돌린다. 한 번에 꺾지 않고 cfg.turnRate(도/초)로 돈다: 0.15초마다 바뀌는 조향 방향에
+-- 몸이 순간이동하듯 툭툭 꺾이면 걷는 모습이 끊겨 보인다. instant=true면 바로 돌린다
+function Core.FaceLocation(location, instant)
     local d = Horizontal(location - obj.Location)
     if d:Length() < 0.001 then return end
-    obj.Rotation = FRotator(0.0, math.deg(atan2(d.y, d.x)), 0.0)
+    local want = math.deg(atan2(d.y, d.x))
+    local rate = cfg and cfg.turnRate or 0.0
+    if not instant and rate > 0.0 then
+        local current = obj.Rotation.yaw
+        local delta = (want - current + 180.0) % 360.0 - 180.0
+        local step = rate * frameDt
+        if math.abs(delta) > step then
+            want = current + (delta > 0.0 and step or -step)
+        end
+    end
+    obj.Rotation = FRotator(0.0, want, 0.0)
 end
 
-function Core.FaceDirection(direction)
-    Core.FaceLocation(obj.Location + direction)
+function Core.FaceDirection(direction, instant)
+    Core.FaceLocation(obj.Location + direction, instant)
 end
 
 function Core.MoveToward(location, scale)
@@ -681,16 +770,23 @@ function Core.ResetMovement()
     navRepathTimer = 0.0
     navGoal = nil
     navMoving = false
+    navFailStatus = nil
     sightCache = {}
     lastSeenLocation = nil
     lastSeenTime = -1000.0
     steerTimer = 0.0
     steerDirection = nil
     separation = FVector(0, 0, 0)
+    separationGoal = FVector(0, 0, 0)
     separationTimer = 0.0
     stuckTimer = 0.0
     stuckCheckLocation = nil
     unstickTimer = 0.0
+    aggroUntil = -1000.0
+    nextAlertTime = 0.0
+    navProgressTimer = 0.0
+    navProgressLocation = nil
+    navBlockedTimer = 0.0
 end
 
 function Core.NoteSeen(actor)
@@ -736,10 +832,12 @@ function Core.SeparationVector()
     return separation
 end
 
+-- 분리 힘이 0.15초마다 계단식으로 바뀌면 이동 방향이 툭툭 꺾인다: 목표값만 0.15초마다 구하고 실제 값은 매 프레임 따라간다
 local function UpdateSeparation(dt)
+    separation = separation + (separationGoal - separation) * math.min(1.0, (dt or 0.016) * 8.0)
     separationTimer = separationTimer - dt
     if separationTimer > 0.0 then return end
-    separationTimer = 0.3
+    separationTimer = 0.15
     local push = FVector(0, 0, 0)
     local radius = cfg.separationRadius or 0.0
     if radius > 0.0 then
@@ -755,7 +853,7 @@ local function UpdateSeparation(dt)
             end
         end
     end
-    separation = push
+    separationGoal = push
 end
 
 local function Rotate2D(v, degrees)
@@ -784,7 +882,10 @@ local function SteerAround(desired, dt)
     return steerDirection
 end
 
--- 1초 동안 거의 못 움직였으면 0.8초 동안 옆으로 비켜 간다
+Core.WallDistance = WallDistance
+
+-- 1초 동안 거의 못 움직였으면 0.8초 동안 옆으로 비켜 간다.
+-- 다른 적에 둘러싸여 막힌 경우(분리 힘이 큼)는 비키지 않는다: 무리 속에서 좌우로 우왕좌왕하게 된다
 local function UpdateStuck(desired, dt)
     if unstickTimer > 0.0 then
         unstickTimer = unstickTimer - dt
@@ -795,7 +896,7 @@ local function UpdateStuck(desired, dt)
     local moved = stuckCheckLocation and Horizontal(obj.Location - stuckCheckLocation):Length() or 99.0
     stuckTimer = 0.0
     stuckCheckLocation = obj.Location
-    if moved < 0.3 then
+    if moved < 0.3 and separation:Length() < 0.3 then
         local side = (math.random() < 0.5) and 90 or -90
         unstickDirection = Rotate2D(desired, side)
         unstickTimer = 0.8
@@ -810,17 +911,33 @@ local function NavigateTo(location, dt)
     local moved = navGoal and Horizontal(location - navGoal):Length() or 99.0
     if navMoving and navRepathTimer > 0.0 and moved < 1.5 then return true end
     navRepathTimer = 0.4
+    -- 내비 목표는 바닥이어야 한다: 내비메시는 목표점을 위아래로 MaxStepHeight + 2셀(Zombie 0.2m)까지만 찾는다.
+    -- 대상의 Location은 캡슐 중심(바닥에서 약 1m 위)이라 그대로 넘기면 GoalProjectionFailed가 난다.
+    -- RaycastGround는 정적 지형만 맞으므로 대상 캡슐 안에서 쏴도 된다
+    local goal = location
+    pcall(function()
+        local hit = RaycastGround(location + FVector(0, 0, 0.3), FVector(0, 0, -1), 6.0)
+        if hit then goal = hit.Position end
+    end)
     local status = nil
-    pcall(function() status = obj:MoveToLocation(location) end)
-    if status == NavPathStatus.Success or status == NavPathStatus.PartialPath then
+    pcall(function() status = obj:MoveToLocation(goal) end)
+    -- PartialPath는 엔진이 경로를 만들지 않는다 (RequestMoveTo는 Success일 때만 따라간다): 실패로 보고 조향한다
+    if status == NavPathStatus.Success then
+        if navState ~= "ok" then Core.Log("navigation ok (path following)") end
         navState = "ok"
         navGoal = location
         navMoving = true
+        navFailStatus = nil
         return true
+    end
+    if status ~= navFailStatus then
+        navFailStatus = status
+        Core.Log("navigation failed: " .. tostring(status) .. " goal " .. tostring(goal) .. ", steering instead")
     end
     if status == NavPathStatus.NoNavMesh or status == NavPathStatus.PresetNotBuilt
         or status == NavPathStatus.NoCompatiblePreset or status == NavPathStatus.PresetNotFound then
         navState = "none" -- 이 맵에는 내비메시가 없다: 다시 묻지 않고 조향으로 간다
+        Core.Log("no usable navmesh (" .. tostring(status) .. "), steering instead")
     end
     navMoving = false
     return false
@@ -835,18 +952,40 @@ local function CancelNav()
 end
 Core.CancelNavigation = CancelNav
 
--- location 쪽으로 쫓아간다. direct=true면 (보이고 가까울 때) 경로 없이 바로 다가간다
+-- location 쪽으로 쫓아간다. direct=true면 (보이고 가까울 때) 경로 없이 바로 다가간다.
+-- 내비 경로를 따라가면 true, 조향(경로 없음·실패)이면 false를 돌려준다
 function Core.ChaseTo(location, dt, direct, scale)
     dt = dt or 0.016
     UpdateSeparation(dt)
     local desired = Horizontal(location - obj.Location)
     local distance = desired:Length()
-    if distance < 0.05 then return end
+    if distance < 0.05 then return false end
     desired = desired * (1.0 / distance)
 
-    if not direct and NavigateTo(location, dt) then
-        return -- 경로 이동이 몸을 돌리고 움직인다
+    if navBlockedTimer > 0.0 then navBlockedTimer = navBlockedTimer - dt end
+    if not direct and navBlockedTimer <= 0.0 and NavigateTo(location, dt) then
+        -- 경로 이동이 몸을 돌리고 움직인다. 1.5초 동안 거의 못 움직였으면 (다른 적·소품에 막힘) 잠시 조향으로 빠져나온다
+        navProgressTimer = navProgressTimer + dt
+        if navProgressTimer >= 1.5 then
+            local moved = navProgressLocation and Horizontal(obj.Location - navProgressLocation):Length() or 99.0
+            navProgressTimer = 0.0
+            navProgressLocation = obj.Location
+            if moved < 0.4 then
+                navBlockedTimer = 1.0
+                CancelNav()
+            end
+        end
+        -- 경로 방향(엔진이 같은 입력 벡터에 더한다)에 아군 분리 힘을 얹는다: 같은 길로 오는 적끼리 겹치지 않고 옆으로 벌어진다
+        local sep = separation
+        local sepLength = sep:Length()
+        if sepLength > 0.01 then
+            if sepLength > 1.0 then sep = sep * (1.0 / sepLength) end
+            obj:AddMovementInput(sep, cfg.separationWeight or 0.7)
+        end
+        return true
     end
+    navProgressTimer = 0.0
+    navProgressLocation = nil
     CancelNav()
 
     local dir = UpdateStuck(desired, dt) or SteerAround(desired, dt)
@@ -858,6 +997,7 @@ function Core.ChaseTo(location, dt, direct, scale)
     end
     Core.FaceDirection(dir)
     obj:AddMovementInput(dir, scale or 1.0)
+    return false
 end
 
 -- 바라보는 방향은 유지한 채 direction으로 움직이되 벽은 피한다 (옆걸음·뒷걸음)
@@ -876,6 +1016,7 @@ end
 
 -- ASC(이펙트 시간·어빌리티)·경직 저항·발사체를 갱신한다. 각 적의 Tick 맨 앞에서 부른다 (죽은 뒤에도 불러도 된다).
 function Core.Tick(dt)
+    if dt and dt > 0.0 then frameDt = math.min(dt, 0.1) end
     if asc then asc:Tick(dt) end
     -- 동작 중에는 남은 속도로 미끄러지며 이동 방향으로 도는 것도 막는다
     if asc and not asc:HasTag("State.Dead") and Core.IsAnimLocked() then Core.Stop() end
