@@ -4,6 +4,7 @@
 #include "Editor/Details/PropertyEditor.h"
 #include "Editor/ParticleSystemEditor/DistributionCustomization.h"
 #include "Particles/ParticleModule.h"
+#include "Particles/Module/ParticleModuleSpawn.h"
 
 FParticleSystemDetailsPanel::FParticleSystemDetailsPanel(FParticleSystemEditor& InEditor)
 	: FParticleSystemEditorPanel(InEditor, "Details")
@@ -33,7 +34,8 @@ void FParticleSystemDetailsPanel::DrawContent()
 	const uint32 BytesBefore = Module ? Module->RequiredBytes() : 0;
 	if (FPropertyEditor::DrawObjectProperties(Target))
 	{
-		if (Module && Module->RequiredBytes() != BytesBefore)
+		// Burst는 한 번 실행되면 완료 상태가 남으므로 편집 시 프리뷰를 처음부터 재생한다.
+		if (Module && (Module->RequiredBytes() != BytesBefore || Cast<UParticleModuleSpawn>(Module)))
 		{
 			Editor.NotifyStructureChanged();
 		}
