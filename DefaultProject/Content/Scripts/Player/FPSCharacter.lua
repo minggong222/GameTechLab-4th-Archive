@@ -35,6 +35,23 @@ local config = {
     muzzleFlashScale = FVector(35.0, 35.0, 35.0), -- 부모 Scale 0.01을 포함하면 월드 Scale 0.35.
 }
 
+-- 무기별 탄피 배출 위치. 본 로컬 cm 단위이며, 월드 위치로 변환한 뒤 독립 파티클로 생성한다.
+local casingConfig = {
+    enabled = true,
+    M4 = {
+        asset = "Content/Particles/RifleCasing.particle",
+        bone = "Main_j",
+        offset = FVector(12.0, 3.0, 4.0),
+        actorLifetime = 2.0,
+    },
+    Mark23 = {
+        asset = "Content/Particles/PistolCasing.particle",
+        bone = "main_j",
+        offset = FVector(8.0, 2.0, 8.0), -- 권총 배출구에 맞춰 앞/오른쪽/위 위치 조절.
+        actorLifetime = 2.0,
+    },
+}
+
 -- 조준 튜닝: 이 로컬 테이블의 값만 바꿔 무기별로 가늠좌/가늠쇠를 맞춘다.
 -- offset은 평상시 팔 위치에서 추가로 이동할 거리(m), 카메라 기준 X=앞, Y=오른쪽, Z=위.
 -- rotation은 추가 회전(degrees): FRotator(Pitch, Yaw, Roll).
@@ -406,6 +423,24 @@ local function setupWeaponAnimation()
     end
 end
 
+local function ejectCasing()
+    local casing = casingConfig[state.weaponId]
+    if not casing or not casingConfig.enabled or state.casingSpawnFailed[state.weaponId] then return end
+    if not weaponMesh or not weaponMesh:IsValid() then return end
+    local ok, message = pcall(function()
+        local origin = obj:GetSocketWorldPosition(config.weaponComponentName, casing.bone, casing.offset)
+        local rotation = weaponMesh.Rotation
+        local worldRotation = FRotator(rotation.pitch, obj.Rotation.yaw + rotation.yaw, rotation.roll)
+        -- 발마다 별도 시스템을 생성해 앞서 배출된 탄피를 초기화하거나 무기에 붙여 끌고 가지 않는다.
+        local actor = SpawnParticle(casing.asset, origin, worldRotation, { lifetime = casing.actorLifetime })
+        assert(actor and actor:IsValid(), "탄피 파티클 생성 실패")
+    end)
+    if not ok then
+        state.casingSpawnFailed[state.weaponId] = true
+        print("[FPS Casing] 생성 실패 (스크립트 리로드 시 재시도): " .. tostring(message))
+    end
+end
+
 local function setupMuzzleFlash()
     muzzleFlash = nil
     local success, message = pcall(function()
@@ -536,6 +571,7 @@ local function fire()
     end
     state.ammo = state.ammo - 1
     state.fireCooldown = config.fireInterval
+    ejectCasing()
     addShotRecoil()
     if graphAvailable() then weaponGraph:SetBool("ShotRequested", true) end
     if muzzleFlash and muzzleFlash:IsValid() then muzzleFlash:Activate(true) end
@@ -593,6 +629,7 @@ local function initialize()
     weaponMesh, weaponGraph, weaponMachine = nil, nil, nil
     muzzleFlash = nil
     local initialWeapon = weapons[state.weaponId] and state.weaponId or "M4"
+    state.casingSpawnFailed = {}
     state.sprinting, state.sprintAlpha = false, 0.0
     state.fireCooldown = math.max(0.0, tonumber(state.fireCooldown) or 0.0)
     state.reloadRemaining = math.max(0.0, tonumber(state.reloadRemaining) or 0.0)
