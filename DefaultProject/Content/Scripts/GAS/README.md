@@ -38,6 +38,8 @@ Scripts/Enemy/RangedBrain.lua 원거리 적 두뇌 (Ability.Attack.Ranged)
 Scripts/Enemy/BossRobot.lua   보스 (Ability.Boss.*)
 Scripts/Player/PlayerHealth.lua      플레이어 ASC 주인
 Scripts/Player/PlayerMeleeBridge.lua 플레이어 근접 공격 어빌리티
+Scripts/Player/FPSCharacter.lua      FPS 사격. WeaponTrace로 맞은 "Enemy"에 Combat.ApplyDamage
+Scripts/Player/PlayerHUD.lua         체력·탄약 HUD (게임 값만 읽는다)
 ```
 
 각 파일 맨 위 주석에 API가 자세히 적혀 있다. 이 문서는 전체 그림과 규칙이다.
@@ -62,7 +64,7 @@ Scripts/Player/PlayerMeleeBridge.lua 플레이어 근접 공격 어빌리티
 
 ```lua
 local Combat = require("GAS/Combat")
-Combat.ApplyDamage(instigator, target, amount, direction)  -- 들어갔으면 true
+Combat.ApplyDamage(instigator, target, amount, direction, hitPoint)  -- 들어갔으면 true. hitPoint(선택)는 맞은 월드 위치
 Combat.Heal(target, amount, instigator)
 Combat.IsAlive(actor)
 -- 범위 공격 (바닥 원기둥 판정, 예고 데칼과 일치)
@@ -74,7 +76,8 @@ Core.DamageInRadius(center, radius, "Enemy", amount, obj)  -- 맞은 액터 목�
 - 데미지 크기 = `amount` × 시전자의 `AttackPower` (시전자 ASC가 없으면 ×1).
 - 대상이 `State.Dead` 또는 `State.Invulnerable`이면 막힌다(false).
 - 들어가면 대상 ASC에서 `Damaged(amount, spec)` 이벤트가 나가고, 체력이 0이 되면 `State.Dead` 태그가 붙으며 `Died(spec)` 이벤트가 나간다.
-  - `spec.instigator`: 때린 액터, `spec.context.direction`: 밀 방향, `spec.source`: 시전자 ASC(없을 수 있음)
+  - `spec.instigator`: 때린 액터, `spec.context.direction`: 밀 방향, `spec.context.hitPoint`: 맞은 위치(없을 수 있음), `spec.source`: 시전자 ASC(없을 수 있음)
+- 적 설정 `hitParticle`이 있으면 피해를 받을 때마다 `hitPoint`(없으면 몸 가운데)에 그 파티클을 띄운다 (EnemyCore). 적마다 `Particles/BulletHit*.particle`을 쓴다.
 - 예전 메시지 호환 (`Combat.InstallMessages`가 등록):
   - `OnDamage(amount, instigator, direction)` → GE_Damage, `IsDead()` → State.Dead, `Heal(amount)` → GE_Heal, `GetAbilitySystem()` → ASC
   - 적은 `Core.InstallMessages()`가 위 4개 + `OnHit(other)`(기존 C++ 총알 → 피해)를 등록한다.
@@ -158,6 +161,7 @@ asc:TryActivate("Ability.Attack.Spin")        -- 성공하면 인스턴스, 실�
 - 어빌리티가 끝날 때 같이 떨어질 이펙트는 `self:ApplyEffectToSelf(def, { removeOnEnd = true })`.
 - 플레이어 어빌리티는 `PlayerMeleeBridge.lua`처럼 별도 스크립트에서 `AbilitySystem.Find(obj)`로 ASC를 찾아 준다.
 - 적 두뇌는 `Core.IsBusy()`(죽음·경직·멈춤·어빌리티 실행 중)가 true면 이동·새 행동을 하지 않는 패턴을 따른다.
+  - 설정 `animLock = true`(MeleeBrain·RangedBrain 기본값)이면 애님 블루프린트가 `Attack`·`Hit`·`GetHitF`·`Cast`·`Rage`·`Fire` 상태를 재생(블렌딩 포함)하는 동안도 바쁜 것으로 보고, `Core.Tick`이 남은 이동을 멈춘다 (`Core.IsAnimLocked()`). 클립이 어빌리티보다 길어도 동작 도중에 돌거나 미끄러지지 않는다. 보스(`BossRobot`)는 패턴 중 이동하므로 끈 채로 둔다.
 
 ### 7-3. 새 이펙트(버프·디버프·도트) 추가
 ```lua

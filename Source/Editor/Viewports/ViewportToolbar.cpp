@@ -25,6 +25,7 @@
 #include "Gameplay/TestCharacter1d.h"
 #include "Gameplay/Actor/ZombieActor.h"
 #include "Gameplay/Actor/StockingActor.h"
+#include "Gameplay/Actor/EnemySpawner.h"
 #include "GameFramework/Actor/ParticleEventManager.h"
 #include "GameFramework/Actor/ParticleHitEffectActor.h"
 #include "Landscape/Landscape.h"
@@ -465,6 +466,7 @@ void FViewportsPanel::DrawSpawnMenu(FEditorViewportClient& Client)
     Spawn("Test Character", ATestCharacter::StaticClass());
     Spawn("Test Character 1D", ATestCharacter1d::StaticClass());
     Spawn("Zombie", AZombieActor::StaticClass());
+    Spawn("Enemy Spawner", AEnemySpawner::StaticClass());
 	Spawn("Stocking Actor", AStockingActor::StaticClass());
     Spawn("Text", ATextRenderActor::StaticClass());
     ImGui::SeparatorText("Meshes");

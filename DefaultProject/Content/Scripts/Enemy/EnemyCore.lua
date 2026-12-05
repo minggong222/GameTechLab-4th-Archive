@@ -51,6 +51,7 @@ local DEFAULTS = {
     deathLifeSpan = 5.0,        -- 죽고 나서 이 시간 뒤 액터를 지운다
     countKill = true,           -- 죽을 때 EnemyKilled 값을 올릴지 (보스는 false)
     healthKey = nil,            -- 체력 비율을 써 둘 게임 값 이름 (선택)
+    animLock = false,           -- true면 공격·피격 애니메이션 재생 중엔 이동·회전하지 않는다 (일반 적 두뇌가 켠다. 보스는 패턴 중 이동하므로 끔)
 
     hitMontage = nil,           -- 피격 몽타주 경로 (선택)
     deathMontage = nil,         -- 래그돌이 안 될 때 쓸 사망 몽타주 경로 (선택)
@@ -58,6 +59,7 @@ local DEFAULTS = {
     deathSound = nil,           -- 사망 사운드 경로 (선택)
     hitFx = nil,                -- 맞을 때 켤, 이 액터에 붙은 파티클 컴포넌트 이름 (선택, 에디터에서 붙인다)
     deathFx = nil,              -- 죽을 때 켤 파티클 컴포넌트 이름 (선택)
+    hitParticle = nil,          -- 피해를 받을 때마다 맞은 자리(spec.context.hitPoint, 없으면 몸 가운데)에 띄울 파티클 에셋 경로 (선택)
     deathParticle = nil,        -- 죽을 때 몸 위치에 띄울 파티클 에셋 경로 (선택, 예: "Particles/EnemyRobotExplosion.particle")
     hitShake = 0.0,             -- 맞을 때 카메라 흔들림 세기. 0이면 안 흔든다
     deathShake = 0.0,
@@ -299,9 +301,27 @@ function Core.IsStunned() return asc ~= nil and asc:HasTag("State.Stunned") end
 function Core.GetTarget() return target end
 function Core.SetInvulnerable(value) if asc then asc:SetLooseTag("State.Invulnerable", value) end end
 function Core.IsInvulnerable() return asc ~= nil and asc:HasTag("State.Invulnerable") end
--- 경직·공격 중단 뒤 멈춤·어빌리티 실행 중이면 true (두뇌가 이동·새 행동을 쉬는 때)
+-- 애님 블루프린트에서 이 상태들을 재생(또는 블렌딩)하는 동안은 이동·회전하지 않는다.
+-- 공격·피격 클립이 어빌리티(windup+recover)보다 길 때 동작 도중에 플레이어 쪽으로 돌거나 미끄러지는 것을 막는다.
+local LOCKING_ANIM_STATES = { "Attack", "Hit", "GetHitF", "Cast", "Rage", "Fire" }
+
+function Core.IsAnimLocked()
+    if not cfg or not cfg.animLock then return false end
+    local locked = false
+    pcall(function()
+        local graph = obj:GetAnimGraph()
+        if not graph then return end
+        for _, name in ipairs(LOCKING_ANIM_STATES) do
+            if graph:IsStateActive(name) then locked = true; return end
+        end
+    end)
+    return locked
+end
+
+-- 경직·공격 중단 뒤 멈춤·어빌리티 실행 중·공격/피격 애니메이션 재생 중이면 true (두뇌가 이동·새 행동을 쉬는 때)
 function Core.IsBusy()
     return asc == nil or asc:HasAnyTags({ "State.Dead", "State.Stunned", "State.Recovering" }) or asc:IsAnyAbilityActive()
+        or Core.IsAnimLocked()
 end
 
 -- MaxWalkSpeed를 바로 바꾼다. 오래 유지할 속도는 MoveSpeed 어트리뷰트(이펙트)로 바꾸는 편이 낫다
@@ -382,6 +402,12 @@ OnDamaged = function(amount, spec)
         tostring(asc:Get("MaxHealth"))))
     if instigator and instigator:IsValid() and instigator:HasTag(cfg.targetTag) then
         target = instigator -- 맞으면 때린 쪽을 바로 노린다
+    end
+    if cfg.hitParticle then
+        -- 맞은 자리에서 때린 쪽으로 튀도록 방향을 뒤집는다 (죽는 타격에도 띄운다)
+        local at = (spec.context and spec.context.hitPoint) or (obj.Location + FVector(0, 0, 0.3))
+        local facing = direction and (direction * -1.0) or nil
+        Core.SpawnFx(cfg.hitParticle, at, facing, 1.5)
     end
     if asc:Get("Health") <= 0 then return end
 
@@ -574,6 +600,8 @@ end
 -- ASC(이펙트 시간·어빌리티)·경직 저항·발사체를 갱신한다. 각 적의 Tick 맨 앞에서 부른다 (죽은 뒤에도 불러도 된다).
 function Core.Tick(dt)
     if asc then asc:Tick(dt) end
+    -- 동작 중에는 남은 속도로 미끄러지며 이동 방향으로 도는 것도 막는다
+    if asc and not asc:HasTag("State.Dead") and Core.IsAnimLocked() then Core.Stop() end
     if poiseTimer > 0.0 then
         poiseTimer = poiseTimer - dt
         if poiseTimer <= 0.0 then poiseDamage = 0.0 end

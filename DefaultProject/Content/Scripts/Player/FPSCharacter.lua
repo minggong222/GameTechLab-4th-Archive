@@ -3,6 +3,10 @@
 -- 같은 손·무기 컴포넌트의 메시와 애니메이션을 교체한다. 전신 메시는 사용하지 않는다.
 -- 카메라: bExternalInputManaged=true, bUsePawnControlRotation=false.
 -- 캐릭터: bUseControllerRotationPitch/Yaw=true. Tick에서 pitch를 카메라로 옮긴다.
+-- 사격: WeaponTrace(Weapon 채널)로 맞은 액터를 찾고, "Enemy" 태그면 Combat.ApplyDamage(GAS)로 피해를 준다.
+-- HUD용 게임 값: PlayerAmmo / PlayerMagazineSize / PlayerReloading / PlayerWeapon (1=M4, 2=Mark23) — PlayerHUD.lua가 읽는다.
+local Combat = require("GAS/Combat")
+
 local config = {
     -- 스크립트의 거리/속도는 m, m/s. CharacterMovement API에 넘길 때만 cm/s로 변환한다.
     walkSpeed = 3.5,
@@ -11,6 +15,9 @@ local config = {
     maxPitch = 89.0,
     reloadDuration = 1.5,
     fireInterval = 0.1,
+    automatic = false, -- true면 누르고 있는 동안 fireInterval마다 연사한다.
+    damage = 1, -- 한 발 피해 (GAS: × 플레이어 AttackPower).
+    targetTag = "Enemy",
     shotRange = 100.0,
     shotDebugDuration = 1.5, -- 발사 당시 총구부터 명중점/사거리 끝까지 표시한다.
     weaponComponentName = "SkeletalMeshComponent",
@@ -54,6 +61,7 @@ local weapons = {
     M4 = {
         name = "M4", meshAsset = "FBX/M4/M4.fbx.bin", magazineSize = 30,
         animationFolder = "Content/FBX/M4/", reloadDuration = 1.5, fireInterval = 0.1,
+        automatic = true, damage = 1, hudId = 1,
         clips = { Draw = "M4_Draw", Idle = "M4_Idle", Shoot = "M4_Fire",
             Reload = "M4_Reload", Hide = "M4_Holster" },
         muzzleFlashBone = "Main_j",
@@ -62,6 +70,7 @@ local weapons = {
     Mark23 = {
         name = "Mark23", meshAsset = "FBX/Mark23/Mark23.fbx.bin", magazineSize = 12,
         animationFolder = "Content/FBX/Mark23/", reloadDuration = 1.5, fireInterval = 0.1,
+        automatic = false, damage = 2, hudId = 2,
         clips = { Draw = "Mark23_Draw", Idle = "Mark23_Idle", Shoot = "Mark23_Shoot",
             Reload = "Mark23_Reload", Hide = "Mark23_Hide" },
         muzzleFlashBone = "main_j", muzzleFlashOffset = FVector(22.5, -0.3, 9.0),
@@ -333,11 +342,16 @@ local function fire()
     -- 머즐 플래시와 같은 본/오프셋을 사용해 애니메이션과 스케일까지 적용된 총구에서 발사한다.
     local origin = obj:GetSocketWorldPosition(config.weaponComponentName,
         config.muzzleFlashBone, config.muzzleFlashOffset)
-    -- Raycast는 자기 액터를 제외하고 (명중 위치, 법선)을 반환한다.
-    -- 엔진 Raycast는 무한 거리이므로 Lua에서 사거리 밖의 명중을 버린다.
-    local impact = Raycast(origin, direction)
-    local inRange = impact ~= nil and (impact - origin):Length() <= config.shotRange
-    local destination = inRange and impact or (origin + direction * config.shotRange)
+    -- WeaponTrace는 자기 액터를 제외하고 사거리 안에서 처음 막힌 것({ Position, Normal, Distance, Actor })을 반환한다.
+    local hit = WeaponTrace(origin, direction, config.shotRange)
+    local inRange = hit ~= nil
+    local destination = inRange and hit.Position or (origin + direction * config.shotRange)
+    local target = hit and hit.Actor
+    local damaged = false
+    if target and target:IsValid() and target:HasTag(config.targetTag) and Combat.IsAlive(target) then
+        -- 맞은 위치를 넘기면 적이 그 자리에 자기 피격 파티클(hitParticle)을 띄운다
+        damaged = Combat.ApplyDamage(obj, target, config.damage, direction, hit.Position) and true or false
+    end
     if config.shotDebugDuration > 0.0 then
         DrawDebugLine(origin, destination, inRange and 1.0 or 0.2,
             inRange and 0.2 or 1.0, 0.2, config.shotDebugDuration)
@@ -346,9 +360,9 @@ local function fire()
     state.fireCooldown = config.fireInterval
     if graphAvailable() then weaponGraph:SetBool("ShotRequested", true) end
     if muzzleFlash and muzzleFlash:IsValid() then muzzleFlash:Activate(true) end
-    print(string.format("[FPS Gun] %s FIRE %s | %d/%d | %s -> %s",
-        config.name, inRange and "HIT" or "MISS", state.ammo, config.magazineSize,
-        tostring(origin), tostring(destination)))
+    print(string.format("[FPS Gun] %s FIRE %s | %d/%d%s",
+        config.name, damaged and "DAMAGE" or (inRange and "HIT" or "MISS"), state.ammo, config.magazineSize,
+        damaged and (" -> " .. target.Name) or ""))
     if state.ammo == 0 then startReload() end
 end
 
@@ -377,7 +391,14 @@ local function updateWeapon(dt)
         print(state.weaponEquipped and "[FPS Gun] 무기 꺼내기" or "[FPS Gun] 무기 넣기")
     end
     if IsKeyPressed("R") and canUseWeapon() then startReload() end
-    if IsLeftMouseButtonPressed() then fire() end
+    if IsLeftMouseButtonPressed() or (config.automatic and IsLeftMouseButtonDown()) then fire() end
+end
+
+local function publishHud()
+    SetGameValue("PlayerAmmo", state.ammo or 0)
+    SetGameValue("PlayerMagazineSize", config.magazineSize or 0)
+    SetGameValue("PlayerReloading", state.reloading and 1 or 0)
+    SetGameValue("PlayerWeapon", config.hudId or 1)
 end
 
 local function initialize()
@@ -423,7 +444,7 @@ local function initialize()
     end
     ready = equipWeapon(initialWeapon)
     print("[FPS] WASD: 이동 / 마우스: 시점 / Shift: 달리기")
-    print("[FPS] 좌클릭: 단발 사격 / R: 재장전 / H: 무기 넣기·꺼내기")
+    print("[FPS] 좌클릭: 사격 (M4는 누르고 있으면 연사) / R: 재장전 / H: 무기 넣기·꺼내기")
     print("[FPS] 1: M4 (30발) / 2: Mark23 (12발)")
     print("[FPS] 우클릭 유지: 조준 / 해제: 평상시 시야")
 end
@@ -451,6 +472,7 @@ function Tick(dt)
     local speedMeters = IsKeyDown("shift") and config.sprintSpeed or config.walkSpeed
     obj:SetMaxWalkSpeed(speedMeters * 100.0)
     updateWeapon(dt)
+    publishHud()
     -- 플레이 시작 시 컨트롤러 생성이 BeginPlay보다 늦어도 다음 Tick에서 적용된다.
     if hasCamera and not viewTargetAssigned then
         viewTargetAssigned = SetViewTargetWithBlend(obj, 0.0)

@@ -11,6 +11,8 @@
 #include "GameFramework/PlayerController.h"
 #include "Camera/CameraShakeBase.h"
 #include "PHysics/PhysScene.h"
+#include "Components/PrimitiveComponent.h"
+#include "Script/LuaActorRef.h"
 
 namespace
 {
@@ -64,6 +66,11 @@ namespace LuaBindingsDetail
 
 		Lua.set_function("IsLeftMouseButtonPressed", []() {
 			return FInputSystem::IsMousePressed(EMouseButton::Left);
+			});
+
+		// 누르고 있는 동안 true (연사용)
+		Lua.set_function("IsLeftMouseButtonDown", []() {
+			return FInputSystem::IsMouseDown(EMouseButton::Left);
 			});
 
 		Lua.set_function("IsRightMouseButtonPressed", []() {
@@ -207,6 +214,33 @@ namespace LuaBindingsDetail
 				}
 
 				return sol::stack::multi_push(State, FVector(Hit.ImpactPoint), FVector(Hit.ImpactNormal));
+			});
+
+		// 사격 판정. Weapon 채널로 MaxDistance까지 쏴서 처음 막힌 것을 돌려준다 (자기 액터 제외).
+		// 맞으면 { Position, Normal, Distance, Actor }, 아니면 nil. Actor는 맞은 컴포넌트의 주인 (없으면 nil)
+		Lua.set_function("WeaponTrace",
+			[](sol::this_environment Env, sol::this_state State,
+				const FVector& Origin, const FVector& Direction, float MaxDistance)
+			-> sol::object
+			{
+				sol::state_view LuaState(State);
+				AActor* Owner = OwnerFromEnv(Env);
+				UWorld* World = Owner ? Owner->GetWorld() : nullptr;
+				if (!World || Direction.Dot(Direction) <= 0.0000001f || MaxDistance <= 0.0f)
+					return sol::make_object(LuaState, sol::lua_nil);
+
+				FHitResult Hit;
+				const FRay Ray{ Origin, Direction.Normalized() };
+				if (!World->RaycastSingle(Ray, Hit, MaxDistance, ECollisionChannel::Weapon, FCollisionQueryParams(Owner)))
+					return sol::make_object(LuaState, sol::lua_nil);
+
+				sol::table Result = LuaState.create_table();
+				Result["Position"] = FVector(Hit.ImpactPoint);
+				Result["Normal"] = FVector(Hit.ImpactNormal);
+				Result["Distance"] = Hit.Distance;
+				if (Hit.HitComponent && Hit.HitComponent->GetOwner())
+					Result["Actor"] = FLuaActorRef::Make(Hit.HitComponent->GetOwner());
+				return sol::make_object(LuaState, Result);
 			});
 
 		Lua.set_function("RaycastGround",

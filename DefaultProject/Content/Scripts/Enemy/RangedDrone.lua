@@ -27,6 +27,7 @@ require("Enemy/RangedBrain")({
     trailFx = "Particles/EnemyDroneOrbTrail.particle",
     trailHeight = 1.4,
     impactFx = "Particles/EnemyDroneImpact.particle",
+    hitParticle = "Particles/BulletHitDrone.particle", -- 맞은 자리에 띄운다 (EnemyCore)
     deathParticle = "Particles/EnemyRobotExplosion.particle",
     fireSound = "Sounds/Weapons_Rifle_Noise-Exterior-Close_01.WAV",
 

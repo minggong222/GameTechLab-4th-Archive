@@ -1,7 +1,8 @@
 -- GAS: 전투 공통 — 어트리뷰트 셋, 자주 쓰는 이펙트, 데미지 주고받기, 메시지 핸들러.
 --
 -- ===== 데미지 규약 =====
---   피해 주기 : Combat.ApplyDamage(instigator, target, amount, direction)
+--   피해 주기 : Combat.ApplyDamage(instigator, target, amount, direction, hitPoint)
+--              hitPoint(선택): 맞은 월드 위치. spec.context.hitPoint로 전달되어 피격 파티클 위치로 쓰인다
 --               대상에 ASC가 있으면 GE_Damage 이펙트를 적용하고, 없으면 예전처럼 OnDamage 메시지를 보낸다.
 --               실제로 피해가 들어갔으면 true.
 --   예전 메시지 : target:SendMessage("OnDamage", amount, instigator, direction) 도 그대로 동작한다
@@ -102,7 +103,7 @@ Combat.RecoverEffect = Effect.Duration({
 -- ---------- 주고받기 ----------
 
 -- 피해를 준다. instigator는 때린 액터(없으면 nil), direction은 밀려날 방향(선택).
-function Combat.ApplyDamage(instigator, target, amount, direction)
+function Combat.ApplyDamage(instigator, target, amount, direction, hitPoint)
     if not target or not target:IsValid() then return false end
     amount = tonumber(amount) or 1
     if amount <= 0 then return false end
@@ -112,7 +113,7 @@ function Combat.ApplyDamage(instigator, target, amount, direction)
         local spec = AbilitySystem.MakeSpec(Combat.DamageEffect, sourceAsc, {
             instigator = instigator,
             setByCaller = { Damage = amount },
-            context = { direction = direction },
+            context = { direction = direction, hitPoint = hitPoint },
         })
         return targetAsc:ApplyEffectSpec(spec) ~= nil
     end

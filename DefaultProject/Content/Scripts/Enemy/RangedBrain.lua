@@ -35,6 +35,7 @@ local Ability = require("GAS/Ability")
 local Core = require("Enemy/EnemyCore")
 
 local DEFAULTS = {
+    animLock = true,            -- 공격·피격 애니메이션 중엔 이동·회전하지 않는다 (EnemyCore)
     maxHealth = 3,
     walkSpeed = 350.0,
     detectionRadius = 30.0,
