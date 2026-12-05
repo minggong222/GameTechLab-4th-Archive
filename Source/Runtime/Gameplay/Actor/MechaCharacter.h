@@ -11,6 +11,9 @@ class UMechaAnimInstance;
 class UMechaEnergyComponent;
 class UMechaCombatComponent;
 class UMechaMovementDebugWidget;
+class UMechaHUDWidget;
+class UMechaHealthComponent;
+class AMechaBarrier;
 
 UCLASS()
 class AMechaCharacter : public ACharacter
@@ -18,6 +21,15 @@ class AMechaCharacter : public ACharacter
     GENERATED_BODY()
 public:
     AMechaCharacter();
+    UMechaHealthComponent* GetMechaHealth() const { return HealthComponent; }
+    bool IsMechaDestroyed() const;
+    bool TryDeployBarrier();
+    bool IsBarrierKeyDown() const;
+    AMechaBarrier* GetActiveBarrier() const;
+    float GetBarrierCooldown() const { return BarrierCooldown; }
+    bool ApplyDefenseTuning(float HP,float ShieldHP,float Radius,float Duration,float Cooldown);
+    void NotifyBarrierEnded(AMechaBarrier* Barrier);
+    void HandleMechaDestroyed();
     virtual void BeginPlay() override;
     virtual void Tick(float DeltaTime) override;
     virtual bool UsesScriptMovementInput() const override { return true; }
@@ -54,6 +66,10 @@ public:
     void ResetMechaCamera();
     UMechaAnimInstance* GetMechaAnimInstance() const;
 private:
+    UMechaHealthComponent* HealthComponent=nullptr;
+    UMechaHUDWidget* HUDWidget=nullptr;
+    AMechaBarrier* ActiveBarrier=nullptr;
+    float BarrierCooldown=0,BarrierMaxHealth=600,BarrierRadius=6,BarrierDuration=8,BarrierInterval=12;
     UMechaCombatComponent* CombatComponent=nullptr;
     bool bHadCombatFocus=false,bAttackInputNeedsRelease=true;
     bool CanOperate() const;

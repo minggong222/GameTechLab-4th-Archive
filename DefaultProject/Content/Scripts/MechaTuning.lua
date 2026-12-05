@@ -1,5 +1,10 @@
 -- Movement uses cm/s and cm/s^2; camera distances use world metres.
 return {
+    MaxHealth = 1000,
+    BarrierHealth = 600,
+    BarrierRadius = 6,
+    BarrierDuration = 8,
+    BarrierCooldown = 12,
     QuickBoostMultiplier = 2.5, QuickBoostDuration = 0.3, QuickBoostCooldown = 0.5,
     -- Flight speeds/accelerations are world metres, seconds, degrees.
     JumpSpeed = 6.5, RiseAcceleration = 22, MaxRiseSpeed = 10, AirControl = 0.6,

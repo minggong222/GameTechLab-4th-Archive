@@ -131,7 +131,7 @@ float UMechaCombatComponent::GetTipError() const
 }
 bool UMechaCombatComponent::RequestAttack()
 {
-    auto* M=Robot();if(!M || M->IsDebugControlsOpen() || !M->GetController() || M->GetController()->GetPawn()!=M)return false;
+    auto* M=Robot();if(!M || M->IsMechaDestroyed() || M->IsDebugControlsOpen() || !M->GetController() || M->GetController()->GetPawn()!=M)return false;
     if(GetWorld()->GetGameMode()&&!GetWorld()->GetGameMode()->AllowsPlayerControllerInput())return false;
     if(IsAttacking())
     {
@@ -282,7 +282,7 @@ void UMechaCombatComponent::UpdateBlade(float DT)
                 const FVector C(Center.X,Center.Y,std::clamp(P.Z,Center.Z-R->HurtHalfHeight+R->HurtRadius,Center.Z+R->HurtHalfHeight-R->HurtRadius));
                 if((C-P).Size()>R->HurtRadius+BladeRadius||!Visible(R->GetOwner(),P))continue;
                 if(HitActors.Find(R->GetOwner())!=-1){++DuplicateCount;continue;}
-                FMechaHit Hit;Hit.Attacker=M;Hit.Damage=Damage*(Combo==3?1.5f:1.0f);Hit.Position=P;Hit.Direction=Delta.GetSafeNormal();Hit.AttackId=AttackId;
+                FMechaHit Hit;Hit.Attacker=M;Hit.Damage=Damage*(Combo==3?1.5f:1.0f);Hit.Position=P;Hit.Direction=Delta.GetSafeNormal();Hit.AttackId=AttackId;Hit.Origin=B;Hit.bHasOrigin=true;
                 HitActors.Add(R->GetOwner());if(R->ReceiveHit(Hit)){if(HitCount==0&&ImpactAudio)ImpactAudio->Play();++HitCount;}
             }
         }

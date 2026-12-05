@@ -6,6 +6,9 @@
 #include "Components/MechaSpringArmComponent.h"
 #include "Components/MechaMovementComponent.h"
 #include "Components/MechaEnergyComponent.h"
+#include "Components/MechaHealthComponent.h"
+#include "Gameplay/Actor/MechaBarrier.h"
+#include "Gameplay/Actor/ProjectileActor.h"
 #include "UI/MechaMovementDebugWidget.h"
 #include "GameFramework/PlayerController.h"
 #include "Gameplay/Animation/MechaAnimInstance.h"
@@ -168,6 +171,16 @@ namespace LuaBindingsDetail
             if (!Mecha) throw sol::error("Mecha API requires AMechaCharacter");
             return *Mecha;
         };
+        Actor["ApplyMechaDefenseTuning"]=[MechaOf](const FLuaActorRef& R,float HP,float ShieldHP,float Radius,float Duration,float Cooldown){return MechaOf(R).ApplyDefenseTuning(HP,ShieldHP,Radius,Duration,Cooldown);};
+        Actor["IsMechaBarrierKeyDown"]=[MechaOf](const FLuaActorRef& R){return MechaOf(R).IsBarrierKeyDown();};
+        Actor["TryDeployMechaBarrier"]=[MechaOf](const FLuaActorRef& R){return MechaOf(R).TryDeployBarrier();};
+        Actor["GetMechaDefenseState"]=[MechaOf](const FLuaActorRef& R){auto& M=MechaOf(R);auto* H=M.GetMechaHealth();auto* B=M.GetActiveBarrier();return std::make_tuple(H->Health,H->MaxHealth,H->IsDestroyed(),M.GetBarrierCooldown(),B?B->GetHealth():0.0f,B?B->GetRemaining():0.0f,B?B->GetActorLocation():FVector::ZeroVector);};
+        Actor["RepairMecha"]=[MechaOf](const FLuaActorRef& R,float Amount){return MechaOf(R).GetMechaHealth()->Repair(Amount);};
+        // The origin is mandatory: scripted melee/hitscan attacks use the same barrier routing.
+        Actor["ApplyMechaPointDamage"]=[MechaOf](const FLuaActorRef& R,const FLuaActorRef& Source,float Amount,const FVector& Origin,const FVector& Impact,uint64 Id){FMechaHit H;H.Attacker=Source.Get();H.Damage=Amount;H.Origin=Origin;H.Position=Impact;H.Direction=(Impact-Origin).GetSafeNormal();H.bHasOrigin=true;H.AttackId=Id;return MechaOf(R).GetMechaHealth()->ReceiveHit(H);};
+        Actor["LaunchProjectile"]=[](const FLuaActorRef& R,const FVector& Position,const FVector& Direction){auto* P=Cast<AProjectileActor>(&Deref(R));if(!P||!std::isfinite(Direction.X)||!std::isfinite(Direction.Y)||!std::isfinite(Direction.Z)||Direction.SizeSquared()<.0001f)return false;P->Launch(Position,Direction,true);return P->IsInFlight();};
+        Actor["IsProjectileInFlight"]=[](const FLuaActorRef& R){auto* P=Cast<AProjectileActor>(&Deref(R));return P&&P->IsInFlight();};
+        Actor["ConfigureMechaProjectile"]=[](const FLuaActorRef& R,const FLuaActorRef& Source,float Amount,bool Hostile){auto* P=Cast<AProjectileActor>(&Deref(R));if(!P)return false;P->SetDamageSource(Source.Get(),Amount,Hostile);return true;};
         Actor["ReadMechaInput"] = [MechaOf](const FLuaActorRef& Ref) { return MechaOf(Ref).ReadMechaInput(); };
         Actor["SetMechaIntent"] = [MechaOf](const FLuaActorRef& Ref, const FVector& Move, float Yaw) { MechaOf(Ref).SetMechaIntent(Move, Yaw); };
         Actor["ApplyMovementTuning"] = [MechaOf](const FLuaActorRef& Ref, float S, float A, float B, float R) { return MechaOf(Ref).ApplyMovementTuning(S, A, B, R); };

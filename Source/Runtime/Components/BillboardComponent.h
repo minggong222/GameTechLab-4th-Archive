@@ -40,6 +40,7 @@ public:
 	virtual UMaterialInterface* GetMaterial(int32 SlotIndex) const override { return SlotIndex == 0 ? Material : nullptr; }
 	virtual void SetMaterial(int32 SlotIndex, UMaterialInterface* InMaterial) override { if (SlotIndex == 0) Material = InMaterial; }
 
+	void SetBillboardTint(const FVector4& Value) { BillboardTint=Value; }
 	void SetTintSource(const ULightComponentBase* InSource) { TintSource = InSource; }
 
 	virtual const FStaticMeshData* GetMeshData() const override { return QuadMesh ? &QuadMesh->GetMeshData() : nullptr; }
@@ -65,6 +66,7 @@ protected:
 	mutable FBillboardConstants IconParams{ 0.0f, 1.0f, 1.0f, 1.0f };	// CurrentFrame, RowSize, ColSize, Alpha
 private:
 	const ULightComponentBase* TintSource = nullptr;
+	FVector4 BillboardTint = FVector4(1,1,1,1);
 	bool bEditorIcon = false;
 	float IconSize = 1.0f;
 

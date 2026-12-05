@@ -54,6 +54,7 @@ void UMechaMovementComponent::TickComponent(float DeltaTime)
     bAscendHeld=false;
     MoveIntent = FVector::ZeroVector; // Missing/broken scripts cannot leave a stale movement command.
     if (auto* Mecha = Cast<AMechaCharacter>(GetOwner())) Mecha->UpdateMoveIntent(DeltaTime);
+    if(auto* M=Cast<AMechaCharacter>(GetOwner()))if(M->IsMechaDestroyed()){StopMovementImmediately();return;}
     const FVector Before = Velocity;
     const float InputSize = MoveIntent.Size();
     MaxWalkSpeed = CruiseSpeed * InputSize; // Limit speed by movement intent magnitude.

@@ -1,7 +1,9 @@
 local tuning = require("MechaTuning")
 local pose = require("MechaPoseTuning")
 local wasQuickBoostDown, wasSpaceDown, wasControlDown = false, false, false
+local wasBarrierDown = false
 local function ApplyTuning()
+    assert(obj:ApplyMechaDefenseTuning(tuning.MaxHealth, tuning.BarrierHealth, tuning.BarrierRadius, tuning.BarrierDuration, tuning.BarrierCooldown))
     assert(obj:ApplyMechaFlightTuning(tuning.JumpSpeed,tuning.RiseAcceleration,tuning.MaxRiseSpeed,
         tuning.AirControl,tuning.AssaultSpeed,tuning.AssaultAcceleration,tuning.AssaultTurnRate,tuning.BrakeAcceleration))
     assert(obj:ApplyMechaEnergyTuning(tuning.MaxEnergy,tuning.QuickBoostEnergy,tuning.RiseEnergyPerSecond,
@@ -26,6 +28,7 @@ local function ApplyTuning()
 end
 function BeginPlay()
     ApplyTuning()
+    wasBarrierDown = obj:IsMechaBarrierKeyDown()
     wasQuickBoostDown = obj:IsQuickBoostKeyDown()
     local actions = obj:ReadMechaActionInput()
     wasSpaceDown, wasControlDown = actions.x > 0, actions.y > 0
@@ -43,6 +46,9 @@ function BuildCameraRelativeMove(forward, right, yaw)
         math.sin(angle) * forward + math.cos(angle) * right, 0)
 end
 function Tick(dt)
+    local barrierDown = obj:IsMechaBarrierKeyDown()
+    if barrierDown and not wasBarrierDown then obj:TryDeployMechaBarrier() end
+    wasBarrierDown = barrierDown
     local forward, right, yaw = ReadMoveInput()
     local move = BuildCameraRelativeMove(forward, right, yaw)
     obj:SetMechaIntent(move, yaw)

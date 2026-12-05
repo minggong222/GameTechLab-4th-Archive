@@ -1,5 +1,8 @@
 #include "EnginePCH.h"
 #include "MechaCharacter.h"
+#include "MechaBarrier.h"
+#include "Components/MechaHealthComponent.h"
+#include "UI/MechaHUDWidget.h"
 #include "Components/MechaCombatComponent.h"
 #include "Components/MechaEnergyComponent.h"
 #include "UI/MechaMovementDebugWidget.h"
@@ -33,6 +36,7 @@ AMechaCharacter::AMechaCharacter()
     DestroyComponent(CharacterMovementComponent);
     CharacterMovementComponent = CreateDefaultSubobject<UMechaMovementComponent>("MechaMovementComponent");
     CombatComponent=CreateDefaultSubobject<UMechaCombatComponent>("MechaCombat");
+    HealthComponent=CreateDefaultSubobject<UMechaHealthComponent>("MechaHealth");
     EnergyComponent=CreateDefaultSubobject<UMechaEnergyComponent>("MechaEnergyComponent");
     CapsuleComponent->CapsuleHalfHeight = 2.0f;
     CapsuleComponent->CapsuleRadius = 0.85f;
@@ -139,6 +143,7 @@ void AMechaCharacter::BeginPlay()
 }
 void AMechaCharacter::UpdateMoveIntent(float DeltaTime)
 {
+    if(IsMechaDestroyed()){GetMechaMovement()->StopMovementImmediately();return;}
     DWORD Foreground=0;GetWindowThreadProcessId(GetForegroundWindow(),&Foreground);
     const bool InputAllowed=CanOperate()&&Foreground==GetCurrentProcessId()&&!GetController()->UsesFreeCursorInput();
     if(!InputAllowed)
@@ -165,7 +170,7 @@ FVector AMechaCharacter::ReadMechaInput()
     APlayerController* PC = GetController();
     DWORD ForegroundProcess = 0;
     GetWindowThreadProcessId(GetForegroundWindow(), &ForegroundProcess);
-    if (bDebugControlsOpen || !PC || PC->GetPawn() != this || ForegroundProcess != GetCurrentProcessId() || PC->UsesFreeCursorInput() ||
+    if (IsMechaDestroyed() || bDebugControlsOpen || !PC || PC->GetPawn() != this || ForegroundProcess != GetCurrentProcessId() || PC->UsesFreeCursorInput() ||
         (GetWorld()->GetGameMode() && !GetWorld()->GetGameMode()->AllowsPlayerControllerInput()))
         return FVector(0.0f, 0.0f, GetActorRotation().Yaw);
     float Forward = float(PC->IsKeyDown('W')) - float(PC->IsKeyDown('S'));
@@ -175,7 +180,7 @@ FVector AMechaCharacter::ReadMechaInput()
 }
 void AMechaCharacter::SetMechaIntent(const FVector& Move, float Yaw)
 {
-    GetMechaMovement()->SetMoveIntent(Move);
+    GetMechaMovement()->SetMoveIntent(IsMechaDestroyed()?FVector::ZeroVector:Move);
     GetMechaMovement()->SetFacingIntent(Yaw);
 }
 bool AMechaCharacter::ApplyMovementTuning(float Speed, float Acceleration, float Braking, float TurnRate)
@@ -206,6 +211,15 @@ void AMechaCharacter::Landed(const FHitResult& Hit)
 void AMechaCharacter::Tick(float DeltaTime)
 {
     Super::Tick(DeltaTime);
+    BarrierCooldown=std::max(0.0f,BarrierCooldown-DeltaTime);
+    auto* PC=GetController();
+    const bool Controlled=PC&&PC->GetPawn()==this&&GetWorld()->GetPlayerController()==PC;
+    if(Controlled&&!HUDWidget)
+    {
+        HUDWidget=NewObject<UMechaHUDWidget>(this);HUDWidget->SetOwningWorld(GetWorld());
+        HUDWidget->OnDestroyed=[this]{HUDWidget=nullptr;};HUDWidget->AddToViewport(10);
+    }
+    if(!Controlled&&HUDWidget)HUDWidget->Destroy();
     UpdateDebugKeys();
     CombatComponent->UpdateBlade(DeltaTime);
     UpdateMovementPresentation(DeltaTime);
@@ -217,7 +231,7 @@ void AMechaCharacter::UpdateMovementPresentation(float DeltaTime)
     // Bone animation owns lean and landing compression. Keep the mesh/capsule alignment unchanged.
     SkeletalMeshComponent->SetRelativeRotation(FRotator(0,0,0));
     SkeletalMeshComponent->SetRelativeLocation(MeshRestLocation);
-    const bool bBoosting = GetMechaMovement()->IsQuickBoosting() || GetMechaMovement()->IsAssaultBoosting() || GetMechaMovement()->IsAscending();
+    const bool bBoosting = !IsMechaDestroyed() && (GetMechaMovement()->IsQuickBoosting() || GetMechaMovement()->IsAssaultBoosting() || GetMechaMovement()->IsAscending());
     const float Scale = bBoosting ? 3.2f : 2.0f;
     Thruster->SetRelativeScale3D(FVector(Scale,Scale,Scale));
     if (bBoosting)
@@ -260,13 +274,13 @@ bool AMechaCharacter::IsQuickBoostKeyDown() const
 {
     const auto* PC=GetController();
     DWORD Process=0; GetWindowThreadProcessId(GetForegroundWindow(),&Process);
-    return !bDebugControlsOpen && PC && PC->GetPawn()==this && Process==GetCurrentProcessId() && !PC->UsesFreeCursorInput() &&
+    return !IsMechaDestroyed() && !bDebugControlsOpen && PC && PC->GetPawn()==this && Process==GetCurrentProcessId() && !PC->UsesFreeCursorInput() &&
         (!GetWorld()->GetGameMode() || GetWorld()->GetGameMode()->AllowsPlayerControllerInput()) &&
         PC->IsKeyDown(static_cast<int32>(EKeyCode::Shift));
 }
 bool AMechaCharacter::RequestQuickBoost(const FVector& Direction)
 {
-    if (bDebugControlsOpen || !GetController() || GetController()->GetPawn()!=this ||
+    if (IsMechaDestroyed() || bDebugControlsOpen || !GetController() || GetController()->GetPawn()!=this ||
         (GetWorld()->GetGameMode() && !GetWorld()->GetGameMode()->AllowsPlayerControllerInput())) return false;
     if (!CombatComponent->CanEvade()) return false;
     if (!GetMechaMovement()->TryQuickBoost(Direction)) return false;
@@ -278,7 +292,7 @@ bool AMechaCharacter::RequestQuickBoost(const FVector& Direction)
 
 bool AMechaCharacter::CanOperate() const
 {
-    return !bDebugControlsOpen && GetController() && GetController()->GetPawn()==this &&
+    return !IsMechaDestroyed() && !bDebugControlsOpen && GetController() && GetController()->GetPawn()==this &&
         (!GetWorld()->GetGameMode()||GetWorld()->GetGameMode()->AllowsPlayerControllerInput());
 }
 void AMechaCharacter::Attack() { if(CanOperate())CombatComponent->RequestAttack(); }
@@ -362,5 +376,41 @@ void AMechaCharacter::EndPlay()
     CombatComponent->Cancel("종료");
     SetDebugControlsOpen(false);
     if(DebugWidget)DebugWidget->Destroy();
+    if(HUDWidget)HUDWidget->Destroy();
+    if(auto* B=GetActiveBarrier())B->Collapse();
     Super::EndPlay();
+}
+
+bool AMechaCharacter::IsMechaDestroyed() const { return HealthComponent&&HealthComponent->IsDestroyed(); }
+AMechaBarrier* AMechaCharacter::GetActiveBarrier() const
+{
+    return ActiveBarrier&&IsValid(ActiveBarrier)&&!GetWorld()->IsPendingDestroy(ActiveBarrier)&&ActiveBarrier->IsDeployed()?ActiveBarrier:nullptr;
+}
+bool AMechaCharacter::ApplyDefenseTuning(float HP,float ShieldHP,float Radius,float Duration,float Cooldown)
+{
+    for(float V:{HP,ShieldHP,Radius,Duration,Cooldown})if(!std::isfinite(V)||V<=0)return false;
+    if(Radius<2.5f||Radius>30)return false;
+    HealthComponent->Configure(HP);BarrierMaxHealth=ShieldHP;BarrierRadius=Radius;BarrierDuration=Duration;BarrierInterval=Cooldown;return true;
+}
+bool AMechaCharacter::IsBarrierKeyDown() const
+{
+    DWORD Process=0;GetWindowThreadProcessId(GetForegroundWindow(),&Process);
+    return CanOperate()&&Process==GetCurrentProcessId()&&!GetController()->UsesFreeCursorInput()&&GetController()->IsKeyDown('Q');
+}
+bool AMechaCharacter::TryDeployBarrier()
+{
+    if(!CanOperate()||BarrierCooldown>0||GetActiveBarrier())return false;
+    FVector Center=GetActorLocation();Center.Z-=CapsuleComponent->GetScaledCapsuleHalfHeight();
+    FTransform Transform;Transform.Location=Center;
+    auto* B=Cast<AMechaBarrier>(GetWorld()->SpawnActorDeferred(AMechaBarrier::StaticClass(),NAME_None,&Transform));
+    if(!B)return false;
+    B->Initialize(this,BarrierRadius,BarrierMaxHealth,BarrierDuration);
+    ActiveBarrier=B;GetWorld()->FinishSpawningActor(B);BarrierCooldown=BarrierInterval;return true;
+}
+void AMechaCharacter::NotifyBarrierEnded(AMechaBarrier* Barrier) { if(ActiveBarrier==Barrier)ActiveBarrier=nullptr; }
+void AMechaCharacter::HandleMechaDestroyed()
+{
+    CombatComponent->Cancel("로봇 파괴");GetMechaMovement()->StopMovementImmediately();
+    SetDebugControlsOpen(false);if(auto* B=GetActiveBarrier())B->Collapse();
+    KRS_LOG(Info,"[Mecha] Robot destroyed; gameplay input disabled");
 }

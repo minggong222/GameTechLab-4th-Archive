@@ -1,5 +1,6 @@
 #include "EnginePCH.h"
 #include "ProjectileMovementComponent.h"
+#include "Gameplay/Actor/ProjectileActor.h"
 #include "Components/PrimitiveComponent.h"
 #include <cmath>
 
@@ -94,6 +95,8 @@ void UProjectileMovementComponent::TickComponent(float DeltaTime)
 				FMath::RadiansToDegrees(std::atan2(OldVelocity.Y, OldVelocity.X)), 0.0f);
 		}
 
+        if(auto* Projectile=Cast<AProjectileActor>(ActorOwner))
+            if(Projectile->InterceptMechaDefense(UpdatedComponent->GetWorldLocation(),UpdatedComponent->GetWorldLocation()+MoveDelta))break;
 		// Move the component
 		MoveUpdatedComponent(MoveDelta, NewRotation, bSweepCollision, &Hit);
 

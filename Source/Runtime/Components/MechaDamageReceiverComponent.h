@@ -6,6 +6,8 @@ struct FMechaHit
     AActor* Attacker=nullptr;
     float Damage=0;
     FVector Position, Direction;
+    FVector Origin;
+    bool bHasOrigin=false;
     uint64 AttackId=0;
 };
 UCLASS()
