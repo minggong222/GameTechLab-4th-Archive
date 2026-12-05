@@ -108,11 +108,12 @@ void AEnemySpawner::BeginPlay()
 {
 	Super::BeginPlay();
 
-	Alive.Empty();
+	Enemies.Empty();
 	SpawnedCount = 0;
 	bActivated = false;
 	bInitialSpawnDone = false;
 	SpawnTimer = 0.0f;
+	LODTimer = 0.0f;
 	RandomState = GetUUID() * 2654435761u + 0x9E3779B9u;
 	if (RandomState == 0)
 		RandomState = 0x12345678u;
@@ -130,7 +131,11 @@ void AEnemySpawner::Tick(float DeltaTime)
 		bInitialSpawnDone = true;
 		if (InitialSpawnCount > 0)
 			SpawnBatch(InitialSpawnCount, false);
+		if (bUsePooling)
+			PrewarmPool();
 	}
+
+	UpdatePool(DeltaTime);
 
 	const bool bUnlimited = TotalSpawnCount <= 0;
 	if (!bUnlimited && SpawnedCount >= TotalSpawnCount)
@@ -142,6 +147,10 @@ void AEnemySpawner::Tick(float DeltaTime)
 			return;
 		bActivated = true;
 		SpawnTimer = FirstSpawnDelay;
+	}
+	else if (bPauseWhenPlayerAway && !IsPlayerInRange())
+	{
+		return; // 플레이어가 구역을 떠나 있는 동안은 쉰다
 	}
 
 	SpawnTimer -= DeltaTime;
@@ -179,43 +188,298 @@ bool AEnemySpawner::IsGameValueReady() const
 int32 AEnemySpawner::GetAliveCount() const
 {
 	int32 Count = 0;
-	for (const FLuaActorRef& Ref : Alive)
+	for (const FPooledEnemy& Entry : Enemies)
 	{
-		const AActor* Actor = Ref.Get();
-		if (Actor && Actor->HasTag("Enemy"))
+		if (Entry.State == EPoolState::Active || Entry.State == EPoolState::Waking)
 			++Count;
 	}
 	return Count;
 }
 
-void AEnemySpawner::PruneDead()
+int32 AEnemySpawner::GetPooledCount() const
 {
-	// 지워졌거나 Lua가 "Enemy" 태그를 뗀(죽은) 적은 살아 있는 수에서 뺀다
-	for (int32 Index = Alive.Num() - 1; Index >= 0; --Index)
+	int32 Count = 0;
+	for (const FPooledEnemy& Entry : Enemies)
 	{
-		const AActor* Actor = Alive[Index].Get();
-		if (!Actor || !Actor->HasTag("Enemy"))
-			Alive.RemoveAt(Index);
+		if (Entry.State == EPoolState::Parked)
+			++Count;
 	}
+	return Count;
 }
 
 void AEnemySpawner::SpawnBatch(int32 Count, bool bRespectMaxAlive)
 {
-	PruneDead();
-
 	for (int32 Index = 0; Index < Count; ++Index)
 	{
 		if (TotalSpawnCount > 0 && SpawnedCount >= TotalSpawnCount)
 			return;
-		if (bRespectMaxAlive && MaxAlive > 0 && Alive.Num() >= MaxAlive)
+		if (bRespectMaxAlive && MaxAlive > 0 && GetAliveCount() >= MaxAlive)
 			return;
 
-		ACharacter* Enemy = SpawnOne();
+		FVector Location;
+		FRotator Rotation;
+		if (!PickSpawnTransform(Location, Rotation))
+			return;
+
+		// 풀에서 쉬는 적이 있으면 먼저 다시 쓴다
+		if (bUsePooling && ReuseFromPool(Location, Rotation))
+		{
+			++SpawnedCount;
+			continue;
+		}
+
+		ACharacter* Enemy = SpawnOne(Location, Rotation);
 		if (!Enemy)
 			return;
-		Alive.Add(FLuaActorRef::Make(Enemy));
+		FPooledEnemy Entry;
+		Entry.Ref = FLuaActorRef::Make(Enemy);
+		Entry.State = EPoolState::Active;
+		Enemies.Add(Entry);
 		++SpawnedCount;
 	}
+}
+
+FString AEnemySpawner::GetScriptPath() const
+{
+	return !ScriptOverride.empty() ? ScriptOverride : FString(GetPreset(EnemyType).Script);
+}
+
+FString AEnemySpawner::GetAnimBlueprintPath() const
+{
+	return !AnimBlueprintOverride.empty() ? AnimBlueprintOverride : FString(GetPreset(EnemyType).AnimBlueprint);
+}
+
+bool AEnemySpawner::PickSpawnTransform(FVector& OutLocation, FRotator& OutRotation) const
+{
+	if (!FindSpawnLocation(OutLocation))
+	{
+		KRS_LOG(Warning, "[EnemySpawner] {}: no free floor near the spawner, retrying next interval.", GetName());
+		return false;
+	}
+
+	OutRotation = FRotator(0.0f, GetActorRotation().Yaw, 0.0f);
+	if (bFacePlayerOnSpawn)
+	{
+		if (const APawn* Player = GetWorld()->GetPlayerPawn())
+		{
+			const FVector ToPlayer = Player->GetActorLocation() - OutLocation;
+			if (ToPlayer.X * ToPlayer.X + ToPlayer.Y * ToPlayer.Y > 0.01f)
+				OutRotation.Yaw = std::atan2(ToPlayer.Y, ToPlayer.X) * 180.0f / PiValue;
+		}
+	}
+	return true;
+}
+
+// ---------- 오브젝트 풀 ----------
+
+void AEnemySpawner::UpdatePool(float DeltaTime)
+{
+	// 거리 LOD는 0.25초마다 다시 정한다
+	bool bUpdateLOD = false;
+	FVector PlayerLocation;
+	const FVector* PlayerLocationPtr = nullptr;
+	LODTimer -= DeltaTime;
+	if (LODTimer <= 0.0f)
+	{
+		LODTimer = 0.25f;
+		bUpdateLOD = true;
+		if (const APawn* Player = GetWorld()->GetPlayerPawn())
+		{
+			PlayerLocation = Player->GetActorLocation();
+			PlayerLocationPtr = &PlayerLocation;
+		}
+	}
+
+	for (int32 Index = Enemies.Num() - 1; Index >= 0; --Index)
+	{
+		FPooledEnemy& Entry = Enemies[Index];
+		ACharacter* Enemy = Cast<ACharacter>(Entry.Ref.Get());
+		if (!Enemy)
+		{
+			Enemies.RemoveAt(Index); // 다른 곳에서 지워졌다
+			continue;
+		}
+
+		switch (Entry.State)
+		{
+		case EPoolState::Active:
+			// Lua가 죽을 때 "Enemy"를 떼고 "Dead"를 붙인다
+			if (Enemy->HasTag("Dead") || !Enemy->HasTag("Enemy"))
+			{
+				if (!bUsePooling)
+				{
+					Enemies.RemoveAt(Index); // 풀링을 안 하면 Lua의 SetLifeSpan이 지운다
+					continue;
+				}
+				Entry.State = EPoolState::Corpse;
+				Entry.Timer = CorpseTime;
+			}
+			if (bUpdateLOD)
+				UpdateLOD(Entry, Enemy, PlayerLocationPtr);
+			break;
+		case EPoolState::Corpse:
+			if (bUpdateLOD)
+				UpdateLOD(Entry, Enemy, PlayerLocationPtr);
+			Entry.Timer -= DeltaTime;
+			if (Entry.Timer <= 0.0f)
+				ParkEnemy(Entry, Enemy);
+			break;
+		case EPoolState::Parking:
+			FinishParking(Enemy);
+			Entry.State = EPoolState::Parked;
+			break;
+		case EPoolState::Waking:
+			FinishWaking(Entry, Enemy);
+			Entry.State = EPoolState::Active;
+			break;
+		case EPoolState::Parked:
+			break;
+		}
+	}
+}
+
+// 1단계: 스크립트를 멈추고, 래그돌을 풀고, 숨기고, Tick과 메시 충돌 응답을 끈다
+void AEnemySpawner::ParkEnemy(FPooledEnemy& Entry, ACharacter* Enemy)
+{
+	if (UScriptComponent* Script = Cast<UScriptComponent>(Enemy->FindComponentByName(FName("LuaScript"))))
+		Script->SetScriptPath(FString()); // EndPlay를 부르고 인스턴스를 지운다
+
+	Enemy->StopRagdoll(); // 캡슐 충돌·이동 Tick을 되돌린다 (캡슐은 다음 프레임에 끈다)
+
+	if (UCharacterMovementComponent* Movement = Enemy->GetCharacterMovement())
+	{
+		Movement->StopMovementImmediately();
+		Movement->SetComponentTickEnabled(false);
+	}
+	if (USkeletalMeshComponent* Mesh = Enemy->GetSkeletalMeshComponent())
+	{
+		if (!Entry.bMeshResponsesSaved)
+		{
+			Entry.MeshResponses = Mesh->GetCollisionResponseToChannels();
+			Entry.bMeshResponsesSaved = true;
+		}
+		// 뼈 바디가 숨은 채 총알·적에 맞지 않게 모든 채널을 무시한다
+		Mesh->SetCollisionResponseToAllChannels(ECollisionResponse::Ignore);
+		Mesh->SetComponentTickEnabled(false);
+	}
+	if (USceneComponent* Root = Enemy->GetRootComponent())
+		Root->SetHiddenInGame(true, true);
+
+	Enemy->SetTags("Pooled");
+	Entry.State = EPoolState::Parking;
+}
+
+// 2단계 (다음 프레임): 캡슐 충돌을 끈다. 미리 만든 적은 BeginPlay가 끝난 이 때 Tick을 끈다
+void AEnemySpawner::FinishParking(ACharacter* Enemy)
+{
+	if (UCharacterMovementComponent* Movement = Enemy->GetCharacterMovement())
+		Movement->SetComponentTickEnabled(false);
+	if (USkeletalMeshComponent* Mesh = Enemy->GetSkeletalMeshComponent())
+		Mesh->SetComponentTickEnabled(false);
+
+	if (UCapsuleComponent* Capsule = Enemy->GetCapsuleComponent())
+	{
+		Capsule->bGenerateOverlapEvents = false;
+		Capsule->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	}
+}
+
+// 다시 쓰기 1단계: 충돌이 꺼진 채로 옮기고, 애님을 처음부터 다시 만들고, 보이게 한다
+bool AEnemySpawner::ReuseFromPool(const FVector& Location, const FRotator& Rotation)
+{
+	for (FPooledEnemy& Entry : Enemies)
+	{
+		if (Entry.State != EPoolState::Parked)
+			continue;
+		ACharacter* Enemy = Cast<ACharacter>(Entry.Ref.Get());
+		if (!Enemy)
+			continue;
+
+		if (USceneComponent* Root = Enemy->GetRootComponent())
+			Root->SetWorldLocationAndRotation(Location, Rotation, false, ETeleportType::TeleportPhysics);
+
+		if (USkeletalMeshComponent* Mesh = Enemy->GetSkeletalMeshComponent())
+		{
+			// 사망 상태에 멈춘 상태 머신을 새로 만든다
+			const FString AnimPath = GetAnimBlueprintPath();
+			if (!AnimPath.empty() && !Mesh->SetAnimBlueprint(AnimPath))
+				KRS_LOG(Warning, "[EnemySpawner] {}: cannot reload anim blueprint {} ({})", GetName(), AnimPath,
+					Mesh->GetAnimBlueprintError());
+			Mesh->SetComponentTickEnabled(true);
+		}
+		if (UCharacterMovementComponent* Movement = Enemy->GetCharacterMovement())
+		{
+			Movement->StopMovementImmediately();
+			Movement->SetComponentTickEnabled(true);
+		}
+		if (USceneComponent* Root = Enemy->GetRootComponent())
+			Root->SetHiddenInGame(false, true);
+
+		Entry.State = EPoolState::Waking;
+		return true;
+	}
+	return false;
+}
+
+// 다시 쓰기 2단계 (다음 프레임): 충돌을 켜고 Lua 스크립트를 처음부터 시작한다 (BeginPlay → Core.Setup)
+void AEnemySpawner::FinishWaking(FPooledEnemy& Entry, ACharacter* Enemy)
+{
+	if (UCapsuleComponent* Capsule = Enemy->GetCapsuleComponent())
+	{
+		Capsule->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+		Capsule->bGenerateOverlapEvents = true;
+	}
+	if (USkeletalMeshComponent* Mesh = Enemy->GetSkeletalMeshComponent())
+	{
+		if (Entry.bMeshResponsesSaved)
+			Mesh->SetCollisionResponseToChannels(Entry.MeshResponses);
+	}
+
+	SetLowDetail(Entry, Enemy, false); // 다음 LOD 갱신 때 거리로 다시 정한다
+	Enemy->SetTags("Enemy, Pooled");
+	if (UScriptComponent* Script = Cast<UScriptComponent>(Enemy->FindComponentByName(FName("LuaScript"))))
+		Script->SetScriptPath(GetScriptPath());
+}
+
+void AEnemySpawner::PrewarmPool()
+{
+	int32 Count = PoolPrewarmCount;
+	if (Count < 0)
+		Count = MaxAlive > 0 ? MaxAlive - InitialSpawnCount : SpawnPerInterval;
+	if (TotalSpawnCount > 0)
+		Count = std::min(Count, TotalSpawnCount - SpawnedCount);
+
+	const FRotator Rotation(0.0f, GetActorRotation().Yaw, 0.0f);
+	for (int32 Index = 0; Index < Count; ++Index)
+	{
+		FPooledEnemy Entry;
+		ACharacter* Enemy = SpawnOne(GetActorLocation(), Rotation, &Entry);
+		if (!Enemy)
+			return;
+		Entry.Ref = FLuaActorRef::Make(Enemy);
+		Entry.State = EPoolState::Parking; // 다음 프레임 FinishParking이 Tick을 끄고 Parked가 된다
+		Enemies.Add(Entry);
+	}
+}
+
+// ---------- 거리 LOD ----------
+
+void AEnemySpawner::UpdateLOD(FPooledEnemy& Entry, ACharacter* Enemy, const FVector* PlayerLocation)
+{
+	bool bLowDetail = false;
+	if (LODDistance > 0.0f && PlayerLocation)
+		bLowDetail = (Enemy->GetActorLocation() - *PlayerLocation).SizeSquared() > LODDistance * LODDistance;
+	if (bLowDetail != Entry.bLowDetail)
+		SetLowDetail(Entry, Enemy, bLowDetail);
+}
+
+void AEnemySpawner::SetLowDetail(FPooledEnemy& Entry, ACharacter* Enemy, bool bLowDetail)
+{
+	Entry.bLowDetail = bLowDetail;
+	if (UScriptComponent* Script = Cast<UScriptComponent>(Enemy->FindComponentByName(FName("LuaScript"))))
+		Script->SetTickInterval(bLowDetail ? LODScriptInterval : 0.0f);
+	if (USkeletalMeshComponent* Mesh = Enemy->GetSkeletalMeshComponent())
+		Mesh->SetAnimUpdateRate(bLowDetail ? LODAnimRate : 1);
 }
 
 bool AEnemySpawner::FindSpawnLocation(FVector& OutLocation) const
@@ -267,8 +531,10 @@ bool AEnemySpawner::FindSpawnLocation(FVector& OutLocation) const
 	return false;
 }
 
-ACharacter* AEnemySpawner::SpawnOne()
+// ParkedEntry를 주면 풀에 넣을 적을 숨긴 채 만든다 (충돌·스크립트 없이). 꺼 둔 메시 충돌 응답을 거기에 저장한다
+ACharacter* AEnemySpawner::SpawnOne(const FVector& Location, const FRotator& Rotation, FPooledEnemy* ParkedEntry)
 {
+	const bool bParked = ParkedEntry != nullptr;
 	UWorld* World = GetWorld();
 	const FEnemyPreset& Preset = GetPreset(EnemyType);
 	const FString Script = !ScriptOverride.empty() ? ScriptOverride : FString(Preset.Script);
@@ -281,31 +547,13 @@ ACharacter* AEnemySpawner::SpawnOne()
 		return nullptr;
 	}
 
-	FVector Location;
-	if (!FindSpawnLocation(Location))
-	{
-		KRS_LOG(Warning, "[EnemySpawner] {}: no free floor near the spawner, retrying next interval.", GetName());
-		return nullptr;
-	}
-
-	FRotator Rotation(0.0f, GetActorRotation().Yaw, 0.0f);
-	if (bFacePlayerOnSpawn)
-	{
-		if (const APawn* Player = World->GetPlayerPawn())
-		{
-			const FVector ToPlayer = Player->GetActorLocation() - Location;
-			if (ToPlayer.X * ToPlayer.X + ToPlayer.Y * ToPlayer.Y > 0.01f)
-				Rotation.Yaw = std::atan2(ToPlayer.Y, ToPlayer.X) * 180.0f / PiValue;
-		}
-	}
-
 	const FTransform Transform(Rotation, Location);
 	ACharacter* Enemy = Cast<ACharacter>(World->SpawnActorDeferred(ACharacter::StaticClass(), NAME_None, &Transform));
 	if (!Enemy)
 		return nullptr;
 
 	const float SizeScale = std::max(0.3f, ScaleMultiplier);
-	Enemy->SetTags("Enemy");
+	Enemy->SetTags(bParked ? "Pooled" : (bUsePooling ? "Enemy, Pooled" : "Enemy"));
 	Enemy->bUseControllerRotationYaw = false;
 	Enemy->bUseControllerRotationPitch = false;
 	Enemy->bUseControllerRotationRoll = false;
@@ -314,7 +562,9 @@ ACharacter* AEnemySpawner::SpawnOne()
 	{
 		Capsule->CapsuleHalfHeight = EnemyCapsuleHalfHeight * SizeScale;
 		Capsule->CapsuleRadius = EnemyCapsuleRadius * SizeScale;
-		Capsule->bGenerateOverlapEvents = true;
+		Capsule->bGenerateOverlapEvents = !bParked;
+		if (bParked)
+			Capsule->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	}
 
 	if (UCharacterMovementComponent* Movement = Enemy->GetCharacterMovement())
@@ -337,15 +587,31 @@ ACharacter* AEnemySpawner::SpawnOne()
 		if (!AnimPath.empty() && !Mesh->SetAnimBlueprint(AnimPath))
 			KRS_LOG(Warning, "[EnemySpawner] {}: cannot load anim blueprint {} ({})", GetName(), AnimPath,
 				Mesh->GetAnimBlueprintError());
+		if (bParked)
+		{
+			ParkedEntry->MeshResponses = Mesh->GetCollisionResponseToChannels();
+			ParkedEntry->bMeshResponsesSaved = true;
+			Mesh->SetCollisionResponseToAllChannels(ECollisionResponse::Ignore);
+		}
 	}
 
 	// SpawnActor(Lua)와 같은 순서: 스크립트 컴포넌트를 붙인 뒤 등록해야 BeginPlay에서 스크립트가 시작된다
 	if (UScriptComponent* ScriptComponent = Cast<UScriptComponent>(
 		Enemy->AddComponent(UScriptComponent::StaticClass(), FName("LuaScript"))))
 	{
-		ScriptComponent->SetScriptPath(Script);
+		if (!bParked)
+			ScriptComponent->SetScriptPath(Script); // 풀에 넣을 적은 다시 쓸 때 FinishWaking이 시작한다
 	}
 
 	World->FinishSpawningActor(Enemy);
+	if (bParked)
+	{
+		if (UCharacterMovementComponent* Movement = Enemy->GetCharacterMovement())
+			Movement->SetComponentTickEnabled(false);
+		if (USkeletalMeshComponent* Mesh = Enemy->GetSkeletalMeshComponent())
+			Mesh->SetComponentTickEnabled(false);
+		if (USceneComponent* Root = Enemy->GetRootComponent())
+			Root->SetHiddenInGame(true, true);
+	}
 	return Enemy;
 }

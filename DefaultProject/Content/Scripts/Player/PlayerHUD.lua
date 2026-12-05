@@ -53,22 +53,7 @@ function OnReload()
     Create()
 end
 
--- DEBUGFX BEGIN
-local dbgT, dbgI = 0, 0
-local DBG = {"EnemyRobotExplosion","BulletHitMech","EnemyMechImpact","BulletHitWarrior","BulletHitSpider","BulletHitBull","BulletHitDrone","BulletHitToiletMech"}
-local function DebugFx(dt)
-    dbgT = dbgT + dt
-    if dbgT < 0.15 then return end
-    dbgT = 0; dbgI = dbgI % #DBG + 1
-    local yaw = math.rad(obj.Rotation.yaw)
-    local at = obj.Location + FVector(math.cos(yaw) * 6.0, math.sin(yaw) * 6.0, 1.2)
-    print("[DEBUGFX] " .. DBG[dbgI] .. " at " .. tostring(at.x) .. "," .. tostring(at.y) .. "," .. tostring(at.z))
-    local ok, err = pcall(function() SpawnParticle("Particles/" .. DBG[dbgI] .. ".particle", at, FRotator(), { lifetime = 1.5 }) end)
-    if not ok then print("[DEBUGFX] fail " .. tostring(err)) end
-end
--- DEBUGFX END
 function Tick(dt)
-    DebugFx(dt)
     if not hud or not hud:IsValid() then return end
 
     local health = GetGameValue("PlayerHealth", 0)

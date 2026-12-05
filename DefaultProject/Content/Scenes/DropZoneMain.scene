@@ -245033,7 +245033,7 @@
             "SpawnPerInterval": 1,
             "SpawnRadius": 2.5,
             "ScriptPath": "",
-            "TotalSpawnCount": 3,
+            "TotalSpawnCount": 0,
             "bActorEnableCollision": false,
             "bFacePlayerOnSpawn": false,
             "InitialSpawnCount": 3
@@ -245207,7 +245207,7 @@
             "SpawnPerInterval": 1,
             "SpawnRadius": 1.5,
             "ScriptPath": "",
-            "TotalSpawnCount": 1,
+            "TotalSpawnCount": 0,
             "bActorEnableCollision": false,
             "bFacePlayerOnSpawn": false,
             "InitialSpawnCount": 1
@@ -245381,7 +245381,7 @@
             "SpawnPerInterval": 1,
             "SpawnRadius": 2.5,
             "ScriptPath": "",
-            "TotalSpawnCount": 2,
+            "TotalSpawnCount": 0,
             "bActorEnableCollision": false,
             "bFacePlayerOnSpawn": false,
             "InitialSpawnCount": 2
@@ -245555,7 +245555,7 @@
             "SpawnPerInterval": 1,
             "SpawnRadius": 2.5,
             "ScriptPath": "",
-            "TotalSpawnCount": 2,
+            "TotalSpawnCount": 0,
             "bActorEnableCollision": false,
             "bFacePlayerOnSpawn": false,
             "InitialSpawnCount": 2
@@ -245729,7 +245729,7 @@
             "SpawnPerInterval": 1,
             "SpawnRadius": 3.0,
             "ScriptPath": "",
-            "TotalSpawnCount": 4,
+            "TotalSpawnCount": 0,
             "bActorEnableCollision": false,
             "bFacePlayerOnSpawn": false,
             "InitialSpawnCount": 4
@@ -245903,7 +245903,7 @@
             "SpawnPerInterval": 1,
             "SpawnRadius": 2.5,
             "ScriptPath": "",
-            "TotalSpawnCount": 2,
+            "TotalSpawnCount": 0,
             "bActorEnableCollision": false,
             "bFacePlayerOnSpawn": false,
             "InitialSpawnCount": 2
@@ -246077,7 +246077,7 @@
             "SpawnPerInterval": 1,
             "SpawnRadius": 3.0,
             "ScriptPath": "",
-            "TotalSpawnCount": 3,
+            "TotalSpawnCount": 0,
             "bActorEnableCollision": false,
             "bFacePlayerOnSpawn": false,
             "InitialSpawnCount": 3
@@ -246251,7 +246251,7 @@
             "SpawnPerInterval": 1,
             "SpawnRadius": 5.0,
             "ScriptPath": "",
-            "TotalSpawnCount": 4,
+            "TotalSpawnCount": 0,
             "bActorEnableCollision": false,
             "bFacePlayerOnSpawn": false,
             "InitialSpawnCount": 4
@@ -246425,7 +246425,7 @@
             "SpawnPerInterval": 1,
             "SpawnRadius": 3.0,
             "ScriptPath": "",
-            "TotalSpawnCount": 2,
+            "TotalSpawnCount": 0,
             "bActorEnableCollision": false,
             "bFacePlayerOnSpawn": false,
             "InitialSpawnCount": 2
@@ -246599,7 +246599,7 @@
             "SpawnPerInterval": 1,
             "SpawnRadius": 3.0,
             "ScriptPath": "",
-            "TotalSpawnCount": 2,
+            "TotalSpawnCount": 0,
             "bActorEnableCollision": false,
             "bFacePlayerOnSpawn": false,
             "InitialSpawnCount": 2
@@ -246773,7 +246773,7 @@
             "SpawnPerInterval": 1,
             "SpawnRadius": 3.0,
             "ScriptPath": "",
-            "TotalSpawnCount": 4,
+            "TotalSpawnCount": 0,
             "bActorEnableCollision": false,
             "bFacePlayerOnSpawn": false,
             "InitialSpawnCount": 4
@@ -246947,7 +246947,7 @@
             "SpawnPerInterval": 1,
             "SpawnRadius": 3.0,
             "ScriptPath": "",
-            "TotalSpawnCount": 3,
+            "TotalSpawnCount": 0,
             "bActorEnableCollision": false,
             "bFacePlayerOnSpawn": true,
             "InitialSpawnCount": 0
@@ -247121,7 +247121,7 @@
             "SpawnPerInterval": 1,
             "SpawnRadius": 3.0,
             "ScriptPath": "",
-            "TotalSpawnCount": 3,
+            "TotalSpawnCount": 0,
             "bActorEnableCollision": false,
             "bFacePlayerOnSpawn": true,
             "InitialSpawnCount": 0
@@ -247295,7 +247295,7 @@
             "SpawnPerInterval": 1,
             "SpawnRadius": 3.0,
             "ScriptPath": "",
-            "TotalSpawnCount": 3,
+            "TotalSpawnCount": 0,
             "bActorEnableCollision": false,
             "bFacePlayerOnSpawn": true,
             "InitialSpawnCount": 0
@@ -247469,7 +247469,7 @@
             "SpawnPerInterval": 3,
             "SpawnRadius": 3.5,
             "ScriptPath": "",
-            "TotalSpawnCount": 6,
+            "TotalSpawnCount": 0,
             "bActorEnableCollision": false,
             "bFacePlayerOnSpawn": true,
             "InitialSpawnCount": 0
@@ -247643,7 +247643,7 @@
             "SpawnPerInterval": 2,
             "SpawnRadius": 5.0,
             "ScriptPath": "",
-            "TotalSpawnCount": 6,
+            "TotalSpawnCount": 0,
             "bActorEnableCollision": false,
             "bFacePlayerOnSpawn": true,
             "InitialSpawnCount": 0
@@ -247817,7 +247817,7 @@
             "SpawnPerInterval": 2,
             "SpawnRadius": 4.0,
             "ScriptPath": "",
-            "TotalSpawnCount": 6,
+            "TotalSpawnCount": 0,
             "bActorEnableCollision": false,
             "bFacePlayerOnSpawn": true,
             "InitialSpawnCount": 0
@@ -247991,7 +247991,7 @@
             "SpawnPerInterval": 1,
             "SpawnRadius": 3.0,
             "ScriptPath": "",
-            "TotalSpawnCount": 2,
+            "TotalSpawnCount": 0,
             "bActorEnableCollision": false,
             "bFacePlayerOnSpawn": true,
             "InitialSpawnCount": 0
@@ -248165,7 +248165,7 @@
             "SpawnPerInterval": 2,
             "SpawnRadius": 3.0,
             "ScriptPath": "",
-            "TotalSpawnCount": 4,
+            "TotalSpawnCount": 0,
             "bActorEnableCollision": false,
             "bFacePlayerOnSpawn": true,
             "InitialSpawnCount": 0
@@ -248339,7 +248339,7 @@
             "SpawnPerInterval": 2,
             "SpawnRadius": 4.0,
             "ScriptPath": "",
-            "TotalSpawnCount": 8,
+            "TotalSpawnCount": 0,
             "bActorEnableCollision": false,
             "bFacePlayerOnSpawn": true,
             "InitialSpawnCount": 0
@@ -248513,7 +248513,7 @@
             "SpawnPerInterval": 2,
             "SpawnRadius": 5.0,
             "ScriptPath": "",
-            "TotalSpawnCount": 8,
+            "TotalSpawnCount": 0,
             "bActorEnableCollision": false,
             "bFacePlayerOnSpawn": true,
             "InitialSpawnCount": 0
@@ -248687,7 +248687,7 @@
             "SpawnPerInterval": 1,
             "SpawnRadius": 3.0,
             "ScriptPath": "",
-            "TotalSpawnCount": 3,
+            "TotalSpawnCount": 0,
             "bActorEnableCollision": false,
             "bFacePlayerOnSpawn": true,
             "InitialSpawnCount": 0

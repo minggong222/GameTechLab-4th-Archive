@@ -163,6 +163,14 @@ asc:TryActivate("Ability.Attack.Spin")        -- 성공하면 인스턴스, 실�
 - 적 두뇌는 `Core.IsBusy()`(죽음·경직·멈춤·어빌리티 실행 중)가 true면 이동·새 행동을 하지 않는 패턴을 따른다.
   - 설정 `animLock = true`(MeleeBrain·RangedBrain 기본값)이면 애님 블루프린트가 `Attack`·`Hit`·`GetHitF`·`Cast`·`Rage`·`Fire` 상태를 재생(블렌딩 포함)하는 동안도 바쁜 것으로 보고, `Core.Tick`이 남은 이동을 멈춘다 (`Core.IsAnimLocked()`). 클립이 어빌리티보다 길어도 동작 도중에 돌거나 미끄러지지 않는다. 보스(`BossRobot`)는 패턴 중 이동하므로 끈 채로 둔다.
   - 죽으면 기본은 래그돌(`obj:StartRagdoll()`)이다. 설정 `ragdollOnDeath = false`면 래그돌 없이 애님 블루프린트 `Death` 상태(`IsDead` 변수)의 클립으로 쓰러진다 (MeleeWarrior). 래그돌이 실패하거나 꺼져 있으면 `deathMontage`가 있을 때 그것도 재생한다.
+  - 인지·이동 (`EnemyCore` "인지·이동" 절, MeleeBrain·RangedBrain이 쓴다):
+    - `requireSight = true`면 `Core.UpdateTarget`이 벽 너머의 대상은 찾지 않는다 (`closeSenseRadius` 안이거나 맞으면 알아챈다). 놓치면 `memoryTime`초 동안 `Core.LastSeenLocation()`으로 간다. 시야는 `Core.CanSee(actor)` (Visibility 채널 레이, 0.2초 캐시).
+    - `Core.ChaseTo(location, dt, direct)`: 내비메시가 있으면(`useNavigation`) `MoveToLocation` 경로 이동, 없으면 벽을 피해 조향하고 1초 넘게 끼이면 옆으로 비켜 간다. `separationRadius` 안의 다른 적과는 서로 밀어낸다. `Core.StrafeTo(direction, dt, scale)`는 바라보는 방향을 두고 벽을 피해 옆·뒤로 움직인다.
+    - `Core.MoveToward`(직선 이동)는 그대로 있다 (보스용).
+  - 오브젝트 풀링: `EnemySpawner`(C++)가 만든 적은 `"Pooled"` 태그가 붙는다. 죽어도 `deathLifeSpan`으로 지우지 않고, 스포너가 `CorpseTime` 뒤 숨겨 두었다가 다음 생성 때 같은 액터의 Lua 스크립트를 처음부터 다시 시작한다 (`BeginPlay` → `Core.Setup`이 ASC를 새로 만든다).
+    - 그래서 적 스크립트는 **상태를 `Core.Setup`/`BeginPlay`에서 초기화**해야 한다. 스크립트 지역 변수는 재시작 때 새로 만들어지지만, 액터 쪽 상태(태그, MaxWalkSpeed, 붙인 컴포넌트 등)를 바꿨다면 `BeginPlay`에서 되돌린다.
+    - 풀에서 쉬는 적은 `"Enemy"` 태그가 없고 스크립트가 멈춰 있어 `FindActorsInRadius(..., "Enemy")`·`AbilitySystem.Find`에 걸리지 않는다.
+  - 거리 LOD: 스포너의 적이 플레이어에게서 `LODDistance`(기본 45m, 적의 `loseRadius`보다 멀다)보다 멀면 Lua `Tick`이 `LODScriptInterval`(0.25초)마다 모인 `dt`로 한 번 불리고 애니메이션도 드물게 갱신된다. 그러니 `Tick(dt)`은 큰 `dt`에서도 맞게 동작해야 한다 (타이머는 `dt`로 빼고, 프레임 수를 세지 않는다).
 
 ### 7-3. 새 이펙트(버프·디버프·도트) 추가
 ```lua

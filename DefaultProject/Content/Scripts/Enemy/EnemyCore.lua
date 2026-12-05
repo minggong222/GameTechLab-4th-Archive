@@ -16,6 +16,8 @@
 --               예전 방식 target:SendMessage("OnDamage", amount, instigator, direction)도 그대로 된다.
 --   생존 확인 : Core.IsAlive(actor)
 --   태그     : 적은 "Enemy", 플레이어는 "Player". 죽은 적은 "Enemy"를 떼고 "Dead"를 붙인다 (액터 태그).
+--               EnemySpawner 풀에서 나온 적은 "Pooled"도 붙어 있다: 죽어도 SetLifeSpan으로 지우지 않고,
+--               스포너가 시체를 숨겼다가 스크립트를 다시 시작해 재사용한다 (Core.Setup이 상태를 모두 초기화한다).
 --   게임 값   : 일반 적이 죽을 때마다 GetGameValue("EnemyKilled")를 1 올린다 (cfg.countKill = false면 안 올림).
 --               cfg.healthKey가 있으면 체력 비율(0~1)을 그 이름으로 계속 써 둔다 (보스 체력바용).
 --
@@ -41,6 +43,13 @@ local DEFAULTS = {
     loseRadius = 35.0,          -- 쫓던 대상이 이보다 멀어지면 포기
     targetTag = "Player",
     retargetInterval = 0.5,     -- 대상을 다시 찾는 간격 (초)
+    -- 인지·이동 (Core.UpdateTarget / Core.ChaseTo). 일반 적 두뇌(MeleeBrain·RangedBrain)가 켠다
+    requireSight = false,       -- true면 벽 너머의 대상은 찾지 않는다 (맞으면 바로 알아챈다)
+    closeSenseRadius = 5.0,     -- requireSight여도 이 거리 안이면 보지 않고도 알아챈다
+    memoryTime = 6.0,           -- 대상이 시야에서 사라진 뒤 마지막으로 본 곳을 쫓는 시간 (초)
+    eyeHeight = 0.6,            -- 시야 레이를 쏘는 높이 (캡슐 중심 기준, m)
+    useNavigation = true,       -- 내비메시가 있으면 경로를 따라 쫓는다. 없으면 벽을 피해 조향한다
+    separationRadius = 1.8,     -- 이 거리 안의 다른 적과 서로 밀어낸다 (줄줄이 붙지 않게)
     hitStun = 0.35,             -- 경직이 걸렸을 때 움직이지 않는 시간 (초)
     knockback = 5.5,            -- 경직이 걸렸을 때 Launch 세기. 0이면 밀리지 않는다
     poise = 0,                  -- 경직 저항(Poise 어트리뷰트): 누적 피해가 이 값을 넘을 때만 경직·넉백. 0이면 매번
@@ -61,6 +70,7 @@ local DEFAULTS = {
     hitFx = nil,                -- 맞을 때 켤, 이 액터에 붙은 파티클 컴포넌트 이름 (선택, 에디터에서 붙인다)
     deathFx = nil,              -- 죽을 때 켤 파티클 컴포넌트 이름 (선택)
     hitParticle = nil,          -- 피해를 받을 때마다 맞은 자리(spec.context.hitPoint, 없으면 몸 가운데)에 띄울 파티클 에셋 경로 (선택)
+    hitParticleOffset = 0.4,    -- 맞은 자리에서 때린 쪽으로 이만큼(m) 당겨 띄운다. 총알은 몸 속 뼈 바디에 맞아서 그대로 두면 메시에 가려 안 보인다
     deathParticle = nil,        -- 죽을 때 몸 위치에 띄울 파티클 에셋 경로 (선택, 예: "Particles/EnemyRobotExplosion.particle")
     hitShake = 0.0,             -- 맞을 때 카메라 흔들림 세기. 0이면 안 흔든다
     deathShake = 0.0,
@@ -83,6 +93,22 @@ local retargetTimer = 0.0
 local poiseDamage = 0.0
 local poiseTimer = 0.0
 local projectiles = {}
+-- 인지·이동 상태 (아래 "인지·이동" 절)
+local navState = "unknown"      -- "unknown" | "ok" | "none" (이 액터에서 내비 이동이 되는지)
+local navRepathTimer = 0.0
+local navGoal = nil
+local navMoving = false
+local sightCache = {}           -- [UUID] = { time, visible }
+local lastSeenLocation = nil
+local lastSeenTime = -1000.0
+local steerTimer = 0.0
+local steerDirection = nil
+local separation = FVector(0, 0, 0)
+local separationTimer = 0.0
+local stuckTimer = 0.0
+local stuckCheckLocation = nil
+local unstickTimer = 0.0
+local unstickDirection = nil
 local onDamaged, onDeath, onStagger -- 각 적 스크립트가 넘기는 콜백
 
 -- ---------- 내부 도구 ----------
@@ -242,6 +268,7 @@ function Core.Setup(config, callbacks)
     target = nil
     retargetTimer = 0.0
     poiseDamage = 0.0
+    Core.ResetMovement()
     poiseTimer = 0.0
 
     local values = {
@@ -370,7 +397,10 @@ Die = function(spec)
     end
     WriteHealth()
     if onDeath then onDeath(instigator) end
-    obj:SetLifeSpan(cfg.deathLifeSpan)
+    -- 스포너 풀에 든 적("Pooled" 태그)은 지우지 않는다. 스포너가 시체를 숨겼다가 다시 쓴다
+    if not obj:HasTag("Pooled") then
+        obj:SetLifeSpan(cfg.deathLifeSpan)
+    end
 end
 
 -- 경직: GE_Stun을 건다. 슈퍼아머(State.SuperArmor)면 안 걸리고 넉백도 없다.
@@ -405,11 +435,20 @@ OnDamaged = function(amount, spec)
         tostring(asc:Get("MaxHealth"))))
     if instigator and instigator:IsValid() and instigator:HasTag(cfg.targetTag) then
         target = instigator -- 맞으면 때린 쪽을 바로 노린다
+        Core.NoteSeen(instigator)
     end
     if cfg.hitParticle then
         -- 맞은 자리에서 때린 쪽으로 튀도록 방향을 뒤집는다 (죽는 타격에도 띄운다)
+        local facing = nil
+        if direction and direction:Length() > 0.001 then
+            facing = direction:Normalize() * -1.0
+        elseif instigator and instigator:IsValid() then
+            facing = (instigator.Location - obj.Location):Normalize()
+        end
         local at = (spec.context and spec.context.hitPoint) or (obj.Location + FVector(0, 0, 0.3))
-        local facing = direction and (direction * -1.0) or nil
+        if facing then
+            at = at + facing * (cfg.hitParticleOffset or 0.0)
+        end
         Core.SpawnFx(cfg.hitParticle, at, facing, 1.5)
     end
     if asc:Get("Health") <= 0 then return end
@@ -550,13 +589,24 @@ function Core.UpdateTarget(dt)
     if target and (not IsAlive(target) or Core.DistanceTo(target) > cfg.loseRadius) then
         target = nil
     end
+    if target and cfg.requireSight then
+        -- 시야에서 사라지면 memoryTime 동안 마지막으로 본 곳으로 간다. 그 뒤로도 못 보면 포기한다
+        if Core.CanSee(target) then
+            Core.NoteSeen(target)
+        elseif GetTime() - lastSeenTime > cfg.memoryTime then
+            target = nil
+        end
+    end
     if target or retargetTimer > 0.0 then return target end
 
     retargetTimer = cfg.retargetInterval
     for _, actor in ipairs(FindActorsInRadius(obj.Location, cfg.detectionRadius, cfg.targetTag)) do
         if actor.UUID ~= obj.UUID and IsAlive(actor) then
-            target = actor
-            break
+            if not cfg.requireSight or Core.DistanceTo(actor) <= cfg.closeSenseRadius or Core.CanSee(actor) then
+                target = actor
+                Core.NoteSeen(actor)
+                break
+            end
         end
     end
     return target
@@ -595,9 +645,219 @@ function Core.MoveInDirection(direction, scale)
 end
 
 function Core.Stop()
+    if navMoving then
+        navMoving = false
+        navGoal = nil
+        pcall(function() obj:CancelNavigationMove() end)
+    end
     pcall(function()
         if obj:IsOnGround() then obj:StopMovement() end
     end)
+end
+
+-- ---------- 인지·이동 (일반 적 두뇌용) ----------
+-- Core.CanSee(actor)        : 눈높이에서 대상까지 벽에 막히지 않았는지 (0.2초 캐시)
+-- Core.ChaseTo(location)    : 내비메시가 있으면 경로 이동, 없으면 벽을 피해 조향 + 다른 적과 간격 유지 + 끼임 탈출
+-- Core.SeparationVector()   : 가까운 다른 적에게서 멀어지는 방향 (0.3초마다 갱신)
+-- Core.LastSeenLocation()   : 대상을 마지막으로 본 곳
+
+
+function Core.ResetMovement()
+    navState = "unknown"
+    navRepathTimer = 0.0
+    navGoal = nil
+    navMoving = false
+    sightCache = {}
+    lastSeenLocation = nil
+    lastSeenTime = -1000.0
+    steerTimer = 0.0
+    steerDirection = nil
+    separation = FVector(0, 0, 0)
+    separationTimer = 0.0
+    stuckTimer = 0.0
+    stuckCheckLocation = nil
+    unstickTimer = 0.0
+end
+
+function Core.NoteSeen(actor)
+    if actor and actor:IsValid() then
+        lastSeenLocation = actor.Location
+        lastSeenTime = GetTime()
+    end
+end
+
+function Core.LastSeenLocation() return lastSeenLocation end
+
+-- origin에서 direction으로 distance 안에 벽(Visibility 채널)이 있으면 그 거리를, 없으면 nil
+local function WallDistance(origin, direction, distance)
+    local hit = nil
+    pcall(function() hit = Raycast(origin, direction) end)
+    if not hit then return nil end
+    local d = (hit - origin):Length()
+    if d <= distance then return d end
+    return nil
+end
+
+function Core.CanSee(actor)
+    if not actor or not actor:IsValid() then return false end
+    local now = GetTime()
+    local cached = sightCache[actor.UUID]
+    if cached and now - cached[1] < 0.2 then return cached[2] end
+
+    local eye = obj.Location + FVector(0, 0, cfg.eyeHeight or 0.6)
+    local goal = actor.Location + FVector(0, 0, 0.5)
+    local toGoal = goal - eye
+    local distance = toGoal:Length()
+    local visible = true
+    if distance > 0.5 then
+        -- 대상 캡슐에 맞는 경우를 위해 1m 여유를 둔다
+        local wall = WallDistance(eye, toGoal * (1.0 / distance), distance)
+        visible = (wall == nil) or (wall >= distance - 1.0)
+    end
+    sightCache[actor.UUID] = { now, visible }
+    return visible
+end
+
+function Core.SeparationVector()
+    return separation
+end
+
+local function UpdateSeparation(dt)
+    separationTimer = separationTimer - dt
+    if separationTimer > 0.0 then return end
+    separationTimer = 0.3
+    local push = FVector(0, 0, 0)
+    local radius = cfg.separationRadius or 0.0
+    if radius > 0.0 then
+        for _, other in ipairs(FindActorsInRadius(obj.Location, radius, "Enemy")) do
+            if other.UUID ~= obj.UUID then
+                local away = Horizontal(obj.Location - other.Location)
+                local d = away:Length()
+                if d < 0.01 then
+                    away = FVector(math.cos(obj.UUID), math.sin(obj.UUID), 0.0)
+                    d = 0.01
+                end
+                push = push + away * ((radius - math.min(d, radius)) / radius / d)
+            end
+        end
+    end
+    separation = push
+end
+
+local function Rotate2D(v, degrees)
+    local r = math.rad(degrees)
+    local c, s = math.cos(r), math.sin(r)
+    return FVector(v.x * c - v.y * s, v.x * s + v.y * c, 0.0)
+end
+Core.Rotate2D = Rotate2D
+
+-- desired 쪽으로 가되, 앞이 막혔으면 가장 덜 꺾이는 빈 방향을 고른다 (0.15초마다)
+local function SteerAround(desired, dt)
+    steerTimer = steerTimer - dt
+    if steerDirection and steerTimer > 0.0 then return steerDirection end
+    steerTimer = 0.15
+    local origin = obj.Location + FVector(0, 0, 0.3)
+    local probe = 2.2
+    local best = nil
+    for _, angle in ipairs({ 0, 30, -30, 60, -60, 90, -90, 130, -130 }) do
+        local dir = Rotate2D(desired, angle)
+        if not WallDistance(origin, dir, probe) then
+            best = dir
+            break
+        end
+    end
+    steerDirection = best or (desired * -1.0)
+    return steerDirection
+end
+
+-- 1초 동안 거의 못 움직였으면 0.8초 동안 옆으로 비켜 간다
+local function UpdateStuck(desired, dt)
+    if unstickTimer > 0.0 then
+        unstickTimer = unstickTimer - dt
+        return unstickDirection
+    end
+    stuckTimer = stuckTimer + dt
+    if stuckTimer < 1.0 then return nil end
+    local moved = stuckCheckLocation and Horizontal(obj.Location - stuckCheckLocation):Length() or 99.0
+    stuckTimer = 0.0
+    stuckCheckLocation = obj.Location
+    if moved < 0.3 then
+        local side = (math.random() < 0.5) and 90 or -90
+        unstickDirection = Rotate2D(desired, side)
+        unstickTimer = 0.8
+        return unstickDirection
+    end
+    return nil
+end
+
+local function NavigateTo(location, dt)
+    if not cfg.useNavigation or navState == "none" then return false end
+    navRepathTimer = navRepathTimer - dt
+    local moved = navGoal and Horizontal(location - navGoal):Length() or 99.0
+    if navMoving and navRepathTimer > 0.0 and moved < 1.5 then return true end
+    navRepathTimer = 0.4
+    local status = nil
+    pcall(function() status = obj:MoveToLocation(location) end)
+    if status == NavPathStatus.Success or status == NavPathStatus.PartialPath then
+        navState = "ok"
+        navGoal = location
+        navMoving = true
+        return true
+    end
+    if status == NavPathStatus.NoNavMesh or status == NavPathStatus.PresetNotBuilt
+        or status == NavPathStatus.NoCompatiblePreset or status == NavPathStatus.PresetNotFound then
+        navState = "none" -- 이 맵에는 내비메시가 없다: 다시 묻지 않고 조향으로 간다
+    end
+    navMoving = false
+    return false
+end
+
+local function CancelNav()
+    if navMoving then
+        navMoving = false
+        navGoal = nil
+        pcall(function() obj:CancelNavigationMove() end)
+    end
+end
+Core.CancelNavigation = CancelNav
+
+-- location 쪽으로 쫓아간다. direct=true면 (보이고 가까울 때) 경로 없이 바로 다가간다
+function Core.ChaseTo(location, dt, direct, scale)
+    dt = dt or 0.016
+    UpdateSeparation(dt)
+    local desired = Horizontal(location - obj.Location)
+    local distance = desired:Length()
+    if distance < 0.05 then return end
+    desired = desired * (1.0 / distance)
+
+    if not direct and NavigateTo(location, dt) then
+        return -- 경로 이동이 몸을 돌리고 움직인다
+    end
+    CancelNav()
+
+    local dir = UpdateStuck(desired, dt) or SteerAround(desired, dt)
+    local sep = separation
+    if sep:Length() > 0.0 then
+        dir = Horizontal(dir + sep * 0.8)
+        if dir:Length() < 0.01 then dir = desired end
+        dir = dir:Normalize()
+    end
+    Core.FaceDirection(dir)
+    obj:AddMovementInput(dir, scale or 1.0)
+end
+
+-- 바라보는 방향은 유지한 채 direction으로 움직이되 벽은 피한다 (옆걸음·뒷걸음)
+function Core.StrafeTo(direction, dt, scale)
+    UpdateSeparation(dt or 0.016)
+    CancelNav()
+    local d = Horizontal(direction)
+    if d:Length() < 0.001 then return false end
+    d = d:Normalize()
+    if WallDistance(obj.Location + FVector(0, 0, 0.3), d, 1.5) then return false end
+    d = Horizontal(d + separation * 0.6)
+    if d:Length() < 0.01 then return false end
+    obj:AddMovementInput(d:Normalize(), scale or 1.0)
+    return true
 end
 
 -- ASC(이펙트 시간·어빌리티)·경직 저항·발사체를 갱신한다. 각 적의 Tick 맨 앞에서 부른다 (죽은 뒤에도 불러도 된다).
