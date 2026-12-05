@@ -83,6 +83,14 @@ public:
 	// 바닥에 있을 때만 JumpZVelocity로 위로 띄우고 Falling으로 바꾼다. 뛰었으면 true
 	bool DoJump();
 	void StopJumping();
+	// One movement update only; retains walking collision and floor handling.
+	void OverrideGroundVelocity(const FVector& InVelocity) { GroundVelocityOverride = FVector(InVelocity.X, InVelocity.Y, 0.0f); }
+	// One airborne movement update; collision, landing and ceiling handling remain active.
+	void OverrideAirVelocity(const FVector& InVelocity, float InGravityScale)
+	{
+		AirVelocityOverride = InVelocity;
+		AirOverrideGravityScale = InGravityScale;
+	}
 	void Launch(const FVector& LaunchVelocity);
 	bool IsLaunchActive() const { return bLaunchActive; }
 	void StopMovementImmediately() override;
@@ -92,6 +100,9 @@ public:
 	bool IsWalkable(const FHitResult& Hit) const;
 
 protected:
+	std::optional<FVector> GroundVelocityOverride;
+	std::optional<FVector> AirVelocityOverride;
+	float AirOverrideGravityScale = 1.0f;
 	// UE: 입력 벡터를 가속도로 바꾼 뒤 PerformMovement
 	void ControlledCharacterMove(
 		const FVector& InputVector, 

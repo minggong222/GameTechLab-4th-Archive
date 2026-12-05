@@ -4,6 +4,7 @@
 
 #include "GameFramework/Actor.h"
 #include "Engine/World.h"
+#include <cmath>
 
 namespace
 {
@@ -351,6 +352,19 @@ void USceneComponent::SetWorldLocationAndRotation(FVector NewLocation, FRotator 
 
 void USceneComponent::SetWorldScale3D(FVector NewScale, ETeleportType TeleportType)
 {
+	FVector RelativeScale = NewScale;
+	if (AttachParent)
+	{
+		FVector ParentScale = AttachParent->GetWorldScale3D();
+		if (!AttachSocketName.empty())
+		{
+			if (const USkeletalMeshComponent* SkelParent = Cast<USkeletalMeshComponent>(AttachParent))
+				if (SkelParent->GetSkeletalMesh()) ParentScale = SkelParent->GetSocketWorldScale3D(AttachSocketName);
+		}
+		for (int32 Axis = 0; Axis < 3; ++Axis)
+			RelativeScale[Axis] = std::abs(ParentScale[Axis]) > SMALL_NUMBER ? NewScale[Axis] / ParentScale[Axis] : 0.0f;
+	}
+	SetRelativeScale3D(RelativeScale, TeleportType);
 }
 
 void USceneComponent::InitSweepCollisionParams(FCollisionQueryParams& OutParams, FCollisionResponseParams& OutResponseParams) const
