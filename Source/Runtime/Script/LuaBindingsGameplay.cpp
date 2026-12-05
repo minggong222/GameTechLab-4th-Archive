@@ -388,7 +388,21 @@ namespace LuaBindingsDetail
 		};
 		Actor["GetMaxWalkSpeed"] = [](const FLuaActorRef& Ref) { return MovementOf(Ref, "GetMaxWalkSpeed").MaxWalkSpeed; };
 		Actor["StopMovement"] = [](const FLuaActorRef& Ref) { MovementOf(Ref, "StopMovement").StopMovementImmediately(); };
+		// World m/s, consumed by the next movement update. Does not bypass sweeps or gravity.
+		Actor["OverrideGroundVelocity"] = [](const FLuaActorRef& Ref, const FVector& Velocity)
+		{
+			if (!std::isfinite(Velocity.X) || !std::isfinite(Velocity.Y))
+				throw sol::error("OverrideGroundVelocity: velocity must be finite.");
+			MovementOf(Ref, "OverrideGroundVelocity").OverrideGroundVelocity(Velocity);
+		};
 		Actor["IsOnGround"] = [](const FLuaActorRef& Ref) { return MovementOf(Ref, "IsOnGround").IsMovingOnGround(); };
+		Actor["OverrideAirVelocity"] = [](const FLuaActorRef& Ref, const FVector& Velocity, float GravityScale)
+		{
+			if (!std::isfinite(Velocity.X) || !std::isfinite(Velocity.Y) || !std::isfinite(Velocity.Z)
+				|| !std::isfinite(GravityScale) || GravityScale < 0.0f)
+				throw sol::error("OverrideAirVelocity: invalid velocity or gravity scale.");
+			MovementOf(Ref, "OverrideAirVelocity").OverrideAirVelocity(Velocity, GravityScale);
+		};
 		Actor["IsFalling"] = [](const FLuaActorRef& Ref) { return MovementOf(Ref, "IsFalling").IsFalling(); };
 		Actor["Launch"] = [](const FLuaActorRef& Ref, const FVector& Direction, float Strength)
 		{
