@@ -4,6 +4,8 @@
 #include "GameFramework/Actor.h"
 #include "Script/LuaActorRef.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Asset/AssetManager.h"
+#include "Render/SkeletalMesh.h"
 #include "Animation/AnimGraphInstance.h"
 #include "Animation/AnimSequence.h"
 #include "Animation/BlendSpace1D.h"
@@ -302,6 +304,9 @@ namespace LuaBindingsDetail
 	{
 		Lua.new_usertype<FLuaAnimSequenceRef>("AnimSequence", sol::no_constructor,
 			"IsValid", [](const FLuaAnimSequenceRef& R) { return R.Graph.Get() && R.Graph.Get()->OwnsSequence(R.Ptr); },
+			"ForceRootLock", sol::property(
+				[](const FLuaAnimSequenceRef& R) { return DerefSequence(R).GetForceRootLock(); },
+				[](const FLuaAnimSequenceRef& R, bool bLock) { DerefSequence(R).SetForceRootLock(bLock); }),
 			"Length", sol::property([](const FLuaAnimSequenceRef& R)
 				{
 					const UAnimDataModel* Model = DerefSequence(R).GetDataModel();
@@ -592,11 +597,76 @@ namespace LuaBindingsDetail
 		// RegisterActor가 만든 Actor 타입에 애니메이션 메서드를 덧붙인다
 		sol::usertype<FLuaActorRef> ActorType = Lua["Actor"];
 
-        // Manual graph creation remains explicit; asset-backed graphs use GetAnimGraph.
-        ActorType["CreateAnimGraph"] = [](const FLuaActorRef& Ref)
+        // Decorative skeletal mesh: reuse by name on hot reload, create when missing.
+        // Collision stays disabled; animation/visibility/shadow settings belong to the caller.
+        ActorType["EnsureSkeletalMeshComponent"] = [](const FLuaActorRef& Ref,
+            const std::string& Name, const std::string& MeshPath, sol::optional<sol::table> Options)
         {
             AActor& Owner = Deref(Ref);
-            USkeletalMeshComponent& Component = FirstSkeletalMesh(Ref);
+            if (Name.empty() || FName(Name).IsNone())
+                throw sol::error("EnsureSkeletalMeshComponent: component name is required.");
+
+            UActorComponent* Existing = Owner.FindComponentByName(FName(Name));
+            USkeletalMeshComponent* Component = Cast<USkeletalMeshComponent>(Existing);
+            if (Existing && !Component)
+                throw sol::error("EnsureSkeletalMeshComponent: name is used by another component type: " + Name);
+
+            const std::string ParentName = Options ? Options->get_or<std::string>("Parent", "") : "";
+            USceneComponent* Parent = ParentName.empty() ? Owner.GetRootComponent()
+                : Cast<USceneComponent>(Owner.FindComponentByName(FName(ParentName)));
+            if (!Parent || Parent == Existing)
+                throw sol::error("EnsureSkeletalMeshComponent: invalid parent: " + ParentName);
+
+            // Read all options and resolve the asset before creating or changing a component.
+            // sol2 get_or deduces references for usertypes; copy typed optionals instead.
+            FVector Location(0, 0, 0);
+            FRotator Rotation(0, 0, 0);
+            FVector Scale(1, 1, 1);
+            if (Options)
+            {
+                if (sol::optional<FVector> Value = (*Options)["Location"]) Location = *Value;
+                if (sol::optional<FRotator> Value = (*Options)["Rotation"]) Rotation = *Value;
+                if (sol::optional<FVector> Value = (*Options)["Scale"]) Scale = *Value;
+            }
+            const bool bHidden = Options ? Options->get_or("HiddenInGame", false) : false;
+            const bool bShadow = Options ? Options->get_or("CastShadow", true) : true;
+            const bool bHiddenShadow = Options ? Options->get_or("CastHiddenShadow", false) : false;
+            USkeletalMesh* Mesh = UAssetManager::GetAssetByPath<USkeletalMesh>(MeshPath);
+            if (!Mesh)
+                throw sol::error("EnsureSkeletalMeshComponent: cannot load skeletal mesh: " + MeshPath);
+
+            if (!Component)
+                Component = Cast<USkeletalMeshComponent>(Owner.AddComponent(USkeletalMeshComponent::StaticClass(), FName(Name)));
+            if (!Component)
+                throw sol::error("EnsureSkeletalMeshComponent: component creation failed: " + Name);
+
+            Component->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            Component->bGenerateOverlapEvents = false;
+            Component->SetupAttachment(Parent, EAttachmentRule::KeepRelative);
+            Component->SetRelativeLocationAndRotation(Location, Rotation);
+            Component->SetRelativeScale3D(Scale);
+            Component->SetSkeletalMesh(Mesh);
+            Component->SetVisibility(true);
+            Component->SetHiddenInGame(bHidden);
+            Component->SetCastShadow(bShadow);
+            Component->SetCastHiddenShadow(bHiddenShadow);
+            Component->MarkRenderStateDirty();
+            return FLuaComponentRef::Make(Component);
+        };
+
+        // Manual graph creation remains explicit; asset-backed graphs use GetAnimGraph.
+        // Optional component name lets one Actor animate its viewmodel and shadow body independently.
+        ActorType["CreateAnimGraph"] = [](const FLuaActorRef& Ref, sol::optional<std::string> ComponentName)
+        {
+            AActor& Owner = Deref(Ref);
+            USkeletalMeshComponent* Selected = ComponentName
+                ? Cast<USkeletalMeshComponent>(Owner.FindComponentByName(FName(*ComponentName)))
+                : &FirstSkeletalMesh(Ref);
+            if (!Selected)
+            {
+                throw sol::error("CreateAnimGraph: skeletal mesh component not found: " + *ComponentName);
+            }
+            USkeletalMeshComponent& Component = *Selected;
             UAnimGraphInstance* Graph = Component.CreateAnimGraph();
 
             if (!Graph)

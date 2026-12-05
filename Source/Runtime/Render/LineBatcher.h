@@ -19,6 +19,8 @@ public:
 
 
 	void AddLine(const FVector& A, const FVector& B, const FVector4& Color);
+	void AddDebugLine(const FVector& A, const FVector& B, const FVector4& Color, float Duration);
+	void RenderDebugLines(const FMatrix& ViewProjection);
 	void AddBox(FBox BoundingBox, FVector4 Color);
 
 	// 로컬 AABB의 모서리를 각각 월드로 옮겨 그린다. 회전이 살아있는 OBB가 된다.
@@ -44,6 +46,13 @@ public:
 	}
 
 private:
+	struct FDebugLine
+	{
+		FVector A, B;
+		FVector4 Color;
+		float ExpireTime;
+	};
+	TArray<FDebugLine> DebugLines;
 	FRenderer* Renderer;
 
 	UWorld* World;

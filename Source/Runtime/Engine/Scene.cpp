@@ -319,7 +319,7 @@ void FScene::RebuildProxyStaticCache(FPrimitiveSceneProxy* Proxy, const FSceneRe
 
 	const uint32 PrimIdx = static_cast<uint32>(Proxy->PackedIndex);
 	ClearProxyStaticCache(PrimIdx);
-	if (!Proxy->HasStaticRelevance() || !Proxy->IsVisible())
+	if (!Proxy->HasStaticRelevance() || (!Proxy->IsVisible() && !Proxy->ShouldCastShadow(false)))
 		return;
 
 	FSceneStaticPDI PDI;
