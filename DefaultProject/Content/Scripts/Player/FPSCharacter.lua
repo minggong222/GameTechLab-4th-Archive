@@ -7,6 +7,9 @@ local config = {
     -- 스크립트의 거리/속도는 m, m/s. CharacterMovement API에 넘길 때만 cm/s로 변환한다.
     walkSpeed = 3.5,
     sprintSpeed = 6.0,
+    crouchSpeed = 1.75, -- m/s. 웅크린 동안 달리기보다 우선한다.
+    crouchHalfHeight = 0.6, -- 캡슐 로컬 반높이(m). 실제 충돌 크기도 줄인다.
+    jumpSpeed = 4.2, -- m/s. 낮추면 점프 높이가 줄어든다.
     cameraComponentName = "UCameraComponent_0", -- 에디터에서 추가한 카메라 이름.
     maxPitch = 89.0,
     reloadDuration = 1.5,
@@ -406,6 +409,9 @@ local function initialize()
         print("[FPS] ACharacter의 Capsule/CharacterMovement가 필요합니다.")
         return
     end
+    state.standingCapsuleHalfHeight = state.standingCapsuleHalfHeight or obj:GetCapsuleHalfHeight()
+    state.crouching = obj:GetCapsuleHalfHeight() < state.standingCapsuleHalfHeight - 0.0001
+    obj:SetJumpZVelocity(config.jumpSpeed * 100.0)
     cameraComponent = GetComponentByName(config.cameraComponentName)
         or GetComponentByName("CameraComponent")
     hasCamera = obj:HasComponent("UCameraComponent")
@@ -425,6 +431,7 @@ local function initialize()
     print("[FPS] WASD: 이동 / 마우스: 시점 / Shift: 달리기")
     print("[FPS] 좌클릭: 단발 사격 / R: 재장전 / H: 무기 넣기·꺼내기")
     print("[FPS] 1: M4 (30발) / 2: Mark23 (12발)")
+    print("[FPS] Ctrl 유지: 웅크리기 / Space: 점프 (놓으면 상승 단축)")
     print("[FPS] 우클릭 유지: 조준 / 해제: 평상시 시야")
 end
 
@@ -436,6 +443,7 @@ function BeginPlay()
     state.reloading = false
     state.fireCooldown = 0.0
     state.weaponEquipped = true
+    state.standingCapsuleHalfHeight, state.crouching = nil, false
     initialize()
 end
 
@@ -443,13 +451,34 @@ function OnReload()
     initialize()
 end
 
+local function updateMovement()
+    local crouchHeight = math.min(config.crouchHalfHeight, state.standingCapsuleHalfHeight)
+    if IsKeyDown("ctrl") and not obj:IsFalling() then
+        if obj:TrySetCapsuleHalfHeight(crouchHeight) then
+            state.crouching = obj:GetCapsuleHalfHeight() < state.standingCapsuleHalfHeight - 0.0001
+        end
+    elseif not IsKeyDown("ctrl") and state.crouching then
+        -- 천장이 막으면 웅크림을 유지하고 다음 프레임에 다시 일어서기를 시도한다.
+        if obj:TrySetCapsuleHalfHeight(state.standingCapsuleHalfHeight) then state.crouching = false end
+    end
+    if IsKeyPressed("space") then
+        -- 웅크린 상태에서는 먼저 일어설 공간을 확보한 뒤 점프한다.
+        if state.crouching and obj:TrySetCapsuleHalfHeight(state.standingCapsuleHalfHeight) then
+            state.crouching = false
+        end
+        if not state.crouching then obj:Jump() end
+    end
+    if IsKeyReleased("space") then obj:StopJumping() end
+    local speed = state.crouching and config.crouchSpeed
+        or (IsKeyDown("shift") and config.sprintSpeed or config.walkSpeed)
+    obj:SetMaxWalkSpeed(speed * 100.0)
+end
+
 function Tick(dt)
     if not ready or dt <= 0.0 then return end
+    updateMovement()
     updateCamera()
     updateAim(dt)
-    -- CharacterMovement.MaxWalkSpeed는 cm/s이며 내부에서 월드 단위(m/s)로 변환한다.
-    local speedMeters = IsKeyDown("shift") and config.sprintSpeed or config.walkSpeed
-    obj:SetMaxWalkSpeed(speedMeters * 100.0)
     updateWeapon(dt)
     -- 플레이 시작 시 컨트롤러 생성이 BeginPlay보다 늦어도 다음 Tick에서 적용된다.
     if hasCamera and not viewTargetAssigned then

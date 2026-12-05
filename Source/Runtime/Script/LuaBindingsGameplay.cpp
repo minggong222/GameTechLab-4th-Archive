@@ -3,6 +3,9 @@
 
 #include "Asset/AssetManager.h"
 #include "Components/CharacterMovementComponent.h"
+#include "Components/CapsuleComponent.h"
+#include "Collision/Ray.h"
+#include "Collision/HitResult.h"
 #include "Components/DecalComponent.h"
 #include "Components/PrimitiveComponent.h"
 #include "Components/SceneComponent.h"
@@ -282,6 +285,51 @@ namespace LuaBindingsDetail
 		Actor["RemoveTag"] = [](const FLuaActorRef& Ref, const FString& Tag) { Deref(Ref).RemoveTag(Tag); };
 
 		// ---- 캐릭터 이동 ----
+		Actor["Jump"] = [](const FLuaActorRef& Ref) { CharacterOf(Ref, "Jump").Jump(); };
+		Actor["StopJumping"] = [](const FLuaActorRef& Ref) { CharacterOf(Ref, "StopJumping").StopJumping(); };
+		Actor["SetJumpZVelocity"] = [](const FLuaActorRef& Ref, float Value)
+		{
+			if (!std::isfinite(Value) || Value < 0.0f) throw sol::error("SetJumpZVelocity: invalid velocity.");
+			MovementOf(Ref, "SetJumpZVelocity").JumpZVelocity = Value;
+		};
+		Actor["GetCapsuleHalfHeight"] = [](const FLuaActorRef& Ref)
+		{
+			auto* Capsule = CharacterOf(Ref, "GetCapsuleHalfHeight").GetCapsuleComponent();
+			if (!Capsule) throw sol::error("GetCapsuleHalfHeight: capsule missing.");
+			return Capsule->CapsuleHalfHeight;
+		};
+		// Keep the feet in place when crouching; sweep the added top volume before standing.
+		Actor["TrySetCapsuleHalfHeight"] = [](const FLuaActorRef& Ref, float HalfHeight)
+		{
+			ACharacter& Character = CharacterOf(Ref, "TrySetCapsuleHalfHeight");
+			auto* Capsule = Character.GetCapsuleComponent();
+			if (!Capsule || !std::isfinite(HalfHeight) || HalfHeight <= 0.0f) return false;
+			const float ScaleZ = std::abs(Capsule->GetWorldScale3D().Z);
+			if (ScaleZ < 1.e-6f) return false;
+			const float OldHalf = Capsule->GetScaledCapsuleHalfHeight();
+			const float Radius = Capsule->GetScaledCapsuleRadius();
+			const float NewHalf = std::max(HalfHeight * ScaleZ, Radius);
+			const float Difference = NewHalf - OldHalf;
+			if (std::abs(Difference) < 1.e-5f) return true;
+			if (Difference > 0.0f)
+			{
+				UWorld* World = Character.GetWorld();
+				if (!World) return false;
+				FCollisionQueryParams Params(&Character);
+				FCollisionResponseParams Responses;
+				Capsule->InitSweepCollisionParams(Params, Responses);
+				const FVector Top = Capsule->GetWorldLocation() + FVector(0, 0, OldHalf - Radius);
+				FHitResult Hit;
+				if (World->SweepSingle(FRay(Top, FVector(0, 0, 1)), Difference * 2.0f,
+					std::max(Radius - 0.002f, 0.001f), Hit, Capsule->GetCollisionObjectType(), Params, Responses))
+					return false;
+			}
+			Capsule->CapsuleHalfHeight = NewHalf / ScaleZ;
+			Capsule->UpdateBodySetup();
+			Capsule->SetWorldLocation(Capsule->GetWorldLocation() + FVector(0, 0, Difference), false);
+			Capsule->RecreatePhysicsState();
+			return true;
+		};
 		Actor["AddMovementInput"] = [](const FLuaActorRef& Ref, const FVector& Direction, sol::optional<float> Scale)
 		{
 			APawn* Pawn = Cast<APawn>(&Deref(Ref));
