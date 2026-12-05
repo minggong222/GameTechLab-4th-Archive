@@ -10,6 +10,8 @@
 #include "Editor/KurisuEd/Editor.h"
 #include "Editor/KurisuEd/EditorEngine.h"
 #include "Navigation/NavigationSystem.h"
+#include "Engine/GameplayStatics.h"
+#include "Engine/GameInstance.h"
 
 #include "Components/SkinnedMeshComponent.h"
 #include "Components/ParticleSystemComponent.h"
@@ -930,6 +932,25 @@ void FOutputLogPanel::RegisterCommands()
 				? Navigation.BuildNavigationForPreset(*World, PresetId)
 				: Navigation.BuildNavigation(*World);
 			FLog::Log(ELogVerbosity::Info, "NavBuild: {}", bSucceeded ? "Succeeded" : "Failed");
+			return true;
+		});
+	// PIE 중 게임 값을 바꾼다. 예: SetGameValue DropZoneCaptured 1 (점령을 건너뛰고 점령 뒤 스포너를 시험)
+	Add("SetGameValue", "SetGameValue <name> [value=1]", [](const TArray<FString>& Args, const FString&)
+		{
+			double Value = 1.0;
+			if (Args.Num() < 2 || Args.Num() > 3 || (Args.Num() == 3 && !ParseNumber(Args[2], Value)))
+				return false;
+
+			const auto* Context = GEditor && GEditor->IsPlaying() ? GEditor->GetWorldContextFromPIEInstance(0) : nullptr;
+			UWorld* World = Context ? Context->World() : nullptr;
+			UGameInstance* GameInstance = World ? UGameplayStatics::GetGameInstance(World) : nullptr;
+			if (!GameInstance)
+			{
+				FLog::Log(ELogVerbosity::Warning, "SetGameValue: start play (PIE) first");
+				return true;
+			}
+			GameInstance->SetValue(Args[1], Value);
+			FLog::Log(ELogVerbosity::Info, "SetGameValue: {} = {}", Args[1], Value);
 			return true;
 		});
 	Add("NavReloadFilters", "NavReloadFilters",

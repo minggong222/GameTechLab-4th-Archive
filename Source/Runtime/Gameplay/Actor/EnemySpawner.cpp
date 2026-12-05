@@ -156,6 +156,11 @@ void AEnemySpawner::Tick(float DeltaTime)
 			return;
 		bActivated = true;
 		SpawnTimer = FirstSpawnDelay;
+		if (ActivationBurstCount > 0)
+		{
+			KRS_LOG(Info, "[EnemySpawner] {}: activated, burst {}", GetName(), ActivationBurstCount);
+			SpawnBatch(ActivationBurstCount, false);
+		}
 	}
 	else if (bPauseWhenPlayerAway && !IsPlayerInRange())
 	{
@@ -285,6 +290,15 @@ void AEnemySpawner::SpawnBatch(int32 Count, bool bRespectMaxAlive)
 FString AEnemySpawner::GetScriptPath() const
 {
 	return !ScriptOverride.empty() ? ScriptOverride : FString(GetPreset(EnemyType).Script);
+}
+
+// 살아 움직이는 적의 태그. "Hunt"는 Lua EnemyCore가 보고 처음부터 플레이어를 쫓는다
+FString AEnemySpawner::GetActiveTags() const
+{
+	FString Tags = bUsePooling ? "Enemy, Pooled" : "Enemy";
+	if (bHuntPlayer)
+		Tags += ", Hunt";
+	return Tags;
 }
 
 FString AEnemySpawner::GetAnimBlueprintPath() const
@@ -482,7 +496,7 @@ void AEnemySpawner::FinishWaking(FPooledEnemy& Entry, ACharacter* Enemy)
 	}
 
 	SetLowDetail(Entry, Enemy, false); // 다음 LOD 갱신 때 거리로 다시 정한다
-	Enemy->SetTags("Enemy, Pooled");
+	Enemy->SetTags(GetActiveTags());
 	if (UScriptComponent* Script = Cast<UScriptComponent>(Enemy->FindComponentByName(FName("LuaScript"))))
 		Script->SetScriptPath(GetScriptPath());
 }
@@ -491,7 +505,7 @@ void AEnemySpawner::PrewarmPool()
 {
 	int32 Count = PoolPrewarmCount;
 	if (Count < 0)
-		Count = MaxAlive > 0 ? MaxAlive - InitialSpawnCount : SpawnPerInterval;
+		Count = std::max(MaxAlive > 0 ? MaxAlive : SpawnPerInterval, ActivationBurstCount) - InitialSpawnCount;
 	if (TotalSpawnCount > 0)
 		Count = std::min(Count, TotalSpawnCount - SpawnedCount);
 
@@ -599,7 +613,7 @@ ACharacter* AEnemySpawner::SpawnOne(const FVector& Location, const FRotator& Rot
 		return nullptr;
 
 	const float SizeScale = std::max(0.3f, ScaleMultiplier);
-	Enemy->SetTags(bParked ? "Pooled" : (bUsePooling ? "Enemy, Pooled" : "Enemy"));
+	Enemy->SetTags(bParked ? FString("Pooled") : GetActiveTags());
 	Enemy->bUseControllerRotationYaw = false;
 	Enemy->bUseControllerRotationPitch = false;
 	Enemy->bUseControllerRotationRoll = false;

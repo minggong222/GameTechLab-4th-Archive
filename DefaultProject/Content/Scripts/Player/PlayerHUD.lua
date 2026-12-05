@@ -2,12 +2,14 @@
 -- 플레이어 액터에 ScriptComponent로 붙인다. 값은 게임 값으로만 읽는다 (다른 스크립트와 직접 엮지 않는다).
 --   체력: PlayerHealth.lua가 쓰는 PlayerHealth / PlayerMaxHealth / PlayerDead
 --   탄약: FPSCharacter.lua가 쓰는 PlayerAmmo / PlayerMagazineSize / PlayerReloading / PlayerWeapon (1=M4, 2=Mark23)
+--   점령: DropZoneCapturePoint.lua가 쓰는 CaptureState / CaptureProgress / CaptureEnemies
 -- 위젯 배치는 Content/UI/PlayerHUD.widget에서 고친다.
 
 local WIDGET_PATH = "Content/UI/PlayerHUD.widget"
 local WEAPON_NAMES = { [1] = "M4", [2] = "Mark23" }
 local LOW_AMMO_RATIO = 0.25
 local LOW_HEALTH_RATIO = 0.3
+local CAPTURE_DONE_SHOW_TIME = 5.0 -- 점령 완료 문구를 띄워 두는 시간 (초)
 
 -- 반동 최대 각도를 화면 간격으로 투영한다. 크기는 엔진 UI 기준인 1080p 단위.
 local CROSSHAIR = {
@@ -26,6 +28,7 @@ local parts = {}
 local shownHealth -- 체력 바가 부드럽게 따라가도록 표시 중인 비율
 local shownGap
 local crosshairLayoutAvailable = false
+local captureDoneTimer = nil -- 점령 완료 문구 남은 시간 (nil이면 아직 완료 전)
 
 local function Find(name)
     local ok, widget = pcall(function() return hud:Find(name) end)
@@ -51,7 +54,8 @@ local function Create()
     end
     hud:AddToViewport(10)
     for _, name in ipairs({ "HealthText", "HealthBar", "WeaponText", "AmmoText", "ReloadText", "Crosshair",
-        "CrosshairDot", "CrosshairTop", "CrosshairBottom", "CrosshairLeft", "CrosshairRight" }) do
+        "CrosshairDot", "CrosshairTop", "CrosshairBottom", "CrosshairLeft", "CrosshairRight",
+        "CaptureText", "CaptureBar" }) do
         parts[name] = Find(name)
     end
     local ok, method = pcall(function() return parts.CrosshairTop.SetOffsets end)
@@ -93,6 +97,37 @@ local function UpdateCrosshair(dt)
     parts.CrosshairRight:SetOffsets(shownGap + length * 0.5, 0, length, thickness)
 end
 
+-- 점령 상태 (DropZoneCapturePoint.lua). 0 시작 전, 1 점령 중, 2 경합, 3 구역 밖, 4 완료
+local function UpdateCapture(dt)
+    if not Valid("CaptureText") or not Valid("CaptureBar") then return end
+    local state = math.floor(GetGameValue("CaptureState", 0))
+    local progress = math.max(0, math.min(1, GetGameValue("CaptureProgress", 0)))
+    local text, r, g, b, showBar = nil, 0.55, 0.85, 1.0, true
+
+    if state == 4 then
+        captureDoneTimer = captureDoneTimer or CAPTURE_DONE_SHOW_TIME
+        captureDoneTimer = captureDoneTimer - dt
+        if captureDoneTimer > 0.0 then
+            text, r, g, b, showBar = "ZONE CAPTURED - HOSTILES INCOMING", 1.0, 0.45, 0.3, false
+        end
+    elseif state == 1 then
+        text = string.format("CAPTURING  %d%%", math.floor(progress * 100))
+    elseif state == 2 then
+        text, r, g, b = string.format("CONTESTED  %d%%  -  CLEAR %d HOSTILES", math.floor(progress * 100),
+            math.floor(GetGameValue("CaptureEnemies", 0))), 1.0, 0.4, 0.25
+    elseif state == 3 then
+        text, r, g, b = string.format("RETURN TO THE ZONE  %d%%", math.floor(progress * 100)), 1.0, 0.85, 0.3
+    end
+
+    parts.CaptureText.Visible = text ~= nil
+    parts.CaptureBar.Visible = text ~= nil and showBar
+    if not text then return end
+    parts.CaptureText:SetText(text)
+    parts.CaptureText:SetTextColor(r, g, b)
+    parts.CaptureBar:SetPercent(progress)
+    parts.CaptureBar:SetFillColor(r, g, b)
+end
+
 function BeginPlay()
     Create()
 end
@@ -104,6 +139,7 @@ end
 function Tick(dt)
     if not hud or not hud:IsValid() then return end
     UpdateCrosshair(dt)
+    UpdateCapture(dt)
 
     local health = GetGameValue("PlayerHealth", 0)
     local maxHealth = math.max(1, GetGameValue("PlayerMaxHealth", 1))

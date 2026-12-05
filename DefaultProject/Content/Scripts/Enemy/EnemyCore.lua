@@ -50,6 +50,7 @@ local DEFAULTS = {
     eyeHeight = 0.6,            -- 시야 레이를 쏘는 높이 (캡슐 중심 기준, m)
     useNavigation = true,       -- 내비메시가 있으면 경로를 따라 쫓는다. 없으면 벽을 피해 조향한다
     -- 어그로·경보 (Core.Aggro / Core.AlertInRadius)
+    chaseForever = true,        -- 한 번 대상을 찾으면 거리·시야와 상관없이 대상이 죽을 때까지 지금 위치로 쫓는다
     aggroTime = 15.0,           -- 맞거나 경보를 받으면 이 시간 동안 대상 위치를 알고 쫓는다 (시야·memoryTime 무시)
     aggroLoseRadius = 80.0,     -- 어그로 중에는 loseRadius 대신 이 거리까지 쫓는다
     alertRadius = 15.0,         -- 대상을 찾거나 맞으면 이 반경 안의 다른 적에게도 알린다 (0이면 안 알림)
@@ -618,16 +619,31 @@ end
 
 -- ---------- 대상 탐색·이동 ----------
 
--- 살아 있는 가장 가까운 대상을 고른다. 쫓던 대상은 loseRadius까지 유지한다.
+-- 살아 있는 가장 가까운 대상을 고른다. chaseForever(기본)면 찾은 대상은 죽을 때까지 놓지 않는다.
+-- chaseForever = false면 쫓던 대상은 loseRadius까지 유지한다.
 -- 어그로 중(맞았거나 경보를 받은 뒤 aggroTime)에는 loseRadius 대신 aggroLoseRadius까지 쫓고, 안 보여도 포기하지 않는다.
 function Core.UpdateTarget(dt)
     if Core.IsDead() then return nil end
     retargetTimer = retargetTimer - dt
     local aggro = Core.IsAggro()
     local loseRadius = aggro and math.max(cfg.loseRadius, cfg.aggroLoseRadius or 0.0) or cfg.loseRadius
-    if target and (not IsAlive(target) or Core.DistanceTo(target) > loseRadius) then
+    if target and (not IsAlive(target) or (not cfg.chaseForever and Core.DistanceTo(target) > loseRadius)) then
         target = nil
         aggroUntil = -1000.0
+    end
+    if not target and obj:HasTag("Hunt") then
+        -- 스포너가 bHuntPlayer로 만든 적(점령 뒤 몰려오는 적 등): 찾을 필요 없이 처음부터 플레이어를 쫓는다
+        local player = nil
+        pcall(function() player = GetPlayerPawn() end)
+        if player and IsAlive(player) then
+            target = player
+            Core.NoteSeen(player)
+        end
+    end
+    if target and cfg.chaseForever then
+        -- 끝까지 쫓는다: 거리·시야로 놓치지 않는다 (보이면 마지막으로 본 곳만 갱신)
+        if cfg.requireSight and Core.CanSee(target) then Core.NoteSeen(target) end
+        return target
     end
     if target and cfg.requireSight then
         -- 시야에서 사라지면 memoryTime 동안 마지막으로 본 곳으로 간다. 그 뒤로도 못 보면 포기한다
@@ -699,7 +715,7 @@ end
 
 -- 대상을 어디로 쫓을지: 보이거나 어그로 중이면 지금 위치, 아니면 마지막으로 본 곳
 function Core.ChaseGoal(actor)
-    if Core.CanSee(actor) or Core.IsAggro() then return actor.Location end
+    if cfg.chaseForever or Core.CanSee(actor) or Core.IsAggro() then return actor.Location end
     return lastSeenLocation or actor.Location
 end
 

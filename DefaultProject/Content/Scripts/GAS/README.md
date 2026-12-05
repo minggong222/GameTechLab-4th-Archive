@@ -177,6 +177,8 @@ asc:TryActivate("Ability.Attack.Spin")        -- 성공하면 인스턴스, 실�
     - `Core.FaceLocation/FaceDirection(target, instant)`는 몸을 한 번에 꺾지 않고 `turnRate`(기본 720도/초)로 돌린다. 매 프레임 부르는 곳(조향·옆걸음·대기)은 그대로 두고, 공격·스킬 시작처럼 한 번만 부르는 곳은 `instant = true`를 넘긴다. 분리 힘도 0.15초마다 목표만 다시 구하고 실제 값은 매 프레임 부드럽게 따라가서, 이동 방향과 몸이 툭툭 꺾이지 않는다.
     - `EnemySpawner`가 만든 적은 캡슐 object type이 `Destructible`(스포너 적 전용으로 씀)이고 서로 `Ignore`라 몸으로 막지 않는다 (C++ 캐릭터 이동 스윕이 양쪽 response를 본다). 좁은 통로에서 서로 끼지 않고, 간격은 위의 분리 힘과 포위 슬롯이 맡는다. 플레이어·벽·총알에는 그대로 막힌다.
     - 경로 이동 중 1.5초 넘게 거의 못 움직이면(다른 적·소품에 막힘) 1초 동안 조향으로 빠져나왔다가 다시 경로를 찾는다.
+    - **점령·몰려오는 적**: `DropZoneCapturePoint.lua`(점령 지점)가 다 차면 `SetGameValue("DropZoneCaptured", 1)`을 켠다. `EnemySpawner`의 `ActivationGameValue`가 이 이름이면 그때 깨어나고, `ActivationBurstCount`만큼 한꺼번에 만든다. `bHuntPlayer`를 켠 스포너의 적은 액터 태그 `"Hunt"`가 붙어, `Core.UpdateTarget`이 감지 없이 바로 플레이어를 대상으로 삼는다 (GAS 태그가 아니라 액터 태그다). 테스트는 PIE 중 콘솔 `SetGameValue DropZoneCaptured 1`.
+    - **끝까지 추적**: 설정 `chaseForever`(기본 true)면 한 번 찾은 대상은 죽을 때까지 놓지 않는다. 멀어지거나(`loseRadius`) 시야에서 사라져도(`memoryTime`) 포기하지 않고, `Core.ChaseGoal`은 마지막으로 본 곳 대신 대상의 지금 위치를 준다. false면 아래 규칙대로 놓친다.
     - **어그로·경보**: 맞거나 경보를 받으면 `Core.Aggro`로 `aggroTime`(15초) 동안 대상의 지금 위치를 알고 쫓는다. 그동안은 시야·`memoryTime`을 무시하고 `loseRadius` 대신 `aggroLoseRadius`(80m)까지 쫓는다 (멀리서 쏴도 반응한다). 쫓을 곳은 `Core.ChaseGoal(actor)` (보이거나 어그로면 지금 위치, 아니면 마지막으로 본 곳).
       - 대상을 처음 찾거나 맞으면 `alertRadius`(15m) 안의 다른 적에게 `OnAlert(instigator, hops)` 메시지를 보낸다 (`Core.AlertNearby`, 2초에 한 번). 받은 적이 대상이 없었고 `hops`가 남았으면 한 번 더 퍼뜨린다.
       - 플레이어 사격(`Player/FPSCharacter.lua`)은 `Core.AlertInRadius`로 총구 주변 `shotNoiseRadius`(30m)와 탄착점 주변 `impactNoiseRadius`(8m)의 적에게 경보를 보낸다 (총소리).
