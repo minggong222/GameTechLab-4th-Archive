@@ -349,6 +349,12 @@ void UMaterialInstance::Serialize(FStructuredArchive::FRecord Record)
 		}
 	}
 
+	// 에셋 뷰어의 기본값 위에서 편집한 인스턴스는 이름 없는 부모를 가질 수 있다.
+	// 경로만 저장하면 부모의 텍스처/파라미터가 유실되므로 참조 전체를 함께 저장한다.
+	const bool bInlineParent = Ar.IsSaving() && Parent && Parent->GetPath().empty();
+	if (TOptional<FStructuredArchive::FSlot> ParentMaterialSlot = Record.TryEnterField("ParentMaterial", bInlineParent))
+		UMaterial::SerializeMaterialReference(ParentMaterialSlot.GetValue(), Parent);
+
 	int32 OverrideCount = ParameterOverrides.Num();
 	if (TOptional<FStructuredArchive::FSlot> OverrideSlot = Record.TryEnterField("ParameterOverrides", Ar.IsSaving()))
 	{

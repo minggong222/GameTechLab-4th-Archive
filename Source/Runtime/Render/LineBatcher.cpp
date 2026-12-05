@@ -1,6 +1,7 @@
 #include "EnginePCH.h"
 #include "LineBatcher.h"
 #include "Components/PrimitiveComponent.h"
+#include "Core/EngineTimer.h"
 
 #include "RenderCommand.h"
 #include "RenderResourceManager.h"
@@ -60,6 +61,25 @@ void FLineBatcher::AddLine(const FVector& A, const FVector& B, const FVector4& C
 	*VertexBufferPtr++ = { B, FVector2(), Color };
 
 	VertexCount += 2;
+}
+
+void FLineBatcher::AddDebugLine(const FVector& A, const FVector& B, const FVector4& Color, float Duration)
+{
+	if (DebugLines.Num() >= 2048) DebugLines.RemoveAt(0);
+	DebugLines.Add({ A, B, Color, EngineTimer::GetTotalTime() + Duration });
+}
+
+void FLineBatcher::RenderDebugLines(const FMatrix& ViewProjection)
+{
+	const float Now = EngineTimer::GetTotalTime();
+	for (int32 Index = DebugLines.Num() - 1; Index >= 0; --Index)
+		if (DebugLines[Index].ExpireTime <= Now) DebugLines.RemoveAt(Index);
+	if (DebugLines.IsEmpty()) return;
+	BeginFrame();
+	for (const FDebugLine& Line : DebugLines) AddLine(Line.A, Line.B, Line.Color);
+	SetDepthTest(false);
+	OnRender(ViewProjection);
+	SetDepthTest(true);
 }
 
 namespace

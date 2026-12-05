@@ -3,12 +3,15 @@
 struct ImFont;
 class UObject;
 class FProperty;
+class UMeshComponent;
 struct FRotator;
 class UScriptStruct;
 struct FPropertyMeta;
 
 namespace FPropertyEditor
 {
+	// 레벨과 에셋 뷰어에서 같은 슬롯/머티리얼/텍스처 선택 UI를 사용한다.
+	void DrawMeshMaterialSlots(UMeshComponent* Component);
 	// USTRUCT 하나를 그리는 함수
 	using FStructDrawer = bool(*)(UObject* Owner, void* StructPtr, const UScriptStruct& Struct, const FPropertyMeta& OuterMeta, ImFont* CustomFont);
 

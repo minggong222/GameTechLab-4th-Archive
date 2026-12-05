@@ -12,7 +12,7 @@ namespace
 }
 
 FPrimitiveSceneProxy::FPrimitiveSceneProxy(UPrimitiveComponent* InComponent)
-	: Component(InComponent), bCastsShadow(InComponent->bCastShadow),
+	: Component(InComponent), bCastsShadow(InComponent->bCastShadow), bCastHiddenShadow(InComponent->bCastHiddenShadow),
 	bReceiveShadow(InComponent->bReceiveShadow), bReceivesDecals(InComponent->bReceivesDecals)
 {
 }
@@ -47,6 +47,7 @@ void FPrimitiveSceneProxy::UpdateCommonFlags()
 	bVisible = Component->IsShown(false);
 	bHiddenInGame = !Component->IsShown(true);
 	bCastsShadow = Component->bCastShadow;
+	bCastHiddenShadow = Component->bCastHiddenShadow;
 	bReceiveShadow = Component->bReceiveShadow;
 	bReceivesDecals = Component->bReceivesDecals;
 }

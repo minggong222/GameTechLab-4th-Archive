@@ -1,0 +1,120 @@
+{
+  "Version": 1,
+  "Slots": [
+    {
+      "Name": "Hand_D",
+      "Material": {
+        "Instance": {
+          "Parent": "DefaultMaterial",
+          "Properties": {},
+          "ParameterOverrides": [
+            {
+              "Name": "Texture0",
+              "Type": 2,
+              "ScalarValue": 0,
+              "VectorValue": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "TexturePath": "FBX/Mark23/Textures/Hand_D.png"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "Name": "Glove_D",
+      "Material": {
+        "Instance": {
+          "Parent": "DefaultMaterial",
+          "Properties": {},
+          "ParameterOverrides": [
+            {
+              "Name": "Texture0",
+              "Type": 2,
+              "ScalarValue": 0,
+              "VectorValue": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "TexturePath": "FBX/Mark23/Textures/Glove_D.png"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "Name": "Mark23_D",
+      "Material": {
+        "Instance": {
+          "Parent": "DefaultMaterial",
+          "Properties": {},
+          "ParameterOverrides": [
+            {
+              "Name": "Texture0",
+              "Type": 2,
+              "ScalarValue": 0,
+              "VectorValue": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "TexturePath": "FBX/Mark23/Textures/Mark23_D.png"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "Name": "Mark23_D",
+      "Material": {
+        "Instance": {
+          "Parent": "DefaultMaterial",
+          "Properties": {},
+          "ParameterOverrides": [
+            {
+              "Name": "Texture0",
+              "Type": 2,
+              "ScalarValue": 0,
+              "VectorValue": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "TexturePath": "FBX/Mark23/Textures/Mark23_D.png"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "Name": "Mark23_D",
+      "Material": {
+        "Instance": {
+          "Parent": "DefaultMaterial",
+          "Properties": {},
+          "ParameterOverrides": [
+            {
+              "Name": "Texture0",
+              "Type": 2,
+              "ScalarValue": 0,
+              "VectorValue": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "TexturePath": "FBX/Mark23/Textures/Mark23_D.png"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

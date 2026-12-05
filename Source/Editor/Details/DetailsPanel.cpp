@@ -3862,6 +3862,11 @@ namespace
 // 보조 함수들이 이 파일의 익명 네임스페이스에 있어 구현은 옮기지 않고 넘겨 준다.
 namespace FPropertyEditor
 {
+	void DrawMeshMaterialSlots(UMeshComponent* Component)
+	{
+		if (Component) DrawMaterialSlots(Component);
+	}
+
 	void RegisterStructDrawer(const UScriptStruct* Struct, FStructDrawer Drawer)
 	{
 		if (Struct && Drawer)

@@ -17,6 +17,8 @@
 #include "Gameplay/TestCharacter.h"
 #include "Gameplay/Actor/ZombieActor.h"
 #include "Navigation/NavigationSystem.h"
+#include <algorithm>
+#include <cmath>
 
 namespace
 {
@@ -433,6 +435,19 @@ namespace LuaBindingsDetail
 			"Activate", [](const FLuaComponentRef& R, sol::optional<bool> bReset) { Deref(R).Activate(bReset.value_or(false)); },
 			"Deactivate", [](const FLuaComponentRef& R) { Deref(R).Deactivate(); },
 			"IsActive", sol::property([](const FLuaComponentRef& R) { return Deref(R).IsActive(); }),
+			"FieldOfView", sol::property(
+				[](const FLuaComponentRef& Ref)
+				{
+					if (auto* Camera = Cast<UCameraComponent>(&Deref(Ref))) return Camera->GetFieldOfView();
+					throw sol::error("FieldOfView requires a CameraComponent.");
+				},
+				[](const FLuaComponentRef& Ref, float Value)
+				{
+					auto* Camera = Cast<UCameraComponent>(&Deref(Ref));
+					if (!Camera) throw sol::error("FieldOfView requires a CameraComponent.");
+					if (!std::isfinite(Value)) throw sol::error("FieldOfView must be finite.");
+					Camera->SetFieldOfView(std::clamp(Value, 1.0f, 179.0f));
+				}),
 			"Location", sol::property(
 				// Getter
 				[](const FLuaComponentRef& Ref)

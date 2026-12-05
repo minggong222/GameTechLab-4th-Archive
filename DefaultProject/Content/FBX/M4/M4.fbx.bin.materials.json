@@ -1,0 +1,390 @@
+{
+  "Version": 1,
+  "Slots": [
+    {
+      "Name": "Hand_D",
+      "Material": {
+        "Instance": {
+          "Parent": "DefaultMaterial",
+          "Properties": {},
+          "ParameterOverrides": [
+            {
+              "Name": "Texture0",
+              "Type": 2,
+              "ScalarValue": 0,
+              "VectorValue": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "TexturePath": "FBX/m4-fps-weapon-animations-pack-v1/textures/Hand_D.jpg"
+            },
+            {
+              "Name": "Texture1",
+              "Type": 2,
+              "ScalarValue": 0,
+              "VectorValue": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "TexturePath": "FBX/m4-fps-weapon-animations-pack-v1/textures/Hand_N.png"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "Name": "Glove_D",
+      "Material": {
+        "Instance": {
+          "Parent": "DefaultMaterial",
+          "Properties": {},
+          "ParameterOverrides": [
+            {
+              "Name": "Texture0",
+              "Type": 2,
+              "ScalarValue": 0,
+              "VectorValue": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "TexturePath": "FBX/m4-fps-weapon-animations-pack-v1/textures/Glove_D.png"
+            },
+            {
+              "Name": "Texture1",
+              "Type": 2,
+              "ScalarValue": 0,
+              "VectorValue": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "TexturePath": "FBX/m4-fps-weapon-animations-pack-v1/textures/Glove_N.png"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "Name": "M4_D",
+      "Material": {
+        "Instance": {
+          "Parent": "DefaultMaterial",
+          "Properties": {},
+          "ParameterOverrides": [
+            {
+              "Name": "Texture0",
+              "Type": 2,
+              "ScalarValue": 0,
+              "VectorValue": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "TexturePath": "FBX/m4-fps-weapon-animations-pack-v1/textures/M4_D.png"
+            },
+            {
+              "Name": "Texture1",
+              "Type": 2,
+              "ScalarValue": 0,
+              "VectorValue": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "TexturePath": "FBX/m4-fps-weapon-animations-pack-v1/textures/M4_N.png"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "Name": "Bullet5_56x45mm_D",
+      "Material": {
+        "Instance": {
+          "Parent": "DefaultMaterial",
+          "Properties": {},
+          "ParameterOverrides": [
+            {
+              "Name": "Texture0",
+              "Type": 2,
+              "ScalarValue": 0,
+              "VectorValue": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "TexturePath": "FBX/m4-fps-weapon-animations-pack-v1/textures/Bullet5.56x45mm_D.png"
+            },
+            {
+              "Name": "Texture1",
+              "Type": 2,
+              "ScalarValue": 0,
+              "VectorValue": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "TexturePath": "FBX/m4-fps-weapon-animations-pack-v1/textures/Bullet5.56x45mm_N.png"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "Name": "M4_D",
+      "Material": {
+        "Instance": {
+          "Parent": "DefaultMaterial",
+          "Properties": {},
+          "ParameterOverrides": [
+            {
+              "Name": "Texture0",
+              "Type": 2,
+              "ScalarValue": 0,
+              "VectorValue": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "TexturePath": "FBX/m4-fps-weapon-animations-pack-v1/textures/M4_D.png"
+            },
+            {
+              "Name": "Texture1",
+              "Type": 2,
+              "ScalarValue": 0,
+              "VectorValue": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "TexturePath": "FBX/m4-fps-weapon-animations-pack-v1/textures/M4_N.png"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "Name": "Bullet5_56x45mm_D",
+      "Material": {
+        "Instance": {
+          "Parent": "DefaultMaterial",
+          "Properties": {},
+          "ParameterOverrides": [
+            {
+              "Name": "Texture0",
+              "Type": 2,
+              "ScalarValue": 0,
+              "VectorValue": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "TexturePath": "FBX/m4-fps-weapon-animations-pack-v1/textures/Bullet5.56x45mm_D.png"
+            },
+            {
+              "Name": "Texture1",
+              "Type": 2,
+              "ScalarValue": 0,
+              "VectorValue": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "TexturePath": "FBX/m4-fps-weapon-animations-pack-v1/textures/Bullet5.56x45mm_N.png"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "Name": "M4_D",
+      "Material": {
+        "Instance": {
+          "Parent": "DefaultMaterial",
+          "Properties": {},
+          "ParameterOverrides": [
+            {
+              "Name": "Texture0",
+              "Type": 2,
+              "ScalarValue": 0,
+              "VectorValue": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "TexturePath": "FBX/m4-fps-weapon-animations-pack-v1/textures/M4_D.png"
+            },
+            {
+              "Name": "Texture1",
+              "Type": 2,
+              "ScalarValue": 0,
+              "VectorValue": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "TexturePath": "FBX/m4-fps-weapon-animations-pack-v1/textures/M4_N.png"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "Name": "M4_D",
+      "Material": {
+        "Instance": {
+          "Parent": "DefaultMaterial",
+          "Properties": {},
+          "ParameterOverrides": [
+            {
+              "Name": "Texture0",
+              "Type": 2,
+              "ScalarValue": 0,
+              "VectorValue": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "TexturePath": "FBX/m4-fps-weapon-animations-pack-v1/textures/M4_D.png"
+            },
+            {
+              "Name": "Texture1",
+              "Type": 2,
+              "ScalarValue": 0,
+              "VectorValue": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "TexturePath": "FBX/m4-fps-weapon-animations-pack-v1/textures/M4_N.png"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "Name": "M4_D",
+      "Material": {
+        "Instance": {
+          "Parent": "DefaultMaterial",
+          "Properties": {},
+          "ParameterOverrides": [
+            {
+              "Name": "Texture0",
+              "Type": 2,
+              "ScalarValue": 0,
+              "VectorValue": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "TexturePath": "FBX/m4-fps-weapon-animations-pack-v1/textures/M4_D.png"
+            },
+            {
+              "Name": "Texture1",
+              "Type": 2,
+              "ScalarValue": 0,
+              "VectorValue": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "TexturePath": "FBX/m4-fps-weapon-animations-pack-v1/textures/M4_N.png"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "Name": "M4_D",
+      "Material": {
+        "Instance": {
+          "Parent": "DefaultMaterial",
+          "Properties": {},
+          "ParameterOverrides": [
+            {
+              "Name": "Texture0",
+              "Type": 2,
+              "ScalarValue": 0,
+              "VectorValue": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "TexturePath": "FBX/m4-fps-weapon-animations-pack-v1/textures/M4_D.png"
+            },
+            {
+              "Name": "Texture1",
+              "Type": 2,
+              "ScalarValue": 0,
+              "VectorValue": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "TexturePath": "FBX/m4-fps-weapon-animations-pack-v1/textures/M4_N.png"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "Name": "M4_D",
+      "Material": {
+        "Instance": {
+          "Parent": "DefaultMaterial",
+          "Properties": {},
+          "ParameterOverrides": [
+            {
+              "Name": "Texture0",
+              "Type": 2,
+              "ScalarValue": 0,
+              "VectorValue": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "TexturePath": "FBX/m4-fps-weapon-animations-pack-v1/textures/M4_D.png"
+            },
+            {
+              "Name": "Texture1",
+              "Type": 2,
+              "ScalarValue": 0,
+              "VectorValue": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "TexturePath": "FBX/m4-fps-weapon-animations-pack-v1/textures/M4_N.png"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

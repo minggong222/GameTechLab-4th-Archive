@@ -69,6 +69,9 @@ namespace LuaBindingsDetail
 		Lua.set_function("IsRightMouseButtonPressed", []() {
 			return FInputSystem::IsMousePressed(EMouseButton::Right);
 			});
+		Lua.set_function("IsRightMouseButtonDown", []() {
+			return FInputSystem::IsMouseDown(EMouseButton::Right);
+			});
 
 		// Viewport 포지션을 반환한다.
 		Lua.set_function("GetMousePosition", [](sol::this_environment ThisEnv) {

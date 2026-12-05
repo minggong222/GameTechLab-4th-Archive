@@ -2,6 +2,7 @@
 #include "SkeletalMeshDetailsPanel.h"
 #include "Editor/SkeletalMeshEditor/SkeletalMeshEditor.h"
 #include "Render/SkeletalMesh.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "Render/StockingRegion.h"
 #include "Asset/AssetUtils.h"
 #include "Math/Transform.h"
@@ -64,6 +65,43 @@ void FSkeletalMeshDetailsPanel::DrawContent()
 		return;
 	}
 
+	ImGui::Separator();
+	if (USkeletalMeshComponent* Preview = Editor.GetMeshComponent())
+	{
+		FPropertyEditor::DrawMeshMaterialSlots(Preview);
+		ImGui::TextWrapped("Edit the slots above, then save as mesh defaults. These defaults are used when the mesh is spawned or equipped.");
+		if (ImGui::Button("Save Material Defaults"))
+		{
+			for (int32 Slot = 0; Slot < Preview->GetNumMaterials(); ++Slot)
+				if (UMaterialInterface* Override = Preview->GetOverrideMaterial(Slot))
+					Mesh->SetDefaultMaterial(Slot, Override);
+			FString Error;
+			if (Mesh->SaveMaterialDefaults(Error))
+			{
+				Preview->ClearOverrideMaterials();
+				MaterialStatus = "Material defaults saved.";
+			}
+			else MaterialStatus = Error;
+		}
+		ImGui::SameLine();
+		if (ImGui::Button("Reload Material Defaults"))
+		{
+			FString Error;
+			if (Mesh->LoadMaterialDefaults(Error))
+			{
+				Preview->ClearOverrideMaterials();
+				MaterialStatus = "Material defaults reloaded.";
+			}
+			else MaterialStatus = Error;
+		}
+		if (ImGui::Button("Reset All To Imported Materials"))
+		{
+			Preview->ClearOverrideMaterials();
+			Mesh->ResetDefaultMaterials();
+			MaterialStatus = "Imported materials restored. Save Material Defaults to keep this change.";
+		}
+		if (!MaterialStatus.empty()) ImGui::TextWrapped("%s", MaterialStatus.c_str());
+	}
 	ImGui::Separator();
 	if (ImGui::CollapsingHeader("Sockets", ImGuiTreeNodeFlags_DefaultOpen))
 	{

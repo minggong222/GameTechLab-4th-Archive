@@ -8,6 +8,7 @@
 #include "Components/SceneComponent.h"
 #include "Components/ScriptComponent.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Camera/CameraComponent.h"
 #include "Core/EngineTimer.h"
 #include "Engine/Level.h"
 #include "Engine/World.h"
@@ -19,12 +20,14 @@
 #include "GameFramework/Pawn.h"
 #include "Render/Material.h"
 #include "Render/MaterialInstance.h"
+#include "Render/LineBatcher.h"
 #include "Script/LuaActorRef.h"
 #include "Script/LuaScriptInstance.h"
 #include "Script/LuaScriptManager.h"
 #include "UObject/UObjectHash.h"
 
 #include <algorithm>
+#include <cmath>
 #include <fstream>
 #include <vector>
 
@@ -154,6 +157,117 @@ namespace LuaBindingsDetail
 	void RegisterGameplayActor(sol::state& Lua)
 	{
 		sol::usertype<FLuaActorRef> Actor = Lua["Actor"];
+
+		Actor["GetSocketWorldPosition"] = [](const FLuaActorRef& Ref, const FString& ComponentName,
+			const FString& SocketName, const FVector& LocalOffset)
+		{
+			auto* Mesh = Cast<USkeletalMeshComponent>(Deref(Ref).FindComponentByName(FName(ComponentName)));
+			if (!Mesh || !Mesh->DoesSocketExist(SocketName))
+				throw sol::error("GetSocketWorldPosition: skeletal component or socket/bone not found.");
+			return Mesh->GetSocketWorldMatrix(SocketName).TransformPosition(LocalOffset);
+		};
+		// Align an animated socket-local barrel axis and muzzle point to the camera's center ray.
+		Actor["AlignMuzzleToCamera"] = [](const FLuaActorRef& Ref, const FString& ComponentName,
+			const FString& CameraName, const FString& SocketName, const FVector& LocalMuzzle,
+			const FVector& LocalForward, float Alpha, float MinDistance)
+		{
+			AActor& Owner = Deref(Ref);
+			auto* Mesh = Cast<USkeletalMeshComponent>(Owner.FindComponentByName(FName(ComponentName)));
+			auto* Camera = Cast<UCameraComponent>(Owner.FindComponentByName(FName(CameraName)));
+			if (!Mesh || !Camera || !Mesh->DoesSocketExist(SocketName))
+				throw sol::error("AlignMuzzleToCamera: mesh, camera or socket/bone not found.");
+			if (!std::isfinite(Alpha) || !std::isfinite(MinDistance) || LocalForward.Dot(LocalForward) < 1.e-8f)
+				throw sol::error("AlignMuzzleToCamera: invalid weight, distance or barrel direction.");
+			const float Weight = std::clamp(Alpha, 0.0f, 1.0f);
+			if (Weight <= 0.0f) return;
+			const FVector ViewOrigin = Camera->GetWorldLocation();
+			const FVector ViewForward = Camera->GetWorldRotation().Quaternion().GetForwardVector().GetSafeNormal();
+			const FMatrix SocketWorld = Mesh->GetSocketWorldMatrix(SocketName);
+			const FVector From = (SocketWorld.TransformPosition(LocalMuzzle + LocalForward)
+				- SocketWorld.TransformPosition(LocalMuzzle)).GetSafeNormal();
+			if (From.Dot(From) < 1.e-8f) return;
+			const float CosAngle = std::clamp(From.Dot(ViewForward), -1.0f, 1.0f);
+			FVector Axis = From.Cross(ViewForward);
+			if (Axis.Dot(Axis) < 1.e-8f && CosAngle < 0.0f)
+			{
+				Axis = From.Cross(FVector(0, 0, 1));
+				if (Axis.Dot(Axis) < 1.e-8f) Axis = From.Cross(FVector(0, 1, 0));
+			}
+			if (Axis.Dot(Axis) > 1.e-8f)
+			{
+				const FQuat Correction = FQuat::MakeFromAxisAngle(Axis.GetSafeNormal(), std::acos(CosAngle) * Weight);
+				Mesh->SetWorldRotation((Correction * Mesh->GetWorldRotation().Quaternion()).Normalized().ToFRotator(), false);
+			}
+			// Re-read after rotation, then remove the sideways/vertical offset from the center ray.
+			const FVector Muzzle = Mesh->GetSocketWorldMatrix(SocketName).TransformPosition(LocalMuzzle);
+			const float Depth = std::max((Muzzle - ViewOrigin).Dot(ViewForward), std::max(MinDistance, 0.01f));
+			const FVector Target = ViewOrigin + ViewForward * Depth;
+			Mesh->SetWorldLocation(Mesh->GetWorldLocation() + (Target - Muzzle) * Weight, false);
+		};
+		Lua.set_function("DrawDebugLine", [](sol::this_environment Env, const FVector& Start,
+			const FVector& End, float R, float G, float B, float Duration)
+		{
+			UWorld* World = WorldFromEnv(Env, "DrawDebugLine");
+			if (World->LineBatcher && std::isfinite(Duration) && Duration > 0.0f)
+				World->LineBatcher->AddDebugLine(Start, End, FVector4(R, G, B, 1.0f), Duration);
+		});
+
+        // Reusable, manually triggered effect attached to a component or skeletal socket/bone.
+        Actor["EnsureParticleSystemComponent"] = [](const FLuaActorRef& Ref,
+            const FString& Name, const FString& ParticlePath, const FString& ParentName,
+            sol::optional<sol::table> Options)
+        {
+            AActor& Owner = Deref(Ref);
+            if (Name.empty() || FName(Name).IsNone())
+                throw sol::error("EnsureParticleSystemComponent: component name is required.");
+            USceneComponent* Parent = Cast<USceneComponent>(Owner.FindComponentByName(FName(ParentName)));
+            if (!Parent)
+                throw sol::error("EnsureParticleSystemComponent: parent not found: " + ParentName);
+            const FString Socket = Options ? Options->get_or<FString>("Socket", "") : "";
+            if (!Socket.empty())
+            {
+                USkeletalMeshComponent* Skeletal = Cast<USkeletalMeshComponent>(Parent);
+                if (!Skeletal || !Skeletal->DoesSocketExist(Socket))
+                    throw sol::error("EnsureParticleSystemComponent: socket/bone not found: " + Socket);
+            }
+            FVector Location(0, 0, 0), Scale(1, 1, 1);
+            FRotator Rotation(0, 0, 0);
+            if (Options)
+            {
+                if (sol::optional<FVector> Value = (*Options)["Location"]) Location = *Value;
+                if (sol::optional<FVector> Value = (*Options)["Scale"]) Scale = *Value;
+                if (sol::optional<FRotator> Value = (*Options)["Rotation"]) Rotation = *Value;
+            }
+            UActorComponent* Existing = Owner.FindComponentByName(FName(Name));
+            UParticleSystemComponent* Component = Cast<UParticleSystemComponent>(Existing);
+            if (Existing && !Component)
+                throw sol::error("EnsureParticleSystemComponent: name is used by another component type: " + Name);
+            for (USceneComponent* Ancestor = Parent; Ancestor; Ancestor = Ancestor->GetAttachParent())
+                if (Ancestor == Component)
+                    throw sol::error("EnsureParticleSystemComponent: attachment would create a cycle.");
+            UParticleSystem* System = UAssetManager::LoadParticleSystem(ParticlePath);
+            if (!System)
+                throw sol::error("EnsureParticleSystemComponent: cannot load " + ParticlePath);
+            if (!Component)
+                Component = Cast<UParticleSystemComponent>(Owner.AddComponent(UParticleSystemComponent::StaticClass(), FName(Name)));
+            if (!Component)
+                throw sol::error("EnsureParticleSystemComponent: component creation failed: " + Name);
+
+            Component->Deactivate();
+            if (Component->IsRegistered()) Component->UnregisterComponent();
+            Component->SetAutoActivate(false);
+            Component->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            Component->bGenerateOverlapEvents = false;
+            Component->SetupAttachmentToSocket(Parent, Socket, EAttachmentRule::KeepRelative);
+            Component->SetRelativeLocationAndRotation(Location, Rotation);
+            Component->SetRelativeScale3D(Scale);
+            Component->SetTemplate(System);
+            Component->SetVisibility(true);
+            Component->SetHiddenInGame(false);
+            Component->SetCastShadow(false);
+            if (!Owner.IsComponentRegistrationDeferred()) Component->RegisterComponent();
+            return FLuaComponentRef::Make(Component);
+        };
 
 		// ---- 태그 ----
 		Actor["Tags"] = sol::property(
