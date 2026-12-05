@@ -87,6 +87,13 @@ public:
 	// TotalSpawnCount = 0(끝없이)과 함께 쓰면 플레이어가 있는 구역에서만 계속 나온다
 	UPROPERTY(EditAnywhere)
 	bool bPauseWhenPlayerAway = true;
+	// 켜면 플레이어가 스포너 위치를 지나간 뒤로는 더 만들지 않는다 (이미 나온 적은 그대로 둔다).
+	// 플레이어가 ActivationRadius 안에 들어온 방향을 기억해 두고, 스포너를 지나 그 방향으로 PassDistance(m)만큼 더 가면 지나간 것으로 본다.
+	// 지나가기 전에 구역을 벗어나면 다시 들어올 때 방향을 새로 잡는다
+	UPROPERTY(EditAnywhere)
+	bool bStopWhenPlayerPasses = true;
+	UPROPERTY(EditAnywhere, meta=(ClampMin=0.0, Delta=0.5))
+	float PassDistance = 2.0f;
 	// 죽은 적을 지우지 않고 숨겨 두었다가 다시 쓴다
 	UPROPERTY(EditAnywhere)
 	bool bUsePooling = true;
@@ -158,6 +165,7 @@ private:
 
 	bool IsPlayerInRange() const;
 	bool IsGameValueReady() const;
+	void UpdatePassState();
 	void SpawnBatch(int32 Count, bool bRespectMaxAlive);
 	ACharacter* SpawnOne(const FVector& Location, const FRotator& Rotation, FPooledEnemy* ParkedEntry = nullptr);
 	void PrewarmPool();
@@ -181,6 +189,9 @@ private:
 	int32 SpawnedCount = 0;
 	bool bActivated = false;
 	bool bInitialSpawnDone = false;
+	bool bPlayerPassed = false;
+	bool bHasApproachDir = false;
+	FVector ApproachDir;        // 플레이어가 다가온 방향 (수평, 단위 벡터)
 	float SpawnTimer = 0.0f;
 	float LODTimer = 0.0f;
 	uint32 RandomState = 0;

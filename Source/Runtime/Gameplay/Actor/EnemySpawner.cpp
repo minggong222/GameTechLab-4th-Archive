@@ -112,6 +112,8 @@ void AEnemySpawner::BeginPlay()
 	SpawnedCount = 0;
 	bActivated = false;
 	bInitialSpawnDone = false;
+	bPlayerPassed = false;
+	bHasApproachDir = false;
 	SpawnTimer = 0.0f;
 	LODTimer = 0.0f;
 	RandomState = GetUUID() * 2654435761u + 0x9E3779B9u;
@@ -136,6 +138,12 @@ void AEnemySpawner::Tick(float DeltaTime)
 	}
 
 	UpdatePool(DeltaTime);
+
+	// 플레이어가 스포너를 지나간 뒤로는 더 만들지 않는다
+	if (bStopWhenPlayerPasses && !bPlayerPassed)
+		UpdatePassState();
+	if (bPlayerPassed)
+		return;
 
 	const bool bUnlimited = TotalSpawnCount <= 0;
 	if (!bUnlimited && SpawnedCount >= TotalSpawnCount)
@@ -175,6 +183,40 @@ bool AEnemySpawner::IsPlayerInRange() const
 	FVector Offset = Player->GetActorLocation() - GetActorLocation();
 	Offset.Z = 0.0f;
 	return Offset.SizeSquared() <= ActivationRadius * ActivationRadius;
+}
+
+void AEnemySpawner::UpdatePassState()
+{
+	const APawn* Player = GetWorld() ? GetWorld()->GetPlayerPawn() : nullptr;
+	if (!Player)
+		return;
+
+	FVector Offset = Player->GetActorLocation() - GetActorLocation();
+	Offset.Z = 0.0f;
+
+	if (!IsPlayerInRange())
+	{
+		bHasApproachDir = false; // 지나가기 전에 구역을 벗어났다. 다시 들어올 때 방향을 새로 잡는다
+		return;
+	}
+
+	if (!bHasApproachDir)
+	{
+		// 스포너 바로 위에서 방향을 잡으면 흔들리므로 조금 떨어져 있을 때만 잡는다
+		const float Distance = Offset.Size();
+		if (Distance <= PassDistance + 0.5f)
+			return;
+		ApproachDir = FVector(-Offset.X / Distance, -Offset.Y / Distance, 0.0f);
+		bHasApproachDir = true;
+		return;
+	}
+
+	const float Along = Offset.X * ApproachDir.X + Offset.Y * ApproachDir.Y;
+	if (Along > PassDistance)
+	{
+		bPlayerPassed = true;
+		KRS_LOG(Info, "[EnemySpawner] {}: player passed the spawner, spawning stopped.", GetName());
+	}
 }
 
 bool AEnemySpawner::IsGameValueReady() const
