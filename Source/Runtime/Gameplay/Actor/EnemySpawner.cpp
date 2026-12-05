@@ -77,7 +77,7 @@ const AEnemySpawner::FEnemyPreset& AEnemySpawner::GetPreset(EEnemySpawnType Type
 	static const FEnemyPreset MeleeToiletMech{ "Content/Scripts/Enemy/MeleeToiletMech.lua",
 		"FBX/EnemyToiletMech/EnemyToiletMech.fbx.bin", "Animations/EnemyToiletMech.animblueprint", 0.013f, -1.476f };
 	static const FEnemyPreset MeleeSpider{ "Content/Scripts/Enemy/MeleeSpider.lua",
-		"FBX/EnemySpider/EnemySpider.fbx.bin", "Animations/EnemySpider.animblueprint", 0.0037f, -1.476f };
+		"FBX/EnemySpider/EnemySpider.fbx.bin", "Animations/EnemySpider.animblueprint", 0.0037f, -1.476f, -90.0f };
 	static const FEnemyPreset MeleeWarrior{ "Content/Scripts/Enemy/MeleeWarrior.lua",
 		"FBX/EnemyWarrior/EnemyWarrior.fbx.bin", "Animations/EnemyWarrior.animblueprint", 0.003f, -1.476f };
 	// EnemyTest.scene의 보스 Bull(배율 0.021, 캡슐 2.25)을 일반 적 캡슐(1.5)에 맞춰 2/3로 줄인 값
@@ -329,6 +329,7 @@ ACharacter* AEnemySpawner::SpawnOne()
 		const float Scale = (Preset.MeshScale > 0.0f ? Preset.MeshScale : 0.01f) * SizeScale;
 		Mesh->SetRelativeLocation(FVector(0.0f, 0.0f, Preset.MeshOffsetZ * SizeScale));
 		Mesh->SetRelativeScale3D(FVector(Scale, Scale, Scale));
+		Mesh->SetRelativeRotation(FRotator(0.0f, Preset.MeshYaw, 0.0f));
 		if (USkeletalMesh* SkeletalMesh = UAssetManager::GetAssetByPath<USkeletalMesh>(MeshPath))
 			Mesh->SetSkeletalMesh(SkeletalMesh);
 		else

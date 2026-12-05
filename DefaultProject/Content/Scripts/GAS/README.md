@@ -162,6 +162,7 @@ asc:TryActivate("Ability.Attack.Spin")        -- 성공하면 인스턴스, 실�
 - 플레이어 어빌리티는 `PlayerMeleeBridge.lua`처럼 별도 스크립트에서 `AbilitySystem.Find(obj)`로 ASC를 찾아 준다.
 - 적 두뇌는 `Core.IsBusy()`(죽음·경직·멈춤·어빌리티 실행 중)가 true면 이동·새 행동을 하지 않는 패턴을 따른다.
   - 설정 `animLock = true`(MeleeBrain·RangedBrain 기본값)이면 애님 블루프린트가 `Attack`·`Hit`·`GetHitF`·`Cast`·`Rage`·`Fire` 상태를 재생(블렌딩 포함)하는 동안도 바쁜 것으로 보고, `Core.Tick`이 남은 이동을 멈춘다 (`Core.IsAnimLocked()`). 클립이 어빌리티보다 길어도 동작 도중에 돌거나 미끄러지지 않는다. 보스(`BossRobot`)는 패턴 중 이동하므로 끈 채로 둔다.
+  - 죽으면 기본은 래그돌(`obj:StartRagdoll()`)이다. 설정 `ragdollOnDeath = false`면 래그돌 없이 애님 블루프린트 `Death` 상태(`IsDead` 변수)의 클립으로 쓰러진다 (MeleeWarrior). 래그돌이 실패하거나 꺼져 있으면 `deathMontage`가 있을 때 그것도 재생한다.
 
 ### 7-3. 새 이펙트(버프·디버프·도트) 추가
 ```lua

@@ -55,6 +55,7 @@ local DEFAULTS = {
 
     hitMontage = nil,           -- 피격 몽타주 경로 (선택)
     deathMontage = nil,         -- 래그돌이 안 될 때 쓸 사망 몽타주 경로 (선택)
+    ragdollOnDeath = true,      -- false면 래그돌 없이 애님 블루프린트의 Death 상태(IsDead) 애니메이션으로 쓰러진다
     hitSound = nil,             -- 피격 사운드 경로 (선택)
     deathSound = nil,           -- 사망 사운드 경로 (선택)
     hitFx = nil,                -- 맞을 때 켤, 이 액터에 붙은 파티클 컴포넌트 이름 (선택, 에디터에서 붙인다)
@@ -352,7 +353,9 @@ Die = function(spec)
 
     Core.Anim("IsDead")
     local ragdoll = false
-    pcall(function() ragdoll = obj:StartRagdoll() end)
+    if cfg.ragdollOnDeath then
+        pcall(function() ragdoll = obj:StartRagdoll() end)
+    end
     if not ragdoll then
         Core.PlayMontage(cfg.deathMontage)
     end

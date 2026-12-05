@@ -101,6 +101,7 @@ private:
 		const char* AnimBlueprint = "";
 		float MeshScale = 0.01f;
 		float MeshOffsetZ = -1.476f;
+		float MeshYaw = 0.0f;      // 메시 정면이 +X가 아닐 때 돌리는 각도 (거미는 +Y가 정면이라 -90)
 	};
 	static const FEnemyPreset& GetPreset(EEnemySpawnType Type);
 
