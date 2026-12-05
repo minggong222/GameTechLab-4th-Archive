@@ -9,9 +9,23 @@ local WEAPON_NAMES = { [1] = "M4", [2] = "Mark23" }
 local LOW_AMMO_RATIO = 0.25
 local LOW_HEALTH_RATIO = 0.3
 
+-- 반동 최대 각도를 화면 간격으로 투영한다. 크기는 엔진 UI 기준인 1080p 단위.
+local CROSSHAIR = {
+    designHeight = 1080.0,
+    minGap = 6.0,
+    barLength = 12.0,
+    thickness = 2.0,
+    dotSize = 3.0,
+    angleScale = 1.0, -- 1이면 실제 최대 각도에 해당하는 간격. 낮추면 표시만 좁아진다.
+    maxScreenFraction = 0.42,
+    blendSpeed = 12.0,
+}
+
 local hud
 local parts = {}
 local shownHealth -- 체력 바가 부드럽게 따라가도록 표시 중인 비율
+local shownGap
+local crosshairLayoutAvailable = false
 
 local function Find(name)
     local ok, widget = pcall(function() return hud:Find(name) end)
@@ -25,6 +39,7 @@ local function Destroy()
         pcall(function() hud:Destroy() end)
     end
     hud, parts, shownHealth = nil, {}, nil
+    shownGap, crosshairLayoutAvailable = nil, false
 end
 
 local function Create()
@@ -35,14 +50,47 @@ local function Create()
         return
     end
     hud:AddToViewport(10)
-    for _, name in ipairs({ "HealthText", "HealthBar", "WeaponText", "AmmoText", "ReloadText", "Crosshair" }) do
+    for _, name in ipairs({ "HealthText", "HealthBar", "WeaponText", "AmmoText", "ReloadText", "Crosshair",
+        "CrosshairDot", "CrosshairTop", "CrosshairBottom", "CrosshairLeft", "CrosshairRight" }) do
         parts[name] = Find(name)
+    end
+    local ok, method = pcall(function() return parts.CrosshairTop.SetOffsets end)
+    crosshairLayoutAvailable = ok and type(method) == "function"
+    if not crosshairLayoutAvailable then
+        print("[HUD] SetOffsets 바인딩이 없습니다. 동적 조준점 적용에는 업데이트된 실행 파일이 필요합니다.")
     end
 end
 
 local function Valid(name)
     local widget = parts[name]
     return widget ~= nil and widget:IsValid()
+end
+
+local function UpdateCrosshair(dt)
+    local visible = GetGameValue("PlayerAiming", 0) < 1 and GetGameValue("PlayerDead", 0) < 1
+        and GetGameValue("PlayerWeaponEquipped", 1) >= 1
+    if Valid("Crosshair") then parts.Crosshair.Visible = visible end
+    if not visible or not crosshairLayoutAvailable then return end
+    for _, name in ipairs({ "CrosshairDot", "CrosshairTop", "CrosshairBottom", "CrosshairLeft", "CrosshairRight" }) do
+        if not Valid(name) then return end
+    end
+    local width, height = GetViewportSize()
+    if width <= 0 or height <= 0 then return end
+    local designWidth = CROSSHAIR.designHeight * width / height
+    local fov = math.max(1.0, math.min(179.0, GetGameValue("PlayerCameraFOV", 60.0)))
+    local focalLength = CROSSHAIR.designHeight * 0.5 / math.tan(math.rad(fov * 0.5))
+    -- 표시만 수평 반동 상한을 양쪽 축에 공통 적용한다. 실제 수직 반동 상한은 바꾸지 않는다.
+    local horizontal = math.max(0.0, math.min(85.0, GetGameValue("PlayerRecoilMaxHorizontal", 0)))
+    local gap = math.min(math.min(designWidth, CROSSHAIR.designHeight) * CROSSHAIR.maxScreenFraction,
+        math.max(CROSSHAIR.minGap, math.tan(math.rad(horizontal)) * focalLength * CROSSHAIR.angleScale))
+    local blend = CROSSHAIR.blendSpeed <= 0.0 and 1.0 or (1.0 - math.exp(-CROSSHAIR.blendSpeed * math.max(0, dt)))
+    shownGap = (shownGap or gap) + (gap - (shownGap or gap)) * blend
+    local length, thickness = CROSSHAIR.barLength, CROSSHAIR.thickness
+    parts.CrosshairDot:SetOffsets(0, 0, CROSSHAIR.dotSize, CROSSHAIR.dotSize)
+    parts.CrosshairTop:SetOffsets(0, -shownGap - length * 0.5, thickness, length)
+    parts.CrosshairBottom:SetOffsets(0, shownGap + length * 0.5, thickness, length)
+    parts.CrosshairLeft:SetOffsets(-shownGap - length * 0.5, 0, length, thickness)
+    parts.CrosshairRight:SetOffsets(shownGap + length * 0.5, 0, length, thickness)
 end
 
 function BeginPlay()
@@ -55,6 +103,7 @@ end
 
 function Tick(dt)
     if not hud or not hud:IsValid() then return end
+    UpdateCrosshair(dt)
 
     local health = GetGameValue("PlayerHealth", 0)
     local maxHealth = math.max(1, GetGameValue("PlayerMaxHealth", 1))

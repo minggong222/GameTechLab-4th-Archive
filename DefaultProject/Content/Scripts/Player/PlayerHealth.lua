@@ -23,6 +23,52 @@ local CONFIG = {
 
 local asc
 
+-- 체력이 낮을수록 빨간 가장자리가 더 넓고 진해진다. 범위/불투명도는 0~1.
+local VIGNETTE = {
+    enabled = true,
+    minOpacity = 0.10,
+    maxOpacity = 0.78,
+    minCoverage = 0.15,
+    maxCoverage = 0.90,
+    healthCurve = 1.2,
+    hitBoost = 0.18, -- 맞은 순간 잠깐 더 진하게 표시.
+    hitDuration = 0.35,
+    attackSpeed = 18.0,
+    recoverySpeed = 5.0,
+}
+local vignette = { opacity = 0.0, coverage = 0.0, flash = 0.0 }
+local warnedMissingVignette = false
+
+local function ApplyVignette(opacity, coverage)
+    -- 새 렌더링 바인딩이 없는 실행 파일에서도 체력/피격 처리는 계속 동작해야 한다.
+    if type(SetDamageVignette) == "function" then
+        SetDamageVignette(opacity, coverage)
+    elseif not warnedMissingVignette then
+        warnedMissingVignette = true
+        print("[Player Vignette] SetDamageVignette 바인딩이 없습니다. 비네팅은 생략하고 체력 처리는 유지합니다.")
+    end
+end
+
+local function UpdateVignette(dt)
+    local health = math.max(0.0, asc:Get("Health"))
+    local maxHealth = math.max(1.0, asc:Get("MaxHealth"))
+    local missing = 1.0 - math.min(1.0, health / maxHealth)
+    local opacity, coverage = 0.0, 0.0
+    if VIGNETTE.enabled and missing > 0.0 then
+        local severity = missing ^ VIGNETTE.healthCurve
+        opacity = VIGNETTE.minOpacity + (VIGNETTE.maxOpacity - VIGNETTE.minOpacity) * severity
+        coverage = VIGNETTE.minCoverage + (VIGNETTE.maxCoverage - VIGNETTE.minCoverage) * severity
+        opacity = math.min(1.0, opacity + vignette.flash * VIGNETTE.hitBoost)
+    end
+    local speed = opacity > vignette.opacity and VIGNETTE.attackSpeed or VIGNETTE.recoverySpeed
+    local blend = 1.0 - math.exp(-math.max(0.0, dt) * speed)
+    vignette.opacity = vignette.opacity + (opacity - vignette.opacity) * blend
+    vignette.coverage = vignette.coverage + (coverage - vignette.coverage) * blend
+    if opacity == 0.0 and vignette.opacity < 0.001 then vignette.opacity, vignette.coverage = 0.0, 0.0 end
+    vignette.flash = math.max(0.0, vignette.flash - math.max(0.0, dt) / math.max(VIGNETTE.hitDuration, 0.001))
+    ApplyVignette(vignette.opacity, vignette.coverage)
+end
+
 local function Publish()
     SetGameValue("PlayerHealth", asc:Get("Health"))
     SetGameValue("PlayerMaxHealth", asc:Get("MaxHealth"))
@@ -41,6 +87,7 @@ local function Die(spec)
 end
 
 local function Reset()
+    vignette = { opacity = 0.0, coverage = 0.0, flash = 0.0 }
     asc = AbilitySystem.New(obj, {
         name = "Player",
         attributeSet = Combat.Set,
@@ -56,6 +103,7 @@ local function Reset()
         if name == "Health" or name == "MaxHealth" then Publish() end
     end)
     asc:On("Damaged", function(amount, spec)
+        if amount > 0 then vignette.flash = 1.0 end
         print(string.format("[Player] %s took %s damage from %s, hp %d", obj.Name, tostring(amount),
             spec.instigator and spec.instigator:IsValid() and spec.instigator.Name or "?", asc:Get("Health")))
         asc:ApplyEffectToSelf(Combat.InvulnerableEffect, { setByCaller = { Duration = CONFIG.invulnerableTime } })
@@ -70,6 +118,7 @@ local function Reset()
     end)
 
     Publish()
+    ApplyVignette(0.0, 0.0)
 end
 
 -- GetAbilitySystem / OnDamage / IsDead / Heal 메시지를 받는다
@@ -84,5 +133,12 @@ function OnReload()
 end
 
 function Tick(dt)
-    if asc then asc:Tick(dt) end
+    if asc then
+        asc:Tick(dt)
+        UpdateVignette(dt)
+    end
+end
+
+function EndPlay()
+    ApplyVignette(0.0, 0.0)
 end

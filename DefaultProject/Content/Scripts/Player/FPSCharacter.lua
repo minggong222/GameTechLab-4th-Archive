@@ -60,6 +60,63 @@ local aimConfig = {
     },
 }
 
+-- 걷기 흔들림 튜닝. 위치는 m, 회전은 degrees. 카메라와 팔은 같은 보행 위상을 사용한다.
+local walkBobConfig = {
+    enabled = true,
+    cyclesPerSecond = 1.8, -- 걷기/달리기 공통 초당 흔들림 주기.
+    blendSpeed = 10.0, -- 움직이기 시작/정지할 때 흔들림 세기의 전환 속도.
+    minSpeed = 0.1,
+    amplitude = 1.0, -- 걷기/달리기 공통 흔들림 크기 배율.
+    crouchMultiplier = 0.5,
+    aimMultiplier = 0.2, -- 조준 중에는 흔들림을 줄인다.
+    cameraOffset = FVector(0.0, 0.0, 0.0), -- 화면 위치 흔들림 비활성화.
+    cameraRotation = FRotator(0.0, 0.0, 0.0), -- 화면 회전 흔들림 비활성화.
+    weaponOffset = FVector(0.003, 0.008, 0.008), -- 카메라를 따라가는 것에 더할 팔 흔들림.
+    weaponRotation = FRotator(0.2, 0.0, 0.3),
+}
+
+-- 달리기 자세: 평상시 팔 위치에 더할 값. X=앞, Y=오른쪽, Z=위(m), 회전은 degrees.
+local sprintConfig = {
+    blendSpeed = 10.0, -- 0이면 즉시 전환.
+    fireReadyThreshold = 0.05, -- 달리기를 멈춘 뒤 무기가 거의 복귀하면 사격/조준 허용.
+    M4 = {
+        offset = FVector(-0.35, 0.4, 0.08),
+        rotation = FRotator(15.0, -45.0, 0.0),
+    },
+    Mark23 = {
+        offset = FVector(1.0, 0.0, 0.3),
+        rotation = FRotator(-45.0, 0.0, 0.0),
+    },
+}
+
+-- 반동 튜닝 (degrees). 수직은 위로 누적, 수평은 매 발 좌우 랜덤으로 누적한다.
+-- 카메라와 무기가 함께 회전하므로 다음 발의 레이 방향에도 반영된다.
+local recoilConfig = {
+    movementThreshold = 0.1, -- 수평 속도(m/s)가 이 값보다 크면 걷기 상한 사용. 공중도 걷기 상한 적용.
+    M4 = {
+        verticalPerShot = 0.6,
+        horizontalPerShot = 0.25,
+        limits = {
+            standing = { maxVertical = 8.0, maxHorizontal = 3.0 },
+            walking = { maxVertical = 12.0, maxHorizontal = 4.5 },
+            crouching = { maxVertical = 4.0, maxHorizontal = 1.5 }, -- 웅크린 채 이동해도 우선 적용.
+        },
+        aimMultiplier = 0.65,
+        returnDelay = 0.2, returnSpeed = 8.0, -- 마지막 발 이후 복귀. returnSpeed=0이면 자동 복귀 없음.
+    },
+    Mark23 = {
+        verticalPerShot = 1.0,
+        horizontalPerShot = 0.35,
+        limits = {
+            standing = { maxVertical = 6.0, maxHorizontal = 2.5 },
+            walking = { maxVertical = 9.0, maxHorizontal = 3.5 },
+            crouching = { maxVertical = 3.0, maxHorizontal = 1.25 },
+        },
+        aimMultiplier = 0.65,
+        returnDelay = 0.2, returnSpeed = 8.0,
+    },
+}
+
 local weapons = {
     M4 = {
         name = "M4", meshAsset = "FBX/M4/M4.fbx.bin", magazineSize = 30,
@@ -103,25 +160,86 @@ local function graphAvailable()
     return weaponGraph ~= nil
 end
 
+local function cameraBasis(rotation)
+    local pitch, yaw, roll = math.rad(rotation.pitch), math.rad(rotation.yaw), math.rad(rotation.roll)
+    local forward = FVector(math.cos(pitch) * math.cos(yaw), math.cos(pitch) * math.sin(yaw), -math.sin(pitch))
+    local right = FVector(-math.sin(yaw), math.cos(yaw), 0.0)
+    local up = FVector(math.sin(pitch) * math.cos(yaw), math.sin(pitch) * math.sin(yaw), math.cos(pitch))
+    return forward, right * math.cos(roll) + up * math.sin(roll),
+        up * math.cos(roll) - right * math.sin(roll)
+end
+
+local function removeCameraBob()
+    if not hasCamera or not cameraComponent or not cameraComponent:IsValid() then return end
+    if state.cameraBobOffset then cameraComponent.Location = cameraComponent.Location - state.cameraBobOffset end
+    if state.cameraBobRotation then
+        local rotation, bob = cameraComponent.Rotation, state.cameraBobRotation
+        cameraComponent.Rotation = FRotator(rotation.pitch - bob.pitch, rotation.yaw - bob.yaw, rotation.roll - bob.roll)
+    end
+    state.cameraBobOffset, state.cameraBobRotation = nil, nil
+end
+
+local function removeCameraRecoil()
+    if hasCamera and cameraComponent and cameraComponent:IsValid() then
+        local rotation = cameraComponent.Rotation
+        cameraComponent.Rotation = FRotator(rotation.pitch - (state.appliedRecoilPitch or 0.0),
+            rotation.yaw - (state.appliedRecoilYaw or 0.0), rotation.roll)
+    end
+    state.appliedRecoilPitch, state.appliedRecoilYaw = 0.0, 0.0
+end
+
+local function resetRecoil()
+    removeCameraRecoil()
+    state.recoilPitch, state.recoilYaw, state.recoilWait = 0.0, 0.0, 0.0
+end
+
+local function getRecoilLimits(recoil)
+    if state.crouching then return recoil.limits.crouching end
+    local velocity = obj.Velocity
+    local threshold = recoilConfig.movementThreshold
+    if obj:IsFalling() or velocity.x * velocity.x + velocity.y * velocity.y > threshold * threshold then
+        return recoil.limits.walking
+    end
+    return recoil.limits.standing
+end
+
+local function updateRecoil(dt)
+    local recoil = recoilConfig[state.weaponId] or recoilConfig.M4
+    local wait = state.recoilWait or 0.0
+    state.recoilWait = math.max(0.0, wait - dt)
+    local recoveryTime = math.max(0.0, dt - wait)
+    if recoveryTime > 0.0 and recoil.returnSpeed > 0.0 then
+        local decay = math.exp(-recoil.returnSpeed * recoveryTime)
+        state.recoilPitch = (state.recoilPitch or 0.0) * decay
+        state.recoilYaw = (state.recoilYaw or 0.0) * decay
+        if math.abs(state.recoilPitch) < 0.001 then state.recoilPitch = 0.0 end
+        if math.abs(state.recoilYaw) < 0.001 then state.recoilYaw = 0.0 end
+    end
+    -- 사격하지 않는 중에도 자세가 바뀌면 새 상한을 즉시 적용한다.
+    local limits = getRecoilLimits(recoil)
+    state.recoilPitch = clamp(state.recoilPitch or 0.0, 0.0, limits.maxVertical)
+    state.recoilYaw = clamp(state.recoilYaw or 0.0, -limits.maxHorizontal, limits.maxHorizontal)
+end
+
 local function updateWeaponTransform()
     if not hasCamera or not cameraComponent:IsValid()
         or not weaponMesh or not weaponMesh:IsValid() then return end
-    local pitch = math.rad(state.pitch)
-    local yaw = math.rad(cameraComponent.Rotation.yaw)
-    local forward = FVector(math.cos(pitch) * math.cos(yaw),
-        math.cos(pitch) * math.sin(yaw), -math.sin(pitch))
-    local up = FVector(math.sin(pitch) * math.cos(yaw),
-        math.sin(pitch) * math.sin(yaw), math.cos(pitch))
-    local right = FVector(-math.sin(yaw), math.cos(yaw), 0.0)
+    local viewRotation = cameraComponent.Rotation
+    local forward, right, up = cameraBasis(viewRotation)
     local aim = aimConfig[state.weaponId] or aimConfig.M4
     local alpha = state.aimAlpha or 0.0
+    local sprint = sprintConfig[state.weaponId] or sprintConfig.M4
+    local sprintAlpha = state.sprintAlpha or 0.0
+    local bobOffset = state.weaponBobOffset or FVector(0, 0, 0)
+    local bobRotation = state.weaponBobRotation or FRotator(0, 0, 0)
     weaponMesh.Location = cameraComponent.Location
-        + forward * (config.weaponForwardOffset + aim.offset.x * alpha)
-        + right * (aim.offset.y * alpha)
-        + up * (config.weaponVerticalOffset + aim.offset.z * alpha)
-    weaponMesh.Rotation = FRotator(state.pitch + aim.rotation.pitch * alpha,
-        cameraComponent.Rotation.yaw + aim.rotation.yaw * alpha, aim.rotation.roll * alpha)
-    if aim.autoAlignMuzzle and alpha > 0.0 then
+        + forward * (config.weaponForwardOffset + aim.offset.x * alpha + sprint.offset.x * sprintAlpha + bobOffset.x)
+        + right * (aim.offset.y * alpha + sprint.offset.y * sprintAlpha + bobOffset.y)
+        + up * (config.weaponVerticalOffset + aim.offset.z * alpha + sprint.offset.z * sprintAlpha + bobOffset.z)
+    weaponMesh.Rotation = FRotator(viewRotation.pitch + aim.rotation.pitch * alpha + sprint.rotation.pitch * sprintAlpha + bobRotation.pitch,
+        viewRotation.yaw + aim.rotation.yaw * alpha + sprint.rotation.yaw * sprintAlpha + bobRotation.yaw,
+        viewRotation.roll + aim.rotation.roll * alpha + sprint.rotation.roll * sprintAlpha + bobRotation.roll)
+    if aim.autoAlignMuzzle and alpha > 0.0 and not state.sprinting and sprintAlpha <= sprintConfig.fireReadyThreshold then
         obj:AlignMuzzleToCamera(config.weaponComponentName, cameraComponent.Name,
             config.muzzleFlashBone, config.muzzleFlashOffset, aim.muzzleForward,
             alpha, aimConfig.minMuzzleDistance)
@@ -133,10 +251,61 @@ local function updateCamera()
     local rotation = obj.Rotation
     state.pitch = clamp(state.pitch + rotation.pitch, -config.maxPitch, config.maxPitch)
     obj.Rotation = FRotator(0.0, rotation.yaw, 0.0)
-    -- Location은 쓰지 않는다. 에디터/PIE에서 조정한 X/Y/Z를 그대로 유지한다.
+    -- 보행 흔들림은 별도로 더하고 빼므로 기준 위치/회전에 누적되지 않는다.
     local cameraRotation = cameraComponent.Rotation
-    cameraComponent.Rotation = FRotator(state.pitch, cameraRotation.yaw, cameraRotation.roll)
+    -- 엔진 Pitch는 음수일 때 위를 향한다. 실제 적용한 양만 기억해 다음 프레임에 제거한다.
+    local pitch = clamp(state.pitch - (state.recoilPitch or 0.0), -config.maxPitch, config.maxPitch)
+    state.appliedRecoilPitch = pitch - state.pitch
+    state.appliedRecoilYaw = state.recoilYaw or 0.0
+    cameraComponent.Rotation = FRotator(pitch, cameraRotation.yaw + state.appliedRecoilYaw, cameraRotation.roll)
+end
+
+local function updateWalkBob(dt)
+    if not hasCamera or not cameraComponent:IsValid() then return end
+    local velocity = obj.Velocity
+    local speed = math.sqrt(velocity.x * velocity.x + velocity.y * velocity.y)
+    local moving = walkBobConfig.enabled and speed > walkBobConfig.minSpeed and not obj:IsFalling()
+    local target = 0.0
+    if moving then
+        state.bobPhase = ((state.bobPhase or 0.0)
+            + dt * math.pi * 2.0 * walkBobConfig.cyclesPerSecond) % (math.pi * 2.0)
+        target = walkBobConfig.amplitude
+        if state.crouching then target = target * walkBobConfig.crouchMultiplier end
+        target = target * (1.0 + (walkBobConfig.aimMultiplier - 1.0) * (state.aimAlpha or 0.0))
+    end
+    local blend = walkBobConfig.blendSpeed <= 0.0 and 1.0 or (1.0 - math.exp(-walkBobConfig.blendSpeed * dt))
+    state.bobWeight = (state.bobWeight or 0.0) + (target - (state.bobWeight or 0.0)) * blend
+    if target == 0.0 and state.bobWeight < 0.0001 then state.bobWeight, state.bobPhase = 0.0, 0.0 end
+    local side = math.sin(state.bobPhase or 0.0) * state.bobWeight
+    local vertical = math.sin((state.bobPhase or 0.0) * 2.0) * state.bobWeight
+    local forward, right, up = cameraBasis(cameraComponent.Rotation)
+    local offset, rotation = walkBobConfig.cameraOffset, walkBobConfig.cameraRotation
+    state.cameraBobOffset = forward * (offset.x * vertical) + right * (offset.y * side) + up * (offset.z * vertical)
+    state.cameraBobRotation = FRotator(rotation.pitch * vertical, rotation.yaw * side, rotation.roll * side)
+    cameraComponent.Location = cameraComponent.Location + state.cameraBobOffset
+    local base = cameraComponent.Rotation
+    cameraComponent.Rotation = FRotator(base.pitch + state.cameraBobRotation.pitch,
+        base.yaw + state.cameraBobRotation.yaw, base.roll + state.cameraBobRotation.roll)
+    offset, rotation = walkBobConfig.weaponOffset, walkBobConfig.weaponRotation
+    state.weaponBobOffset = FVector(offset.x * vertical, offset.y * side, offset.z * vertical)
+    state.weaponBobRotation = FRotator(rotation.pitch * vertical, rotation.yaw * side, rotation.roll * side)
     updateWeaponTransform()
+end
+
+local function addShotRecoil()
+    local recoil = recoilConfig[state.weaponId] or recoilConfig.M4
+    local limits = getRecoilLimits(recoil)
+    local multiplier = 1.0 + (recoil.aimMultiplier - 1.0) * (state.aimAlpha or 0.0)
+    state.recoilPitch = clamp((state.recoilPitch or 0.0) + recoil.verticalPerShot * multiplier,
+        0.0, limits.maxVertical)
+    local horizontal = (math.random() * 2.0 - 1.0) * recoil.horizontalPerShot * multiplier
+    state.recoilYaw = clamp((state.recoilYaw or 0.0) + horizontal, -limits.maxHorizontal, limits.maxHorizontal)
+    state.recoilWait = recoil.returnDelay
+    -- 이번 발의 판정 이후 즉시 화면/무기에 반영. 다음 발은 반동이 적용된 방향으로 발사한다.
+    removeCameraBob()
+    removeCameraRecoil()
+    updateCamera()
+    updateWalkBob(0.0)
 end
 
 local function completeReload()
@@ -247,6 +416,8 @@ local function setupMuzzleFlash()
                 Scale = config.muzzleFlashScale,
             })
         assert(muzzleFlash and muzzleFlash:IsValid(), "머즐 플래시 컴포넌트 생성 실패")
+        -- 템플릿 재설정으로 새 이미터가 생긴 뒤 방출을 끈다. 실제 사격에서만 Activate(true).
+        muzzleFlash:Deactivate()
     end)
     if not success then
         muzzleFlash = nil
@@ -277,6 +448,7 @@ local function equipWeapon(id)
     if state.weaponId and state.ammo ~= nil then state.weaponAmmo[state.weaponId] = state.ammo end
     for key, value in pairs(definition) do config[key] = value end
     state.weaponId, state.pendingWeapon = id, nil
+    resetRecoil()
     state.ammo = math.floor(clamp(tonumber(state.weaponAmmo[id]) or config.magazineSize,
         0, config.magazineSize))
     state.reloading, state.reloadRemaining, state.fireCooldown = false, 0.0, 0.0
@@ -311,7 +483,8 @@ local function canUseWeapon()
 end
 
 local function updateAim(dt)
-    state.aiming = canUseWeapon() and IsRightMouseButtonDown()
+    state.aiming = canUseWeapon() and not state.sprinting
+        and (state.sprintAlpha or 0.0) <= sprintConfig.fireReadyThreshold and IsRightMouseButtonDown()
     local target = state.aiming and 1.0 or 0.0
     local blend = aimConfig.blendSpeed <= 0.0 and 1.0 or (1.0 - math.exp(-aimConfig.blendSpeed * dt))
     state.aimAlpha = clamp((state.aimAlpha or 0.0) + (target - (state.aimAlpha or 0.0)) * blend, 0.0, 1.0)
@@ -334,11 +507,13 @@ local function startReload()
 end
 
 local function fire()
+    -- 단발/연사 모두 탄약 차감·레이·피해·머즐 플래시보다 먼저 차단한다.
+    if state.sprinting or (state.sprintAlpha or 0.0) > sprintConfig.fireReadyThreshold then return end
     if not canUseWeapon() or state.fireCooldown > 0.0 then return end
     if state.ammo <= 0 then startReload(); return end
 
     local actorYaw = math.rad(obj.Rotation.yaw)
-    local pitch = math.rad(state.pitch)
+    local pitch = math.rad(cameraComponent.Rotation.pitch) -- 화면 흔들림이 반영된 실제 시선 방향.
     local yaw = actorYaw + math.rad(cameraComponent.Rotation.yaw)
     local direction = FVector(math.cos(pitch) * math.cos(yaw),
         math.cos(pitch) * math.sin(yaw), -math.sin(pitch))
@@ -361,6 +536,7 @@ local function fire()
     end
     state.ammo = state.ammo - 1
     state.fireCooldown = config.fireInterval
+    addShotRecoil()
     if graphAvailable() then weaponGraph:SetBool("ShotRequested", true) end
     if muzzleFlash and muzzleFlash:IsValid() then muzzleFlash:Activate(true) end
     print(string.format("[FPS Gun] %s FIRE %s | %d/%d%s",
@@ -402,6 +578,12 @@ local function publishHud()
     SetGameValue("PlayerMagazineSize", config.magazineSize or 0)
     SetGameValue("PlayerReloading", state.reloading and 1 or 0)
     SetGameValue("PlayerWeapon", config.hudId or 1)
+    local limits = getRecoilLimits(recoilConfig[state.weaponId] or recoilConfig.M4)
+    SetGameValue("PlayerRecoilMaxVertical", limits.maxVertical)
+    SetGameValue("PlayerRecoilMaxHorizontal", limits.maxHorizontal)
+    SetGameValue("PlayerCameraFOV", hasCamera and cameraComponent:IsValid() and cameraComponent.FieldOfView or aimConfig.normalFOV)
+    SetGameValue("PlayerAiming", (state.aiming or (state.aimAlpha or 0.0) > 0.01) and 1 or 0)
+    SetGameValue("PlayerWeaponEquipped", state.weaponEquipped and not state.pendingWeapon and 1 or 0)
 end
 
 local function initialize()
@@ -411,6 +593,7 @@ local function initialize()
     weaponMesh, weaponGraph, weaponMachine = nil, nil, nil
     muzzleFlash = nil
     local initialWeapon = weapons[state.weaponId] and state.weaponId or "M4"
+    state.sprinting, state.sprintAlpha = false, 0.0
     state.fireCooldown = math.max(0.0, tonumber(state.fireCooldown) or 0.0)
     state.reloadRemaining = math.max(0.0, tonumber(state.reloadRemaining) or 0.0)
     state.reloading = state.reloadRemaining > 0.0
@@ -437,6 +620,9 @@ local function initialize()
         or GetComponentByName("CameraComponent")
     hasCamera = obj:HasComponent("UCameraComponent")
         and cameraComponent ~= nil and cameraComponent:IsValid()
+    removeCameraBob() -- Lua 재로드 전 프레임의 흔들림을 기준값을 읽기 전에 제거한다.
+    resetRecoil()
+    state.weaponBobOffset, state.weaponBobRotation = nil, nil
     local rotation = obj.Rotation
     local initialPitch = hasCamera and cameraComponent.Rotation.pitch or rotation.pitch
     state.pitch = clamp(tonumber(state.pitch) or initialPitch, -config.maxPitch, config.maxPitch)
@@ -465,6 +651,8 @@ function BeginPlay()
     state.fireCooldown = 0.0
     state.weaponEquipped = true
     state.standingCapsuleHalfHeight, state.crouching = nil, false
+    state.bobPhase, state.bobWeight = 0.0, 0.0
+    state.weaponBobOffset, state.weaponBobRotation = nil, nil
     initialize()
 end
 
@@ -472,7 +660,7 @@ function OnReload()
     initialize()
 end
 
-local function updateMovement()
+local function updateMovement(dt)
     local crouchHeight = math.min(config.crouchHalfHeight, state.standingCapsuleHalfHeight)
     if IsKeyDown("ctrl") and not obj:IsFalling() then
         if obj:TrySetCapsuleHalfHeight(crouchHeight) then
@@ -490,6 +678,14 @@ local function updateMovement()
         if not state.crouching then obj:Jump() end
     end
     if IsKeyReleased("space") then obj:StopJumping() end
+    local velocity = obj.Velocity
+    local moving = IsKeyDown("W") or IsKeyDown("A") or IsKeyDown("S") or IsKeyDown("D")
+        or (velocity.x * velocity.x + velocity.y * velocity.y > 0.01)
+    state.sprinting = IsKeyDown("shift") and moving and not state.crouching and not obj:IsFalling()
+    local target = state.sprinting and 1.0 or 0.0
+    local blend = sprintConfig.blendSpeed <= 0.0 and 1.0 or (1.0 - math.exp(-sprintConfig.blendSpeed * dt))
+    state.sprintAlpha = (state.sprintAlpha or 0.0) + (target - (state.sprintAlpha or 0.0)) * blend
+    if math.abs(target - state.sprintAlpha) < 0.001 then state.sprintAlpha = target end
     local speed = state.crouching and config.crouchSpeed
         or (IsKeyDown("shift") and config.sprintSpeed or config.walkSpeed)
     obj:SetMaxWalkSpeed(speed * 100.0)
@@ -497,9 +693,13 @@ end
 
 function Tick(dt)
     if not ready or dt <= 0.0 then return end
-    updateMovement()
+    removeCameraBob()
+    removeCameraRecoil()
+    updateMovement(dt)
+    updateRecoil(dt)
     updateCamera()
     updateAim(dt)
+    updateWalkBob(dt)
     updateWeapon(dt)
     publishHud()
     -- 플레이 시작 시 컨트롤러 생성이 BeginPlay보다 늦어도 다음 Tick에서 적용된다.
@@ -509,6 +709,11 @@ function Tick(dt)
 end
 
 function EndPlay()
+    state.sprinting, state.sprintAlpha = false, 0.0
+    removeCameraBob()
+    resetRecoil()
+    state.bobPhase, state.bobWeight = 0.0, 0.0
+    state.weaponBobOffset, state.weaponBobRotation = nil, nil
     if hasCamera and cameraComponent and cameraComponent:IsValid() then
         cameraComponent.FieldOfView = aimConfig.normalFOV
     end

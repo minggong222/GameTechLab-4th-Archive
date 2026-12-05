@@ -1829,6 +1829,30 @@
                                 "bUsePawnControlRotation": false,
                                 "bVisible": true
                             }
+                        },
+                        {
+                            "Class": "UScriptComponent",
+                            "DefaultSubobjectName": "",
+                            "Name": "PlayerHealthScript",
+                            "Parent": "",
+                            "Properties": {
+                                "ScriptPath": "Content/Scripts/Player/PlayerHealth.lua",
+                                "bAutoActivate": true,
+                                "bHiddenInGame": false,
+                                "bVisible": true
+                            }
+                        },
+                        {
+                            "Class": "UScriptComponent",
+                            "DefaultSubobjectName": "",
+                            "Name": "PlayerHUDScript",
+                            "Parent": "",
+                            "Properties": {
+                                "ScriptPath": "Content/Scripts/Player/PlayerHUD.lua",
+                                "bAutoActivate": true,
+                                "bHiddenInGame": false,
+                                "bVisible": true
+                            }
                         }
                     ],
                     "Name": "AFPSCharacter",

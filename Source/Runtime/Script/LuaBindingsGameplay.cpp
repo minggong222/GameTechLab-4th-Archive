@@ -12,6 +12,8 @@
 #include "Components/ScriptComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Camera/CameraComponent.h"
+#include "Camera/PlayerCameraManager.h"
+#include "GameFramework/PlayerController.h"
 #include "Core/EngineTimer.h"
 #include "Engine/Level.h"
 #include "Engine/World.h"
@@ -160,6 +162,19 @@ namespace LuaBindingsDetail
 	void RegisterGameplayActor(sol::state& Lua)
 	{
 		sol::usertype<FLuaActorRef> Actor = Lua["Actor"];
+		Lua.set_function("SetDamageVignette", [](sol::this_environment Env, float Opacity, float Coverage)
+		{
+			if (!std::isfinite(Opacity) || !std::isfinite(Coverage))
+				throw sol::error("SetDamageVignette: opacity and coverage must be finite.");
+			AActor* Owner = OwnerFromEnv(Env);
+			UWorld* World = Owner ? Owner->GetWorld() : nullptr;
+			APlayerController* PC = World ? World->GetPlayerController() : nullptr;
+			APlayerCameraManager* Camera = PC ? PC->GetCameraManager() : nullptr;
+			if (!Camera || PC->GetPawn() != Owner) return false;
+			Camera->DamageVignetteOpacity = std::clamp(Opacity, 0.0f, 1.0f);
+			Camera->DamageVignetteCoverage = std::clamp(Coverage, 0.0f, 1.0f);
+			return true;
+		});
 
 		Actor["GetSocketWorldPosition"] = [](const FLuaActorRef& Ref, const FString& ComponentName,
 			const FString& SocketName, const FVector& LocalOffset)
@@ -269,6 +284,9 @@ namespace LuaBindingsDetail
             Component->SetHiddenInGame(false);
             Component->SetCastShadow(false);
             if (!Owner.IsComponentRegistrationDeferred()) Component->RegisterComponent();
+            // SetTemplate may create emitters with spawning enabled even though AutoActivate is false.
+            // Disable the newly created emitters after setup; fire explicitly calls Activate(true).
+            Component->Deactivate();
             return FLuaComponentRef::Make(Component);
         };
 
