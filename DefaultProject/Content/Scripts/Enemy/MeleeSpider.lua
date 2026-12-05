@@ -17,5 +17,6 @@ require("Enemy/MeleeBrain")({
     swingHeight = 0.1,
     impactParticle = "Particles/EnemySpiderBite.particle",
     swingShake = 0.06,
+    hitParticle = "Particles/BulletHitSpider.particle", -- 맞은 자리에 띄운다 (EnemyCore)
     deathParticle = "Particles/EnemySpiderDeath.particle",
 })

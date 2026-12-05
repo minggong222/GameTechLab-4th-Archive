@@ -1,5 +1,9 @@
--- 원거리 적 공통 두뇌: 대상과 거리를 유지하다가, 조준 예고(바닥 점선) 뒤 정해진 시각마다 총구에서 지면 발사체를 쏜다.
+-- 원거리 적 공통 두뇌: 대상과 거리를 유지하다가, 원거리 공격 어빌리티(조준 예고 뒤 정해진 시각마다 총구에서 지면 발사체)를 쓴다.
 -- 모델마다 공격 애니메이션의 "발사 프레임"에 맞춰 volleys 시각을 적어 두면 탄이 애니메이션과 맞아떨어진다.
+--
+-- GAS: 공격은 Ability.Attack.Ranged 어빌리티다 (State.Attacking을 붙이고, 쿨다운은 마지막 사격 순간 건다).
+--   사격 중에 경직(State.Stunned)되면 남은 사격이 취소되고 recover초 동안 State.Recovering으로 멈춘다.
+--   처음 나타났을 때는 cooldown의 절반만큼 쿨다운이 걸린 채로 시작한다.
 --
 -- 사용 (적 스크립트 한 줄):
 --   require("Enemy/RangedBrain")({ maxHealth = 3, volleys = { ... }, ... })
@@ -27,9 +31,11 @@
 --   deathParticle  죽을 때 몸에서 (EnemyCore)
 --   pitch    사격음 높이 (기본 1.4)
 
+local Ability = require("GAS/Ability")
 local Core = require("Enemy/EnemyCore")
 
 local DEFAULTS = {
+    animLock = true,            -- 공격·피격 애니메이션 중엔 이동·회전하지 않는다 (EnemyCore)
     maxHealth = 3,
     walkSpeed = 350.0,
     detectionRadius = 30.0,
@@ -74,21 +80,7 @@ return function(config)
     for k, v in pairs(DEFAULTS) do CONFIG[k] = v end
     for k, v in pairs(config or {}) do CONFIG[k] = v end
 
-    local state       -- "move" | "attack" | "recover" | "dead"
-    local stateTimer
-    local cooldownTimer
-    local aimDirection
-    local attackTime
-    local nextVolley
-    local animStarted
-    local chargeStarted
     local cfg
-
-    local function Enter(newState, duration)
-        if newState ~= state then Core.Log("state " .. tostring(state) .. " -> " .. newState) end
-        state = newState
-        stateTimer = duration or 0.0
-    end
 
     local function Rotate(direction, degrees)
         local r = math.rad(degrees)
@@ -100,20 +92,20 @@ return function(config)
         return cfg.volleys or { { t = cfg.aimTime } }
     end
 
-    local function MuzzlePosition(muzzle)
+    local function MuzzlePosition(aimDirection, muzzle)
         local right = Rotate(aimDirection, 90.0)
         return obj.Location + aimDirection * muzzle[1] + right * (muzzle[2] or 0.0) + FVector(0.0, 0.0, muzzle[3] or 0.0)
     end
 
     -- volley 하나가 쏘는 (총구 위치, 방향) 목록
-    local function Shots(volley)
+    local function Shots(aimDirection, volley)
         local list = {}
         local n = math.max(1, math.floor(volley.shots or cfg.shots))
         local spread = volley.spread or cfg.spreadDegrees
         for _, muzzle in ipairs(volley.muzzles or { { 1.0, 0.0 } }) do
             for i = 1, n do
                 list[#list + 1] = {
-                    from = MuzzlePosition(muzzle),
+                    from = MuzzlePosition(aimDirection, muzzle),
                     direction = Rotate(aimDirection, (i - (n + 1) / 2) * spread),
                 }
             end
@@ -121,7 +113,7 @@ return function(config)
         return list
     end
 
-    local function ShowTelegraphs()
+    local function ShowTelegraphs(aimDirection)
         -- 총구마다 정면 선 하나만 그린다 (데칼 수를 줄인다). 그 총구의 마지막 사격 시각까지 남는다
         local lines, order = {}, {}
         for _, volley in ipairs(Volleys()) do
@@ -131,7 +123,7 @@ return function(config)
                 local key = tostring(muzzle[1]) .. "/" .. tostring(muzzle[2] or 0.0)
                 local line = lines[key]
                 if not line then
-                    line = { from = MuzzlePosition(muzzle) }
+                    line = { from = MuzzlePosition(aimDirection, muzzle) }
                     lines[key] = line
                     order[#order + 1] = line
                 end
@@ -146,21 +138,8 @@ return function(config)
         end
     end
 
-    local function StartAttack(targetActor)
-        Core.Stop()
-        aimDirection = Core.DirectionTo(targetActor.Location)
-        Core.FaceDirection(aimDirection)
-        ShowTelegraphs()
-        Core.PlayMontage(cfg.aimMontage)
-        attackTime = 0.0
-        nextVolley = 1
-        animStarted = false
-        chargeStarted = false
-        Enter("attack")
-    end
-
-    local function FireVolley(volley)
-        for _, shot in ipairs(Shots(volley)) do
+    local function FireVolley(aimDirection, volley)
+        for _, shot in ipairs(Shots(aimDirection, volley)) do
             Core.FireGroundProjectile({
                 from = shot.from,
                 direction = shot.direction,
@@ -175,44 +154,72 @@ return function(config)
             })
         end
         for _, muzzle in ipairs(volley.muzzles or { { 1.0, 0.0 } }) do
-            Core.SpawnFx(volley.muzzleFx or cfg.muzzleFx, MuzzlePosition(muzzle), aimDirection, 1.5)
+            Core.SpawnFx(volley.muzzleFx or cfg.muzzleFx, MuzzlePosition(aimDirection, muzzle), aimDirection, 1.5)
         end
         Core.PlaySound(cfg.fireSound, obj.Location, cfg.fireVolume, volley.pitch or 1.4)
         Core.ActivateFx(cfg.fireFx)
     end
 
-    local function TickAttack(dt)
-        attackTime = attackTime + dt
-        if cfg.chargeFx and not chargeStarted and attackTime >= cfg.chargeAt then
-            chargeStarted = true
-            Core.SpawnFx(cfg.chargeFx, MuzzlePosition(cfg.chargeMuzzle or { 1.0, 0.0 }), aimDirection, cfg.chargeLifetime)
-        end
-        if not animStarted and attackTime >= cfg.animAt then
-            animStarted = true
-            Core.Anim("IsAttacking")
-        end
-        local volleys = Volleys()
-        while nextVolley <= #volleys and attackTime >= volleys[nextVolley].t do
-            FireVolley(volleys[nextVolley])
-            nextVolley = nextVolley + 1
-        end
-        if nextVolley > #volleys then
-            cooldownTimer = cfg.cooldown
-            Enter("recover", cfg.recover)
-        end
-    end
+    -- ---------- 어빌리티: 원거리 공격 ----------
+    -- self.data: aim(조준 방향), next(다음 volley 번호), anim/charge(연출을 켰는지), phase("attack"|"recover")
+    local RangedAttack = Ability.Define({
+        name = "EnemyRanged",
+        tags = { "Ability.Attack.Ranged" },
+        activationBlocked = { "State.Dead", "State.Stunned", "State.Recovering" },
+        activationOwnedTags = { "State.Attacking" },
+        cancelOnTags = { "State.Stunned", "State.Dead" },
+        cooldown = function() return cfg.cooldown end,
+        autoCommit = false, -- 쿨다운은 마지막 사격 순간부터 (도중에 끊기면 쿨다운 없음)
+
+        OnActivate = function(self, targetActor)
+            Core.Stop()
+            local aim = Core.DirectionTo(targetActor.Location)
+            Core.FaceDirection(aim)
+            ShowTelegraphs(aim)
+            Core.PlayMontage(cfg.aimMontage)
+            self.data.aim = aim
+            self.data.next = 1
+            self.data.phase = "attack"
+        end,
+
+        OnTick = function(self, dt)
+            local d = self.data
+            if d.phase ~= "attack" then return end
+            local t = self.elapsed
+            if cfg.chargeFx and not d.charge and t >= cfg.chargeAt then
+                d.charge = true
+                Core.SpawnFx(cfg.chargeFx, MuzzlePosition(d.aim, cfg.chargeMuzzle or { 1.0, 0.0 }), d.aim,
+                    cfg.chargeLifetime)
+            end
+            if not d.anim and t >= cfg.animAt then
+                d.anim = true
+                Core.Anim("IsAttacking")
+            end
+            local volleys = Volleys()
+            while d.next <= #volleys and t >= volleys[d.next].t do
+                FireVolley(d.aim, volleys[d.next])
+                d.next = d.next + 1
+            end
+            if d.next > #volleys then
+                d.phase = "recover"
+                self:Commit()
+                self:Delay(cfg.recover, function() self:End() end)
+            end
+        end,
+
+        OnEnd = function(self, cancelled)
+            -- 사격 중에 경직으로 끊기면 잠시 멈춘다
+            if cancelled and self.data.phase == "attack" and not Core.IsDead() then
+                Core.Recover(cfg.recover)
+            end
+        end,
+    })
 
     local function Reset()
-        cfg = Core.Setup(CONFIG, {
-            onStagger = function()
-                -- 경직이 걸리면 남은 사격은 취소된다
-                if state == "attack" then Enter("recover", cfg.recover) end
-            end,
-            onDeath = function() Enter("dead") end,
-        })
-        cooldownTimer = cfg.cooldown * 0.5
-        aimDirection = nil
-        Enter("move")
+        cfg = Core.Setup(CONFIG)
+        local asc = Core.GetAbilitySystem()
+        asc:GiveAbility(RangedAttack)
+        asc:StartCooldown("Ability.Attack.Ranged", cfg.cooldown * 0.5)
     end
 
     -- ---------- 엔진 콜백 ----------
@@ -227,22 +234,7 @@ return function(config)
 
     function Tick(dt)
         Core.Tick(dt) -- 쏜 탄은 죽은 뒤에도 정리될 때까지 움직인다
-        if state == "dead" then return end
-        cooldownTimer = math.max(0.0, cooldownTimer - dt)
-        stateTimer = stateTimer - dt
-        if Core.IsStunned() then
-            if state == "attack" then Enter("recover", cfg.recover) end
-            return
-        end
-
-        if state == "attack" then
-            TickAttack(dt)
-            return
-        end
-        if state == "recover" then
-            if stateTimer <= 0.0 then Enter("move") end
-            return
-        end
+        if Core.IsBusy() then return end -- 죽음·경직·멈춤·공격 중
 
         local targetActor = Core.UpdateTarget(dt)
         if not targetActor then
@@ -252,9 +244,11 @@ return function(config)
 
         local distance = Core.DistanceTo(targetActor)
         local toTarget = Core.DirectionTo(targetActor.Location)
-        if cooldownTimer <= 0.0 and distance <= cfg.fireRange and distance >= cfg.preferMin * 0.5 then
-            StartAttack(targetActor)
-        elseif distance < cfg.preferMin then
+        if distance <= cfg.fireRange and distance >= cfg.preferMin * 0.5
+            and Core.GetAbilitySystem():TryActivate("Ability.Attack.Ranged", targetActor) then
+            return
+        end
+        if distance < cfg.preferMin then
             Core.FaceDirection(toTarget)
             Core.MoveInDirection(toTarget * -1.0, cfg.retreatScale)
         elseif distance > cfg.preferMax then
@@ -265,17 +259,6 @@ return function(config)
         end
     end
 
-    -- ---------- 메시지 (EnemyCore 규약) ----------
-
-    function OnDamage(amount, instigator, direction)
-        return Core.ApplyDamage(amount, instigator, direction)
-    end
-
-    function IsDead()
-        return Core.IsDead()
-    end
-
-    function OnHit(other)
-        Core.HandleHit(other)
-    end
+    -- GetAbilitySystem / OnDamage / IsDead / Heal / OnHit 메시지 (EnemyCore.InstallMessages)
+    Core.InstallMessages()
 end

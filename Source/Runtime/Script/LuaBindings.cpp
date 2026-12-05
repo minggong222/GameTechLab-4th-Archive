@@ -13,6 +13,7 @@
 #include "UI/UserWidget.h"
 #include "UI/Button.h"
 #include "UI/TextBlock.h"
+#include "UI/ProgressBar.h"
 #include "Asset/AssetManager.h"
 #include "Audio/SoundWave.h"
 #include "GameFramework/PlayerController.h"
@@ -151,6 +152,13 @@ namespace LuaBindingsDetail
 			"RemoveFromViewport", [](const FLuaWidgetRef& R) { DerefWidget<UUserWidget>(R).RemoveFromViewport(); },
 			"Destroy", [](const FLuaWidgetRef& R) { DerefWidget<UUserWidget>(R).Destroy(); },
 			"SetText", [](const FLuaWidgetRef& R, const std::string& T) { DerefWidget<UTextBlock>(R).SetText(T); },
+			// TextBlock 글자색 (0~1)
+			"SetTextColor", [](const FLuaWidgetRef& R, float Red, float Green, float Blue, sol::optional<float> Alpha)
+				{ DerefWidget<UTextBlock>(R).ColorAndOpacity = FLinearColor(Red, Green, Blue, Alpha.value_or(1.0f)); },
+			// ProgressBar 채움 비율 (0~1로 잘린다)과 채움 색
+			"SetPercent", [](const FLuaWidgetRef& R, float Percent) { DerefWidget<UProgressBar>(R).SetPercent(Percent); },
+			"SetFillColor", [](const FLuaWidgetRef& R, float Red, float Green, float Blue, sol::optional<float> Alpha)
+				{ DerefWidget<UProgressBar>(R).SetFillColorAndOpacity(FLinearColor(Red, Green, Blue, Alpha.value_or(1.0f))); },
 			"BindClick", [](sol::this_environment Env, const FLuaWidgetRef& R, sol::protected_function Fn)
 			{
 				AActor* Owner = OwnerFromEnv(Env);

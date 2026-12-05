@@ -1,5 +1,8 @@
--- 근접 적 공통 두뇌: 대상 탐색 → 추적 → 예고 후 휘두르기 → 경직, 맞으면 밀려나고 체력이 0이면 래그돌.
+-- 근접 적 공통 두뇌: 대상 탐색 → 추적 → 근접 공격 어빌리티(예고 후 휘두르기) → 경직, 맞으면 밀려나고 체력이 0이면 래그돌.
 -- windup을 공격 애니메이션의 "타격 프레임"까지의 시간으로 맞추면 판정·이펙트가 애니메이션과 맞아떨어진다.
+--
+-- GAS: 공격은 Ability.Attack.Melee 어빌리티다 (State.Attacking을 붙이고, 쿨다운은 휘두르는 순간 건다).
+--   예고 중에 경직(State.Stunned)되면 어빌리티가 취소되고 recover초 동안 State.Recovering으로 멈춘다.
 --
 -- 사용 (적 스크립트 한 줄):
 --   require("Enemy/MeleeBrain")({ maxHealth = 5, windup = 1.0, swingParticle = "Particles/X.particle", ... })
@@ -11,9 +14,11 @@
 --   impactParticle  맞은 대상 몸에서
 --   deathParticle   죽을 때 몸에서 (EnemyCore)
 
+local Ability = require("GAS/Ability")
 local Core = require("Enemy/EnemyCore")
 
 local DEFAULTS = {
+    animLock = true,            -- 공격·피격 애니메이션 중엔 이동·회전하지 않는다 (EnemyCore)
     maxHealth = 5,
     walkSpeed = 400.0,
     detectionRadius = 25.0,
@@ -42,74 +47,71 @@ local DEFAULTS = {
     deathShake = 0.15,
 }
 
+
 return function(config)
     local CONFIG = {}
     for k, v in pairs(DEFAULTS) do CONFIG[k] = v end
     for k, v in pairs(config or {}) do CONFIG[k] = v end
 
-    local state       -- "chase" | "windup" | "recover" | "dead"
-    local stateTimer
-    local cooldownTimer
-    local attackCenter
-    local attackDirection
     local cfg
 
-    local function Enter(newState, duration)
-        if newState ~= state then Core.Log("state " .. tostring(state) .. " -> " .. newState) end
-        state = newState
-        stateTimer = duration or 0.0
-    end
+    -- ---------- 어빌리티: 근접 공격 ----------
+    -- 예고(windup) → 예고했던 자리를 판정(swing, 쿨다운 시작) → 멈춤(recover) → 끝
+    local MeleeAttack = Ability.Define({
+        name = "EnemyMelee",
+        tags = { "Ability.Attack.Melee" },
+        activationBlocked = { "State.Dead", "State.Stunned", "State.Recovering" },
+        activationOwnedTags = { "State.Attacking" },
+        cancelOnTags = { "State.Stunned", "State.Dead" },
+        cooldown = function() return cfg.cooldown end,
+        autoCommit = false, -- 쿨다운은 휘두르는 순간부터 (예고 중에 끊기면 쿨다운 없음)
 
-    local function Offset(offset)
-        local forward = attackDirection
-        local right = FVector(-forward.y, forward.x, 0.0)
-        return obj.Location + forward * offset[1] + right * (offset[2] or 0.0) + FVector(0.0, 0.0, offset[3] or 0.0)
-    end
+        OnActivate = function(self, targetActor)
+            Core.FaceLocation(targetActor.Location)
+            Core.Stop()
+            local direction = Core.Horizontal(obj:GetForwardVector()):Normalize()
+            local center = obj.Location + direction * cfg.attackReach
+            self.data.phase = "windup"
 
-    local function StartAttack(targetActor)
-        Core.FaceLocation(targetActor.Location)
-        Core.Stop()
-        attackDirection = Core.Horizontal(obj:GetForwardVector()):Normalize()
-        attackCenter = obj.Location + attackDirection * cfg.attackReach
-        Core.ShowTelegraph(attackCenter, cfg.attackRadius, cfg.windup)
-        Core.Anim("IsAttacking")
-        Core.PlayMontage(cfg.attackMontage)
-        if cfg.windupParticle then
-            Core.SpawnFx(cfg.windupParticle, Offset(cfg.windupOffset or { 0.6, 0.0, 0.0 }), attackDirection,
-                cfg.windupLifetime)
-        end
-        Enter("windup", cfg.windup)
-    end
+            Core.ShowTelegraph(center, cfg.attackRadius, cfg.windup)
+            Core.Anim("IsAttacking")
+            Core.PlayMontage(cfg.attackMontage)
+            if cfg.windupParticle then
+                local offset = cfg.windupOffset or { 0.6, 0.0, 0.0 }
+                local right = FVector(-direction.y, direction.x, 0.0)
+                local at = obj.Location + direction * offset[1] + right * (offset[2] or 0.0)
+                    + FVector(0.0, 0.0, offset[3] or 0.0)
+                Core.SpawnFx(cfg.windupParticle, at, direction, cfg.windupLifetime)
+            end
 
-    local function Swing()
-        -- 예고했던 자리를 그대로 때린다 (예고 중에 빠져나가면 피할 수 있다)
-        local hit = Core.DamageInRadius(attackCenter, cfg.attackRadius, cfg.targetTag, cfg.damage, obj)
-        Core.PlaySound(cfg.swingSound, attackCenter)
-        Core.ActivateFx(cfg.swingFx)
-        local ground = Core.GroundAt(attackCenter)
-        Core.SpawnFx(cfg.swingParticle, FVector(attackCenter.x, attackCenter.y, ground.z + cfg.swingHeight),
-            attackDirection, 2.0)
-        for _, actor in ipairs(hit) do
-            Core.SpawnFx(cfg.impactParticle, actor.Location, attackDirection, 1.5)
-        end
-        Core.Shake(cfg.swingShake)
-        cooldownTimer = cfg.cooldown
-        Enter("recover", cfg.recover)
-    end
+            self:Delay(cfg.windup, function()
+                -- 예고했던 자리를 그대로 때린다 (예고 중에 빠져나가면 피할 수 있다)
+                self.data.phase = "recover"
+                self:Commit()
+                local hit = Core.DamageInRadius(center, cfg.attackRadius, cfg.targetTag, cfg.damage, obj)
+                Core.PlaySound(cfg.swingSound, center)
+                Core.ActivateFx(cfg.swingFx)
+                local ground = Core.GroundAt(center)
+                Core.SpawnFx(cfg.swingParticle, FVector(center.x, center.y, ground.z + cfg.swingHeight), direction, 2.0)
+                for _, actor in ipairs(hit) do
+                    Core.SpawnFx(cfg.impactParticle, actor.Location, direction, 1.5)
+                end
+                Core.Shake(cfg.swingShake)
+                self:Delay(cfg.recover, function() self:End() end)
+            end)
+        end,
+
+        OnEnd = function(self, cancelled)
+            -- 예고 중에 경직으로 끊기면 잠시 멈춘다
+            if cancelled and self.data.phase == "windup" and not Core.IsDead() then
+                Core.Recover(cfg.recover)
+            end
+        end,
+    })
 
     local function Reset()
-        cfg = Core.Setup(CONFIG, {
-            onStagger = function()
-                -- 경직이 걸리면 휘두르던 공격이 끊긴다
-                if state == "windup" then Enter("recover", cfg.recover) end
-            end,
-            onDeath = function()
-                Enter("dead")
-            end,
-        })
-        cooldownTimer = 0.0
-        attackCenter = nil
-        Enter("chase")
+        cfg = Core.Setup(CONFIG)
+        Core.GetAbilitySystem():GiveAbility(MeleeAttack)
     end
 
     -- ---------- 엔진 콜백 ----------
@@ -124,33 +126,16 @@ return function(config)
 
     function Tick(dt)
         Core.Tick(dt)
-        if state == "dead" then return end
-        cooldownTimer = math.max(0.0, cooldownTimer - dt)
-        stateTimer = stateTimer - dt
+        if Core.IsBusy() then return end -- 죽음·경직·멈춤·공격 중
 
-        if state == "windup" then
-            if Core.IsStunned() then return end
-            if stateTimer <= 0.0 then Swing() end
-            return
-        end
-
-        if state == "recover" then
-            if stateTimer <= 0.0 then Enter("chase") end
-            return
-        end
-
-        -- chase
-        if Core.IsStunned() then return end
         local targetActor = Core.UpdateTarget(dt)
         if not targetActor then
             Core.Stop()
             return
         end
         if Core.DistanceTo(targetActor) <= cfg.attackRange then
-            if cooldownTimer <= 0.0 then
-                StartAttack(targetActor)
-            else
-                Core.FaceLocation(targetActor.Location)
+            if not Core.GetAbilitySystem():TryActivate("Ability.Attack.Melee", targetActor) then
+                Core.FaceLocation(targetActor.Location) -- 쿨다운 중
                 Core.Stop()
             end
         else
@@ -158,18 +143,6 @@ return function(config)
         end
     end
 
-    -- ---------- 메시지 (EnemyCore 규약) ----------
-
-    function OnDamage(amount, instigator, direction)
-        return Core.ApplyDamage(amount, instigator, direction)
-    end
-
-    function IsDead()
-        return Core.IsDead()
-    end
-
-    -- 기존 C++ 총알이 캡슐에 부딪히면 피해로 바꾼다
-    function OnHit(other)
-        Core.HandleHit(other)
-    end
+    -- GetAbilitySystem / OnDamage / IsDead / Heal / OnHit 메시지 (EnemyCore.InstallMessages)
+    Core.InstallMessages()
 end

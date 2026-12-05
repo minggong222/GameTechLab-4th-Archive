@@ -559,6 +559,11 @@ namespace LuaBindingsDetail
 				{
 					return DerefGraph(R).JumpToSection(SectionName, SlotName.value_or(""));
 				},
+			// 어느 상태 머신이든 이 이름의 상태에 있거나 그 상태로/에서 블렌딩 중이면 true (애님 블루프린트의 "Attack", "Hit" 등)
+			"IsStateActive", [](const FLuaAnimGraphRef& R, const std::string& StateName)
+				{
+					return DerefGraph(R).IsStateActiveOrPending(StateName);
+				},
 			"IsPlayingMontage", [](const FLuaAnimGraphRef& R, sol::optional<std::string> SlotName)
 				{
 					return DerefGraph(R).IsPlayingMontage(SlotName.value_or(""));

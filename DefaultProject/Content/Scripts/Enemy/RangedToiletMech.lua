@@ -25,6 +25,7 @@ require("Enemy/RangedBrain")({
     trailFx = "Particles/EnemyToiletMechTracer.particle",
     trailHeight = 1.1,
     impactFx = "Particles/EnemyToiletMechImpact.particle",
+    hitParticle = "Particles/BulletHitToiletMech.particle", -- 맞은 자리에 띄운다 (EnemyCore)
     deathParticle = "Particles/EnemyRobotExplosion.particle",
     fireSound = "Sounds/Weapons_Rifle_Noise-Exterior-Close_01.WAV",
     fireVolume = 0.4,
