@@ -116,11 +116,37 @@ namespace
 	}
 }
 
+namespace
+{
+	uint64 GTagGeneration = 1;
+}
+
+uint64 AActor::GetTagGeneration() { return GTagGeneration; }
+void AActor::BumpTagGeneration() { ++GTagGeneration; }
+
+void AActor::SetTags(const FString& InTags)
+{
+	if (Tags == InTags) return;
+	Tags = InTags;
+	BumpTagGeneration();
+}
+
+// 매 프레임 여러 번 불리므로 (적 AI의 태그 검색 등) 문자열을 나누지 않고 제자리에서 비교한다
 bool AActor::HasTag(const FString& Tag) const
 {
-	if (Tag.empty()) return false;
-	for (const FString& Existing : SplitTags(Tags))
-		if (Existing == Tag) return true;
+	if (Tag.empty() || Tags.empty()) return false;
+	auto IsSeparator = [](char Ch) { return Ch == ',' || Ch == ' ' || Ch == '\t'; };
+	const size_t Count = Tags.size();
+	const size_t Length = Tag.size();
+	size_t Pos = 0;
+	while (Pos < Count)
+	{
+		while (Pos < Count && IsSeparator(Tags[Pos])) ++Pos;
+		size_t End = Pos;
+		while (End < Count && !IsSeparator(Tags[End])) ++End;
+		if (End - Pos == Length && Tags.compare(Pos, Length, Tag) == 0) return true;
+		Pos = End;
+	}
 	return false;
 }
 
@@ -130,15 +156,18 @@ void AActor::AddTag(const FString& Tag)
 	TArray<FString> List = SplitTags(Tags);
 	List.Add(Tag);
 	Tags = JoinTags(List);
+	BumpTagGeneration();
 }
 
 void AActor::RemoveTag(const FString& Tag)
 {
+	if (!HasTag(Tag)) return;
 	TArray<FString> List = SplitTags(Tags);
 	TArray<FString> Kept;
 	for (const FString& Existing : List)
 		if (Existing != Tag) Kept.Add(Existing);
 	Tags = JoinTags(Kept);
+	BumpTagGeneration();
 }
 
 void AActor::CallScripts(const char* Name, AActor* Other)
@@ -208,6 +237,7 @@ bool AActor::MakeRootComponent(USceneComponent* Component)
 void AActor::Serialize(FStructuredArchive::FRecord Record)
 {
 	Super::Serialize(Record);   // "Properties"
+	BumpTagGeneration();        // Tags를 읽었을 수 있다 (로드·복제)
 
 	FArchive& Ar = Record.GetUnderlyingArchive();
 

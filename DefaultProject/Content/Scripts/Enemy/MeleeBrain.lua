@@ -19,6 +19,8 @@ local Core = require("Enemy/EnemyCore")
 
 local DEFAULTS = {
     animLock = true,            -- 공격·피격 애니메이션 중엔 이동·회전하지 않는다 (EnemyCore)
+    requireSight = true,        -- 벽 너머의 플레이어는 못 본다. 맞거나 가까우면 알아채고, 놓치면 마지막 본 곳으로 간다 (EnemyCore)
+    surroundAngle = 50.0,       -- 여러 마리가 한 줄로 오지 않게, 적마다 이 각도 안에서 다른 쪽으로 돌아 들어온다
     maxHealth = 5,
     walkSpeed = 400.0,
     detectionRadius = 25.0,
@@ -109,8 +111,12 @@ return function(config)
         end,
     })
 
+    -- 적마다 고정된 접근 각도 (-1~1). 멀리서는 대상의 옆쪽으로 돌아 들어와 둘러싼다
+    local surroundSide = 0.0
+
     local function Reset()
         cfg = Core.Setup(CONFIG)
+        surroundSide = ((obj.UUID * 7919) % 200) / 100.0 - 1.0
         Core.GetAbilitySystem():GiveAbility(MeleeAttack)
     end
 
@@ -124,6 +130,24 @@ return function(config)
         Reset()
     end
 
+    local function Approach(targetActor, dt)
+        local distance = Core.DistanceTo(targetActor)
+        local seen = Core.CanSee(targetActor)
+        if not seen then
+            -- 안 보이면 마지막으로 본 곳으로 (경로 이동 또는 벽 피하기)
+            Core.ChaseTo(Core.LastSeenLocation() or targetActor.Location, dt, false)
+            return
+        end
+        local goal = targetActor.Location
+        if distance > cfg.attackRange * 2.5 then
+            local fromTarget = Core.Horizontal(obj.Location - targetActor.Location):Normalize()
+            local offset = Core.Rotate2D(fromTarget, surroundSide * cfg.surroundAngle)
+            goal = targetActor.Location + offset * (cfg.attackRange * 0.8)
+        end
+        -- 보이고 가까우면 경로 없이 곧장, 멀면 경로 이동
+        Core.ChaseTo(goal, dt, distance < 8.0)
+    end
+
     function Tick(dt)
         Core.Tick(dt)
         if Core.IsBusy() then return end -- 죽음·경직·멈춤·공격 중
@@ -133,13 +157,13 @@ return function(config)
             Core.Stop()
             return
         end
-        if Core.DistanceTo(targetActor) <= cfg.attackRange then
+        if Core.DistanceTo(targetActor) <= cfg.attackRange and Core.CanSee(targetActor) then
             if not Core.GetAbilitySystem():TryActivate("Ability.Attack.Melee", targetActor) then
                 Core.FaceLocation(targetActor.Location) -- 쿨다운 중
                 Core.Stop()
             end
         else
-            Core.MoveToward(targetActor.Location)
+            Approach(targetActor, dt)
         end
     end
 

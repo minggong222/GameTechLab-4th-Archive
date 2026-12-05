@@ -667049,7 +667049,7 @@
                         "SpawnPerInterval": 1,
                         "SpawnRadius": 2.5,
                         "Tags": "",
-                        "TotalSpawnCount": 3,
+                        "TotalSpawnCount": 0,
                         "bActorEnableCollision": false,
                         "bFacePlayerOnSpawn": false
                     },
@@ -667280,7 +667280,7 @@
                         "SpawnPerInterval": 1,
                         "SpawnRadius": 1.5,
                         "Tags": "",
-                        "TotalSpawnCount": 1,
+                        "TotalSpawnCount": 0,
                         "bActorEnableCollision": false,
                         "bFacePlayerOnSpawn": false
                     },
@@ -667511,7 +667511,7 @@
                         "SpawnPerInterval": 1,
                         "SpawnRadius": 2.5,
                         "Tags": "",
-                        "TotalSpawnCount": 2,
+                        "TotalSpawnCount": 0,
                         "bActorEnableCollision": false,
                         "bFacePlayerOnSpawn": false
                     },
@@ -667742,7 +667742,7 @@
                         "SpawnPerInterval": 1,
                         "SpawnRadius": 2.5,
                         "Tags": "",
-                        "TotalSpawnCount": 2,
+                        "TotalSpawnCount": 0,
                         "bActorEnableCollision": false,
                         "bFacePlayerOnSpawn": false
                     },
@@ -667973,7 +667973,7 @@
                         "SpawnPerInterval": 1,
                         "SpawnRadius": 3.0,
                         "Tags": "",
-                        "TotalSpawnCount": 4,
+                        "TotalSpawnCount": 0,
                         "bActorEnableCollision": false,
                         "bFacePlayerOnSpawn": false
                     },
@@ -668204,7 +668204,7 @@
                         "SpawnPerInterval": 1,
                         "SpawnRadius": 2.5,
                         "Tags": "",
-                        "TotalSpawnCount": 2,
+                        "TotalSpawnCount": 0,
                         "bActorEnableCollision": false,
                         "bFacePlayerOnSpawn": false
                     },
@@ -668435,7 +668435,7 @@
                         "SpawnPerInterval": 1,
                         "SpawnRadius": 3.0,
                         "Tags": "",
-                        "TotalSpawnCount": 3,
+                        "TotalSpawnCount": 0,
                         "bActorEnableCollision": false,
                         "bFacePlayerOnSpawn": false
                     },
@@ -668666,7 +668666,7 @@
                         "SpawnPerInterval": 1,
                         "SpawnRadius": 5.0,
                         "Tags": "",
-                        "TotalSpawnCount": 4,
+                        "TotalSpawnCount": 0,
                         "bActorEnableCollision": false,
                         "bFacePlayerOnSpawn": false
                     },
@@ -668897,7 +668897,7 @@
                         "SpawnPerInterval": 1,
                         "SpawnRadius": 3.0,
                         "Tags": "",
-                        "TotalSpawnCount": 2,
+                        "TotalSpawnCount": 0,
                         "bActorEnableCollision": false,
                         "bFacePlayerOnSpawn": false
                     },
@@ -669128,7 +669128,7 @@
                         "SpawnPerInterval": 1,
                         "SpawnRadius": 3.0,
                         "Tags": "",
-                        "TotalSpawnCount": 2,
+                        "TotalSpawnCount": 0,
                         "bActorEnableCollision": false,
                         "bFacePlayerOnSpawn": false
                     },
@@ -669359,7 +669359,7 @@
                         "SpawnPerInterval": 1,
                         "SpawnRadius": 3.0,
                         "Tags": "",
-                        "TotalSpawnCount": 4,
+                        "TotalSpawnCount": 0,
                         "bActorEnableCollision": false,
                         "bFacePlayerOnSpawn": false
                     },
@@ -669590,7 +669590,7 @@
                         "SpawnPerInterval": 1,
                         "SpawnRadius": 3.0,
                         "Tags": "",
-                        "TotalSpawnCount": 3,
+                        "TotalSpawnCount": 0,
                         "bActorEnableCollision": false,
                         "bFacePlayerOnSpawn": true
                     },
@@ -669821,7 +669821,7 @@
                         "SpawnPerInterval": 1,
                         "SpawnRadius": 3.0,
                         "Tags": "",
-                        "TotalSpawnCount": 3,
+                        "TotalSpawnCount": 0,
                         "bActorEnableCollision": false,
                         "bFacePlayerOnSpawn": true
                     },
@@ -670052,7 +670052,7 @@
                         "SpawnPerInterval": 1,
                         "SpawnRadius": 3.0,
                         "Tags": "",
-                        "TotalSpawnCount": 3,
+                        "TotalSpawnCount": 0,
                         "bActorEnableCollision": false,
                         "bFacePlayerOnSpawn": true
                     },
@@ -670283,7 +670283,7 @@
                         "SpawnPerInterval": 3,
                         "SpawnRadius": 3.5,
                         "Tags": "",
-                        "TotalSpawnCount": 6,
+                        "TotalSpawnCount": 0,
                         "bActorEnableCollision": false,
                         "bFacePlayerOnSpawn": true
                     },
@@ -670514,7 +670514,7 @@
                         "SpawnPerInterval": 2,
                         "SpawnRadius": 5.0,
                         "Tags": "",
-                        "TotalSpawnCount": 6,
+                        "TotalSpawnCount": 0,
                         "bActorEnableCollision": false,
                         "bFacePlayerOnSpawn": true
                     },
@@ -670745,7 +670745,7 @@
                         "SpawnPerInterval": 2,
                         "SpawnRadius": 4.0,
                         "Tags": "",
-                        "TotalSpawnCount": 6,
+                        "TotalSpawnCount": 0,
                         "bActorEnableCollision": false,
                         "bFacePlayerOnSpawn": true
                     },
@@ -670976,7 +670976,7 @@
                         "SpawnPerInterval": 1,
                         "SpawnRadius": 3.0,
                         "Tags": "",
-                        "TotalSpawnCount": 2,
+                        "TotalSpawnCount": 0,
                         "bActorEnableCollision": false,
                         "bFacePlayerOnSpawn": true
                     },
@@ -671207,7 +671207,7 @@
                         "SpawnPerInterval": 2,
                         "SpawnRadius": 3.0,
                         "Tags": "",
-                        "TotalSpawnCount": 4,
+                        "TotalSpawnCount": 0,
                         "bActorEnableCollision": false,
                         "bFacePlayerOnSpawn": true
                     },
@@ -671438,7 +671438,7 @@
                         "SpawnPerInterval": 2,
                         "SpawnRadius": 4.0,
                         "Tags": "",
-                        "TotalSpawnCount": 8,
+                        "TotalSpawnCount": 0,
                         "bActorEnableCollision": false,
                         "bFacePlayerOnSpawn": true
                     },
@@ -671669,7 +671669,7 @@
                         "SpawnPerInterval": 2,
                         "SpawnRadius": 5.0,
                         "Tags": "",
-                        "TotalSpawnCount": 8,
+                        "TotalSpawnCount": 0,
                         "bActorEnableCollision": false,
                         "bFacePlayerOnSpawn": true
                     },
@@ -671900,7 +671900,7 @@
                         "SpawnPerInterval": 1,
                         "SpawnRadius": 3.0,
                         "Tags": "",
-                        "TotalSpawnCount": 3,
+                        "TotalSpawnCount": 0,
                         "bActorEnableCollision": false,
                         "bFacePlayerOnSpawn": true
                     },

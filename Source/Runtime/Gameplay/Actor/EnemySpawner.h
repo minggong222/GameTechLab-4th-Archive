@@ -2,6 +2,7 @@
 
 #include "GameFramework/Actor.h"
 #include "Script/LuaActorRef.h"
+#include "Collision/CollisionTypes.h"
 #include "EnemySpawner.generated.h"
 
 class USceneComponent;
@@ -28,6 +29,11 @@ enum class EEnemySpawnType : uint8
 // 모두 TotalSpawnCount마리가 될 때까지 만든다. 동시에 살아 있는 수는 MaxAlive를 넘지 않는다.
 // 적 AI·체력·데미지는 붙는 Lua 스크립트(Content/Scripts/Enemy/*.lua, GAS)가 맡는다. 스포너는 생성만 한다.
 // 만들어진 적은 "Enemy" 태그가 붙고, 죽으면 Lua가 "Enemy"를 떼므로 그때 살아 있는 수에서 빠진다.
+// 오브젝트 풀링(bUsePooling): 죽은 적은 지우지 않고 CorpseTime 뒤에 숨겨 두었다가(스크립트 정지, 충돌·Tick 끔)
+// 다음 생성 때 다시 쓴다. 다시 쓸 때는 위치를 옮기고 애님 블루프린트와 Lua 스크립트를 처음부터 다시 시작한다.
+// 풀에 든 적은 "Pooled" 태그가 붙어 있어 Lua(EnemyCore)가 죽을 때 SetLifeSpan으로 지우지 않는다.
+// PoolPrewarmCount만큼은 플레이 시작과 함께 숨긴 채 미리 만들어 풀에 넣어 둔다 (전투 중 첫 생성 끊김 방지).
+// 거리 LOD: 플레이어에게서 LODDistance보다 먼 적은 Lua Tick과 애니메이션을 드물게 갱신한다 (그 거리면 대상을 놓쳐 서 있다).
 UCLASS()
 class AEnemySpawner : public AActor
 {
@@ -51,7 +57,7 @@ public:
 	int32 SpawnPerInterval = 1;
 	// 이 스포너가 만들 전체 수. 0이면 끝없이 만든다
 	UPROPERTY(EditAnywhere, meta=(ClampMin=0, ClampMax=500))
-	int32 TotalSpawnCount = 5;
+	int32 TotalSpawnCount = 0;
 	// 동시에 살아 있을 수 있는 최대 수. 0이면 제한 없음
 	UPROPERTY(EditAnywhere, meta=(ClampMin=0, ClampMax=100))
 	int32 MaxAlive = 3;
@@ -77,6 +83,30 @@ public:
 	// 켜면 적이 플레이어를 바라보는 방향으로 나온다. 끄면 스포너 화살표 방향
 	UPROPERTY(EditAnywhere)
 	bool bFacePlayerOnSpawn = true;
+	// 켜면 플레이어가 ActivationRadius 밖으로 나가 있는 동안은 새로 만들지 않는다 (활성화된 뒤에도).
+	// TotalSpawnCount = 0(끝없이)과 함께 쓰면 플레이어가 있는 구역에서만 계속 나온다
+	UPROPERTY(EditAnywhere)
+	bool bPauseWhenPlayerAway = true;
+	// 죽은 적을 지우지 않고 숨겨 두었다가 다시 쓴다
+	UPROPERTY(EditAnywhere)
+	bool bUsePooling = true;
+	// 풀링할 때 시체(래그돌·사망 애니메이션)를 남겨 두는 시간 (초). 그 뒤 숨겨서 풀에 넣는다
+	UPROPERTY(EditAnywhere, meta=(ClampMin=0.5, Delta=0.5))
+	float CorpseTime = 4.0f;
+	// 풀링할 때 플레이 시작과 함께 숨긴 채 미리 만들어 둘 수 (메시·애님 로드와 액터 생성을 전투 중이 아니라 시작할 때 한다).
+	// -1이면 MaxAlive - InitialSpawnCount (MaxAlive가 0이면 SpawnPerInterval). 0이면 미리 만들지 않는다
+	UPROPERTY(EditAnywhere, meta=(ClampMin=-1, ClampMax=100))
+	int32 PoolPrewarmCount = -1;
+
+	// 거리 LOD: 플레이어에게서 이 거리(m)보다 먼 적은 Lua AI를 LODScriptInterval초마다, 애니메이션을 LODAnimRate 프레임마다 갱신한다.
+	// 0이면 끈다. 적의 loseRadius(근접 35, 원거리 40)보다 크게 둬야 쫓아오던 적의 움직임이 끊기지 않는다
+	UPROPERTY(EditAnywhere, meta=(ClampMin=0.0, Delta=1.0))
+	float LODDistance = 45.0f;
+	UPROPERTY(EditAnywhere, meta=(ClampMin=0.0, ClampMax=1.0, Delta=0.05))
+	float LODScriptInterval = 0.25f;
+	UPROPERTY(EditAnywhere, meta=(ClampMin=1, ClampMax=10))
+	int32 LODAnimRate = 4;
+
 	// 적 크기 배율. 메시·캡슐을 함께 키운다 (Bull을 크게 쓸 때 등)
 	UPROPERTY(EditAnywhere, meta=(ClampMin=0.3, ClampMax=4.0, Delta=0.05))
 	float ScaleMultiplier = 1.0f;
@@ -89,9 +119,10 @@ public:
 	UPROPERTY(EditAnywhere)
 	FString AnimBlueprintOverride;
 
-	// 지금까지 만든 수 / 살아 있는 수 (디버그용, 플레이 중에만 의미 있음)
+	// 지금까지 만든 수 / 살아 있는 수 / 풀에서 쉬는 수 (디버그용, 플레이 중에만 의미 있음)
 	int32 GetSpawnedCount() const { return SpawnedCount; }
 	int32 GetAliveCount() const;
+	int32 GetPooledCount() const;
 
 private:
 	struct FEnemyPreset
@@ -101,24 +132,56 @@ private:
 		const char* AnimBlueprint = "";
 		float MeshScale = 0.01f;
 		float MeshOffsetZ = -1.476f;
+		float MeshYaw = 0.0f;      // 메시 정면이 +X가 아닐 때 돌리는 각도 (거미는 +Y가 정면이라 -90)
 	};
 	static const FEnemyPreset& GetPreset(EEnemySpawnType Type);
+
+	// 풀 항목 상태. 충돌을 끄고 켜는 일과 위치를 옮기는 일은 서로 다른 프레임에 한다
+	// (같은 프레임에 캡슐 충돌을 껐다 켜면서 bounds가 바뀌면 PhysX broad phase assert가 난다. ACharacter::StartRagdoll 참고)
+	enum class EPoolState : uint8
+	{
+		Active,     // 살아서 움직이는 중 (Lua 실행 중)
+		Corpse,     // 죽어서 시체로 남아 있는 중 (CorpseTime)
+		Parking,    // 이번 프레임에 래그돌을 풀고 숨겼다. 다음 프레임에 캡슐 충돌을 끈다
+		Parked,     // 풀에서 쉬는 중. 다시 쓸 수 있다
+		Waking,     // 이번 프레임에 옮기고 보이게 했다. 다음 프레임에 충돌을 켜고 스크립트를 시작한다
+	};
+	struct FPooledEnemy
+	{
+		FLuaActorRef Ref;
+		EPoolState State = EPoolState::Active;
+		float Timer = 0.0f;
+		FCollisionResponseContainer MeshResponses;
+		bool bMeshResponsesSaved = false;
+		bool bLowDetail = false;    // 거리 LOD가 걸려 있는지
+	};
 
 	bool IsPlayerInRange() const;
 	bool IsGameValueReady() const;
 	void SpawnBatch(int32 Count, bool bRespectMaxAlive);
-	ACharacter* SpawnOne();
+	ACharacter* SpawnOne(const FVector& Location, const FRotator& Rotation, FPooledEnemy* ParkedEntry = nullptr);
+	void PrewarmPool();
+	void UpdateLOD(FPooledEnemy& Entry, ACharacter* Enemy, const FVector* PlayerLocation);
+	void SetLowDetail(FPooledEnemy& Entry, ACharacter* Enemy, bool bLowDetail);
+	bool PickSpawnTransform(FVector& OutLocation, FRotator& OutRotation) const;
 	bool FindSpawnLocation(FVector& OutLocation) const;
-	void PruneDead();
+	bool ReuseFromPool(const FVector& Location, const FRotator& Rotation);
+	void UpdatePool(float DeltaTime);
+	void ParkEnemy(FPooledEnemy& Entry, ACharacter* Enemy);
+	void FinishParking(ACharacter* Enemy);
+	void FinishWaking(FPooledEnemy& Entry, ACharacter* Enemy);
+	FString GetScriptPath() const;
+	FString GetAnimBlueprintPath() const;
 
 	USceneComponent* SceneRoot = nullptr;
 	UBillboardComponent* BillboardComponent = nullptr;
 	UStaticMeshComponent* ArrowComponent = nullptr;
 
-	TArray<FLuaActorRef> Alive;
+	TArray<FPooledEnemy> Enemies;
 	int32 SpawnedCount = 0;
 	bool bActivated = false;
 	bool bInitialSpawnDone = false;
 	float SpawnTimer = 0.0f;
+	float LODTimer = 0.0f;
 	uint32 RandomState = 0;
 };

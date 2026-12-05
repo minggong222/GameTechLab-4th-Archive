@@ -36,6 +36,9 @@ local Core = require("Enemy/EnemyCore")
 
 local DEFAULTS = {
     animLock = true,            -- 공격·피격 애니메이션 중엔 이동·회전하지 않는다 (EnemyCore)
+    requireSight = true,        -- 벽 너머의 플레이어는 못 본다 (EnemyCore). 보이지 않으면 쏘지 않고 보이는 곳으로 움직인다
+    strafeScale = 0.6,          -- 적정 거리에서 옆으로 움직이는 속도 비율 (0이면 가만히 선다)
+    strafeTime = { 1.2, 2.5 },  -- 옆걸음 방향을 바꾸는 간격 (초, 최소·최대)
     maxHealth = 3,
     walkSpeed = 350.0,
     detectionRadius = 30.0,
@@ -232,6 +235,29 @@ return function(config)
         Reset()
     end
 
+    -- 적정 거리에서 좌우로 움직여 맞히기 어렵게 한다
+    local strafeSign = 1.0
+    local strafeTimer = 0.0
+
+    local function Strafe(toTarget, dt)
+        strafeTimer = strafeTimer - dt
+        if strafeTimer <= 0.0 then
+            strafeSign = (math.random() < 0.5) and -1.0 or 1.0
+            strafeTimer = cfg.strafeTime[1] + math.random() * (cfg.strafeTime[2] - cfg.strafeTime[1])
+        end
+        Core.FaceDirection(toTarget)
+        if cfg.strafeScale <= 0.0 then
+            Core.Stop()
+            return
+        end
+        local side = FVector(-toTarget.y, toTarget.x, 0.0) * strafeSign
+        if not Core.StrafeTo(side, dt, cfg.strafeScale) then
+            strafeSign = -strafeSign -- 벽이면 반대로
+            strafeTimer = cfg.strafeTime[1]
+            if not Core.StrafeTo(side * -1.0, dt, cfg.strafeScale) then Core.Stop() end
+        end
+    end
+
     function Tick(dt)
         Core.Tick(dt) -- 쏜 탄은 죽은 뒤에도 정리될 때까지 움직인다
         if Core.IsBusy() then return end -- 죽음·경직·멈춤·공격 중
@@ -244,18 +270,25 @@ return function(config)
 
         local distance = Core.DistanceTo(targetActor)
         local toTarget = Core.DirectionTo(targetActor.Location)
+        local seen = Core.CanSee(targetActor)
+        if not seen then
+            -- 안 보이면 쏘지 않고 마지막으로 본 곳으로 가서 시야를 잡는다
+            Core.ChaseTo(Core.LastSeenLocation() or targetActor.Location, dt, false)
+            return
+        end
         if distance <= cfg.fireRange and distance >= cfg.preferMin * 0.5
             and Core.GetAbilitySystem():TryActivate("Ability.Attack.Ranged", targetActor) then
             return
         end
         if distance < cfg.preferMin then
             Core.FaceDirection(toTarget)
-            Core.MoveInDirection(toTarget * -1.0, cfg.retreatScale)
+            if not Core.StrafeTo(toTarget * -1.0, dt, cfg.retreatScale) then
+                Strafe(toTarget, dt) -- 뒤가 막혔으면 옆으로 빠진다
+            end
         elseif distance > cfg.preferMax then
-            Core.MoveToward(targetActor.Location)
+            Core.ChaseTo(targetActor.Location, dt, distance < 15.0)
         else
-            Core.FaceDirection(toTarget)
-            Core.Stop()
+            Strafe(toTarget, dt)
         end
     end
 

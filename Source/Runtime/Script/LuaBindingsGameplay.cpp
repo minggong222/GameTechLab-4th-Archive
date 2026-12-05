@@ -1,5 +1,6 @@
 #include "EnginePCH.h"
 #include "LuaBindingsInternal.h"
+#include <unordered_map>
 
 #include "Asset/AssetManager.h"
 #include "Components/CharacterMovementComponent.h"
@@ -138,6 +139,32 @@ namespace
 					Result.Add(Actor);
 		}
 		return Result;
+	}
+
+	// 태그별 액터 목록 캐시. 적마다 0.3~0.5초에 한 번씩 태그 검색을 해서, 매번 레벨의 모든 액터(수천 개)를 훑지 않게 한다.
+	// 태그가 바뀌거나 액터가 레벨에 들어오고 나가면(AActor::GetTagGeneration) 통째로 버린다.
+	// 지워진 액터는 레벨에서 빠질 때 값이 오르므로 캐시에 남지 않는다.
+	const TArray<AActor*>& ActorsWithTag(UWorld* World, const FString& Tag)
+	{
+		struct FTagCache
+		{
+			UWorld* World = nullptr;
+			uint64 Generation = 0;
+			std::unordered_map<FString, TArray<AActor*>> ByTag;
+		};
+		static FTagCache Cache;
+
+		const uint64 Generation = AActor::GetTagGeneration();
+		if (Cache.World != World || Cache.Generation != Generation)
+		{
+			Cache.World = World;
+			Cache.Generation = Generation;
+			Cache.ByTag.clear();
+		}
+		auto Found = Cache.ByTag.find(Tag);
+		if (Found == Cache.ByTag.end())
+			Found = Cache.ByTag.emplace(Tag, CollectActors(World, [&](AActor* Actor) { return Actor->HasTag(Tag); })).first;
+		return Found->second;
 	}
 }
 
@@ -487,11 +514,20 @@ namespace LuaBindingsDetail
 			{
 				UWorld* World = WorldFromEnv(Env, "FindActorsInRadius");
 				const float RadiusSquared = Radius * Radius;
-				TArray<AActor*> Actors = CollectActors(World, [&](AActor* Actor)
+				TArray<AActor*> Actors;
+				if (Tag)
 				{
-					if (Tag && !Actor->HasTag(*Tag)) return false;
-					return (Actor->GetActorLocation() - Center).SizeSquared() <= RadiusSquared;
-				});
+					for (AActor* Actor : ActorsWithTag(World, *Tag))
+						if (IsValid(Actor) && (Actor->GetActorLocation() - Center).SizeSquared() <= RadiusSquared)
+							Actors.Add(Actor);
+				}
+				else
+				{
+					Actors = CollectActors(World, [&](AActor* Actor)
+					{
+						return (Actor->GetActorLocation() - Center).SizeSquared() <= RadiusSquared;
+					});
+				}
 				std::sort(Actors.begin(), Actors.end(), [&](AActor* A, AActor* B)
 				{
 					return (A->GetActorLocation() - Center).SizeSquared() < (B->GetActorLocation() - Center).SizeSquared();
@@ -503,7 +539,10 @@ namespace LuaBindingsDetail
 			[](sol::this_environment Env, sol::this_state State, const FString& Tag)
 			{
 				UWorld* World = WorldFromEnv(Env, "GetActorsWithTag");
-				return ActorsToTable(State, CollectActors(World, [&](AActor* Actor) { return Actor->HasTag(Tag); }));
+				TArray<AActor*> Actors;
+				for (AActor* Actor : ActorsWithTag(World, Tag))
+					if (IsValid(Actor)) Actors.Add(Actor);
+				return ActorsToTable(State, Actors);
 			});
 
 		// SpawnActor("Character", location, rotation?, { script = "Content/Scripts/X.lua", name = "...",

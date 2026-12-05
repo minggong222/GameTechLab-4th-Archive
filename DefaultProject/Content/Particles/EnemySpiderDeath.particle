@@ -409,10 +409,10 @@
               "Data": {
                 "Properties": {
                   "Lifetime": {
-                    "Constant": 1.2,
+                    "Constant": 1.8,
                     "CurveKeys": [],
-                    "MaxValue": 1.2,
-                    "MinValue": 0.84,
+                    "MaxValue": 1.8,
+                    "MinValue": 1.2,
                     "Mode": "Uniform"
                   },
                   "bEnabled": true
@@ -578,22 +578,22 @@
                 "Properties": {
                   "StartSize": {
                     "Constant": {
-                      "X": 1.0,
-                      "Y": 1.0,
-                      "Z": 1.0
+                      "X": 1.5,
+                      "Y": 1.5,
+                      "Z": 1.5
                     },
                     "CurveKeysX": [],
                     "CurveKeysY": [],
                     "CurveKeysZ": [],
                     "MaxValue": {
+                      "X": 1.5,
+                      "Y": 1.5,
+                      "Z": 1.5
+                    },
+                    "MinValue": {
                       "X": 1.0,
                       "Y": 1.0,
                       "Z": 1.0
-                    },
-                    "MinValue": {
-                      "X": 0.7,
-                      "Y": 0.7,
-                      "Z": 0.7
                     },
                     "Mode": "Uniform",
                     "bLockAxes": true
@@ -722,22 +722,22 @@
                 "Properties": {
                   "StartColor": {
                     "Constant": {
-                      "X": 0.3,
-                      "Y": 0.38,
-                      "Z": 0.2
+                      "X": 0.45,
+                      "Y": 0.5,
+                      "Z": 0.36
                     },
                     "CurveKeysX": [],
                     "CurveKeysY": [],
                     "CurveKeysZ": [],
                     "MaxValue": {
-                      "X": 0.3,
-                      "Y": 0.38,
-                      "Z": 0.2
+                      "X": 0.45,
+                      "Y": 0.5,
+                      "Z": 0.36
                     },
                     "MinValue": {
-                      "X": 0.3,
-                      "Y": 0.38,
-                      "Z": 0.2
+                      "X": 0.45,
+                      "Y": 0.5,
+                      "Z": 0.36
                     },
                     "Mode": "Constant",
                     "bLockAxes": false
@@ -760,9 +760,9 @@
                 "Properties": {
                   "ColorOverLife": {
                     "Constant": {
-                      "X": 0.3,
-                      "Y": 0.38,
-                      "Z": 0.2
+                      "X": 0.45,
+                      "Y": 0.5,
+                      "Z": 0.36
                     },
                     "CurveKeysX": [
                       {
@@ -771,7 +771,7 @@
                         "KeyId": -1,
                         "LeaveTangent": 0.0,
                         "Time": 0.0,
-                        "Value": 0.3
+                        "Value": 0.45
                       },
                       {
                         "ArriveTangent": 0.0,
@@ -779,7 +779,7 @@
                         "KeyId": -1,
                         "LeaveTangent": 0.0,
                         "Time": 1.0,
-                        "Value": 0.3
+                        "Value": 0.45
                       }
                     ],
                     "CurveKeysY": [
@@ -789,7 +789,7 @@
                         "KeyId": -1,
                         "LeaveTangent": 0.0,
                         "Time": 0.0,
-                        "Value": 0.38
+                        "Value": 0.5
                       },
                       {
                         "ArriveTangent": 0.0,
@@ -797,7 +797,7 @@
                         "KeyId": -1,
                         "LeaveTangent": 0.0,
                         "Time": 1.0,
-                        "Value": 0.38
+                        "Value": 0.5
                       }
                     ],
                     "CurveKeysZ": [
@@ -807,7 +807,7 @@
                         "KeyId": -1,
                         "LeaveTangent": 0.0,
                         "Time": 0.0,
-                        "Value": 0.2
+                        "Value": 0.36
                       },
                       {
                         "ArriveTangent": 0.0,
@@ -815,7 +815,7 @@
                         "KeyId": -1,
                         "LeaveTangent": 0.0,
                         "Time": 1.0,
-                        "Value": 0.2
+                        "Value": 0.36
                       }
                     ],
                     "MaxValue": {
@@ -847,7 +847,15 @@
                         "InterpMode": "Linear",
                         "KeyId": -1,
                         "LeaveTangent": 0.0,
-                        "Time": 0.1,
+                        "Time": 0.08,
+                        "Value": 0.85
+                      },
+                      {
+                        "ArriveTangent": 0.0,
+                        "InterpMode": "Linear",
+                        "KeyId": -1,
+                        "LeaveTangent": 0.0,
+                        "Time": 0.5,
                         "Value": 0.6
                       },
                       {
@@ -913,7 +921,7 @@
               "Material": {
                 "Asset": "Materials/DeathSmokeCloud.material"
               },
-              "MaxActiveParticles": 16,
+              "MaxActiveParticles": 20,
               "RandomImageTime": 0.0,
               "SortMode": "None",
               "SubImages_Horizontal": 8,
@@ -927,7 +935,7 @@
             "Properties": {
               "BurstList": [
                 {
-                  "Count": 12,
+                  "Count": 16,
                   "CountLow": -1,
                   "Time": 0.0
                 }
@@ -964,10 +972,10 @@
               "Data": {
                 "Properties": {
                   "Lifetime": {
-                    "Constant": 1.3,
+                    "Constant": 2.6,
                     "CurveKeys": [],
-                    "MaxValue": 1.3,
-                    "MinValue": 0.9099999999999999,
+                    "MaxValue": 2.6,
+                    "MinValue": 1.8,
                     "Mode": "Uniform"
                   },
                   "bEnabled": true
@@ -1024,12 +1032,12 @@
                     "MaxValue": {
                       "X": 0.8,
                       "Y": 0.4,
-                      "Z": 0.8
+                      "Z": 1.6
                     },
                     "MinValue": {
                       "X": 0.0,
                       "Y": -0.4,
-                      "Z": 0.4
+                      "Z": 0.8
                     },
                     "Mode": "Uniform",
                     "bLockAxes": false
@@ -1133,22 +1141,22 @@
                 "Properties": {
                   "StartSize": {
                     "Constant": {
-                      "X": 1.0,
-                      "Y": 1.0,
-                      "Z": 1.0
+                      "X": 2.0,
+                      "Y": 2.0,
+                      "Z": 2.0
                     },
                     "CurveKeysX": [],
                     "CurveKeysY": [],
                     "CurveKeysZ": [],
                     "MaxValue": {
-                      "X": 1.0,
-                      "Y": 1.0,
-                      "Z": 1.0
+                      "X": 2.0,
+                      "Y": 2.0,
+                      "Z": 2.0
                     },
                     "MinValue": {
-                      "X": 0.7,
-                      "Y": 0.7,
-                      "Z": 0.7
+                      "X": 1.3,
+                      "Y": 1.3,
+                      "Z": 1.3
                     },
                     "Mode": "Uniform",
                     "bLockAxes": true
@@ -1182,7 +1190,7 @@
                         "KeyId": -1,
                         "LeaveTangent": 0.0,
                         "Time": 1.0,
-                        "Value": 1.8
+                        "Value": 2.2
                       }
                     ],
                     "CurveKeysY": [
@@ -1200,7 +1208,7 @@
                         "KeyId": -1,
                         "LeaveTangent": 0.0,
                         "Time": 1.0,
-                        "Value": 1.8
+                        "Value": 2.2
                       }
                     ],
                     "CurveKeysZ": [
@@ -1218,7 +1226,7 @@
                         "KeyId": -1,
                         "LeaveTangent": 0.0,
                         "Time": 1.0,
-                        "Value": 1.8
+                        "Value": 2.2
                       }
                     ],
                     "MaxValue": {
@@ -1277,22 +1285,22 @@
                 "Properties": {
                   "StartColor": {
                     "Constant": {
-                      "X": 0.25,
-                      "Y": 0.32,
-                      "Z": 0.18
+                      "X": 0.45,
+                      "Y": 0.5,
+                      "Z": 0.36
                     },
                     "CurveKeysX": [],
                     "CurveKeysY": [],
                     "CurveKeysZ": [],
                     "MaxValue": {
-                      "X": 0.25,
-                      "Y": 0.32,
-                      "Z": 0.18
+                      "X": 0.45,
+                      "Y": 0.5,
+                      "Z": 0.36
                     },
                     "MinValue": {
-                      "X": 0.25,
-                      "Y": 0.32,
-                      "Z": 0.18
+                      "X": 0.45,
+                      "Y": 0.5,
+                      "Z": 0.36
                     },
                     "Mode": "Constant",
                     "bLockAxes": false
@@ -1315,9 +1323,9 @@
                 "Properties": {
                   "ColorOverLife": {
                     "Constant": {
-                      "X": 0.25,
-                      "Y": 0.32,
-                      "Z": 0.18
+                      "X": 0.45,
+                      "Y": 0.5,
+                      "Z": 0.36
                     },
                     "CurveKeysX": [
                       {
@@ -1326,7 +1334,7 @@
                         "KeyId": -1,
                         "LeaveTangent": 0.0,
                         "Time": 0.0,
-                        "Value": 0.25
+                        "Value": 0.45
                       },
                       {
                         "ArriveTangent": 0.0,
@@ -1334,7 +1342,7 @@
                         "KeyId": -1,
                         "LeaveTangent": 0.0,
                         "Time": 1.0,
-                        "Value": 0.25
+                        "Value": 0.45
                       }
                     ],
                     "CurveKeysY": [
@@ -1344,7 +1352,7 @@
                         "KeyId": -1,
                         "LeaveTangent": 0.0,
                         "Time": 0.0,
-                        "Value": 0.32
+                        "Value": 0.5
                       },
                       {
                         "ArriveTangent": 0.0,
@@ -1352,7 +1360,7 @@
                         "KeyId": -1,
                         "LeaveTangent": 0.0,
                         "Time": 1.0,
-                        "Value": 0.32
+                        "Value": 0.5
                       }
                     ],
                     "CurveKeysZ": [
@@ -1362,7 +1370,7 @@
                         "KeyId": -1,
                         "LeaveTangent": 0.0,
                         "Time": 0.0,
-                        "Value": 0.18
+                        "Value": 0.36
                       },
                       {
                         "ArriveTangent": 0.0,
@@ -1370,7 +1378,7 @@
                         "KeyId": -1,
                         "LeaveTangent": 0.0,
                         "Time": 1.0,
-                        "Value": 0.18
+                        "Value": 0.36
                       }
                     ],
                     "MaxValue": {
@@ -1402,8 +1410,16 @@
                         "InterpMode": "Linear",
                         "KeyId": -1,
                         "LeaveTangent": 0.0,
-                        "Time": 0.15,
-                        "Value": 0.5
+                        "Time": 0.08,
+                        "Value": 0.9
+                      },
+                      {
+                        "ArriveTangent": 0.0,
+                        "InterpMode": "Linear",
+                        "KeyId": -1,
+                        "LeaveTangent": 0.0,
+                        "Time": 0.55,
+                        "Value": 0.65
                       },
                       {
                         "ArriveTangent": 0.0,
@@ -1468,7 +1484,7 @@
               "Material": {
                 "Asset": "Materials/DeathSmokeCloud.material"
               },
-              "MaxActiveParticles": 9,
+              "MaxActiveParticles": 14,
               "RandomImageTime": 0.0,
               "SortMode": "None",
               "SubImages_Horizontal": 8,
@@ -1482,7 +1498,7 @@
             "Properties": {
               "BurstList": [
                 {
-                  "Count": 5,
+                  "Count": 10,
                   "CountLow": -1,
                   "Time": 0.0
                 }

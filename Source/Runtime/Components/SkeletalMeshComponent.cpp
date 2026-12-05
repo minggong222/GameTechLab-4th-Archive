@@ -32,9 +32,47 @@
 #include "Physics/PhysicsCore.h"
 #include "Physics/PhysXConversion.h"
 #include "Physics/PhysicsBoneUtils.h"
+#include <mutex>
+#include <unordered_map>
 
 namespace
 {
+	// .animblueprint 파일을 읽어 파싱한 결과를 경로별로 둔다. 풀링된 적이 다시 나올 때마다 같은 파일을
+	// 디스크에서 다시 읽고 JSON을 파싱하지 않게 한다. 파일 수정 시각이 바뀌면 (에디터에서 저장) 다시 읽는다.
+	bool ReadAnimBlueprintCached(const std::filesystem::path& FilePath, FAnimBlueprintData& OutData, FString& OutError)
+	{
+		struct FEntry
+		{
+			std::filesystem::file_time_type WriteTime;
+			FAnimBlueprintData Data;
+		};
+		static std::mutex CacheMutex;
+		static std::unordered_map<std::filesystem::path::string_type, FEntry> Cache;
+
+		std::error_code Error;
+		const std::filesystem::file_time_type WriteTime = std::filesystem::last_write_time(FilePath, Error);
+		if (!Error)
+		{
+			std::lock_guard<std::mutex> Lock(CacheMutex);
+			auto Found = Cache.find(FilePath.native());
+			if (Found != Cache.end() && Found->second.WriteTime == WriteTime)
+			{
+				OutData = Found->second.Data;
+				return true;
+			}
+		}
+
+		if (!AnimBlueprintFile::Read(FilePath, OutData, OutError))
+			return false;
+
+		if (!Error)
+		{
+			std::lock_guard<std::mutex> Lock(CacheMutex);
+			Cache[FilePath.native()] = FEntry{ WriteTime, OutData };
+		}
+		return true;
+	}
+
 	void AddLocalArc(FLineBatcher* LineBatcher, const FMatrix& ShapeToWorld, const FVector& Center, const FVector& AxisA, const FVector& AxisB,
 		float Radius, float StartRad, float EndRad, const FVector4& Color, int32 Segments = 16)
 	{
@@ -166,7 +204,23 @@ void USkeletalMeshComponent::TickComponent(float DeltaTime)
         ReloadAnimBlueprint();
     }
 
+	// 거리 LOD: AnimUpdateRate 프레임마다 모인 시간으로 한 번만 평가한다
+	bool bEvaluatedAnimation = false;
+	float AnimDeltaTime = DeltaTime;
 	if (AnimInstance && GetSkeletalMesh())
+	{
+		AnimAccumulatedTime += DeltaTime;
+		++AnimFramesSinceUpdate;
+		if (AnimUpdateRate <= 1 || AnimFramesSinceUpdate >= AnimUpdateRate || IsSimulatingRagdoll())
+		{
+			AnimDeltaTime = AnimAccumulatedTime;
+			AnimAccumulatedTime = 0.0f;
+			AnimFramesSinceUpdate = 0;
+			bEvaluatedAnimation = true;
+		}
+	}
+
+	if (bEvaluatedAnimation)
 	{
         bUpdatingAnimation = true;
 		if (UAnimSingleNodeInstance* Instance = Cast<UAnimSingleNodeInstance>(AnimInstance))
@@ -175,7 +229,7 @@ void USkeletalMeshComponent::TickComponent(float DeltaTime)
 			Instance->SetBlendSpace2DInput(BlendSpaceInput, BlendSpaceInputY);
 		}
 
-		AnimInstance->UpdateAnimation(DeltaTime);
+		AnimInstance->UpdateAnimation(AnimDeltaTime);
 		FPoseContext Pose(AnimInstance, GetBones());
 		AnimInstance->EvaluateAnimation(Pose);
 		SetBoneSpaceTransforms(Pose.Pose);
@@ -198,8 +252,8 @@ void USkeletalMeshComponent::TickComponent(float DeltaTime)
 	UpdateKinematicBonesToAnim(bPendingKinematicTeleport ? ETeleportType::TeleportPhysics : ETeleportType::None);
 	bPendingKinematicTeleport = false;
 	// UE처럼 target 제출 뒤 notify를 전달한다. callback 이후 component 상태를 사용하지 않는다.
-	if (AnimInstance && GetSkeletalMesh())
-		AnimInstance->TriggerAnimNotifies(DeltaTime);
+	if (bEvaluatedAnimation && AnimInstance && GetSkeletalMesh())
+		AnimInstance->TriggerAnimNotifies(AnimDeltaTime);
 }
 
 void USkeletalMeshComponent::RegisterComponentTickFunctions(bool bRegister)
@@ -1119,7 +1173,7 @@ bool USkeletalMeshComponent::SetAnimBlueprint(const FString& Path)
     const FString FilePath = FAssetUtils::ResolveAssetFilePath(Key);
     FAnimBlueprintData Data;
 
-    if (!AnimBlueprintFile::IsAnimBlueprintPath(Key) || !AnimBlueprintFile::Read(FPaths::FromUtf8(FilePath.empty() ? Key : FilePath), Data, AnimBlueprintError))
+    if (!AnimBlueprintFile::IsAnimBlueprintPath(Key) || !ReadAnimBlueprintCached(FPaths::FromUtf8(FilePath.empty() ? Key : FilePath), Data, AnimBlueprintError))
     {
         if (AnimBlueprintError.empty())
         {
