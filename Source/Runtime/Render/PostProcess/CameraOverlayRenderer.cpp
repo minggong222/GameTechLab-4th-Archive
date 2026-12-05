@@ -34,6 +34,8 @@ bool FCameraOverlayRenderer::OnRender(const FSceneView& View, uint32 Width, uint
     Data.VignettePower = 2.0f;
     Data.LetterboxAmount = bOverlay ? FMath::Clamp(View.LetterboxAmount, 0.0f, 1.0f) : 0.0f;
     Data.LetterboxAspect = std::max(View.LetterboxAspect, 0.1f);
+    Data.DamageVignetteOpacity = bOverlay ? FMath::Clamp(View.DamageVignetteOpacity, 0.0f, 1.0f) : 0.0f;
+    Data.DamageVignetteCoverage = FMath::Clamp(View.DamageVignetteCoverage, 0.0f, 1.0f);
 
     RenderCommand::BindPipelineState(PipelineState);
     RenderCommand::BindVertexBuffer(nullptr);

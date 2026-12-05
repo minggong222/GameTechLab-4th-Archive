@@ -108,6 +108,8 @@ public:
 	float LetterboxTarget = 0.0f;       // 추가
 	float LetterboxBlendSpeed = 0.0f;   // 추가
 	float VignetteIntensity = 0.0f;
+	float DamageVignetteOpacity = 0.0f;
+	float DamageVignetteCoverage = 0.0f;
 
 	FVector2 FadeAlpha;
 	float FadeTime;
