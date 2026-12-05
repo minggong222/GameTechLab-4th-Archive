@@ -71,6 +71,8 @@ local DEFAULTS = {
     deathFx = nil,              -- 죽을 때 켤 파티클 컴포넌트 이름 (선택)
     hitParticle = nil,          -- 피해를 받을 때마다 맞은 자리(spec.context.hitPoint, 없으면 몸 가운데)에 띄울 파티클 에셋 경로 (선택)
     hitParticleOffset = 0.4,    -- 맞은 자리에서 때린 쪽으로 이만큼(m) 당겨 띄운다. 총알은 몸 속 뼈 바디에 맞아서 그대로 두면 메시에 가려 안 보인다
+                                -- 그래도 캡슐 바깥(때린 쪽)까지는 꺼내서 띄운다 (큰 적은 메시가 두꺼워 0.4m로는 묻힌다)
+    deathParticleLifetime = 4.0, -- deathParticle 액터를 지우기까지의 시간 (초). 연기 파티클 수명보다 길어야 끝까지 보인다
     deathParticle = nil,        -- 죽을 때 몸 위치에 띄울 파티클 에셋 경로 (선택, 예: "Particles/EnemyRobotExplosion.particle")
     hitShake = 0.0,             -- 맞을 때 카메라 흔들림 세기. 0이면 안 흔든다
     deathShake = 0.0,
@@ -388,7 +390,7 @@ Die = function(spec)
     end
     Core.PlaySound(cfg.deathSound)
     Core.ActivateFx(cfg.deathFx)
-    Core.SpawnFx(cfg.deathParticle, obj.Location, nil, 3.0)
+    Core.SpawnFx(cfg.deathParticle, obj.Location, nil, cfg.deathParticleLifetime or 4.0)
     Core.Shake(cfg.deathShake)
     Core.HitStop(cfg.deathHitStop)
 
@@ -448,6 +450,18 @@ OnDamaged = function(amount, spec)
         local at = (spec.context and spec.context.hitPoint) or (obj.Location + FVector(0, 0, 0.3))
         if facing then
             at = at + facing * (cfg.hitParticleOffset or 0.0)
+            -- 몸 중심에서 때린 쪽으로 캡슐 반지름 + 0.15m보다 안쪽이면 그만큼 더 꺼낸다
+            local radius = 0.0
+            pcall(function() radius = obj:GetCapsuleRadius() end)
+            local side = Horizontal(facing)
+            if radius > 0.0 and side:Length() > 0.01 then
+                side = side:Normalize()
+                local front = Horizontal(at - obj.Location):Dot(side)
+                local need = radius + 0.15
+                if front < need then
+                    at = at + side * (need - front)
+                end
+            end
         end
         Core.SpawnFx(cfg.hitParticle, at, facing, 1.5)
     end

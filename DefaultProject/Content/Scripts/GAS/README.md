@@ -77,7 +77,7 @@ Core.DamageInRadius(center, radius, "Enemy", amount, obj)  -- 맞은 액터 목�
 - 대상이 `State.Dead` 또는 `State.Invulnerable`이면 막힌다(false).
 - 들어가면 대상 ASC에서 `Damaged(amount, spec)` 이벤트가 나가고, 체력이 0이 되면 `State.Dead` 태그가 붙으며 `Died(spec)` 이벤트가 나간다.
   - `spec.instigator`: 때린 액터, `spec.context.direction`: 밀 방향, `spec.context.hitPoint`: 맞은 위치(없을 수 있음), `spec.source`: 시전자 ASC(없을 수 있음)
-- 적 설정 `hitParticle`이 있으면 피해를 받을 때마다 `hitPoint`(없으면 몸 가운데)에 그 파티클을 띄운다 (EnemyCore). 적마다 `Particles/BulletHit*.particle`을 쓴다.
+- 적 설정 `hitParticle`이 있으면 피해를 받을 때마다 `hitPoint`(없으면 몸 가운데)에 그 파티클을 띄운다 (EnemyCore). 적마다 `Particles/BulletHit*.particle`을 쓴다. 맞은 자리는 몸 속 뼈 바디라서, 때린 쪽으로 `hitParticleOffset`(0.4m)만큼, 그리고 최소한 캡슐 바깥까지 꺼내서 띄운다 (메시에 가려지지 않게).
 - 예전 메시지 호환 (`Combat.InstallMessages`가 등록):
   - `OnDamage(amount, instigator, direction)` → GE_Damage, `IsDead()` → State.Dead, `Heal(amount)` → GE_Heal, `GetAbilitySystem()` → ASC
   - 적은 `Core.InstallMessages()`가 위 4개 + `OnHit(other)`(기존 C++ 총알 → 피해)를 등록한다.

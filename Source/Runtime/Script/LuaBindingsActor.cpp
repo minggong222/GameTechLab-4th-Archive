@@ -6,6 +6,7 @@
 #include "Components/PathFollowingComponent.h"
 #include "GameFramework/Actor.h"
 #include "GameFramework/Character.h"
+#include "Components/CapsuleComponent.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "Script/LuaActorRef.h"
 #include "Engine/World.h"
@@ -119,6 +120,13 @@ namespace LuaBindingsDetail
 			},
 			"UUID", sol::property([](const FLuaActorRef& Ref) { return Ref.UUID; }),
 			"IsValid", [](const FLuaActorRef& Ref) { return Ref.Get() != nullptr; },
+			// 캐릭터 캡슐 반지름(m, 월드 스케일 포함). 캐릭터가 아니면 0
+			"GetCapsuleRadius", [](const FLuaActorRef& Ref)
+			{
+				auto* Character = Cast<ACharacter>(Ref.Get());
+				UCapsuleComponent* Capsule = Character ? Character->GetCapsuleComponent() : nullptr;
+				return Capsule ? Capsule->CapsuleRadius * Capsule->GetWorldScale3D().X : 0.0f;
+			},
 			"MoveToLocation", sol::overload(
 				[](const FLuaActorRef& Ref, const FVector& Goal)
 				{

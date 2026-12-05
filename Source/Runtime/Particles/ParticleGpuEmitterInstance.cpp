@@ -284,8 +284,11 @@ void FParticleGpuEmitterInstance::Tick(float DeltaTime)
 	PendingDeltaTime += DeltaTime;
 	UpdateEmitterTime(DeltaTime);
 
-	if (!bSpawningEnabled || EmitterTime < 0.0f || HasCompletedLoops())
+	// 루프가 끝났어도 이번 Tick에 넘긴 루프의 Burst는 낸다 (느린 프레임)
+	const bool bLoopActive = IsLoopActive();
+	if (!bSpawningEnabled || (!bLoopActive && PendingLoopBursts <= 0))
 	{
+		PendingLoopBursts = 0;
 		UpdateBoundingBox(DeltaTime);
 		return;
 	}
@@ -297,7 +300,7 @@ void FParticleGpuEmitterInstance::Tick(float DeltaTime)
 		return;
 	}
 
-	const float Rate = SpawnModule->GetSpawnRate(EmitterTime, RandomStream);
+	const float Rate = bLoopActive ? SpawnModule->GetSpawnRate(EmitterTime, RandomStream) : 0.0f;
 	const float OldLeftover = SpawnFraction;
 	const float NewLeftover = OldLeftover + DeltaTime * Rate;
 	const int32 Number = FMath::FloorToInt(NewLeftover);
