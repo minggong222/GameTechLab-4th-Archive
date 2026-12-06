@@ -26,6 +26,7 @@ void UCharacterMovementComponent::TickComponent(float DeltaTime)
 {
 	Super::TickComponent(DeltaTime);
 	if (!PawnOwner || !UpdatedComponent || DeltaTime <= 0.0f) return;
+	AirWallContactNormal.reset();
 
 
 	auto* Character = Cast<ACharacter>(PawnOwner);
@@ -142,7 +143,8 @@ void UCharacterMovementComponent::PhysFalling(float DeltaTime)
 
 	const FRotator Rotation = UpdatedComponent->GetWorldRotation();
 	const FVector Horizontal = Velocity * DeltaTime;
-	const bool bUseGeometry = UsesPhysXGroundMovement();
+	const bool bUseGeometry = UsesPhysXGroundMovement()
+		|| (bUseCapsuleAirCollision && CanUseCapsuleGeometry());
 
 	if (!bUseGeometry && Horizontal.SizeSquared() > SMALL_NUMBER)
 		SafeMoveWithSlide(Horizontal, Rotation);   // 벽에 막히면 미끄러진다 (Velocity.Z는 아직 0)
@@ -285,6 +287,7 @@ bool UCharacterMovementComponent::CanUseFloor() const
 void UCharacterMovementComponent::SetMovementMode(ECharacterMovementMode NewMode)
 {
 	MovementMode = NewMode;
+	if (NewMode != ECharacterMovementMode::Falling) AirWallContactNormal.reset();
 }
 
 bool UCharacterMovementComponent::DoJump()
@@ -509,6 +512,7 @@ void UCharacterMovementComponent::SafeMoveWithSlide(const FVector& Delta, const 
 	if (SafeMoveUpdatedComponent(Delta, NewRotation, Hit)) return;
 
 	if (Hit.bStartPenetrating) return;
+	RecordAirWallHit(Hit, Delta);
 
 	HandleImpact(Hit, 0.0f, Delta);
 
@@ -520,5 +524,21 @@ void UCharacterMovementComponent::SafeMoveWithSlide(const FVector& Delta, const 
 
 	const FVector Slide = ComputeSlideVector(Delta, 1.0f - Hit.Time, Normal, Hit);
 	if (Slide.SizeSquared() > SMALL_NUMBER)
+	{
 		MoveUpdatedComponent(Slide, NewRotation, true, &Hit);
+		RecordAirWallHit(Hit, Slide);
+	}
+}
+
+void UCharacterMovementComponent::RecordAirWallHit(const FHitResult& Hit, const FVector& /*Delta*/)
+{
+	const FVector Normal = Hit.ImpactNormal.GetSafeNormal();
+	if (IsFalling() && Hit.bBlockingHit && !Hit.bStartPenetrating
+		&& Normal.SizeSquared() > SMALL_NUMBER && std::abs(Normal.Z) <= 0.3f)
+	{
+		AirWallContactNormal = Normal;
+		// Record before collision response removes the velocity into the wall.
+		AirWallContactVelocity = Velocity;
+		AirWallContactForward = UpdatedComponent->GetWorldRotation().Quaternion().GetForwardVector();
+	}
 }

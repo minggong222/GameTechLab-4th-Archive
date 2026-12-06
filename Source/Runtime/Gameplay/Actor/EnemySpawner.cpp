@@ -9,6 +9,7 @@
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/CharacterMovementComponent.h"
 #include "Components/ScriptComponent.h"
+#include "Components/PathFollowingComponent.h"
 #include "Asset/AssetManager.h"
 #include "Render/Material.h"
 #include "Render/SkeletalMesh.h"
@@ -155,6 +156,11 @@ void AEnemySpawner::Tick(float DeltaTime)
 			return;
 		bActivated = true;
 		SpawnTimer = FirstSpawnDelay;
+		if (ActivationBurstCount > 0)
+		{
+			KRS_LOG(Info, "[EnemySpawner] {}: activated, burst {}", GetName(), ActivationBurstCount);
+			SpawnBatch(ActivationBurstCount, false);
+		}
 	}
 	else if (bPauseWhenPlayerAway && !IsPlayerInRange())
 	{
@@ -263,32 +269,63 @@ void AEnemySpawner::SpawnBatch(int32 Count, bool bRespectMaxAlive)
 		if (!PickSpawnTransform(Location, Rotation))
 			return;
 
-		// 풀에서 쉬는 적이 있으면 먼저 다시 쓴다
-		if (bUsePooling && ReuseFromPool(Location, Rotation))
+		const EEnemySpawnType Type = PickEnemyType();
+
+		// 풀에서 쉬는 같은 종류의 적이 있으면 먼저 다시 쓴다
+		if (bUsePooling && ReuseFromPool(Type, Location, Rotation))
 		{
 			++SpawnedCount;
 			continue;
 		}
 
-		ACharacter* Enemy = SpawnOne(Location, Rotation);
+		ACharacter* Enemy = SpawnOne(Type, Location, Rotation);
 		if (!Enemy)
 			return;
 		FPooledEnemy Entry;
 		Entry.Ref = FLuaActorRef::Make(Enemy);
+		Entry.Type = Type;
 		Entry.State = EPoolState::Active;
 		Enemies.Add(Entry);
 		++SpawnedCount;
 	}
 }
 
-FString AEnemySpawner::GetScriptPath() const
+// 이번에 만들 종류. 섞기를 켜 두면 MixChance 확률로 MixEnemyType
+EEnemySpawnType AEnemySpawner::PickEnemyType()
 {
-	return !ScriptOverride.empty() ? ScriptOverride : FString(GetPreset(EnemyType).Script);
+	if (!bMixEnemyTypes || MixEnemyType == EEnemySpawnType::Custom || MixChance <= 0.0f)
+		return EnemyType;
+	uint32 State = RandomState;
+	State ^= State << 13;
+	State ^= State >> 17;
+	State ^= State << 5;
+	RandomState = State;
+	const float Roll = static_cast<float>(State & 0xFFFFFF) / static_cast<float>(0x1000000);
+	return Roll < MixChance ? MixEnemyType : EnemyType;
 }
 
-FString AEnemySpawner::GetAnimBlueprintPath() const
+// *Override 경로는 기본 종류(EnemyType)에만 쓴다
+FString AEnemySpawner::GetScriptPath(EEnemySpawnType Type) const
 {
-	return !AnimBlueprintOverride.empty() ? AnimBlueprintOverride : FString(GetPreset(EnemyType).AnimBlueprint);
+	if (Type == EnemyType && !ScriptOverride.empty())
+		return ScriptOverride;
+	return FString(GetPreset(Type).Script);
+}
+
+// 살아 움직이는 적의 태그. "Hunt"는 Lua EnemyCore가 보고 처음부터 플레이어를 쫓는다
+FString AEnemySpawner::GetActiveTags() const
+{
+	FString Tags = bUsePooling ? "Enemy, Pooled" : "Enemy";
+	if (bHuntPlayer)
+		Tags += ", Hunt";
+	return Tags;
+}
+
+FString AEnemySpawner::GetAnimBlueprintPath(EEnemySpawnType Type) const
+{
+	if (Type == EnemyType && !AnimBlueprintOverride.empty())
+		return AnimBlueprintOverride;
+	return FString(GetPreset(Type).AnimBlueprint);
 }
 
 bool AEnemySpawner::PickSpawnTransform(FVector& OutLocation, FRotator& OutRotation) const
@@ -427,11 +464,11 @@ void AEnemySpawner::FinishParking(ACharacter* Enemy)
 }
 
 // 다시 쓰기 1단계: 충돌이 꺼진 채로 옮기고, 애님을 처음부터 다시 만들고, 보이게 한다
-bool AEnemySpawner::ReuseFromPool(const FVector& Location, const FRotator& Rotation)
+bool AEnemySpawner::ReuseFromPool(EEnemySpawnType Type, const FVector& Location, const FRotator& Rotation)
 {
 	for (FPooledEnemy& Entry : Enemies)
 	{
-		if (Entry.State != EPoolState::Parked)
+		if (Entry.State != EPoolState::Parked || Entry.Type != Type)
 			continue;
 		ACharacter* Enemy = Cast<ACharacter>(Entry.Ref.Get());
 		if (!Enemy)
@@ -443,7 +480,7 @@ bool AEnemySpawner::ReuseFromPool(const FVector& Location, const FRotator& Rotat
 		if (USkeletalMeshComponent* Mesh = Enemy->GetSkeletalMeshComponent())
 		{
 			// 사망 상태에 멈춘 상태 머신을 새로 만든다
-			const FString AnimPath = GetAnimBlueprintPath();
+			const FString AnimPath = GetAnimBlueprintPath(Entry.Type);
 			if (!AnimPath.empty() && !Mesh->SetAnimBlueprint(AnimPath))
 				KRS_LOG(Warning, "[EnemySpawner] {}: cannot reload anim blueprint {} ({})", GetName(), AnimPath,
 					Mesh->GetAnimBlueprintError());
@@ -470,6 +507,9 @@ void AEnemySpawner::FinishWaking(FPooledEnemy& Entry, ACharacter* Enemy)
 	{
 		Capsule->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
 		Capsule->bGenerateOverlapEvents = true;
+		// 죽을 때 Lua SetBlocksPawns(false)로 끈 것을 되돌린다 (적끼리는 계속 Destructible Ignore)
+		Capsule->SetCollisionResponseToChannel(ECollisionChannel::Pawn, ECollisionResponse::Block);
+		Capsule->SetCollisionResponseToChannel(ECollisionChannel::Destructible, ECollisionResponse::Ignore);
 	}
 	if (USkeletalMeshComponent* Mesh = Enemy->GetSkeletalMeshComponent())
 	{
@@ -478,16 +518,16 @@ void AEnemySpawner::FinishWaking(FPooledEnemy& Entry, ACharacter* Enemy)
 	}
 
 	SetLowDetail(Entry, Enemy, false); // 다음 LOD 갱신 때 거리로 다시 정한다
-	Enemy->SetTags("Enemy, Pooled");
+	Enemy->SetTags(GetActiveTags());
 	if (UScriptComponent* Script = Cast<UScriptComponent>(Enemy->FindComponentByName(FName("LuaScript"))))
-		Script->SetScriptPath(GetScriptPath());
+		Script->SetScriptPath(GetScriptPath(Entry.Type));
 }
 
 void AEnemySpawner::PrewarmPool()
 {
 	int32 Count = PoolPrewarmCount;
 	if (Count < 0)
-		Count = MaxAlive > 0 ? MaxAlive - InitialSpawnCount : SpawnPerInterval;
+		Count = std::max(MaxAlive > 0 ? MaxAlive : SpawnPerInterval, ActivationBurstCount) - InitialSpawnCount;
 	if (TotalSpawnCount > 0)
 		Count = std::min(Count, TotalSpawnCount - SpawnedCount);
 
@@ -495,7 +535,8 @@ void AEnemySpawner::PrewarmPool()
 	for (int32 Index = 0; Index < Count; ++Index)
 	{
 		FPooledEnemy Entry;
-		ACharacter* Enemy = SpawnOne(GetActorLocation(), Rotation, &Entry);
+		Entry.Type = PickEnemyType(); // 섞을 때는 미리 만드는 적도 비율대로 나눈다 (모자라는 종류는 그때 새로 만든다)
+		ACharacter* Enemy = SpawnOne(Entry.Type, GetActorLocation(), Rotation, &Entry);
 		if (!Enemy)
 			return;
 		Entry.Ref = FLuaActorRef::Make(Enemy);
@@ -574,14 +615,14 @@ bool AEnemySpawner::FindSpawnLocation(FVector& OutLocation) const
 }
 
 // ParkedEntry를 주면 풀에 넣을 적을 숨긴 채 만든다 (충돌·스크립트 없이). 꺼 둔 메시 충돌 응답을 거기에 저장한다
-ACharacter* AEnemySpawner::SpawnOne(const FVector& Location, const FRotator& Rotation, FPooledEnemy* ParkedEntry)
+ACharacter* AEnemySpawner::SpawnOne(EEnemySpawnType Type, const FVector& Location, const FRotator& Rotation, FPooledEnemy* ParkedEntry)
 {
 	const bool bParked = ParkedEntry != nullptr;
 	UWorld* World = GetWorld();
-	const FEnemyPreset& Preset = GetPreset(EnemyType);
-	const FString Script = !ScriptOverride.empty() ? ScriptOverride : FString(Preset.Script);
-	const FString MeshPath = !SkeletalMeshOverride.empty() ? SkeletalMeshOverride : FString(Preset.SkeletalMesh);
-	const FString AnimPath = !AnimBlueprintOverride.empty() ? AnimBlueprintOverride : FString(Preset.AnimBlueprint);
+	const FEnemyPreset& Preset = GetPreset(Type);
+	const FString Script = GetScriptPath(Type);
+	const FString MeshPath = (Type == EnemyType && !SkeletalMeshOverride.empty()) ? SkeletalMeshOverride : FString(Preset.SkeletalMesh);
+	const FString AnimPath = GetAnimBlueprintPath(Type);
 	if (Script.empty() || MeshPath.empty())
 	{
 		KRS_LOG(Warning, "[EnemySpawner] {}: script or skeletal mesh is empty (EnemyType Custom needs the override paths).",
@@ -595,7 +636,7 @@ ACharacter* AEnemySpawner::SpawnOne(const FVector& Location, const FRotator& Rot
 		return nullptr;
 
 	const float SizeScale = std::max(0.3f, ScaleMultiplier);
-	Enemy->SetTags(bParked ? "Pooled" : (bUsePooling ? "Enemy, Pooled" : "Enemy"));
+	Enemy->SetTags(bParked ? FString("Pooled") : GetActiveTags());
 	Enemy->bUseControllerRotationYaw = false;
 	Enemy->bUseControllerRotationPitch = false;
 	Enemy->bUseControllerRotationRoll = false;
@@ -607,6 +648,10 @@ ACharacter* AEnemySpawner::SpawnOne(const FVector& Location, const FRotator& Rot
 		Capsule->bGenerateOverlapEvents = !bParked;
 		if (bParked)
 			Capsule->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		// 적끼리 캡슐이 서로 막으면 좁은 통로에서 꽉 낀다. 쓰지 않던 Destructible 채널을 '스포너 적' 타입으로 쓰고
+		// 서로 무시한다. 플레이어·벽·총알(Weapon)·스폰 검사(Pawn 채널)에는 그대로 막힌다. 간격은 Lua 분리 조향이 맡는다
+		Capsule->SetCollisionObjectType(ECollisionChannel::Destructible);
+		Capsule->SetCollisionResponseToChannel(ECollisionChannel::Destructible, ECollisionResponse::Ignore);
 	}
 
 	if (UCharacterMovementComponent* Movement = Enemy->GetCharacterMovement())
@@ -614,6 +659,9 @@ ACharacter* AEnemySpawner::SpawnOne(const FVector& Location, const FRotator& Rot
 		Movement->bOrientRotationToMovement = true;
 		Movement->RotationRate = FRotator(0.0f, 360.0f, 0.0f);
 		Movement->MaxWalkSpeed = 380.0f; // Lua 두뇌가 MoveSpeed 어트리뷰트로 다시 덮는다
+		// EnemyArena.scene의 적들과 같은 PhysX 지면 이동. 이걸 꺼 두면 내비 에이전트가 계단 높이 0·경사 44.8도로 잡혀
+		// MaxStepHeight가 0보다 큰 내비메시 프리셋(Zombie 0.15m)에 맞지 않아 경로 이동이 안 된다 (NoCompatiblePreset)
+		Movement->bUsePhysXGroundMovement = true;
 	}
 
 	if (USkeletalMeshComponent* Mesh = Enemy->GetSkeletalMeshComponent())
@@ -629,6 +677,8 @@ ACharacter* AEnemySpawner::SpawnOne(const FVector& Location, const FRotator& Rot
 		if (!AnimPath.empty() && !Mesh->SetAnimBlueprint(AnimPath))
 			KRS_LOG(Warning, "[EnemySpawner] {}: cannot load anim blueprint {} ({})", GetName(), AnimPath,
 				Mesh->GetAnimBlueprintError());
+		// 다른 적의 캡슐 이동 스윕이 이 적의 뼈 바디에 걸리지 않게 한다 (CharacterMesh는 이미 Pawn을 무시한다)
+		Mesh->SetCollisionResponseToChannel(ECollisionChannel::Destructible, ECollisionResponse::Ignore);
 		if (bParked)
 		{
 			ParkedEntry->MeshResponses = Mesh->GetCollisionResponseToChannels();
@@ -636,6 +686,10 @@ ACharacter* AEnemySpawner::SpawnOne(const FVector& Location, const FRotator& Rot
 			Mesh->SetCollisionResponseToAllChannels(ECollisionResponse::Ignore);
 		}
 	}
+
+	// 내비메시 경로 이동(Lua MoveToLocation)에 필요하다. 없으면 MoveToLocation이 바로 QueryFailed를 돌려준다.
+	// EnemyArena.scene의 적들처럼 기본값(AutoMatch, 캡슐 크기로 프리셋 선택)을 쓴다
+	Enemy->AddComponent(UPathFollowingComponent::StaticClass(), FName("PathFollowing"));
 
 	// SpawnActor(Lua)와 같은 순서: 스크립트 컴포넌트를 붙인 뒤 등록해야 BeginPlay에서 스크립트가 시작된다
 	if (UScriptComponent* ScriptComponent = Cast<UScriptComponent>(

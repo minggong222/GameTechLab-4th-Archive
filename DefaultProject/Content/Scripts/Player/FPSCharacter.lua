@@ -1,22 +1,47 @@
--- ACharacter용 FPS 조작 / M4·Mark23 무기 교체.
+-- ACharacter용 FPS 조작 / M4·Mark23·Vector 무기 교체.
 -- 씬: CapsuleComponent 직속 CameraComponent와 SkeletalMeshComponent를 사용한다.
 -- 같은 손·무기 컴포넌트의 메시와 애니메이션을 교체한다. 전신 메시는 사용하지 않는다.
 -- 카메라: bExternalInputManaged=true, bUsePawnControlRotation=false.
 -- 캐릭터: bUseControllerRotationPitch/Yaw=true. Tick에서 pitch를 카메라로 옮긴다.
 -- 사격: WeaponTrace(Weapon 채널)로 맞은 액터를 찾고, "Enemy" 태그면 Combat.ApplyDamage(GAS)로 피해를 준다.
--- HUD용 게임 값: PlayerAmmo / PlayerMagazineSize / PlayerReloading / PlayerWeapon (1=M4, 2=Mark23) — PlayerHUD.lua가 읽는다.
+-- HUD용 게임 값: PlayerAmmo / PlayerMagazineSize / PlayerReloading / PlayerWeapon (1=M4, 2=Mark23, 3=Vector).
 local Combat = require("GAS/Combat")
+local EnemyCore = require("Enemy/EnemyCore") -- 총소리 경보(AlertInRadius)만 쓴다
+
+local interactionConfig = {
+    range = 2.5, -- m. 화면 가운데로 바라본 픽업과 상호작용할 수 있는 거리.
+    pickups = { WeaponPickupM4 = "M4", WeaponPickupVector = "Vector" },
+}
+
+-- 플레이어 총기 소리. 실제 Shoot/Reload 애니메이션 진입 시 재생한다.
+local weaponSoundConfig = {
+    enabled = true, volume = 0.8, pitch = 1.0,
+    M4 = { Shoot = "Content/Sounds/m4_fire.mp3", Reload = "Content/Sounds/m4_reload.mp3" },
+    Mark23 = { Shoot = "Content/Sounds/mark23_fire.mp3", Reload = "Content/Sounds/mark23_reload.mp3" },
+    Vector = { Shoot = "Content/Sounds/vector_fire.mp3", Reload = "Content/Sounds/vector_reload.mp3" },
+}
+
+local dropConfig = {
+    forwardDistance = 0.8, sideDistance = 0.65, heightOffset = 0.05, -- 생성 위치(m).
+    forwardSpeed = 3.0, upwardSpeed = 0.2, -- 던지는 속도(m/s).
+    spin = FVector(3.0, 4.0, 2.0), -- 회전 속도(rad/s).
+    M4 = { mesh = "FBX/m4a1/m4_Static.fbx.bin", tag = "WeaponPickupM4", mass = 3.2, yaw = 0.0 },
+    Vector = { mesh = "FBX/vetor/vetor_Static.fbx.bin", tag = "WeaponPickupVector", mass = 2.5, yaw = -90.0 },
+}
 
 local wallRunConfig = {
     enabled = true,
-    speed = 6.5, -- m/s. 벽을 따라 달리는 속도.
-    duration = 1.5, -- 초. 한 번의 달리기 점프마다 한 번만 발동한다.
-    contactDistance = 0.65, -- m. 캡슐 중심에서 벽까지 허용하는 거리.
+    debug = true, -- 진입/해제 사유를 로그에 기록한다.
+    speed = 8.5, -- m/s. W를 누르면 진입 시 결정한 벽 평행 방향으로 달린다.
+    duration = 1.0, -- 초. 착지하기 전까지 한 번만 발동한다.
+    contactProbeDistance = 0.08, -- m. 월런 유지 중 캡슐 표면에서 벽 쪽으로 검사하는 거리.
     maxNormalZ = 0.2, -- 수직에 가까운 벽만 허용한다. 바닥/경사면 제외.
-    gravityScale = 0.15,
-    maxFallSpeed = 1.5, -- m/s. 월런 중 최대 하강 속도.
-    initialVerticalSpeed = 0.4, -- 진입 시 위쪽 속도.
-    adhesionSpeed = 0.8, -- m/s. 벽에 붙어 있도록 벽 쪽으로 미는 속도.
+    turnBlendSpeed = 16.0, -- 시선 회전 보간 속도. 작을수록 천천히 벽 평행 방향을 바라본다.
+    leanAngle = -10.0, -- 도. 월런 중 벽 쪽으로 기울이는 액터 Roll 각도.
+    leanBlendSpeed = 10.0, -- 기울기 진입/복귀 보간 속도.
+    upwardSpeed = 2.4, -- m/s. 월런 진입 시 위쪽 속도.
+    downwardAcceleration = 0.8, -- m/s². 상승 속도를 줄인 뒤 아래로 내려오게 하는 가속도.
+    adhesionSpeed = 1.6, -- m/s. 벽에 붙어 있도록 벽 쪽으로 미는 속도.
 }
 
 local slideConfig = {
@@ -32,6 +57,10 @@ local slideConfig = {
 }
 
 local config = {
+    -- 총소리: 쏘면 이 반경 안의 적이 플레이어 위치를 알아채고 쫓아온다 (EnemyCore 어그로). 탄착점 주변도 알아챈다
+    shotNoiseRadius = 30.0,
+    impactNoiseRadius = 8.0,
+    shotNoiseInterval = 0.4, -- 연사 중 경보를 보내는 최소 간격 (초)
     -- 스크립트의 거리/속도는 m, m/s. CharacterMovement API에 넘길 때만 cm/s로 변환한다.
     walkSpeed = 3.5,
     sprintSpeed = 6.0,
@@ -76,6 +105,10 @@ local casingConfig = {
         offset = FVector(8.0, 2.0, 8.0), -- 권총 배출구에 맞춰 앞/오른쪽/위 위치 조절.
         actorLifetime = 2.0,
     },
+    Vector = {
+        asset = "Content/Particles/PistolCasing.particle",
+        bone = "main_j", offset = FVector(8.0, 3.0, 4.0), actorLifetime = 2.0,
+    },
 }
 
 -- 명중 탄흔. 크기는 월드 단위(m), width/height는 PNG 비율(1536:1024)에 맞춘다.
@@ -101,6 +134,10 @@ local aimConfig = {
     normalFOV = 60.0,
     blendSpeed = 14.0, -- 클수록 빠르게 전환. 0이면 즉시 전환.
     minMuzzleDistance = 0.25, -- 완전 조준 시 카메라보다 최소 25cm 앞에 총구를 둔다.
+    Vector = {
+        autoAlignMuzzle = false, muzzleForward = FVector(1.0, 0.0, 0.0),
+        fov = 35.0, offset = FVector(0.0, -0.12, 0.06), rotation = FRotator(0.0, 0.0, 0.0),
+    },
     M4 = {
         autoAlignMuzzle = false,
         muzzleForward = FVector(1.0, 0.0, 0.0), -- 총구 본 로컬의 총열 전방 축.
@@ -136,6 +173,7 @@ local walkBobConfig = {
 local sprintConfig = {
     blendSpeed = 10.0, -- 0이면 즉시 전환.
     fireReadyThreshold = 0.05, -- 달리기를 멈춘 뒤 무기가 거의 복귀하면 사격/조준 허용.
+    Vector = { offset = FVector(-0.25, 0.3, 0.08), rotation = FRotator(15.0, -35.0, 0.0) },
     M4 = {
         offset = FVector(-0.35, 0.4, 0.08),
         rotation = FRotator(15.0, -45.0, 0.0),
@@ -150,6 +188,15 @@ local sprintConfig = {
 -- 카메라와 무기가 함께 회전하므로 다음 발의 레이 방향에도 반영된다.
 local recoilConfig = {
     movementThreshold = 0.1, -- 수평 속도(m/s)가 이 값보다 크면 걷기 상한 사용. 공중도 걷기 상한 적용.
+    Vector = {
+        verticalPerShot = 0.4, horizontalPerShot = 0.2,
+        limits = {
+            standing = { maxVertical = 7.0, maxHorizontal = 3.0 },
+            walking = { maxVertical = 10.0, maxHorizontal = 4.5 },
+            crouching = { maxVertical = 3.5, maxHorizontal = 1.5 },
+        },
+        aimMultiplier = 0.65, returnDelay = 0.2, returnSpeed = 8.0,
+    },
     M4 = {
         verticalPerShot = 0.6,
         horizontalPerShot = 0.25,
@@ -175,8 +222,18 @@ local recoilConfig = {
 }
 
 local weapons = {
+    Vector = {
+        name = "Vector", meshAsset = "FBX/Vector/Vector.fbx.bin", magazineSize = 25,
+        weaponForwardOffset = 0.45, weaponVerticalOffset = -1.6, -- Vector 평상시 팔 위치(m).
+        animationFolder = "Content/FBX/Vector/", reloadDuration = 1.5, fireInterval = 0.06,
+        automatic = true, damage = 1, hudId = 3,
+        clips = { Draw = "Vector_Draw", Idle = "Vector_Idle", Shoot = "Vector_Shoot",
+            Reload = "Vector_Reload", Hide = "Vector_Hide" },
+        muzzleFlashBone = "main_j", muzzleFlashOffset = FVector(44.0, 0.0, 4.0),
+    },
     M4 = {
         name = "M4", meshAsset = "FBX/M4/M4.fbx.bin", magazineSize = 30,
+        weaponForwardOffset = 0.45, weaponVerticalOffset = -1.6,
         animationFolder = "Content/FBX/M4/", reloadDuration = 1.5, fireInterval = 0.1,
         automatic = true, damage = 1, hudId = 1,
         clips = { Draw = "M4_Draw", Idle = "M4_Idle", Shoot = "M4_Fire",
@@ -186,6 +243,7 @@ local weapons = {
     },
     Mark23 = {
         name = "Mark23", meshAsset = "FBX/Mark23/Mark23.fbx.bin", magazineSize = 12,
+        weaponForwardOffset = 0.45, weaponVerticalOffset = -1.6,
         animationFolder = "Content/FBX/Mark23/", reloadDuration = 1.5, fireInterval = 0.1,
         automatic = false, damage = 2, hudId = 2,
         clips = { Draw = "Mark23_Draw", Idle = "Mark23_Idle", Shoot = "Mark23_Shoot",
@@ -307,7 +365,7 @@ local function updateCamera()
     if not hasCamera or not cameraComponent:IsValid() then return end
     local rotation = obj.Rotation
     state.pitch = clamp(state.pitch + rotation.pitch, -config.maxPitch, config.maxPitch)
-    obj.Rotation = FRotator(0.0, rotation.yaw, 0.0)
+    obj.Rotation = FRotator(0.0, rotation.yaw, rotation.roll)
     -- 보행 흔들림은 별도로 더하고 빼므로 기준 위치/회전에 누적되지 않는다.
     local cameraRotation = cameraComponent.Rotation
     -- 엔진 Pitch는 음수일 때 위를 향한다. 실제 적용한 양만 기억해 다음 프레임에 제거한다.
@@ -373,6 +431,24 @@ local function completeReload()
     logAmmo("RELOAD 완료")
 end
 
+local function playWeaponSound(action)
+    if not weaponSoundConfig.enabled then return end
+    local sounds = weaponSoundConfig[state.weaponId]
+    local path = sounds and sounds[action]
+    if not path then return end
+    -- 사운드 오류 때문에 애니메이션/게임플레이 콜백이 중단되지 않도록 한다.
+    local ok, message = pcall(function()
+        PlaySound2D(path, weaponSoundConfig.volume, weaponSoundConfig.pitch)
+    end)
+    if not ok then
+        state.weaponSoundWarnings = state.weaponSoundWarnings or {}
+        if not state.weaponSoundWarnings[path] then
+            state.weaponSoundWarnings[path] = true
+            print("[FPS Sound] " .. path .. ": " .. tostring(message))
+        end
+    end
+end
+
 local function setupWeaponAnimation()
     weaponGraph, weaponMachine = nil, nil
     weaponMesh = GetComponentByName(config.weaponComponentName)
@@ -403,7 +479,10 @@ local function setupWeaponAnimation()
         })
         local hidePose = graph:SequencePlayer(sequences.Hide, { Loop = false })
         local machine = graph:StateMachine()
-        local function consumeShot(anim) anim:SetBool("ShotRequested", false) end
+        local function consumeShot(anim)
+            anim:SetBool("ShotRequested", false)
+            playWeaponSound("Shoot")
+        end
         local draw = machine:AddState("Draw", drawPose)
         local idle = machine:AddState("Idle", idlePose)
         local shootA = machine:AddState("ShootA", shotA, { OnEnter = consumeShot })
@@ -413,6 +492,7 @@ local function setupWeaponAnimation()
                 anim:SetBool("ReloadRequested", false)
                 anim:SetBool("ShotRequested", false)
                 state.reloadRemaining = config.reloadDuration
+                playWeaponSound("Reload")
             end,
             -- Reload의 유일한 탈출 조건은 재생 완료다.
             OnExit = completeReload,
@@ -539,6 +619,8 @@ local function equipWeapon(id)
 end
 
 local function requestWeapon(id)
+    if state.reloading then return end -- 장전 중 전환 입력은 예약하지 않고 무시한다.
+    if not weapons[id] or not state.ownedWeapons or not state.ownedWeapons[id] then return end
     if state.weaponId == id then
         state.pendingWeapon = nil
         state.weaponEquipped = true
@@ -556,6 +638,68 @@ local function canUseWeapon()
     if not graphAvailable() then return true end
     local current = weaponMachine.CurrentState
     return current == "Idle" or current == "ShootA" or current == "ShootB"
+end
+
+local function dropPrimaryWeapon(id, origin, direction)
+    local drop = dropConfig[id]
+    if not drop or type(SpawnPhysicsPickup) ~= "function" then
+        print("[FPS Pickup] 무기 교체 드롭에는 SpawnPhysicsPickup API가 포함된 실행 파일이 필요합니다.")
+        return false
+    end
+    local forward = FVector(direction.x, direction.y, 0.0):Normalize()
+    if forward:Length() < 0.001 then
+        local yaw = math.rad(obj.Rotation.yaw)
+        forward = FVector(math.cos(yaw), math.sin(yaw), 0.0)
+    end
+    local right = FVector(-forward.y, forward.x, 0.0)
+    local velocity = forward * dropConfig.forwardSpeed + FVector(0.0, 0.0, dropConfig.upwardSpeed)
+    local rotation = FRotator(0.0, obj.Rotation.yaw + drop.yaw, 0.0)
+    -- 벽이나 다른 픽업과 겹치지 않는 위치를 찾는다. 전부 막혔으면 교체를 취소한다.
+    for _, side in ipairs({ 1.0, -1.0, 0.0 }) do
+        local location = origin + forward * dropConfig.forwardDistance
+            + right * (dropConfig.sideDistance * side) + FVector(0.0, 0.0, dropConfig.heightOffset)
+        local ok, actor = pcall(function()
+            return SpawnPhysicsPickup(drop.mesh, location, rotation, velocity, drop.tag,
+                { mass = drop.mass, scale = 0.01, spin = dropConfig.spin })
+        end)
+        if not ok then print("[FPS Pickup] 무기 드롭 실패: " .. tostring(actor)); return false end
+        if actor and actor:IsValid() then return true end
+    end
+    print("[FPS Pickup] 총을 떨어뜨릴 공간이 없습니다. 무기를 유지합니다.")
+    return false
+end
+
+local function updateInteraction()
+    SetGameValue("PlayerCanInteract", 0)
+    if not hasCamera or state.reloading or state.pendingWeapon
+        or GetGameValue("PlayerDead", 0) >= 1 then return end
+    local width, height = GetViewportSize()
+    if width <= 0 or height <= 0 then return end
+    local origin, direction = ScreenToWorldRay(width * 0.5, height * 0.5)
+    if not origin or not direction then return end
+    local hit = WeaponTrace(origin, direction, interactionConfig.range)
+    local pickup = hit and hit.Actor
+    if not pickup or not pickup:IsValid() then return end
+    local weaponId
+    for tag, id in pairs(interactionConfig.pickups) do
+        if pickup:HasTag(tag) then weaponId = id; break end
+    end
+    if not weaponId or state.ownedWeapons[weaponId] then return end
+    SetGameValue("PlayerCanInteract", 1)
+    if IsKeyPressed("E") then
+        local previous = state.primaryWeapon
+        if previous and previous ~= weaponId then
+            if not dropPrimaryWeapon(previous, origin, direction) then return end
+            if state.weaponId == previous then state.weaponAmmo[previous] = state.ammo end
+            state.ownedWeapons[previous] = false
+        end
+        state.primaryWeapon = weaponId
+        state.ownedWeapons[weaponId] = true
+        SetGameValue("PlayerCanInteract", 0)
+        pickup:Destroy()
+        requestWeapon(weaponId)
+        print("[FPS Pickup] 1번 무기: " .. weapons[weaponId].name)
+    end
 end
 
 local function updateAim(dt)
@@ -578,6 +722,8 @@ local function startReload()
     state.reloadRemaining = config.reloadDuration
     if graphAvailable() then
         weaponGraph:SetBool("ReloadRequested", true)
+    else
+        playWeaponSound("Reload")
     end
     logAmmo("RELOAD 시작")
 end
@@ -653,6 +799,12 @@ local function fire()
         -- 맞은 위치를 넘기면 적이 그 자리에 자기 피격 파티클(hitParticle)을 띄운다
         damaged = Combat.ApplyDamage(obj, target, config.damage, direction, hit.Position) and true or false
     end
+    local now = GetTime()
+    if now >= (state.nextNoiseTime or 0.0) then
+        state.nextNoiseTime = now + config.shotNoiseInterval
+        EnemyCore.AlertInRadius(obj.Location, config.shotNoiseRadius, obj, 0)
+        if inRange then EnemyCore.AlertInRadius(hit.Position, config.impactNoiseRadius, obj, 0) end
+    end
     if config.shotDebugDuration > 0.0 then
         DrawDebugLine(origin, destination, inRange and 1.0 or 0.2,
             inRange and 0.2 or 1.0, 0.2, config.shotDebugDuration)
@@ -661,7 +813,11 @@ local function fire()
     state.fireCooldown = config.fireInterval
     ejectCasing()
     addShotRecoil()
-    if graphAvailable() then weaponGraph:SetBool("ShotRequested", true) end
+    if graphAvailable() then
+        weaponGraph:SetBool("ShotRequested", true)
+    else
+        playWeaponSound("Shoot")
+    end
     if muzzleFlash and muzzleFlash:IsValid() then muzzleFlash:Activate(true) end
     print(string.format("[FPS Gun] %s FIRE %s | %d/%d%s",
         config.name, damaged and "DAMAGE" or (inRange and "HIT" or "MISS"), state.ammo, config.magazineSize,
@@ -670,7 +826,7 @@ local function fire()
 end
 
 local function updateWeapon(dt)
-    if IsKeyPressed("1") then requestWeapon("M4") end
+    if IsKeyPressed("1") and state.primaryWeapon then requestWeapon(state.primaryWeapon) end
     if IsKeyPressed("2") then requestWeapon("Mark23") end
     local animated = graphAvailable()
     state.fireCooldown = math.max(0.0, state.fireCooldown - dt)
@@ -708,6 +864,8 @@ local function publishHud()
     SetGameValue("PlayerCameraFOV", hasCamera and cameraComponent:IsValid() and cameraComponent.FieldOfView or aimConfig.normalFOV)
     SetGameValue("PlayerAiming", (state.aiming or (state.aimAlpha or 0.0) > 0.01) and 1 or 0)
     SetGameValue("PlayerWeaponEquipped", state.weaponEquipped and not state.pendingWeapon and 1 or 0)
+    SetGameValue("PlayerHasM4", state.ownedWeapons and state.ownedWeapons.M4 and 1 or 0)
+    SetGameValue("PlayerHasVector", state.ownedWeapons and state.ownedWeapons.Vector and 1 or 0)
 end
 
 local function initialize()
@@ -718,14 +876,29 @@ local function initialize()
     cameraComponent = nil
     weaponMesh, weaponGraph, weaponMachine = nil, nil, nil
     muzzleFlash = nil
-    local initialWeapon = weapons[state.weaponId] and state.weaponId or "M4"
+    state.ownedWeapons = state.ownedWeapons or { M4 = false, Mark23 = true, Vector = false }
+    state.ownedWeapons.Mark23 = true
+    -- 이전 스크립트의 독립 M4/Vector 슬롯도 하나의 1번 슬롯으로 정리한다.
+    if state.primaryWeapon ~= "M4" and state.primaryWeapon ~= "Vector" then
+        if (state.weaponId == "M4" or state.weaponId == "Vector") and state.ownedWeapons[state.weaponId] then
+            state.primaryWeapon = state.weaponId
+        else
+            state.primaryWeapon = state.ownedWeapons.Vector and "Vector" or (state.ownedWeapons.M4 and "M4" or nil)
+        end
+    end
+    state.ownedWeapons.M4 = state.primaryWeapon == "M4"
+    state.ownedWeapons.Vector = state.primaryWeapon == "Vector"
+    local initialWeapon = weapons[state.weaponId] and state.ownedWeapons[state.weaponId] and state.weaponId or "Mark23"
+    SetGameValue("PlayerCanInteract", 0)
     state.casingSpawnFailed = {}
+    state.weaponSoundWarnings = {}
     state.sliding, state.slideRemaining, state.slideCooldown = false, 0.0, 0.0
     state.slideCrouchBlocked, state.slideDirection = false, nil
     state.slideSprintGrace, state.slideSprintSpeed = 0.0, 0.0
-    state.wallRunning, state.wallRunArmed, state.wallRunWasFalling = false, false, false
+    state.wallRunning, state.wallRunUsed = false, false
     state.wallRunRemaining, state.wallRunWarned = 0.0, false
     state.wallRunDirection, state.wallRunNormal = nil, nil
+    state.wallRunLean = 0.0
     state.sprinting, state.sprintAlpha = false, 0.0
     state.fireCooldown = math.max(0.0, tonumber(state.fireCooldown) or 0.0)
     state.reloadRemaining = math.max(0.0, tonumber(state.reloadRemaining) or 0.0)
@@ -750,6 +923,9 @@ local function initialize()
     state.crouching = obj:GetCapsuleHalfHeight() < state.standingCapsuleHalfHeight - 0.0001
     state.crouchJumpRequested = false
     obj:SetJumpZVelocity(config.jumpSpeed * 100.0)
+    if obj.SetCapsuleAirCollisionEnabled then
+        obj:SetCapsuleAirCollisionEnabled(wallRunConfig.enabled)
+    end
     cameraComponent = GetComponentByName(config.cameraComponentName)
         or GetComponentByName("CameraComponent")
     hasCamera = obj:HasComponent("UCameraComponent")
@@ -771,14 +947,16 @@ local function initialize()
     ready = equipWeapon(initialWeapon)
     print("[FPS] WASD: 이동 / 마우스: 시점 / Shift: 달리기")
     print("[FPS] 달리는 중 Ctrl: 슬라이딩 / 일정 시간 후 자동으로 일어서기")
-    print("[FPS] 달리면서 점프 후 벽 접촉: 월런 (일정 시간 후 해제)")
+    print("[FPS] 공중에서 벽 접촉: 월런 / W: 벽 평행 방향으로 달리기")
     print("[FPS] 좌클릭: 사격 (M4는 누르고 있으면 연사) / R: 재장전 / H: 무기 넣기·꺼내기")
-    print("[FPS] 1: M4 (30발) / 2: Mark23 (12발)")
+    print("[FPS] 1: 주무기 (M4/Vector) / 2: Mark23 / E: 무기 줍기·1번 무기 교체 (기존 총은 물리 드롭)")
     print("[FPS] Ctrl 유지: 웅크리기 / Space: 점프 (놓으면 상승 단축)")
     print("[FPS] 우클릭 유지: 조준 / 해제: 평상시 시야")
 end
 
 function BeginPlay()
+    state.primaryWeapon = nil
+    state.ownedWeapons = { M4 = false, Mark23 = true, Vector = false }
     state.pitch = nil
     state.weaponId, state.pendingWeapon, state.weaponAmmo = nil, nil, {}
     state.ammo = nil
@@ -848,10 +1026,6 @@ local function updateMovement(dt)
     -- 웅크린 상태에서 점프해도 순간적으로 높이를 바꾸지 않고, 일어선 뒤 점프한다.
     if state.crouchJumpRequested and not state.crouching then
         state.crouchJumpRequested = false
-        if wallRunConfig.enabled and (state.sprinting or state.slideSprintGrace > 0.0) then
-            state.wallRunArmed = true
-            state.wallRunDirection = FVector(velocity.x, velocity.y, 0.0):Normalize()
-        end
         obj:Jump()
     end
     if IsKeyReleased("space") then obj:StopJumping() end
@@ -880,61 +1054,104 @@ end
 local function updateWallRun(dt)
     local falling = obj:IsFalling()
     if not falling then
-        if state.wallRunWasFalling then state.wallRunArmed = false end
-        state.wallRunning, state.wallRunWasFalling = false, false
+        state.wallRunning, state.wallRunUsed = false, false
         return
     end
-    state.wallRunWasFalling = true
-    if not wallRunConfig.enabled or state.sliding or IsKeyDown("ctrl") then
-        state.wallRunning, state.wallRunArmed = false, false
+    if not wallRunConfig.enabled then
+        state.wallRunning = false
         return
     end
-    if not state.wallRunning and not state.wallRunArmed then return end
+    if not state.wallRunning and state.wallRunUsed then return end
     -- 이전 실행 파일에서도 새 바인딩 부재로 다른 플레이어 Tick이 중단되지 않도록 한다.
-    if not obj.OverrideAirVelocity then
+    if not obj.OverrideAirVelocity or not obj.GetAirWallContact or not obj.ProbeCapsuleWall
+        or not obj.FaceHorizontalDirection or not obj.SetCapsuleAirCollisionEnabled then
         if not state.wallRunWarned then
-            print("[FPS] 월런은 OverrideAirVelocity API가 포함된 실행 파일이 필요합니다.")
+            print("[FPS] 월런은 SetCapsuleAirCollisionEnabled를 포함한 최신 캡슐 충돌 API가 필요합니다. 실행 파일을 다시 빌드하세요.")
             state.wallRunWarned = true
         end
-        state.wallRunning, state.wallRunArmed = false, false
+        state.wallRunning = false
         return
     end
-    local direction = state.wallRunDirection
-    if not direction or direction:Length() < 0.001 then return end
-    local side = FVector(-direction.y, direction.x, 0.0)
-    local probes = state.wallRunning and { -state.wallRunNormal }
-        or { side, -side, direction }
-    local wall, nearest = nil, wallRunConfig.contactDistance
-    for _, probe in ipairs(probes) do
-        -- Visibility 레이로 자기 액터를 제외하고 벽의 거리와 법선을 확인한다.
-        local position, normal = Raycast(obj.Location, probe)
-        if position and normal and math.abs(normal.z) <= wallRunConfig.maxNormalZ then
-            local distance = (position - obj.Location):Length()
-            if distance <= nearest then wall, nearest = normal:Normalize(), distance end
-        end
+    -- 공중에서 실제 캡슐이 벽에 닿으면 진입한다. 속도/시선 각도로 제한하지 않는다.
+    -- 유지 검사는 같은 캡슐 크기로 벽 쪽을 짧게 스윕한다. 근처 벽 레이는 사용하지 않는다.
+    local wall, contact
+    if state.wallRunning then
+        wall = obj:ProbeCapsuleWall(-state.wallRunNormal, wallRunConfig.contactProbeDistance)
+    else
+        contact = obj:GetAirWallContact()
+        wall = contact and contact.Normal
     end
+    if wall and math.abs(wall.z) > wallRunConfig.maxNormalZ then wall = nil end
     if not wall then
-        if state.wallRunning then state.wallRunArmed = false end
+        if state.wallRunning and wallRunConfig.debug then print("[FPS WallRun] 종료: 캡슐 벽 접촉 유지 실패") end
         state.wallRunning = false
         return
     end
     if not state.wallRunning then
-        state.wallRunning, state.wallRunArmed = true, false
+        local velocity = FVector(contact.Velocity.x, contact.Velocity.y, 0.0)
+        local normal = FVector(wall.x, wall.y, 0.0):Normalize()
+        local parallel = velocity - normal * velocity:Dot(normal)
+        -- 저속/정면 충돌도 허용한다. 이동 성분이 없으면 시선, 마지막으로 벽의 접선으로 방향을 정한다.
+        if parallel:Length() < 0.001 then
+            local forward = FVector(contact.Forward.x, contact.Forward.y, 0.0)
+            parallel = forward - normal * forward:Dot(normal)
+            if parallel:Length() < 0.001 then
+                parallel = FVector(-normal.y, normal.x, 0.0)
+                local right = FVector(-forward.y, forward.x, 0.0)
+                if parallel:Dot(right) < 0.0 then parallel = -parallel end
+            end
+        end
+        state.wallRunDirection = parallel:Normalize()
+        state.wallRunning, state.wallRunUsed = true, true
         state.wallRunRemaining = wallRunConfig.duration
-        state.wallRunVerticalSpeed = wallRunConfig.initialVerticalSpeed
+        state.wallRunElapsed = 0.0
+        if wallRunConfig.debug then print("[FPS WallRun] 진입: 공중 캡슐 벽 충돌") end
     end
     state.wallRunRemaining = state.wallRunRemaining - dt
-    if state.wallRunRemaining <= 0.0 then state.wallRunning = false; return end
+    if state.wallRunRemaining <= 0.0 then
+        state.wallRunning = false
+        if wallRunConfig.debug then print("[FPS WallRun] 종료: 지속 시간 만료") end
+        return
+    end
     local normal = FVector(wall.x, wall.y, 0.0):Normalize()
-    local tangent = direction - normal * direction:Dot(normal)
-    -- 정면 충돌이면 벽의 오른쪽 방향으로 이어서 달린다.
-    if tangent:Length() < 0.01 then tangent = FVector(-normal.y, normal.x, 0.0) end
+    local tangent = state.wallRunDirection - normal * state.wallRunDirection:Dot(normal)
+    if tangent:Length() < 0.001 then state.wallRunning = false; return end
     tangent = tangent:Normalize()
-    state.wallRunDirection, state.wallRunNormal = tangent, normal
-    state.wallRunVerticalSpeed = math.max(-wallRunConfig.maxFallSpeed,
-        math.min(state.wallRunVerticalSpeed, obj.Velocity.z))
-    obj:OverrideAirVelocity(tangent * wallRunConfig.speed - normal * wallRunConfig.adhesionSpeed
-        + FVector(0.0, 0.0, state.wallRunVerticalSpeed), wallRunConfig.gravityScale)
+    state.wallRunDirection = tangent
+    state.wallRunNormal = normal
+    -- 각도 경계를 넘어도 짧은 방향으로 부드럽게 회전한다. 이동 방향은 tangent로 유지한다.
+    local targetRotation = FRotator()
+    targetRotation:LookDirection(tangent)
+    local yaw = obj.Rotation.yaw
+    local deltaYaw = (targetRotation.yaw - yaw + 180.0) % 360.0 - 180.0
+    local turnBlend = 1.0 - math.exp(-math.max(0.0, wallRunConfig.turnBlendSpeed) * dt)
+    local blendedYaw = math.rad(yaw + deltaYaw * turnBlend)
+    -- 몸과 컨트롤러의 Yaw를 같은 보간 결과로 맞춘다.
+    obj:FaceHorizontalDirection(FVector(math.cos(blendedYaw), math.sin(blendedYaw), 0.0))
+    local alongWall = IsKeyDown("W") and 1.0 or 0.0
+    -- v(t)=초기 상승 속도-가속도*t. 프레임 중간의 속도로 이동해 포물선 높이를 적분한다.
+    local verticalSpeed = wallRunConfig.upwardSpeed
+        - wallRunConfig.downwardAcceleration * (state.wallRunElapsed + dt * 0.5)
+    state.wallRunElapsed = state.wallRunElapsed + dt
+    -- 수직 가속은 Lua에서 계산하고 엔진 중력은 중복 적용하지 않는다. 충돌/착지는 유지한다.
+    obj:OverrideAirVelocity(tangent * (alongWall * wallRunConfig.speed)
+        - normal * wallRunConfig.adhesionSpeed + FVector(0.0, 0.0, verticalSpeed), 0.0)
+end
+
+local function updateWallRunLean(dt)
+    local rotation = obj.Rotation
+    local target = 0.0
+    if state.wallRunning and state.wallRunNormal then
+        local yaw = math.rad(rotation.yaw)
+        local right = FVector(-math.sin(yaw), math.cos(yaw), 0.0)
+        -- 법선은 벽 바깥을 향한다. 오른쪽 벽이면 음수, 왼쪽 벽이면 양수 Roll.
+        target = clamp(state.wallRunNormal:Dot(right), -1.0, 1.0) * wallRunConfig.leanAngle
+    end
+    local blend = 1.0 - math.exp(-math.max(0.0, wallRunConfig.leanBlendSpeed) * dt)
+    state.wallRunLean = (state.wallRunLean or 0.0) + (target - (state.wallRunLean or 0.0)) * blend
+    if math.abs(target - state.wallRunLean) < 0.001 then state.wallRunLean = target end
+    -- 캡슐 스윕은 엔진에서 수직으로 유지하고, 액터/자식 카메라와 팔에는 Roll을 적용한다.
+    obj.Rotation = FRotator(rotation.pitch, rotation.yaw, state.wallRunLean)
 end
 
 function Tick(dt)
@@ -943,10 +1160,12 @@ function Tick(dt)
     removeCameraRecoil()
     updateMovement(dt)
     updateWallRun(dt)
+    updateWallRunLean(dt)
     updateRecoil(dt)
     updateCamera()
     updateAim(dt)
     updateWalkBob(dt)
+    updateInteraction()
     updateWeapon(dt)
     publishHud()
     -- 플레이 시작 시 컨트롤러 생성이 BeginPlay보다 늦어도 다음 Tick에서 적용된다.
@@ -957,7 +1176,12 @@ end
 
 function EndPlay()
     clearBulletDecals()
-    state.wallRunning, state.wallRunArmed = false, false
+    SetGameValue("PlayerCanInteract", 0)
+    state.wallRunLean = 0.0
+    local rotation = obj.Rotation
+    obj.Rotation = FRotator(rotation.pitch, rotation.yaw, 0.0)
+    if obj.SetCapsuleAirCollisionEnabled then obj:SetCapsuleAirCollisionEnabled(false) end
+    state.wallRunning, state.wallRunUsed = false, false
     state.sliding, state.slideCrouchBlocked = false, false
     state.slideSprintGrace, state.slideSprintSpeed = 0.0, 0.0
     state.sprinting, state.sprintAlpha = false, 0.0

@@ -10,11 +10,13 @@
 --   State.SuperArmor    경직 면역 (보스 돌진 중)
 --   State.Recovering    공격이 끊긴 뒤 잠시 멈춰 있는 상태
 --   State.Attacking     공격 어빌리티가 도는 동안
+--   State.Groggy        보스 기절(그로기) 중. 다른 패턴·페이즈 전환을 막는다
 --   Ability.*           어빌리티 이름 (예: Ability.Attack.Melee)
 --   Cooldown.*          쿨다운 효과가 붙이는 태그
 --   Effect.*            효과 자체의 분류 (예: Effect.Damage)
 --   Cue.*               연출 이름 (예: Cue.Hit)
 --   Boss.Phase2         보스 2페이즈
+--   Ability.Golem.*     골렘 보스 패턴 (Light.Combo / Heavy.Slam / Heavy.Leap)
 
 local Tags = {}
 Tags.__index = Tags

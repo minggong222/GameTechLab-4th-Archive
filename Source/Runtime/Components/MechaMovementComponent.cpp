@@ -176,7 +176,7 @@ bool UMechaMovementComponent::SweepGroundCapsule(const FVector& Start, const FVe
     const auto* Capsule = Cast<UCapsuleComponent>(UpdatedComponent);
     return Capsule && GetWorld()->GetPhysicsScene()->SweepCharacterCapsule(Start, Delta,
         Capsule->GetScaledCapsuleRadius() - 0.005f, Capsule->GetScaledCapsuleHalfHeight() - 0.005f,
-        GetOwner(), OutHit, true);
+        GetOwner(), OutHit, Capsule, true);
 }
 bool UMechaMovementComponent::MoveWithGeometrySweep(
     const FVector& Delta, const FRotator& Rotation, FHitResult& OutHit)

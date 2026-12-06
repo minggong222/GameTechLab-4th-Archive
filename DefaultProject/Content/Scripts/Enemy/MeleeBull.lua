@@ -5,8 +5,8 @@
 require("Enemy/MeleeBrain")({
     maxHealth = 5,
     walkSpeed = 400.0,
-    detectionRadius = 25.0,
-    loseRadius = 35.0,
+    detectionRadius = 35.0,
+    loseRadius = 45.0,
 
     attackRange = 1.6,
     attackReach = 1.0,

@@ -12498,7 +12498,7 @@
                     "Z": -0.03999999910593033
                   },
                   "Rotation": {
-                    "W": 3.1391647326017846e-7,
+                    "W": 3.1391647326017846e-07,
                     "X": 0,
                     "Y": 0,
                     "Z": 1
@@ -12770,7 +12770,7 @@
                     "Z": -0.03999999910593033
                   },
                   "Rotation": {
-                    "W": 3.1391647326017846e-7,
+                    "W": 3.1391647326017846e-07,
                     "X": 0,
                     "Y": 0,
                     "Z": 1
@@ -13042,7 +13042,7 @@
                     "Z": -0.03999999910593033
                   },
                   "Rotation": {
-                    "W": 3.1391647326017846e-7,
+                    "W": 3.1391647326017846e-07,
                     "X": 0,
                     "Y": 0,
                     "Z": 1
@@ -13314,7 +13314,7 @@
                     "Z": -0.03999999910593033
                   },
                   "Rotation": {
-                    "W": 3.1391647326017846e-7,
+                    "W": 3.1391647326017846e-07,
                     "X": 0,
                     "Y": 0,
                     "Z": 1
@@ -13586,7 +13586,7 @@
                     "Z": -0.03999999910593033
                   },
                   "Rotation": {
-                    "W": 3.1391647326017846e-7,
+                    "W": 3.1391647326017846e-07,
                     "X": 0,
                     "Y": 0,
                     "Z": 1
@@ -14946,7 +14946,7 @@
                     "Z": -0.03999999910593033
                   },
                   "Rotation": {
-                    "W": 3.1391647326017846e-7,
+                    "W": 3.1391647326017846e-07,
                     "X": 0,
                     "Y": 0,
                     "Z": 1
@@ -15218,7 +15218,7 @@
                     "Z": -0.03999999910593033
                   },
                   "Rotation": {
-                    "W": 3.1391647326017846e-7,
+                    "W": 3.1391647326017846e-07,
                     "X": 0,
                     "Y": 0,
                     "Z": 1
@@ -15490,7 +15490,7 @@
                     "Z": -0.03999999910593033
                   },
                   "Rotation": {
-                    "W": 3.1391647326017846e-7,
+                    "W": 3.1391647326017846e-07,
                     "X": 0,
                     "Y": 0,
                     "Z": 1
@@ -15762,7 +15762,7 @@
                     "Z": -0.03999999910593033
                   },
                   "Rotation": {
-                    "W": 3.1391647326017846e-7,
+                    "W": 3.1391647326017846e-07,
                     "X": 0,
                     "Y": 0,
                     "Z": 1
@@ -16034,7 +16034,7 @@
                     "Z": -0.03999999910593033
                   },
                   "Rotation": {
-                    "W": 3.1391647326017846e-7,
+                    "W": 3.1391647326017846e-07,
                     "X": 0,
                     "Y": 0,
                     "Z": 1
@@ -32512,8 +32512,8 @@
                   },
                   "Rotation": {
                     "Pitch": 0,
-                    "Yaw": 0,
-                    "Roll": 0
+                    "Roll": 0,
+                    "Yaw": 0
                   },
                   "Scale": {
                     "X": 1,
@@ -32601,6 +32601,240 @@
             "bActorEnableCollision": false
           },
           "RootComponentName": "DefaultSceneRoot"
+        },
+        {
+          "Class": "ACharacter",
+          "Components": [
+            {
+              "Class": "USceneComponent",
+              "DefaultSubobjectName": "DefaultSceneRoot",
+              "Name": "DefaultSceneRoot",
+              "Parent": "",
+              "Properties": {
+                "AttachSocketName": "",
+                "Transform": {
+                  "Location": {
+                    "X": 0.0,
+                    "Y": 0.0,
+                    "Z": 0.0
+                  },
+                  "Rotation": {
+                    "W": 1.0,
+                    "X": 0.0,
+                    "Y": 0.0,
+                    "Z": 0.0
+                  },
+                  "Scale": {
+                    "X": 1.0,
+                    "Y": 1.0,
+                    "Z": 1.0
+                  }
+                },
+                "bAutoActivate": true,
+                "bHiddenInGame": false,
+                "bVisible": true
+              }
+            },
+            {
+              "Class": "UCapsuleComponent",
+              "DefaultSubobjectName": "CapsuleComponent",
+              "Name": "CapsuleComponent",
+              "Parent": "",
+              "Properties": {
+                "AttachSocketName": "",
+                "BodyInstance": {
+                  "AngularDamping": 0.05000000074505806,
+                  "CollisionEnabled": "QueryAndPhysics",
+                  "CollisionResponses": {
+                    "Camera": "Block",
+                    "Destructible": "Block",
+                    "Pawn": "Block",
+                    "PhysicsBody": "Block",
+                    "Vehicle": "Block",
+                    "Visibility": "Ignore",
+                    "Weapon": "Block",
+                    "WorldDynamic": "Block",
+                    "WorldStatic": "Block"
+                  },
+                  "LinearDamping": 0.009999999776482582,
+                  "MassInKgOverride": 0.0,
+                  "ObjectType": "Pawn",
+                  "bEnableGravity": true,
+                  "bSimulatePhysics": false,
+                  "bUseTriangleMesh": false
+                },
+                "CapsuleHalfHeight": 2.25,
+                "CapsuleRadius": 1.2750000357627869,
+                "ShapeColor": 4286105710,
+                "Transform": {
+                  "Location": {
+                    "X": 52.0,
+                    "Y": 0.0,
+                    "Z": 2.309999942779541
+                  },
+                  "Rotation": {
+                    "W": 0.0,
+                    "X": 0.0,
+                    "Y": 0.0,
+                    "Z": 1.0
+                  },
+                  "Scale": {
+                    "X": 1.0,
+                    "Y": 1.0,
+                    "Z": 1.0
+                  }
+                },
+                "bAutoActivate": true,
+                "bCastShadow": false,
+                "bDrawOnlyIfSelected": false,
+                "bGenerateOverlapEvents": true,
+                "bHiddenInGame": false,
+                "bReceiveShadow": false,
+                "bReceivesDecals": true,
+                "bVisible": true
+              }
+            },
+            {
+              "Class": "USkeletalMeshComponent",
+              "DefaultSubobjectName": "SkeletalMeshComponent",
+              "Name": "SkeletalMeshComponent",
+              "OverrideMaterials": [],
+              "Parent": "CapsuleComponent",
+              "Properties": {
+                "AnimBlueprintPath": "Animations/BossGolem.animblueprint",
+                "AnimInstance": null,
+                "AttachSocketName": "",
+                "BlendSpaceInput": 300.0,
+                "BlendSpaceInputY": 0.0,
+                "BodyInstance": {
+                  "AngularDamping": 0.05000000074505806,
+                  "CollisionEnabled": "NoCollision",
+                  "CollisionResponses": {
+                    "Camera": "Block",
+                    "Destructible": "Block",
+                    "Pawn": "Ignore",
+                    "PhysicsBody": "Block",
+                    "Vehicle": "Ignore",
+                    "Visibility": "Ignore",
+                    "Weapon": "Block",
+                    "WorldDynamic": "Block",
+                    "WorldStatic": "Block"
+                  },
+                  "LinearDamping": 0.009999999776482582,
+                  "MassInKgOverride": 0.0,
+                  "ObjectType": "Pawn",
+                  "bEnableGravity": true,
+                  "bSimulatePhysics": false,
+                  "bUseTriangleMesh": false
+                },
+                "SkeletalMesh": "FBX/BossGolem/BossGolem.fbx.bin",
+                "Transform": {
+                  "Location": {
+                    "X": 0.0,
+                    "Y": 0.0,
+                    "Z": -2.213999927043915
+                  },
+                  "Rotation": {
+                    "W": 1.0,
+                    "X": 0.0,
+                    "Y": 0.0,
+                    "Z": 0.0
+                  },
+                  "Scale": {
+                    "X": 0.021,
+                    "Y": 0.021,
+                    "Z": 0.021
+                  }
+                },
+                "bAutoActivate": true,
+                "bCastShadow": true,
+                "bGenerateOverlapEvents": true,
+                "bHiddenInGame": false,
+                "bReceiveShadow": true,
+                "bReceivesDecals": true,
+                "bStartRagdollOnBeginPlay": false,
+                "bVisible": true
+              }
+            },
+            {
+              "Class": "UCharacterMovementComponent",
+              "DefaultSubobjectName": "CharacterMovementComponent",
+              "Name": "CharacterMovementComponent",
+              "Parent": "",
+              "Properties": {
+                "AirControl": 0.3499999940395355,
+                "BrakingDecelerationWalking": 2048.0,
+                "Gravity": 9.8100004196167,
+                "GravityScale": 1.0,
+                "GroundFriction": 8.0,
+                "JumpZVelocity": 420.0,
+                "MaxAcceleration": 2048.0,
+                "MaxStepHeight": 15.0,
+                "MaxWalkSpeed": 380.0,
+                "RotationRate": {
+                  "Pitch": 0.0,
+                  "Roll": 0.0,
+                  "Yaw": 360.0
+                },
+                "TerminalVelocity": 4000.0,
+                "Velocity": {
+                  "X": 0.0,
+                  "Y": 0.0,
+                  "Z": 0.0
+                },
+                "WalkableFloorAngle": 45.0,
+                "WalkableFloorZ": 0.7099999785423279,
+                "bAutoActivate": true,
+                "bConstrainToPlane": false,
+                "bHiddenInGame": false,
+                "bOrientRotationToMovement": true,
+                "bUsePhysXGroundMovement": true,
+                "bVisible": true
+              }
+            },
+            {
+              "Class": "UPathFollowingComponent",
+              "DefaultSubobjectName": "",
+              "Name": "UPathFollowingComponent_0",
+              "Parent": "",
+              "Properties": {
+                "Navigation": {
+                  "AgentHeight": 3.0,
+                  "AgentRadius": 0.8500000238418579,
+                  "PresetId": "",
+                  "SelectionMode": "AutoMatch",
+                  "bUpdateWithCollision": true
+                },
+                "bAutoActivate": true,
+                "bHiddenInGame": false,
+                "bVisible": true
+              }
+            },
+            {
+              "Class": "UScriptComponent",
+              "DefaultSubobjectName": "",
+              "Name": "UScriptComponent_0",
+              "Parent": "",
+              "Properties": {
+                "ScriptPath": "Content/Scripts/Enemy/BossGolem.lua",
+                "bAutoActivate": true,
+                "bHiddenInGame": false,
+                "bVisible": true
+              }
+            }
+          ],
+          "Name": "FoundryGolem",
+          "ParentActor": "",
+          "ParentComponent": "",
+          "Properties": {
+            "ScriptPath": "",
+            "Tags": "Enemy",
+            "bActorEnableCollision": true,
+            "bUseControllerRotationPitch": false,
+            "bUseControllerRotationRoll": false,
+            "bUseControllerRotationYaw": false
+          },
+          "RootComponentName": "CapsuleComponent"
         }
       ],
       "Properties": {}

@@ -71,6 +71,28 @@ local CLIPS = {
         return list
     end)() },
     ["EnemyToiletMech.root_Death1"] = { events = { { t = 0.0, fx = EXPLOSION, at = { 0, 0, 0 }, life = 3.0 } } },
+
+    -- BossGolem.lua: 판정 시각·위치 표시 (보스 스크립트는 impactFx가 비어 있어 바닥 데칼만 쓴다. 여기서는 타이밍이 보이게 파티클로)
+    -- 약공격 3타 콤보: 정타 0.30 / 역타 0.93 / 훅 1.57초
+    ["BossGolem.root_ComboLight"] = { events = {
+        { t = 0.30, fx = "Particles/EnemyWarriorImpact.particle", ground = 1.4, height = 1.0, life = 1.5 },
+        { t = 0.93, fx = "Particles/EnemyWarriorImpact.particle", ground = 1.6, height = 1.0, life = 1.5 },
+        { t = 1.57, fx = "Particles/EnemyToiletMechSmash.particle", ground = 2.2, height = 1.0, life = 2.0 },
+    } },
+    -- 강공격 점프 내려찍기: 1.02초 착지, 몸 앞 2.3m 바닥 (갤러리에서는 제자리에서 뛴다. 실제 보스는 플레이어 쪽으로 날아간다)
+    ["BossGolem.root_HammerSlam"] = { events = {
+        { t = 1.02, fx = "Particles/EnemyToiletMechSmash.particle", ground = 2.3, height = 0.1, life = 2.0 },
+        { t = 1.02, fx = "Particles/EnemySpiderSlam.particle", ground = 2.3, height = 0.1, life = 2.0 },
+    } },
+    -- 기절: 1.1초에 털썩 주저앉으며 망치를 바닥에 떨군다
+    ["BossGolem.root_Groggy"] = { events = {
+        { t = 1.0, fx = "Particles/EnemySpiderSlam.particle", ground = 1.0, height = 0.1, life = 2.0 },
+    } },
+    -- 강공격 도약 강타 (Attack4): 1.40초, 시작 위치 앞 4.3m (갤러리에서는 루트 모션 없이 메시만 앞으로 나간다)
+    ["BossGolem.root_Attack4"] = { events = {
+        { t = 1.40, fx = "Particles/EnemyToiletMechSmash.particle", ground = 4.3, height = 0.1, life = 2.0 },
+        { t = 1.40, fx = "Particles/EnemySpiderSlam.particle", ground = 4.3, height = 0.1, life = 2.0 },
+    } },
 }
 
 -- 기본 경로(FBX/모델/모델_클립.anim.bin)와 다른 모델. 이름의 "_"는 파일 이름의 공백으로 바꾼다

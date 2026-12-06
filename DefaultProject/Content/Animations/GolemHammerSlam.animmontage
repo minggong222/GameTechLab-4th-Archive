@@ -1,0 +1,20 @@
+{
+  "BlendInTime": 0.15,
+  "BlendOutTime": 0.3,
+  "Loop": false,
+  "Notifies": [],
+  "PlayRate": 1.0,
+  "Sections": [
+    {
+      "EndTime": 2.7333333333333334,
+      "Name": "Default",
+      "NextSection": "",
+      "StartTime": 0.0
+    }
+  ],
+  "Sequence": "FBX/BossGolem/BossGolem_root_HammerSlam.anim.bin",
+  "Skeleton": "FBX/BossGolem/BossGolem.fbx.bin",
+  "Slot": "FullBody",
+  "Version": 1,
+  "PreviewMesh": "FBX/BossGolem/BossGolem.fbx.bin"
+}

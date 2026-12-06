@@ -18,6 +18,7 @@
 #include <utility>
 #include <algorithm>
 #include <unordered_set>
+#include <vector>
 
 namespace
 {
@@ -26,16 +27,46 @@ namespace
 	constexpr int32 MaxBakedTiles = 1 << DT_TILE_BITS;
 	constexpr size_t MaxTileBytes = (std::numeric_limits<int32>::max)() / 2;
 
+	// 씬 파일에 넣는 타일 문자열. "z64:" + base64(0바이트 구간을 [0x00, 길이]로 묶은 바이트).
+	// 타일 바이트의 약 60%가 0이라 묶으면 1.5배쯤 줄고, base64는 hex(바이트당 2글자)보다 작다 (예전 hex 문자열도 읽는다).
+	// 씬이 GitHub 파일 크기 제한(100MB)을 넘지 않게 하려는 것이다
+	constexpr char TilePrefix[] = "z64:";
+	constexpr size_t TilePrefixLength = sizeof(TilePrefix) - 1;
+	constexpr char Base64Chars[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+
 	FString EncodeTile(const TArray<uint8>& Bytes)
 	{
-		constexpr char Hex[] = "0123456789abcdef";
-
-		FString Result;
-		Result.reserve(static_cast<size_t>(Bytes.Num()) * 2);
-		for (uint8 Byte : Bytes)
+		std::vector<uint8> Packed;
+		Packed.reserve(static_cast<size_t>(Bytes.Num()));
+		for (int32 Index = 0; Index < Bytes.Num();)
 		{
-			Result.push_back(Hex[Byte >> 4]);
-			Result.push_back(Hex[Byte & 0x0f]);
+			if (Bytes[Index] != 0)
+			{
+				Packed.push_back(Bytes[Index++]);
+				continue;
+			}
+			int32 Run = 0;
+			while (Index < Bytes.Num() && Bytes[Index] == 0 && Run < 255)
+			{
+				++Run;
+				++Index;
+			}
+			Packed.push_back(0);
+			Packed.push_back(static_cast<uint8>(Run));
+		}
+
+		FString Result(TilePrefix);
+		Result.reserve(TilePrefixLength + (Packed.size() + 2) / 3 * 4);
+		for (size_t Index = 0; Index < Packed.size(); Index += 3)
+		{
+			const uint32 A = Packed[Index];
+			const uint32 B = Index + 1 < Packed.size() ? Packed[Index + 1] : 0;
+			const uint32 C = Index + 2 < Packed.size() ? Packed[Index + 2] : 0;
+			const uint32 Triple = (A << 16) | (B << 8) | C;
+			Result.push_back(Base64Chars[(Triple >> 18) & 63]);
+			Result.push_back(Base64Chars[(Triple >> 12) & 63]);
+			Result.push_back(Index + 1 < Packed.size() ? Base64Chars[(Triple >> 6) & 63] : '=');
+			Result.push_back(Index + 2 < Packed.size() ? Base64Chars[Triple & 63] : '=');
 		}
 		return Result;
 	}
@@ -51,8 +82,77 @@ namespace
 		return -1;
 	}
 
+	int DecodeBase64Digit(char Digit)
+	{
+		if (Digit >= 'A' && Digit <= 'Z') return Digit - 'A';
+		if (Digit >= 'a' && Digit <= 'z') return Digit - 'a' + 26;
+		if (Digit >= '0' && Digit <= '9') return Digit - '0' + 52;
+		if (Digit == '+') return 62;
+		if (Digit == '/') return 63;
+		return -1;
+	}
+
+	bool DecodePackedTile(const FString& Encoded, TArray<uint8>& OutBytes)
+	{
+		const size_t Length = Encoded.size() - TilePrefixLength;
+		if (Length == 0 || Length % 4 != 0)
+			return false;
+
+		std::vector<uint8> Packed;
+		Packed.reserve(Length / 4 * 3);
+		for (size_t Index = TilePrefixLength; Index < Encoded.size(); Index += 4)
+		{
+			int Digits[4];
+			int Padding = 0;
+			for (int Offset = 0; Offset < 4; ++Offset)
+			{
+				const char Digit = Encoded[Index + Offset];
+				const bool bLastGroup = Index + 4 == Encoded.size();
+				if (Digit == '=' && bLastGroup && Offset >= 2)
+				{
+					Digits[Offset] = 0;
+					++Padding;
+					continue;
+				}
+				if (Padding > 0 || (Digits[Offset] = DecodeBase64Digit(Digit)) < 0)
+					return false;
+			}
+			const uint32 Triple = (Digits[0] << 18) | (Digits[1] << 12) | (Digits[2] << 6) | Digits[3];
+			Packed.push_back(static_cast<uint8>(Triple >> 16));
+			if (Padding < 2) Packed.push_back(static_cast<uint8>(Triple >> 8));
+			if (Padding < 1) Packed.push_back(static_cast<uint8>(Triple));
+		}
+
+		TArray<uint8> Bytes;
+		Bytes.Reserve(static_cast<int32>(std::min<size_t>(Packed.size() * 2, MaxTileBytes)));
+		for (size_t Index = 0; Index < Packed.size(); ++Index)
+		{
+			if (Packed[Index] != 0)
+			{
+				Bytes.Add(Packed[Index]);
+				continue;
+			}
+			if (Index + 1 >= Packed.size() || Packed[Index + 1] == 0)
+				return false;
+			const int32 Run = Packed[++Index];
+			if (static_cast<size_t>(Bytes.Num()) + Run > MaxTileBytes)
+				return false;
+			for (int32 Zero = 0; Zero < Run; ++Zero)
+				Bytes.Add(0);
+		}
+
+		if (static_cast<size_t>(Bytes.Num()) < sizeof(dtMeshHeader))
+			return false;
+		OutBytes = std::move(Bytes);
+		return true;
+	}
+
 	bool DecodeTile(const FString& Encoded, TArray<uint8>& OutBytes)
 	{
+		if (Encoded.compare(0, TilePrefixLength, TilePrefix) == 0)
+			return DecodePackedTile(Encoded, OutBytes);
+
+		// 예전 형식: 바이트마다 hex 2글자
 		const size_t ByteCount = Encoded.size() / 2;
 		if (Encoded.size() % 2 != 0 ||
 			ByteCount < sizeof(dtMeshHeader) || ByteCount > MaxTileBytes)
@@ -552,7 +652,10 @@ TUniquePtr<FNavMeshData> ARecastNavMesh::CreateNavMeshData(FNavMeshBake Bake)
 		RuntimeBytes.release();
 	}
 
-	if (dtStatusFailed(Data->Query->init(Data->Mesh.get(), 2048)))
+	// A* 탐색 노드 수. 지형(Landscape)이 들어간 큰 맵은 폴리곤이 수십만 개라 2048개로는 벽 하나 돌아가는 경로도
+	// DT_OUT_OF_NODES로 실패한다 (FindPath가 QueryFailed를 돌려준다). 상한은 dtNodeIndex(16비트)라 65535 미만
+	constexpr int MaxSearchNodes = 32768;
+	if (dtStatusFailed(Data->Query->init(Data->Mesh.get(), MaxSearchNodes)))
 		return nullptr;
 
 	const dtNavMesh& Mesh = *Data->Mesh;

@@ -18,6 +18,10 @@
 #include "Asset/AssetManager.h"
 #include "Components/CharacterMovementComponent.h"
 #include "Components/CapsuleComponent.h"
+#include "Components/BoxComponent.h"
+#include "GameFramework/Actor/StaticMeshActor.h"
+#include "Render/Mesh.h"
+#include <PxRigidDynamic.h>
 #include "Collision/Ray.h"
 #include "Collision/HitResult.h"
 #include "Components/DecalComponent.h"
@@ -537,6 +541,48 @@ namespace LuaBindingsDetail
 			MovementOf(Ref, "OverrideGroundVelocity").OverrideGroundVelocity(Velocity);
 		};
 		Actor["IsOnGround"] = [](const FLuaActorRef& Ref) { return MovementOf(Ref, "IsOnGround").IsMovingOnGround(); };
+		Actor["SetCapsuleAirCollisionEnabled"] = [](const FLuaActorRef& Ref, bool Enabled)
+		{
+			MovementOf(Ref, "SetCapsuleAirCollisionEnabled").SetCapsuleAirCollisionEnabled(Enabled);
+		};
+		Actor["GetAirWallContactNormal"] = [](const FLuaActorRef& Ref) -> sol::optional<FVector>
+		{
+			const auto Normal = MovementOf(Ref, "GetAirWallContactNormal").GetAirWallContactNormal();
+			if (Normal) return *Normal;
+			return {};
+		};
+		Actor["GetAirWallContact"] = [](const FLuaActorRef& Ref, sol::this_state State) -> sol::object
+		{
+			sol::state_view LuaState(State);
+			const auto& Movement = MovementOf(Ref, "GetAirWallContact");
+			const auto Normal = Movement.GetAirWallContactNormal();
+			if (!Normal) return sol::make_object(LuaState, sol::lua_nil);
+			sol::table Contact = LuaState.create_table();
+			Contact["Normal"] = *Normal;
+			Contact["Velocity"] = Movement.GetAirWallContactVelocity();
+			Contact["Forward"] = Movement.GetAirWallContactForward();
+			return sol::make_object(LuaState, Contact);
+		};
+		Actor["FaceHorizontalDirection"] = [](const FLuaActorRef& Ref, const FVector& Direction)
+		{
+			if (!std::isfinite(Direction.X) || !std::isfinite(Direction.Y))
+				throw sol::error("FaceHorizontalDirection: invalid direction.");
+			if (Direction.X * Direction.X + Direction.Y * Direction.Y <= 1.e-8f) return;
+			ACharacter& Character = CharacterOf(Ref, "FaceHorizontalDirection");
+			FRotator Rotation = Character.GetActorRotation();
+			Rotation.Yaw = std::atan2(Direction.Y, Direction.X) * 180.0f / 3.14159265358979323846f;
+			if (auto* Root = Character.GetRootComponent()) Root->SetWorldRotation(Rotation, false);
+			if (auto* Controller = Character.GetController()) Controller->ControlRotation.Yaw = Rotation.Yaw;
+		};
+		Actor["ProbeCapsuleWall"] = [](const FLuaActorRef& Ref, const FVector& Direction, float Distance) -> sol::optional<FVector>
+		{
+			if (!std::isfinite(Direction.X) || !std::isfinite(Direction.Y)
+				|| !std::isfinite(Distance) || Distance <= 0.0f)
+				throw sol::error("ProbeCapsuleWall: invalid direction or distance.");
+			const auto Normal = MovementOf(Ref, "ProbeCapsuleWall").ProbeCapsuleWall(Direction, Distance);
+			if (Normal) return *Normal;
+			return {};
+		};
 		Actor["OverrideAirVelocity"] = [](const FLuaActorRef& Ref, const FVector& Velocity, float GravityScale)
 		{
 			if (!std::isfinite(Velocity.X) || !std::isfinite(Velocity.Y) || !std::isfinite(Velocity.Z)
@@ -576,6 +622,20 @@ namespace LuaBindingsDetail
 			UPrimitiveComponent* Root = Cast<UPrimitiveComponent>(Deref(Ref).GetRootComponent());
 			if (!Root) throw sol::error("SetCollisionEnabled: root component is not a primitive.");
 			Root->SetCollisionEnabled(bEnabled ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);
+		};
+		// 캐릭터가 다른 캐릭터(Pawn, 스포너 적의 Destructible)를 몸으로 막을지 정한다. 죽는 애니메이션 동안 길을 막지 않게 끈다.
+		// 바닥·벽·총알 충돌은 그대로다
+		Actor["SetBlocksPawns"] = [](const FLuaActorRef& Ref, bool bBlock)
+		{
+			ACharacter& Character = CharacterOf(Ref, "SetBlocksPawns");
+			const ECollisionResponse Response = bBlock ? ECollisionResponse::Block : ECollisionResponse::Ignore;
+			if (UCapsuleComponent* Capsule = Character.GetCapsuleComponent())
+			{
+				Capsule->SetCollisionResponseToChannel(ECollisionChannel::Pawn, Response);
+				Capsule->SetCollisionResponseToChannel(ECollisionChannel::Destructible, Response);
+			}
+			if (USkeletalMeshComponent* Mesh = Character.GetSkeletalMeshComponent())
+				Mesh->SetCollisionResponseToChannel(ECollisionChannel::Destructible, Response);
 		};
 
 		// ---- 수명 ----
@@ -749,6 +809,81 @@ namespace LuaBindingsDetail
 				}
 				return Ref;
 			});
+
+		// Centered static-mesh pickup with one simulated box body. Velocity is world m/s.
+		Lua.set_function("SpawnPhysicsPickup", [](sol::this_environment Env, const FString& MeshPath,
+			const FVector& Location, const FRotator& Rotation, const FVector& Velocity,
+			const FString& Tag, sol::optional<sol::table> Options) -> sol::optional<FLuaActorRef>
+		{
+			auto FiniteVector = [](const FVector& V) { return std::isfinite(V.X) && std::isfinite(V.Y) && std::isfinite(V.Z); };
+			float Scale = 0.01f;
+			float Mass = 3.0f;
+			FVector Spin(2, 4, 1);
+			if (Options)
+			{
+				if (sol::optional<float> Value = (*Options)["scale"]) Scale = *Value;
+				if (sol::optional<float> Value = (*Options)["mass"]) Mass = *Value;
+				if (sol::optional<FVector> Value = (*Options)["spin"]) Spin = *Value;
+			}
+			if (!FiniteVector(Location) || !FiniteVector(Velocity) || !FiniteVector(Spin)
+				|| !std::isfinite(Rotation.Pitch) || !std::isfinite(Rotation.Yaw) || !std::isfinite(Rotation.Roll)
+				|| !std::isfinite(Scale) || Scale <= 0 || !std::isfinite(Mass) || Mass <= 0)
+				throw sol::error("SpawnPhysicsPickup: invalid transform or physics settings.");
+			UWorld* World = WorldFromEnv(Env, "SpawnPhysicsPickup");
+			UStaticMesh* Mesh = UAssetManager::GetAssetByPath<UStaticMesh>(MeshPath);
+			if (!Mesh) throw sol::error("SpawnPhysicsPickup: cannot load " + MeshPath);
+			const FBox& Bounds = Mesh->GetMeshData().AABB;
+			const FVector Center = (Bounds.Min + Bounds.Max) * (0.5f * Scale);
+			FVector Extent = (Bounds.Max - Bounds.Min) * (0.5f * Scale);
+			for (int32 Axis = 0; Axis < 3; ++Axis) Extent[Axis] = std::max(Extent[Axis] + 0.005f, 0.025f);
+			if (!FiniteVector(Center) || !FiniteVector(Extent)) return sol::nullopt;
+			// Refuse an obstructed spawn rather than create an overlapping body that flies away.
+			FCollisionQueryParams Params(OwnerFromEnv(Env));
+			FCollisionResponseParams Responses;
+			Responses.CollisionResponse.SetResponse(ECollisionChannel::Pawn, ECollisionResponse::Ignore);
+			if (World->OverlapBlockingTest(Location, Extent.Size(), ECollisionChannel::PhysicsBody, Params, Responses))
+				return sol::nullopt;
+			const FTransform Transform(Rotation, Location);
+			auto* Spawned = Cast<AStaticMeshActor>(World->SpawnActorDeferred(AStaticMeshActor::StaticClass(), NAME_None, &Transform));
+			if (!Spawned) return sol::nullopt;
+			auto* Box = Cast<UBoxComponent>(Spawned->AddComponent(UBoxComponent::StaticClass(), FName("PickupBody")));
+			if (!Box) { Spawned->Destroy(); return sol::nullopt; }
+			USceneComponent* OldRoot = Spawned->GetRootComponent();
+			Box->DetachFromParent(EAttachmentRule::KeepRelative);
+			Spawned->SetRootComponent(Box);
+			Box->SetWorldLocationAndRotation(Location, Rotation, false);
+			Box->BoxExtent = Extent;
+			Box->bDrawOnlyIfSelected = true;
+			Box->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+			Box->SetCollisionObjectType(ECollisionChannel::PhysicsBody);
+			Box->SetCollisionResponseToAllChannels(ECollisionResponse::Block);
+			Box->SetCollisionResponseToChannel(ECollisionChannel::Pawn, ECollisionResponse::Ignore);
+			Box->BodyInstance.bSimulatePhysics = true;
+			Box->BodyInstance.bEnableGravity = true;
+			Box->BodyInstance.MassInKgOverride = Mass;
+			Box->BodyInstance.LinearDamping = 0.2f;
+			Box->BodyInstance.AngularDamping = 0.4f;
+			UStaticMeshComponent* Visual = Spawned->GetStaticMeshComponent();
+			Visual->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			Visual->BodyInstance.bSimulatePhysics = false;
+			Visual->SetupAttachment(Box, EAttachmentRule::KeepRelative);
+			Visual->SetRelativeLocationAndRotation(-Center, FRotator());
+			Visual->SetRelativeScale3D(FVector(Scale, Scale, Scale));
+			Visual->SetStaticMesh(Mesh);
+			if (OldRoot)
+			{
+				OldRoot->SetupAttachment(Box, EAttachmentRule::KeepRelative);
+				OldRoot->SetRelativeLocationAndRotation(FVector::ZeroVector, FRotator());
+				OldRoot->SetRelativeScale3D(FVector(1, 1, 1));
+			}
+			Spawned->AddTag(Tag);
+			World->FinishSpawningActor(Spawned);
+			if (!Box->BodyInstance.IsDynamic()) { Spawned->Destroy(); return sol::nullopt; }
+			Box->BodyInstance.SetLinearVelocity(Velocity);
+			if (auto* Dynamic = Box->BodyInstance.GetPxRigidDynamic())
+				Dynamic->setAngularVelocity(physx::PxVec3(Spin.X, Spin.Y, Spin.Z));
+			return FLuaActorRef::Make(Spawned);
+		});
 
 		// SpawnParticle("Particles/X.particle", location, rotation?, { lifetime = 2.0 })
 		// 파티클 시스템 액터를 띄우고 처음부터 재생한다. lifetime(기본 3초) 뒤에 액터를 지운다.
