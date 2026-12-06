@@ -20,6 +20,7 @@ local ammoConfig = { maxReserve = 300 } -- M4/Vector 각각의 예비탄 상한.
 -- 플레이어 총기 소리. 실제 Draw/Shoot/Reload 애니메이션 진입 시 재생한다.
 local weaponSoundConfig = {
     enabled = true, volume = 0.8, pitch = 1.0,
+    shootPitchMin = 0.84, shootPitchMax = 1.16, -- 발사마다 기본 pitch에 곱하는 랜덤 범위.
     M4 = { Equip = "Content/Sounds/m4_equip.mp3", Shoot = "Content/Sounds/m4_fire.mp3", Reload = "Content/Sounds/m4_reload.mp3" },
     Mark23 = { Equip = "Content/Sounds/mark23_equip.mp3", Shoot = "Content/Sounds/mark23_fire.mp3", Reload = "Content/Sounds/mark23_reload.mp3" },
     Vector = { Equip = "Content/Sounds/vector_equip.mp3", Shoot = "Content/Sounds/vector_fire.mp3", Reload = "Content/Sounds/vector_reload.mp3" },
@@ -81,7 +82,6 @@ local config = {
     damage = 1, -- 한 발 피해 (GAS: × 플레이어 AttackPower).
     targetTag = "Enemy",
     shotRange = 100.0,
-    shotDebugDuration = 1.5, -- 발사 당시 총구부터 명중점/사거리 끝까지 표시한다.
     weaponComponentName = "SkeletalMeshComponent",
     weaponForwardOffset = 0.45,
     weaponVerticalOffset = -1.6, -- cm로 베이크된 메시 피벗을 0.01 스케일에 맞춰 보정한다.
@@ -449,9 +449,15 @@ local function playWeaponSound(action)
     local sounds = weaponSoundConfig[state.weaponId]
     local path = sounds and sounds[action]
     if not path then return end
+    local pitch = weaponSoundConfig.pitch
+    if action == "Shoot" then
+        local low = math.max(0.01, math.min(weaponSoundConfig.shootPitchMin, weaponSoundConfig.shootPitchMax))
+        local high = math.max(low, weaponSoundConfig.shootPitchMin, weaponSoundConfig.shootPitchMax)
+        pitch = pitch * (low + (high - low) * math.random())
+    end
     -- 사운드 오류 때문에 애니메이션/게임플레이 콜백이 중단되지 않도록 한다.
     local ok, message = pcall(function()
-        PlaySound2D(path, weaponSoundConfig.volume, weaponSoundConfig.pitch)
+        PlaySound2D(path, weaponSoundConfig.volume, pitch)
     end)
     if not ok then
         state.weaponSoundWarnings = state.weaponSoundWarnings or {}
@@ -833,7 +839,6 @@ local function fire()
     -- WeaponTrace는 자기 액터를 제외하고 사거리 안에서 처음 막힌 것({ Position, Normal, Distance, Actor })을 반환한다.
     local hit = WeaponTrace(origin, direction, config.shotRange)
     local inRange = hit ~= nil
-    local destination = inRange and hit.Position or (origin + direction * config.shotRange)
     if hit then spawnBulletDecal(hit) end
     local target = hit and hit.Actor
     local damaged = false
@@ -846,10 +851,6 @@ local function fire()
         state.nextNoiseTime = now + config.shotNoiseInterval
         EnemyCore.AlertInRadius(obj.Location, config.shotNoiseRadius, obj, 0)
         if inRange then EnemyCore.AlertInRadius(hit.Position, config.impactNoiseRadius, obj, 0) end
-    end
-    if config.shotDebugDuration > 0.0 then
-        DrawDebugLine(origin, destination, inRange and 1.0 or 0.2,
-            inRange and 0.2 or 1.0, 0.2, config.shotDebugDuration)
     end
     state.ammo = state.ammo - 1
     state.fireCooldown = config.fireInterval
