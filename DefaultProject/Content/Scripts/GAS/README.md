@@ -84,7 +84,7 @@ Core.StunMecha(actor, seconds)  -- 보스 강공격: 맞은 대상이 메카면 
   - `spec.instigator`: 때린 액터, `spec.context.direction`: 밀 방향, `spec.context.hitPoint`: 맞은 위치(없을 수 있음), `spec.source`: 시전자 ASC(없을 수 있음)
 - 적 설정 `hitParticle`이 있으면 피해를 받을 때마다 `hitPoint`(없으면 몸 가운데)에 그 파티클을 띄운다 (EnemyCore). 적마다 `Particles/BulletHit*.particle`을 쓴다. 맞은 자리는 몸 속 뼈 바디라서, 때린 쪽으로 `hitParticleOffset`(0.4m)만큼, 그리고 최소한 캡슐 바깥까지 꺼내서 띄운다 (메시에 가려지지 않게).
 - 타격감 옵션 (EnemyCore): `hitParticleExtra`(같은 자리에 같이 띄울 파티클 목록), `hitHitStop`(맞을 때 히트스톱 초, `hitHitStopCooldown`마다 한 번만, `hitHitStopBigDamage` 이상이면 두 배). 보스(골렘·로봇)가 쓴다.
-- 사운드 (EnemyCore·MeleeBrain·RangedBrain): `hitSound`·`deathSound`·`swingSound`·`windupSound`·`impactSound`는 경로 하나 또는 목록(무작위로 고름)이다. 피격음은 `hitSoundCooldown`(0.07초)보다 자주 안 나고 높이는 `hitSoundPitch` 범위(기본 0.9~1.12)에서 무작위다. 원거리 사격음 높이는 `firePitch`가 있으면 volley의 `pitch` 대신 쓴다. 휘두르는 바람 소리(`swingSound`)는 가장 큰 순간이 파일 중간에 있으므로 `swingSoundLead`초만큼 타격보다 먼저 튼다 (MeleeBrain, 골렘). 적 전용 효과음은 `Content/Sounds/Enemy/`에 있고 `Tools/EnemyTest/make_enemy_sounds.py`로 다시 만든다. 재질별로 고른다: 로봇 장갑 `HitArmor1~3`, 거대 기계(황소·토일렛메카) `HitArmorHeavy1~2`, 골렘(돌+녹슨 철) `HitStone1~2`·`HitStoneArmor`, 거미(생물) `HitCreature1~2`. 충돌·폭발음은 Kenney "Impact Sounds"·"Sci-fi Sounds"(CC0) 실제 녹음을 겹쳐 가공했고, 총성(`ShotgunBlast`·`RapidShot`)은 실제 소총 녹음을 가공한 것이다. 다시 만들려면 두 팩을 받아 `--kenney=<폴더>`로 준다 (원본은 저장소에 없다, `Sounds/Enemy/CREDITS.txt`).
+- 사운드 (EnemyCore·MeleeBrain·RangedBrain): `hitSound`·`deathSound`·`swingSound`·`windupSound`·`impactSound`는 경로 하나 또는 목록(무작위로 고름)이다. 피격음은 `hitSoundCooldown`(0.07초)보다 자주 안 나고 높이는 `hitSoundPitch` 범위(기본 0.9~1.12)에서 무작위다. 원거리 사격음 높이는 `firePitch`가 있으면 volley의 `pitch` 대신 쓴다. 휘두르는 바람 소리(`swingSound`)는 가장 큰 순간이 파일 중간에 있으므로 `swingSoundLead`초만큼 타격보다 먼저 튼다 (MeleeBrain, 골렘). 적 전용 효과음은 `Content/Sounds/Enemy/`에 있고 `Tools/EnemyTest/make_enemy_sounds.py`로 다시 만든다. 재질별로 고른다: 로봇 장갑 `HitArmor1~3`, 거대 기계(황소·토일렛메카) `HitArmorHeavy1~2`, 골렘(돌+녹슨 철) `HitStone1~2`·`HitStoneArmor`. 거미도 로봇이라 `HitArmor1~3`(높이 1.02~1.18)·`DeathRobot`·`SwingServo`·`BladeImpact`를 쓴다 (`HitCreature1~2`·`DeathCreature`·`SpiderScreech`·`SpiderSlam`은 지금 쓰는 곳이 없다). 충돌·폭발음은 Kenney "Impact Sounds"·"Sci-fi Sounds"(CC0) 실제 녹음을 겹쳐 가공했고, 총성(`ShotgunBlast`·`RapidShot`)은 실제 소총 녹음을 가공한 것이다. 다시 만들려면 두 팩을 받아 `--kenney=<폴더>`로 준다 (원본은 저장소에 없다, `Sounds/Enemy/CREDITS.txt`).
 - `Core.FireGroundProjectile`에 `decal = false`를 주면 바닥 데칼 없이 `burst` 파티클을 `burstInterval`마다 지나간 자리에 남긴다. 보스의 충격파가 이렇게 쓴다 (보스 공격 자리에는 데칼을 안 남긴다).
 - 예전 메시지 호환 (`Combat.InstallMessages`가 등록):
   - `OnDamage(amount, instigator, direction)` → GE_Damage, `IsDead()` → State.Dead, `Heal(amount)` → GE_Heal, `GetAbilitySystem()` → ASC
@@ -103,7 +103,8 @@ Core.StunMecha(actor, seconds)  -- 보스 강공격: 맞은 대상이 메카면 
 - **플레이어 여부**: 조종 중인 폰일 때만 `"Player"` 태그와 `PlayerHealth/PlayerMaxHealth/PlayerDead`를 쓴다. 메카 탑승은 `PossessPawn(mecha)` (Lua 전역).
 - 착지 충격파 같은 일회성 스킬은 이벤트로 발동: `mecha:SendMessage("MechaLanded", radius, damage)` → `Event.Mecha.Landed` → `MechaLanding`.
   `MechaLanding`은 반경 안 살아 있는 적을 전부 경직(`landingStun`)시키고 바깥(바로 밑이면 아무 쪽)으로 `actor:Launch`로 날려 보낸 뒤,
-  `landingDamageDelay`초 뒤(공중에서) 거리 감쇠 피해를 준다 (죽으면 공중에서 래그돌). 연출(컷씬·낙하 자세 `SetMechaDropPose(fall, hero)`·
+  `landingDamageDelay`초 뒤(공중에서) 거리 감쇠 피해를 준다 (죽으면 공중에서 래그돌). 그때 죽인 수를 게임 값 `MechaLandingKills`에 더하고 `MechaLandingCount`를 1 올린다
+  (DropZoneWaveGates: `refillAfterMechaLanding` 웨이브는 강하로 죽은 적을 처치 수에서 빼고 남은 적을 C++ `spawner:SpawnRemainingNow(n)`으로 한 번에 내보낸다). 연출(컷씬·낙하 자세 `SetMechaDropPose(fall, hero)`·
   충격파 파티클 `MechaDropShockwave`·먼지 고리)은 MechaDrop.lua가 맡는다. 낙하·착지 자세는 C++ `UMechaAnimInstance::ApplyDropPose`가
   마디 방향을 컴포넌트 공간에서 직접 잡는다 (낙하: 두 팔 V자·한 무릎 들기 / 착지: 골반을 내리고 오른발은 IK로 넓게 딛고 왼무릎을 꿇고
   왼주먹으로 땅을 짚는다, 2.5초 버틴 뒤 일어선다). 컷씬 뒤엔 시네마틱 카메라가 강하·착지·적이 날아가는 장면을 보여 주고 플레이어 시점으로 돌아온다 (그동안 게임 값
