@@ -531,6 +531,10 @@ local BODY_RADIUS, BODY_HALF_HEIGHT = 0.5, 1.0
 local bodyExtra = {}   -- UUID → { 반지름 추가, 높이 추가 }
 
 local function BodyExtra(actor)
+    if actor:HasTag("MechaBarrier") then
+        local _, radius = actor:GetMechaBarrierGeometry()
+        return math.max(0, radius - BODY_RADIUS), math.max(0, radius - BODY_HALF_HEIGHT)
+    end
     local cached = bodyExtra[actor.UUID]
     if cached then return cached[1], cached[2] end
     local radius, halfHeight = BODY_RADIUS, BODY_HALF_HEIGHT
@@ -552,6 +556,26 @@ function Core.FindInCylinder(center, radius, tag, height)
         if Horizontal(offset):Length() <= radius + extraRadius and math.abs(offset.z) <= height + extraHeight then
             result[#result + 1] = actor
         end
+    end
+    -- A shield is an attackable surface, even when the robot is beyond melee range.
+    -- Replace protected bodies so one area hit cannot damage both body and shield.
+    if cfg and tag == cfg.targetTag then
+        local fields, blocked = {}, {}
+        for _, field in ipairs(GetActorsWithTag("MechaBarrier")) do
+            local owner = field:GetMechaBarrierOwner()
+            if owner and owner:IsValid() and owner:HasTag(tag) then
+                local protecting = obj:GetProtectingMechaBarrier(owner)
+                if protecting and protecting:IsValid() and protecting.UUID == field.UUID
+                    and field:OverlapsMechaBarrierAttack(center, radius, height) then
+                    fields[#fields + 1] = field
+                    blocked[owner.UUID] = true
+                end
+            end
+        end
+        local filtered = {}
+        for _, actor in ipairs(result) do if not blocked[actor.UUID] then filtered[#filtered + 1] = actor end end
+        for _, field in ipairs(fields) do filtered[#filtered + 1] = field end
+        return filtered
     end
     return result
 end
@@ -606,6 +630,14 @@ end
 function Core.FireGroundProjectile(spec)
     local direction = Horizontal(spec.direction):Normalize()
     if direction:Length() <= 0.0 then return end
+    local position = spec.from
+    if spec.aimPoint then
+        position = FVector(spec.from.x, spec.from.y, GroundAt(spec.from).z + (spec.trailHeight or 0.8))
+        local delta = spec.aimPoint - position
+        local horizontal = Horizontal(delta):Length()
+        direction = horizontal > 0.01 and FVector(direction.x, direction.y, delta.z / horizontal):Normalize()
+            or delta:Normalize()
+    end
     local lifetime = spec.lifetime or 3.0
     local radius = spec.radius or 0.6
     local decal = Core.SpawnGroundDecal(spec.from, radius, lifetime + 0.2, spec.color or Core.COLOR_BOLT,
@@ -613,7 +645,8 @@ function Core.FireGroundProjectile(spec)
     if not decal then return end
     projectiles[#projectiles + 1] = {
         decal = decal,
-        position = spec.from,
+        position = position,
+        airborne = spec.aimPoint ~= nil,
         direction = direction,
         speed = spec.speed or 8.0,
         radius = radius,
@@ -638,6 +671,7 @@ end
 local function UpdateProjectiles(dt)
     for i = #projectiles, 1, -1 do
         local p = projectiles[i]
+        local start = p.airborne and p.position or FVector(p.position.x, p.position.y, p.groundZ + 1.0)
         p.remaining = p.remaining - dt
         p.position = p.position + p.direction * (p.speed * dt)
         -- 바닥 높이는 가끔만 다시 잰다
@@ -650,17 +684,23 @@ local function UpdateProjectiles(dt)
         if alive then
             p.decal.Location = FVector(p.position.x, p.position.y, p.groundZ + 0.5)
             if p.trail and p.trail:IsValid() then
-                p.trail.Location = FVector(p.position.x, p.position.y, p.groundZ + p.trailHeight)
+                p.trail.Location = p.airborne and p.position or FVector(p.position.x, p.position.y, p.groundZ + p.trailHeight)
             end
-            local probe = FVector(p.position.x, p.position.y, p.groundZ + 1.0)
-            if #Core.DamageInRadius(probe, p.radius + 0.3, cfg.targetTag, p.damage, obj, 2.0) > 0 then
+            local probe = p.airborne and p.position or FVector(p.position.x, p.position.y, p.groundZ + 1.0)
+            local field, contact = obj:TraceMechaBarrier(start, probe)
+            if field and field:IsValid() then
+                Combat.ApplyDamage(obj, field, p.damage, p.direction, contact)
+                alive = false
+                Core.SpawnFx(p.impact, contact, p.direction, 1.5)
+            elseif #Core.DamageInRadius(probe, p.radius + 0.3, cfg.targetTag, p.damage, obj, p.airborne and p.radius or 2.0) > 0 then
                 alive = false
                 Core.SpawnFx(p.impact, FVector(p.position.x, p.position.y, p.groundZ + p.trailHeight), p.direction, 1.5)
             end
         end
-        -- 궤적 파티클은 멈춘 자리에서 남은 입자만 사라지고, lifetime이 지나면 지워진다
+        -- 피격·수명 종료 시 탄과 궤적을 함께 제거한다.
         if not alive then
             if p.decal:IsValid() then p.decal:Destroy() end
+            if p.trail and p.trail:IsValid() then p.trail:Destroy() end
             table.remove(projectiles, i)
         end
     end
@@ -671,7 +711,7 @@ end
 -- 살아 있는 가장 가까운 대상을 고른다. chaseForever(기본)면 찾은 대상은 죽을 때까지 놓지 않는다.
 -- chaseForever = false면 쫓던 대상은 loseRadius까지 유지한다.
 -- 어그로 중(맞았거나 경보를 받은 뒤 aggroTime)에는 loseRadius 대신 aggroLoseRadius까지 쫓고, 안 보여도 포기하지 않는다.
-function Core.UpdateTarget(dt)
+local function UpdatePlayerTarget(dt)
     if Core.IsDead() then return nil end
     if cfg.passive then return nil end -- 튜토리얼 표적: 대상을 잡지 않고 제자리에 서 있는다
     retargetTimer = retargetTimer - dt
@@ -720,6 +760,18 @@ function Core.UpdateTarget(dt)
 end
 
 -- ---------- 어그로·경보 ----------
+function Core.BarrierFor(actor)
+    if not actor or not actor:IsValid() then return nil end
+    if actor:HasTag("MechaBarrier") then return Combat.IsAlive(actor) and actor or nil end
+    local field = obj:GetProtectingMechaBarrier(actor)
+    return field and field:IsValid() and field or nil
+end
+
+function Core.UpdateTarget(dt)
+    local player = UpdatePlayerTarget(dt)
+    return Core.BarrierFor(player) or player
+end
+
 -- Core.Aggro(actor, seconds)        : actor를 대상으로 삼고 seconds 동안 위치를 안다
 -- Core.IsAggro()                    : 어그로 중인지
 -- Core.AlertNearby(actor, hops)     : 이 적 주변(alertRadius)의 다른 적에게 OnAlert를 보낸다 (2초에 한 번)
@@ -765,11 +817,18 @@ end
 
 -- 대상을 어디로 쫓을지: 보이거나 어그로 중이면 지금 위치, 아니면 마지막으로 본 곳
 function Core.ChaseGoal(actor)
+    local field = Core.BarrierFor(actor)
+    if field then local _, _, point = field:GetMechaBarrierContact(obj, 0.15); return point end
     if cfg.chaseForever or Core.CanSee(actor) or Core.IsAggro() then return actor.Location end
     return lastSeenLocation or actor.Location
 end
 
 function Core.DistanceTo(actor)
+    local field = Core.BarrierFor(actor)
+    if field then
+        local _, gap = field:GetMechaBarrierContact(obj, 0.15)
+        return gap + math.min(0.5, obj:GetCapsuleRadius())
+    end
     return Horizontal(actor.Location - obj.Location):Length()
 end
 
@@ -882,6 +941,7 @@ function Core.CanSee(actor)
 
     local eye = obj.Location + FVector(0, 0, cfg.eyeHeight or 0.6)
     local goal = actor.Location + FVector(0, 0, 0.5)
+    if actor:HasTag("MechaBarrier") then goal = actor:GetMechaBarrierContact(obj, 0.15) end
     local toGoal = goal - eye
     local distance = toGoal:Length()
     local visible = true
@@ -1021,6 +1081,11 @@ Core.CancelNavigation = CancelNav
 -- location 쪽으로 쫓아간다. direct=true면 (보이고 가까울 때) 경로 없이 바로 다가간다.
 -- 내비 경로를 따라가면 true, 조향(경로 없음·실패)이면 false를 돌려준다
 function Core.ChaseTo(location, dt, direct, scale)
+    local field = Core.BarrierFor(target)
+    if field and field:OverlapsMechaBarrierAttack(location, 0, 0) then
+        local _, _, point = field:GetMechaBarrierContact(obj, 0.15)
+        location = point
+    end
     dt = dt or 0.016
     UpdateSeparation(dt)
     local desired = Horizontal(location - obj.Location)

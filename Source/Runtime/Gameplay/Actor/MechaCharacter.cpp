@@ -442,11 +442,13 @@ bool AMechaCharacter::IsBarrierKeyDown() const
 bool AMechaCharacter::TryDeployBarrier()
 {
     if(!CanOperate()||BarrierCooldown>0||GetActiveBarrier())return false;
-    FVector Center=GetActorLocation();Center.Z-=CapsuleComponent->GetScaledCapsuleHalfHeight();
+    const bool bSphere=!GetMechaMovement()->IsMovingOnGround();
+    FVector Center=GetActorLocation();
+    if(!bSphere)Center.Z-=CapsuleComponent->GetScaledCapsuleHalfHeight();
     FTransform Transform;Transform.Location=Center;
     auto* B=Cast<AMechaBarrier>(GetWorld()->SpawnActorDeferred(AMechaBarrier::StaticClass(),NAME_None,&Transform));
     if(!B)return false;
-    B->Initialize(this,BarrierRadius,BarrierMaxHealth,BarrierDuration);
+    if(!B->Initialize(this,BarrierRadius,BarrierMaxHealth,BarrierDuration,bSphere)){B->Destroy();return false;}
     ActiveBarrier=B;GetWorld()->FinishSpawningActor(B);BarrierCooldown=BarrierInterval;return true;
 }
 void AMechaCharacter::NotifyBarrierEnded(AMechaBarrier* Barrier) { if(ActiveBarrier==Barrier)ActiveBarrier=nullptr; }

@@ -4,6 +4,7 @@
 #include <sol/forward.hpp>
 
 class AActor;
+class UWorld;
 
 // 액터 하나에 붙은 Lua 스크립트. UObject가 아니다. 담당: A
 // 액터마다 sol::environment를 따로 두어 Tick 같은 전역 함수가 서로 덮어쓰지 않게 한다.
@@ -23,6 +24,11 @@ struct FLuaScriptInstance
 	void Call(const char* Name, float Value);
 	void Call(const char* Name, AActor* Other);
 	bool TryCall(const char* Name, float X, float Y);
+
+	// EndPlay may run after the owner has left its level. Only world-based APIs
+	// may borrow this context; ordinary actor/component references stay invalid.
+	void CallEndPlay();
+	static UWorld* GetEndPlayWorld(const sol::environment& Env);
 
 	// 스크립트가 로드돼 있으면 environment, 아니면 nullptr. SendMessage처럼 임의 인자로 호출할 때 쓴다.
 	const sol::environment* GetEnvironment() const;

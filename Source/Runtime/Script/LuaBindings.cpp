@@ -5,6 +5,7 @@
 #include "GameFramework/Actor.h"
 #include "GameFramework/Pawn.h"
 #include "Script/LuaActorRef.h"
+#include "Script/LuaScriptInstance.h"
 #include "Script/LuaWidgetRef.h"
 #include "Script/CoroutineScheduler.h"
 #include "Engine/World.h"
@@ -48,6 +49,11 @@ namespace LuaBindingsDetail
 	{
 		AActor* Owner = OwnerFromEnv(ThisEnv);
 		UWorld* World = Owner ? Owner->GetWorld() : nullptr;
+		if (!World && ThisEnv)
+		{
+			sol::environment& Env = ThisEnv;
+			World = FLuaScriptInstance::GetEndPlayWorld(Env);
+		}
 		if (!World)
 			throw sol::error(FString(FuncName) + " must be called from an actor script.");
 		return World;
