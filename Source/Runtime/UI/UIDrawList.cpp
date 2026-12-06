@@ -3,6 +3,7 @@
 
 #include "Text/Font.h"
 #include "Text/Utf8.h"
+#include <algorithm>
 
 void FUIDrawList::Reset()
 {
@@ -59,9 +60,20 @@ void FUIDrawList::AddImage(const FUIRect& Rect, UTexture2D* Texture, const FLine
 FVector2 FUIDrawList::MeasureText(const FString& Text, const UFont& Font, float FontSize)
 {
 	float Width = 0.0f;
+	float MaxWidth = 0.0f;
+	int32 LineCount = 1;
 	uint32 Prev = 0;
 	for (uint32 CP : DecodeUTF8(Text))
 	{
+		if (CP == '\r') continue;
+		if (CP == '\n')
+		{
+			MaxWidth = std::max(MaxWidth, Width);
+			Width = 0.0f;
+			Prev = 0;
+			++LineCount;
+			continue;
+		}
 		const FGlyphInfo* Glyph = Font.GlyphMap.Find(CP);
 		if (!Glyph) continue;
 		if (Prev)
@@ -70,13 +82,33 @@ FVector2 FUIDrawList::MeasureText(const FString& Text, const UFont& Font, float 
 		Width += Glyph->Advance * FontSize;
 		Prev = CP;
 	}
-	return FVector2(Width, Font.LineHeight * FontSize);
+	return FVector2(std::max(MaxWidth, Width), Font.LineHeight * FontSize * LineCount);
 }
 
 void FUIDrawList::AddText(const FUIRect& Rect, const FString& Text, const UFont& Font, float FontSize,
 	const FLinearColor& Color, int32 Justify)
 {
 	if (Text.empty() || !Font.AtlasTexture) return;
+
+	// 각 줄은 가로 정렬을 따로 적용하고, 전체 줄 묶음은 세로 가운데에 둔다.
+	if (Text.find('\n') != FString::npos)
+	{
+		int32 LineCount = 1;
+		for (char C : Text) if (C == '\n') ++LineCount;
+		const float LineHeight = Font.LineHeight * FontSize;
+		size_t Start = 0;
+		for (int32 Line = 0; Line < LineCount; ++Line)
+		{
+			const size_t End = Text.find('\n', Start);
+			FUIRect LineRect = Rect;
+			LineRect.Y += (Line - (LineCount - 1) * 0.5f) * LineHeight;
+			AddText(LineRect, Text.substr(Start, End == FString::npos ? End : End - Start),
+				Font, FontSize, Color, Justify);
+			if (End == FString::npos) break;
+			Start = End + 1;
+		}
+		return;
+	}
 
 	const float Width = MeasureText(Text, Font, FontSize).X;
 	float PenX = Rect.X;
@@ -91,6 +123,7 @@ void FUIDrawList::AddText(const FUIRect& Rect, const FString& Text, const UFont&
 	uint32 Prev = 0;
 	for (uint32 CP : DecodeUTF8(Text))
 	{
+		if (CP == '\r') continue;
 		const FGlyphInfo* Glyph = Font.GlyphMap.Find(CP);
 		if (!Glyph) continue;
 		if (Prev)

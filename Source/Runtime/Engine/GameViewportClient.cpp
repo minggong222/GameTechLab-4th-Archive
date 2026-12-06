@@ -139,6 +139,8 @@ void FGameViewportClient::DispatchFreeCursorInput(
 bool FGameViewportClient::OfferMenuKeyToScripts(int32 Key)
 {
 	if (!World) return false;
+	// The controlled mech may have no PauseMenu script. ESC must not quit behind the death screen.
+	if (GameInstance && GameInstance->GetValue("DeathMenuActive", 0.0) >= 1.0) return true;
 	const float KeyCode = static_cast<float>(Key);
 	for (ULevel* Level : World->GetLevels())
 	{

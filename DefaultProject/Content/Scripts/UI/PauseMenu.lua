@@ -57,6 +57,7 @@ local function openMenu()
 end
 
 function OnMenuKey(key)
+    if GetGameValue("PlayerDead", 0) >= 1 or GetGameValue("DeathMenuActive", 0) >= 1 then return end
     if not open then
         openMenu()
     elseif not menu:Back() then

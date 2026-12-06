@@ -45,7 +45,7 @@ public:
 	void AddText(const FUIRect& Rect, const FString& Text, const UFont& Font, float FontSize,
 		const FLinearColor& Color, int32 Justify);
 
-	// FontSize 기준 글자 폭과 한 줄 높이
+	// FontSize 기준 최대 줄 폭과 전체 줄 높이. '\n' 줄바꿈을 지원한다.
 	static FVector2 MeasureText(const FString& Text, const UFont& Font, float FontSize);
 
 	const TArray<FUIVertex>& GetVertices() const { return Vertices; }

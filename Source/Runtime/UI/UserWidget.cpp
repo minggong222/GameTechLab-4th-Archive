@@ -90,6 +90,7 @@ void UUserWidget::Paint(FUIDrawList& DrawList, float ParentOpacity) const
 
 void UUserWidget::Tick(float DeltaTime)
 {
+	if (OnTick) OnTick(DeltaTime);
 	NativeTick(DeltaTime);
 	if (RootWidget)
 		RootWidget->Tick(DeltaTime);
