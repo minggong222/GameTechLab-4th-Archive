@@ -2,6 +2,7 @@
 #include "GameFramework/Character.h"
 #include "MechaCharacter.generated.h"
 class UMechaSpringArmComponent;
+class UMechaLockOnComponent;
 class UCameraComponent;
 class UScriptComponent;
 class UAudioComponent;
@@ -42,6 +43,9 @@ public:
     virtual void AddControllerPitchInput(float Value) override {}
     virtual void Attack() override;
     UMechaCombatComponent* GetMechaCombat() const { return CombatComponent; }
+    UMechaLockOnComponent* GetMechaLockOn() const { return LockOnComponent; }
+    UCameraComponent* GetMechaCamera() const { return CameraComponent; }
+    bool TryMechaDashSlash();
     virtual void Jump() override;
     // Space release is handled by Lua thrust input; preserve vertical momentum.
     virtual void StopJumping() override {}
@@ -77,6 +81,8 @@ private:
     float StunTime=0;
     float BarrierCooldown=0,BarrierMaxHealth=600,BarrierRadius=6,BarrierDuration=8,BarrierInterval=12;
     UMechaCombatComponent* CombatComponent=nullptr;
+    UMechaLockOnComponent* LockOnComponent=nullptr;
+    bool bDashInputNeedsRelease=true;
     bool bChargeInputNeedsRelease=true,bChargeF6=false,bChargeF7=false,bChargeF8=false;
     bool bHadCombatFocus=false,bAttackInputNeedsRelease=true;
     bool CanOperate() const;

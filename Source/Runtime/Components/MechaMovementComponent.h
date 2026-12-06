@@ -1,5 +1,6 @@
 #pragma once
 #include "CharacterMovementComponent.h"
+#include "Collision/CollisionQueryParams.h"
 #include "MechaMovementComponent.generated.h"
 
 class UMechaEnergyComponent;
@@ -12,6 +13,7 @@ public:
     UMechaMovementComponent();
     virtual void TickComponent(float DeltaTime) override;
     void SetMoveIntent(const FVector& Direction);
+    bool MoveDash(const FVector& Direction,float Distance,float DT);
     void SetFacingIntent(float Yaw);
     bool TryJump();
     void SetAscendHeld(bool Value) { bAscendHeld=Value; if(!Value)bRiseExhausted=false; }
@@ -65,6 +67,8 @@ protected:
     virtual bool TryGeometryStepUp(const FVector& Remaining, const FHitResult& OldFloor, const FRotator& Rotation) override;
 private:
     UMechaEnergyComponent* Energy() const;
+    bool bDashMoving=false;
+    FCollisionQueryParams DashQuery;
     void UpdateFlight(float DT);
     void ApplyRiseThrust(float DT);
     void UpdateAttackGlide(float DT);

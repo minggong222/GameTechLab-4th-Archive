@@ -35,7 +35,7 @@ bool UMechaHealthComponent::ReceiveHit(const FMechaHit& Hit)
     {
         Health = std::max(1.0f, Health);
     }
-    if(auto* M=Cast<AMechaCharacter>(GetOwner()))M->GetMechaCombat()->NotifyChargeHit(Hit.bRanged);
+    if(auto* M=Cast<AMechaCharacter>(GetOwner())){M->GetMechaCombat()->NotifyChargeHit(Hit.bRanged);M->GetMechaCombat()->NotifyDashHit();}
     if(IsDestroyed())
     {
         if(auto* M=Cast<AMechaCharacter>(GetOwner()))M->HandleMechaDestroyed();

@@ -19,8 +19,13 @@ public:
 	bool IsSpawnInitialParticle() const { return bSpawnInitialParticle; }
 	float GetDistanceTessellationStepSize() const { return DistanceTessellationStepSize; }
 	int32 GetMaxTessellationBetweenParticles() const { return std::max(0, MaxTessellationBetweenParticles); }
+	bool UsesBladeEdges() const { return bUseBladeEdges; }
 
 private:
+	// Explicit paired-edge samples instead of an automatically spawned camera-facing trail.
+	UPROPERTY(EditAnywhere)
+	bool bUseBladeEdges = false;
+
 	UPROPERTY(EditAnywhere)
 	int32 MaxParticleInTrailCount = 64;
 

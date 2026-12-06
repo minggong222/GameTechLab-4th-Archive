@@ -30,6 +30,7 @@ public:
     float GetResponseAlpha() const { return ResponseAlpha; }
     bool IsCameraBlocked() const { return bCameraBlocked; }
 private:
+    float LockFraming=0;
     bool bAC6FramingEnabled=false;
     float AC6HeightOffset=-1.2f, AC6ExtraDistance=.6f, AC6FramingAlpha=0;
     float AssaultStartFollow=1.8f, AssaultFollow=4.5f, AssaultStartTime=0.22f;
