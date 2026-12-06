@@ -14,6 +14,8 @@
 local WIDGET_PATH = "Content/UI/PlayerHUD.widget"
 local hiddenByCinematic = false
 local Objectives = require("Player/DropZoneObjectiveHUD")
+local DeathMenu = require("UI/DeathMenu")
+local deathMenu
 local WEAPON_NAMES = { [1] = "M4", [2] = "Mark23", [3] = "Vector" }
 local LOW_AMMO_RATIO = 0.25
 local LOW_HEALTH_RATIO = 0.3
@@ -218,6 +220,8 @@ local function IsPlayerPawn()
 end
 
 local function Start()
+    if deathMenu then deathMenu:Destroy() end
+    deathMenu = DeathMenu.new()
     mechaMode = pcall(function() return obj:GetMechaDefenseState() end)
     if mechaMode then
         Destroy() -- 조종을 받으면 Tick에서 만든다
@@ -235,6 +239,7 @@ function OnReload()
 end
 
 function Tick(dt)
+    if deathMenu and deathMenu:Tick(dt) then return end
     if mechaMode then
         local controlled = IsPlayerPawn()
         if controlled and not hud then Create() end
@@ -318,5 +323,7 @@ function Tick(dt)
 end
 
 function EndPlay()
+    if deathMenu then deathMenu:Destroy() end
+    deathMenu = nil
     Destroy()
 end

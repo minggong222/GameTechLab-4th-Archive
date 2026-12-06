@@ -1,4 +1,4 @@
--- DropZoneMain 시작 컷씬: 점령된 기지 탈환 강하 (17초, 자막 없음). Cine_IntroDirector 액터에 붙는다.
+-- DropZoneMain 시작 컷씬: 점령된 기지 탈환 강하 (17초, 크레딧 포함). Cine_IntroDirector 액터에 붙는다.
 -- 이전 인트로(DropZoneIntroDirector.lua + DropZoneIntro.sequence)는 그대로 두었다. 씬의 ScriptPath만 바꾸면 되돌릴 수 있다.
 --  0.0~ 3.4  선실: Mark1_olive는 해치 앞에 고정, 출구(+Y)를 바라보며 IdlePose
 --  3.4~ 6.6  작전 지도: 아군 신호가 하나씩 붉게 꺼진다. Olive는 해치 앞에서 그대로 대기
@@ -10,6 +10,22 @@
 -- 수송선 세트(Cine_Ship_*)는 하늘(z 68~72)에 떠 있으므로 컷씬이 끝나거나 건너뛰면 숨긴다.
 -- 한 게임(GameInstance)에서 한 번만 재생한다. Space / Enter로 건너뛴다.
 local Cinematic = require("Cinematic/CinematicPlayer")
+local INTRO_START_BLACKOUT = 0.2 -- 실제 시퀀스 재생 확인 후에도 처음 화면을 가리는 시간(초)
+
+-- 크레딧 위치: 1920x1080 UI 좌표, 화면 왼쪽 위가 (0, 0).
+-- x는 오른쪽, y는 아래쪽으로 증가한다. 장면별 x, y를 수정하면 된다.
+local CREDIT_LAYOUT = {
+    cabin = {
+        text = "KRAFTON JUNGLE\n GAME TECH LAB 4th",
+        x = 110, y = 800, width = 1700, height = 220,
+        from = 1.4, to = 3.9,
+    },
+    hatch = {
+        text = "Team2 권성욱 김민곤 이재용 현동윤",
+        x = 110, y = 800, width = 1700, height = 200,
+        from = 6.85, to = 9.9,
+    },
+}
 
 local PREVIEW_KEY = "DropZoneIntroEnemyPreview"
 local MARK_NAME = "Cine_Drop_Mark1"
@@ -139,6 +155,13 @@ local function resetSet()
 end
 
 local function updateEvents(t)
+    local credit = t >= CREDIT_LAYOUT.hatch.from and CREDIT_LAYOUT.hatch or CREDIT_LAYOUT.cabin
+    local title = cine.parts and cine.parts.Title
+    if title and title:IsValid() then
+        -- Title의 왼쪽 아래 앵커·하단 정렬을 좌상단 기준 좌표로 변환한다.
+        title:SetOffsets(credit.x, credit.y - 1080 + credit.height, credit.width, credit.height)
+    end
+
     -- Olive는 선실에서 움직이지 않는다. 낙하 중에는 숨기고 착륙 컷에서만 지면으로 옮긴다.
     once("landPose", LAND_CUT_TIME, t, function()
         local olive = GetActorByName(MARK_NAME)
@@ -187,7 +210,11 @@ function BeginPlay()
         sequence = "Sequences/DropZoneDrop.sequence",
         duration = 17.0,
         blackoutAtStart = true,
-        cues = {},
+        startBlackoutHold = INTRO_START_BLACKOUT,
+        cues = {
+            { slot = "Title", text = CREDIT_LAYOUT.cabin.text, from = CREDIT_LAYOUT.cabin.from, to = CREDIT_LAYOUT.cabin.to },
+            { slot = "Title", text = CREDIT_LAYOUT.hatch.text, from = CREDIT_LAYOUT.hatch.from, to = CREDIT_LAYOUT.hatch.to },
+        },
         onFinish = function(skipped)
             beginReturnFade(skipped)
             cleanup()

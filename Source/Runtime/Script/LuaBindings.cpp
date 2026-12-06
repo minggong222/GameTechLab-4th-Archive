@@ -207,6 +207,23 @@ namespace LuaBindingsDetail
 			"AddToViewport", [](const FLuaWidgetRef& R, sol::optional<int> Z) { DerefWidget<UUserWidget>(R).AddToViewport(Z.value_or(0)); },
 			"RemoveFromViewport", [](const FLuaWidgetRef& R) { DerefWidget<UUserWidget>(R).RemoveFromViewport(); },
 			"Destroy", [](const FLuaWidgetRef& R) { DerefWidget<UUserWidget>(R).Destroy(); },
+			"BindTick", [](sol::this_environment Env, const FLuaWidgetRef& R, sol::protected_function Fn)
+			{
+				AActor* Owner = OwnerFromEnv(Env);
+				if (!Owner) throw sol::error("BindTick needs an Actor script context.");
+				const FLuaActorRef OwnerRef = FLuaActorRef::Make(Owner);
+				DerefWidget<UUserWidget>(R).OnTick = [OwnerRef, Fn](float DeltaTime)
+				{
+					if (!OwnerRef.Get()) return;
+					sol::protected_function_result Result = Fn(DeltaTime);
+					if (!Result.valid())
+					{
+						sol::error Err = Result;
+						KRS_LOG(Error, "[Lua] Widget Tick: {}", Err.what());
+					}
+				};
+				TrackClickBinding(Owner, R);
+			},
 			"SetText", [](const FLuaWidgetRef& R, const std::string& T) { DerefWidget<UTextBlock>(R).SetText(T); },
 			// TextBlock 글자색 (0~1)
 			"SetTextColor", [](const FLuaWidgetRef& R, float Red, float Green, float Blue, sol::optional<float> Alpha)
@@ -380,6 +397,8 @@ namespace FLuaBindings
 		for (int32 i = ClickBindings.Num() - 1; i >= 0; --i)
 		{
 			if (ClickBindings[i].Owner != Owner) continue;
+			if (UUserWidget* W = Cast<UUserWidget>(ClickBindings[i].Button.Get()))
+				W->OnTick = nullptr;
 			if (UButton* B = Cast<UButton>(ClickBindings[i].Button.Get()))
 			{
 				B->OnClicked = nullptr;
