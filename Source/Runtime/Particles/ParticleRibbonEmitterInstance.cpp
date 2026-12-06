@@ -14,6 +14,9 @@
 
 void FParticleRibbonEmitterInstance::Init(UParticleEmitter* InEmitter, UParticleSystemComponent* InComponent)
 {
+	// Base Init asks for the payload size before allocating particle memory.
+	RibbonTypeData = InEmitter && InEmitter->GetLODLevel(0)
+		? Cast<UParticleModuleTypeDataRibbon>(InEmitter->GetLODLevel(0)->GetTypeDataModule()) : nullptr;
 	FParticleEmitterInstance::Init(InEmitter, InComponent);
 
 	RibbonTypeData = CurrentLODLevel ? Cast<UParticleModuleTypeDataRibbon>(CurrentLODLevel->GetTypeDataModule()) : nullptr;
@@ -32,6 +35,7 @@ void FParticleRibbonEmitterInstance::UpdateDynamicData(TUniquePtr<FDynamicEmitte
 	FDynamicRibbonEmitterReplayData& Source = static_cast<FDynamicRibbonEmitterData&>(*InOutData).Source;
 	FillReplayData(Source);
 	Source.RibbonPayloadOffset = InstancePayloadOffset;
+	Source.bUseBladeEdges = RibbonTypeData && RibbonTypeData->UsesBladeEdges();
 
 	if (!RibbonTypeData || !Component)
 	{
@@ -47,7 +51,7 @@ void FParticleRibbonEmitterInstance::UpdateDynamicData(TUniquePtr<FDynamicEmitte
 
 	Source.HeadPosition = Component->GetWorldLocation();
 	Source.HeadTrailId = TrailId;
-	Source.bHeadValid = RibbonTypeData->IsRenderHead() && bHasLastSource && bTrailHasPoints;
+	Source.bHeadValid = !Source.bUseBladeEdges && RibbonTypeData->IsRenderHead() && bHasLastSource && bTrailHasPoints;
 	// 가장 새 점의 TiledU에 거기서 head까지 거리를 더해야 head 구간 텍스처가 이어진다
 	Source.HeadTiledU = Source.bTiling
 		? (TiledDistance + (Source.HeadPosition - LastSpawnPos).Length()) / TilingDistance
@@ -68,6 +72,8 @@ void FParticleRibbonEmitterInstance::BreakTrail()
 
 void FParticleRibbonEmitterInstance::Spawn(float DeltaTime)
 {
+	if (RibbonTypeData && RibbonTypeData->UsesBladeEdges())
+		return;
 	if (!RibbonTypeData || RibbonTypeData->GetSpawnDistance() <= 0.0f)
 	{
 		FParticleEmitterInstance::Spawn(DeltaTime);
@@ -136,8 +142,44 @@ void FParticleRibbonEmitterInstance::Spawn(float DeltaTime)
 	LastSourcePos = Cur;
 }
 
+int32 FParticleRibbonEmitterInstance::GetInstancePayloadSize() const
+{
+	return RibbonTypeData && RibbonTypeData->UsesBladeEdges()
+		? sizeof(FBladeRibbonPayloadData) : sizeof(FRibbonPayloadData);
+}
+
+bool FParticleRibbonEmitterInstance::AddBladeSample(const FVector& Base, const FVector& Tip,
+	float Age, float Lifetime, const FLinearColor& Color, bool bNewTrail)
+{
+	if (!RibbonTypeData || !RibbonTypeData->UsesBladeEdges() || !bSpawningEnabled ||
+		!CurrentLODLevel || !CurrentLODLevel->IsEnabled() || Lifetime <= 0 || Age >= Lifetime)
+		return false;
+	const FVector Center = (Base + Tip) * .5f;
+	if (bNewTrail || (bTrailHasPoints && RibbonTypeData->GetMaxSpawnDistance() > 0 &&
+		(Center - LastSpawnPos).Size() > RibbonTypeData->GetMaxSpawnDistance()))
+		BreakTrail();
+	KillOldest(ActiveParticles + 1 - RibbonTypeData->GetMaxParticleInTrailCount());
+	const int32 PreviousCount = ActiveParticles;
+	SpawnRibbonParticle(Center, 0);
+	if (ActiveParticles == PreviousCount)
+		return false;
+	auto& Particle = *GetParticle(ParticleIndices[ActiveParticles - 1]);
+	Particle.OneOverMaxLifetime = 1.f / Lifetime;
+	Particle.RelativeTime = std::max(0.f, Age) / Lifetime;
+	Particle.Color = Particle.BaseColor = Color;
+	Particle.Velocity = Particle.BaseVelocity = FVector::ZeroVector;
+	auto& Payload = ParticleHelper::GetPayload<FBladeRibbonPayloadData>(Particle, InstancePayloadOffset);
+	Payload.Base = Base;
+	Payload.Tip = Tip;
+	BoundingBox.Expand(FBox(Base, Base));
+	BoundingBox.Expand(FBox(Tip, Tip));
+	return true;
+}
+
 void FParticleRibbonEmitterInstance::SpawnParticles(int32 Count, float StartTime, float Increment)
 {
+	if (RibbonTypeData && RibbonTypeData->UsesBladeEdges())
+		return;
 	if (!RibbonTypeData)
 	{
 		FParticleEmitterInstance::SpawnParticles(Count, StartTime, Increment);
@@ -229,6 +271,16 @@ void FParticleRibbonEmitterInstance::KillOldest(int32 Count)
 void FParticleRibbonEmitterInstance::UpdateBoundingBox(float DeltaTime)
 {
 	FParticleEmitterInstance::UpdateBoundingBox(DeltaTime);
+	if (RibbonTypeData && RibbonTypeData->UsesBladeEdges())
+	{
+		ParticleHelper::ForEachParticle(*this, [&](FBaseParticle& P, uint8*)
+		{
+			const auto& Edges = ParticleHelper::GetPayload<FBladeRibbonPayloadData>(P, InstancePayloadOffset);
+			BoundingBox.Expand(FBox(Edges.Base, Edges.Base));
+			BoundingBox.Expand(FBox(Edges.Tip, Edges.Tip));
+		});
+		return;
+	}
 
 	if (!RibbonTypeData || !RibbonTypeData->IsRenderHead() || ActiveParticles == 0 || !Component)
 		return;

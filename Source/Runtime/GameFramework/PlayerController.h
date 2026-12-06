@@ -65,6 +65,7 @@ private:
 	int32 CinematicInputBlocks=0;
 	float MouseAxisX = 0.0f;
 	float MouseAxisY = 0.0f;
+    float MouseWheelAxis = 0.0f;
 	float LookSensitivity = 0.1f;
 public:
 	// 프로세스 공용 마우스 감도 배율. 레벨/폰 전환 시 유지하며 디스크 저장은 하지 않는다.

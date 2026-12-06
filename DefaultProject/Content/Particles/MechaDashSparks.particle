@@ -1,0 +1,285 @@
+{
+  "Emitters": [
+    {
+      "LODLevels": [
+        {
+          "Modules": [
+            {
+              "Class": "UParticleModuleLifetime",
+              "Data": {
+                "Properties": {
+                  "Lifetime": {
+                    "Mode": "Uniform",
+                    "MinValue": 0.2,
+                    "MaxValue": 0.45,
+                    "Constant": 0.2,
+                    "bLockAxes": false
+                  },
+                  "bEnabled": true
+                }
+              }
+            },
+            {
+              "Class": "UParticleModuleLocation",
+              "Data": {
+                "Properties": {
+                  "StartLocation": {
+                    "Mode": "Uniform",
+                    "MinValue": {
+                      "X": -0.08,
+                      "Y": -1.35,
+                      "Z": -0.12
+                    },
+                    "MaxValue": {
+                      "X": 0.08,
+                      "Y": 1.35,
+                      "Z": 0.12
+                    },
+                    "Constant": {
+                      "X": -0.08,
+                      "Y": -1.35,
+                      "Z": -0.12
+                    },
+                    "bLockAxes": false
+                  },
+                  "bEnabled": true
+                }
+              }
+            },
+            {
+              "Class": "UParticleModuleSize",
+              "Data": {
+                "Properties": {
+                  "StartSize": {
+                    "Mode": "Uniform",
+                    "MinValue": {
+                      "X": 0.04,
+                      "Y": 0.14,
+                      "Z": 0.04
+                    },
+                    "MaxValue": {
+                      "X": 0.065,
+                      "Y": 0.22,
+                      "Z": 0.065
+                    },
+                    "Constant": {
+                      "X": 0.025,
+                      "Y": 0.09,
+                      "Z": 0.025
+                    },
+                    "bLockAxes": false
+                  },
+                  "bEnabled": true
+                }
+              }
+            },
+            {
+              "Class": "UParticleModuleColorOverLife",
+              "Data": {
+                "Properties": {
+                  "ColorOverLife": {
+                    "Mode": "Curve",
+                    "CurveKeysX": [
+                      {
+                        "Time": 0,
+                        "Value": 1,
+                        "InterpMode": "Linear",
+                        "ArriveTangent": 0,
+                        "LeaveTangent": 0,
+                        "KeyId": -1
+                      },
+                      {
+                        "Time": 0.25,
+                        "Value": 0.4,
+                        "InterpMode": "Linear",
+                        "ArriveTangent": 0,
+                        "LeaveTangent": 0,
+                        "KeyId": -1
+                      },
+                      {
+                        "Time": 1,
+                        "Value": 0.12,
+                        "InterpMode": "Linear",
+                        "ArriveTangent": 0,
+                        "LeaveTangent": 0,
+                        "KeyId": -1
+                      }
+                    ],
+                    "CurveKeysY": [
+                      {
+                        "Time": 0,
+                        "Value": 1,
+                        "InterpMode": "Linear",
+                        "ArriveTangent": 0,
+                        "LeaveTangent": 0,
+                        "KeyId": -1
+                      },
+                      {
+                        "Time": 0.25,
+                        "Value": 0.95,
+                        "InterpMode": "Linear",
+                        "ArriveTangent": 0,
+                        "LeaveTangent": 0,
+                        "KeyId": -1
+                      },
+                      {
+                        "Time": 1,
+                        "Value": 0.6,
+                        "InterpMode": "Linear",
+                        "ArriveTangent": 0,
+                        "LeaveTangent": 0,
+                        "KeyId": -1
+                      }
+                    ],
+                    "CurveKeysZ": [
+                      {
+                        "Time": 0,
+                        "Value": 1,
+                        "InterpMode": "Linear",
+                        "ArriveTangent": 0,
+                        "LeaveTangent": 0,
+                        "KeyId": -1
+                      },
+                      {
+                        "Time": 1,
+                        "Value": 1,
+                        "InterpMode": "Linear",
+                        "ArriveTangent": 0,
+                        "LeaveTangent": 0,
+                        "KeyId": -1
+                      }
+                    ],
+                    "bLockAxes": false
+                  },
+                  "AlphaOverLife": {
+                    "Mode": "Curve",
+                    "CurveKeys": [
+                      {
+                        "Time": 0,
+                        "Value": 1,
+                        "InterpMode": "Linear",
+                        "ArriveTangent": 0,
+                        "LeaveTangent": 0,
+                        "KeyId": -1
+                      },
+                      {
+                        "Time": 0.55,
+                        "Value": 0.9,
+                        "InterpMode": "Linear",
+                        "ArriveTangent": 0,
+                        "LeaveTangent": 0,
+                        "KeyId": -1
+                      },
+                      {
+                        "Time": 1,
+                        "Value": 0,
+                        "InterpMode": "Linear",
+                        "ArriveTangent": 0,
+                        "LeaveTangent": 0,
+                        "KeyId": -1
+                      }
+                    ]
+                  },
+                  "bClampAlpha": true,
+                  "bEnabled": true
+                }
+              }
+            },
+            {
+              "Class": "UParticleModuleVelocity",
+              "Data": {
+                "Properties": {
+                  "StartVelocity": {
+                    "Mode": "Uniform",
+                    "MinValue": {
+                      "X": -1.6,
+                      "Y": -1.4,
+                      "Z": 0.6
+                    },
+                    "MaxValue": {
+                      "X": -0.4,
+                      "Y": 1.4,
+                      "Z": 2
+                    },
+                    "Constant": {
+                      "X": -1.6,
+                      "Y": -1.4,
+                      "Z": 0.6
+                    },
+                    "bLockAxes": false
+                  },
+                  "StartVelocityRadial": {
+                    "Mode": "Constant",
+                    "Constant": 0
+                  },
+                  "bEnabled": true
+                }
+              }
+            },
+            {
+              "Class": "UParticleModuleAcceleration",
+              "Data": {
+                "Properties": {
+                  "Acceleration": {
+                    "Mode": "Constant",
+                    "Constant": {
+                      "X": 0,
+                      "Y": 0,
+                      "Z": -3
+                    }
+                  },
+                  "bAlwaysInWorldSpace": true,
+                  "bEnabled": true
+                }
+              }
+            }
+          ],
+          "Properties": {
+            "bEnabled": true
+          },
+          "RequiredModule": {
+            "Properties": {
+              "EmitterDelay": 0.0,
+              "EmitterDuration": 1,
+              "EmitterLoops": 0,
+              "InterpolationMethod": "None",
+              "Material": {
+                "Asset": "Materials/MechaDashSpark.material"
+              },
+              "RandomImageTime": 0.0,
+              "SortMode": "None",
+              "SubImages_Horizontal": 1,
+              "SubImages_Vertical": 1,
+              "bDelayFirstLoopOnly": false,
+              "bEnabled": true,
+              "bUseLocalSpace": false,
+              "MaxActiveParticles": 160
+            }
+          },
+          "SpawnModule": {
+            "Properties": {
+              "BurstList": [],
+              "Rate": {
+                "Mode": "Constant",
+                "Constant": 0
+              },
+              "RateScale": {
+                "Constant": 1.0,
+                "CurveKeys": [],
+                "MaxValue": 0.0,
+                "MinValue": 0.0,
+                "Mode": "Constant"
+              },
+              "bEnabled": true
+            }
+          }
+        }
+      ],
+      "Properties": {
+        "EmitterName": "MechaDashSparks"
+      }
+    }
+  ],
+  "Properties": {},
+  "Version": 1
+}

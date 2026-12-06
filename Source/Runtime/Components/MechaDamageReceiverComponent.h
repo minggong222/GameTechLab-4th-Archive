@@ -20,6 +20,10 @@ public:
     UPROPERTY(EditAnywhere)
     float MaxHealth=100;
     UPROPERTY(EditAnywhere)
+    bool bLockOnTarget=true;
+    UPROPERTY(EditAnywhere)
+    FVector LockOnOffset=FVector(0,0,.5f);
+    UPROPERTY(EditAnywhere)
     float HurtRadius=0.6f;
     UPROPERTY(EditAnywhere)
     float HurtHalfHeight=1.2f;

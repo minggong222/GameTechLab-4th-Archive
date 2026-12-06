@@ -632,6 +632,26 @@ int32 FDynamicRibbonEmitterData::BuildGeometry(const FParticleSubmitContext& Con
 		while (End < SortScratch.Num() && SortScratch[End].TrailId == Id)
 			++End;
 
+		if (Source.bUseBladeEdges)
+		{
+			// These edges are fixed in world space, so camera motion cannot rotate the strip.
+			const uint32 FirstVertex = static_cast<uint32>(VertexScratch.Num());
+			for (int32 i = Begin; i < End; ++i)
+			{
+				const auto& P = *reinterpret_cast<const FBaseParticle*>(SortScratch[i].ParticleBase);
+				const auto& Edges = ParticleHelper::GetPayload<FBladeRibbonPayloadData>(SortScratch[i].ParticleBase, Source.RibbonPayloadOffset);
+				FLinearColor Color = P.Color;
+				const float Fade = std::clamp(1.f - P.RelativeTime, 0.f, 1.f);
+				Color.A *= Fade * Fade;
+				VertexScratch.Add({ Edges.Base, FVector2(Fade, 1.f), Color });
+				VertexScratch.Add({ Edges.Tip, FVector2(Fade, 0.f), Color });
+			}
+			if (End - Begin >= 2)
+				AppendTrailIndices(IndexScratch, FirstVertex, static_cast<uint32>(End - Begin - 1));
+			Begin = End;
+			continue;
+		}
+
 		PointScratch.SetNum(0, false);
 
 		const FBaseParticle& Newest = *reinterpret_cast<const FBaseParticle*>(SortScratch[Begin].ParticleBase);

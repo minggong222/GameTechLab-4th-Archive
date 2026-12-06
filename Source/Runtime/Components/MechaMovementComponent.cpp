@@ -1,9 +1,12 @@
 #include "EnginePCH.h"
 #include "MechaMovementComponent.h"
 #include "MechaEnergyComponent.h"
+#include "MechaCombatComponent.h"
+#include "MechaDamageReceiverComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/GameMode.h"
 #include "Gameplay/Actor/MechaCharacter.h"
+#include "Gameplay/Actor/MechaTrainingDummy.h"
 #include "Collision/HitResult.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/PrimitiveComponent.h"
@@ -66,6 +69,9 @@ void UMechaMovementComponent::TickComponent(float DeltaTime)
         QuickBoostCooldown=std::max(0.0f,QuickBoostCooldown-Step);
         MessageTime=std::max(0.0f,MessageTime-Step);
         ContactTime=std::max(0.0f,ContactTime-Step);
+        auto* DashOwner=Cast<AMechaCharacter>(GetOwner());
+        if(DashOwner&&DashOwner->GetMechaCombat()->IsDashSkill())
+        {DashOwner->GetMechaCombat()->AdvanceDash(Step);if(auto* E=Energy())E->UpdateEnergy(Step,IsMovingOnGround());continue;}
         UpdateFacingRotation(Step);
         auto* Mecha=Cast<AMechaCharacter>(GetOwner());
         if (!PawnOwner || !PawnOwner->GetController() || (Mecha && Mecha->IsDebugControlsOpen()) ||
@@ -119,7 +125,7 @@ bool UMechaMovementComponent::FindGeometryFloor(const FVector& Center, float Dis
         FHitResult Tread;
         const FRay Ray(FVector(Probe.X, Probe.Y, StepTop + 0.05f), FVector(0,0,-1));
         if (MoveIntent.Dot(StepDirection) >= 0.0f &&
-            GetWorld()->RaycastSingle(Ray, Tread, 0.1f, ECollisionChannel::WorldStatic, FCollisionQueryParams(GetOwner())) &&
+            GetWorld()->RaycastSingle(Ray, Tread, 0.1f, ECollisionChannel::WorldStatic, bDashMoving?DashQuery:FCollisionQueryParams(GetOwner())) &&
             IsWalkable(Tread) && Tread.ImpactNormal.Z > 0.99f && std::abs(Tread.ImpactPoint.Z - StepTop) < 0.02f)
         {
             OutFloor = Tread;
@@ -132,7 +138,7 @@ bool UMechaMovementComponent::FindGeometryFloor(const FVector& Center, float Dis
     // The nearest swept contact can be a vertical step face. Check the ground under the center too.
     FHitResult Ground;
     const FRay Ray(Center, FVector(0,0,-1));
-    if (GetWorld()->RaycastSingle(Ray, Ground, Half + Distance, ECollisionChannel::WorldStatic, FCollisionQueryParams(GetOwner())) && IsWalkable(Ground))
+    if (GetWorld()->RaycastSingle(Ray, Ground, Half + Distance, ECollisionChannel::WorldStatic, bDashMoving?DashQuery:FCollisionQueryParams(GetOwner())) && IsWalkable(Ground))
     {
         OutFloor = Ground;
         // Plane contact height of an upright capsule: cylindrical half length + radius / normal.Z.
@@ -176,7 +182,7 @@ bool UMechaMovementComponent::SweepGroundCapsule(const FVector& Start, const FVe
     const auto* Capsule = Cast<UCapsuleComponent>(UpdatedComponent);
     return Capsule && GetWorld()->GetPhysicsScene()->SweepCharacterCapsule(Start, Delta,
         Capsule->GetScaledCapsuleRadius() - 0.005f, Capsule->GetScaledCapsuleHalfHeight() - 0.005f,
-        GetOwner(), OutHit, Capsule, true);
+        GetOwner(), OutHit, Capsule, true,bDashMoving?&DashQuery:nullptr);
 }
 bool UMechaMovementComponent::MoveWithGeometrySweep(
     const FVector& Delta, const FRotator& Rotation, FHitResult& OutHit)
@@ -509,4 +515,29 @@ void UMechaMovementComponent::UpdateBraking(float DT)
     const float OldF=GroundFriction,OldB=BrakingDecelerationWalking;
     GroundFriction=BrakingDecelerationWalking=0;PerformMovement(DT,std::nullopt);GroundFriction=OldF;BrakingDecelerationWalking=OldB;
     if(NewSpeed<=CruiseSpeed*CmToWorld*MoveIntent.Size()+0.01f)bBraking=false;
+}
+
+// Called only by the dash action's 120 Hz clock. Never disable enemy collision globally.
+bool UMechaMovementComponent::MoveDash(const FVector& Direction,float Distance,float DT)
+{
+    if(!UpdatedComponent||Distance<=0)return true;
+    const auto* Capsule=Cast<UCapsuleComponent>(UpdatedComponent);
+    if(!Capsule)return false;
+    const FVector Start=UpdatedComponent->GetWorldLocation();
+    DashQuery=FCollisionQueryParams(GetOwner());
+    auto* M=Cast<AMechaCharacter>(GetOwner());
+    for(auto* R:M->GetMechaCombat()->Targets())
+        if(!R->GetOwner()->HasTag("Boss")&&(R->GetOwner()->HasTag("Enemy")||Cast<AMechaTrainingDummy>(R->GetOwner())))
+            for(auto* C:R->GetOwner()->GetComponents())if(auto* P=Cast<UPrimitiveComponent>(C))DashQuery.AddIgnoredComponent(P);
+    bDashMoving=true;
+    FHitResult Support;
+    const FVector Ahead=Start+Direction*(Distance+Capsule->GetScaledCapsuleRadius()*.9f);
+    if(!FindGeometryFloor(Ahead,GetStepHeightWorld()+.05f,Support)||!IsWalkable(Support)){bDashMoving=false;return false;}
+    Velocity=Direction*(Distance/std::max(.000001f,DT));Acceleration=FVector::ZeroVector;ConsumeInputVector();
+    const float OldFriction=GroundFriction,OldBraking=BrakingDecelerationWalking;
+    GroundFriction=BrakingDecelerationWalking=0;bDashMoving=true;
+    PerformMovement(DT,std::nullopt);
+    bDashMoving=false;GroundFriction=OldFriction;BrakingDecelerationWalking=OldBraking;
+    const FVector Moved=UpdatedComponent->GetWorldLocation()-Start;
+    return IsMovingOnGround()&&Moved.Dot(Direction)>=Distance*.95f;
 }
