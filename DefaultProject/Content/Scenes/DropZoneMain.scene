@@ -567573,8 +567573,8 @@
                                 "AttachSocketName": "",
                                 "Transform": {
                                     "Location": {
-                                        "X": 35,
-                                        "Y": 63,
+                                        "X": 29.0,
+                                        "Y": 64.0,
                                         "Z": 0
                                     },
                                     "Rotation": {
@@ -658078,8 +658078,8 @@
                                 "AttachSocketName": "",
                                 "Transform": {
                                     "Location": {
-                                        "X": 34,
-                                        "Y": 64,
+                                        "X": 27.0,
+                                        "Y": 64.0,
                                         "Z": 0
                                     },
                                     "Rotation": {
@@ -658533,7 +658533,7 @@
                     "ParentActor": "",
                     "ParentComponent": "",
                     "Properties": {
-                        "ActivationBurstCount": 6,
+                        "ActivationBurstCount": 4,
                         "ActivationGameValue": "DropZoneWave_1_1",
                         "ActivationRadius": 0,
                         "AnimBlueprintOverride": "",
@@ -658544,7 +658544,7 @@
                         "LODAnimRate": 4,
                         "LODDistance": 45,
                         "LODScriptInterval": 0.25,
-                        "MaxAlive": 6,
+                        "MaxAlive": 4,
                         "PassDistance": 2,
                         "PoolPrewarmCount": -1,
                         "ScaleMultiplier": 1,
@@ -658555,7 +658555,7 @@
                         "SpawnPerInterval": 1,
                         "SpawnRadius": 2.25,
                         "Tags": "",
-                        "TotalSpawnCount": 6,
+                        "TotalSpawnCount": 4,
                         "bActorEnableCollision": false,
                         "bFacePlayerOnSpawn": false,
                         "bHuntPlayer": true,
@@ -659243,8 +659243,8 @@
                                 "AttachSocketName": "",
                                 "Transform": {
                                     "Location": {
-                                        "X": 42.0,
-                                        "Y": 60.0,
+                                        "X": 35.0,
+                                        "Y": 64.0,
                                         "Z": 0.0
                                     },
                                     "Rotation": {
@@ -659745,8 +659745,8 @@
                                 "AttachSocketName": "",
                                 "Transform": {
                                     "Location": {
-                                        "X": 26.0,
-                                        "Y": 64.0,
+                                        "X": 20.0,
+                                        "Y": 74.0,
                                         "Z": 0.0
                                     },
                                     "Rotation": {
@@ -660200,7 +660200,7 @@
                     "ParentActor": "",
                     "ParentComponent": "",
                     "Properties": {
-                        "ActivationBurstCount": 4,
+                        "ActivationBurstCount": 3,
                         "ActivationGameValue": "DropZoneWave_1_1",
                         "ActivationRadius": 0.0,
                         "AnimBlueprintOverride": "",
@@ -660211,7 +660211,7 @@
                         "LODAnimRate": 4,
                         "LODDistance": 45.0,
                         "LODScriptInterval": 0.25,
-                        "MaxAlive": 4,
+                        "MaxAlive": 3,
                         "MixChance": 0.5,
                         "MixEnemyType": "RangedToiletMech",
                         "PassDistance": 2.0,
@@ -660224,7 +660224,7 @@
                         "SpawnPerInterval": 1,
                         "SpawnRadius": 2.25,
                         "Tags": "",
-                        "TotalSpawnCount": 4,
+                        "TotalSpawnCount": 3,
                         "bActorEnableCollision": false,
                         "bFacePlayerOnSpawn": false,
                         "bHuntPlayer": false,
@@ -661204,7 +661204,7 @@
                     "ParentActor": "",
                     "ParentComponent": "",
                     "Properties": {
-                        "ActivationBurstCount": 8,
+                        "ActivationBurstCount": 7,
                         "ActivationGameValue": "DropZoneWave_1_1",
                         "ActivationRadius": 0.0,
                         "AnimBlueprintOverride": "",
@@ -661215,7 +661215,7 @@
                         "LODAnimRate": 4,
                         "LODDistance": 45.0,
                         "LODScriptInterval": 0.25,
-                        "MaxAlive": 8,
+                        "MaxAlive": 7,
                         "MixChance": 0.5,
                         "MixEnemyType": "RangedToiletMech",
                         "PassDistance": 2.0,
@@ -661228,7 +661228,7 @@
                         "SpawnPerInterval": 1,
                         "SpawnRadius": 2.25,
                         "Tags": "",
-                        "TotalSpawnCount": 8,
+                        "TotalSpawnCount": 7,
                         "bActorEnableCollision": false,
                         "bFacePlayerOnSpawn": false,
                         "bHuntPlayer": false,

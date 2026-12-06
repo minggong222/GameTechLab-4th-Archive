@@ -54,37 +54,6 @@
         },
         "Children": [
           {
-            "Class": "UImage",
-            "Properties": {
-              "WidgetName": "TutorialBackground",
-              "AlignmentX": 0,
-              "AlignmentY": 0,
-              "Anchors": {
-                "X": 0,
-                "Y": 0,
-                "Z": 0,
-                "W": 0
-              },
-              "Offsets": {
-                "X": 0,
-                "Y": 0,
-                "Z": 440,
-                "W": 194
-              },
-              "RenderOpacity": 1,
-              "Visibility": 3,
-              "ZOrder": 0,
-              "bAutoSize": false,
-              "TexturePath": "",
-              "ColorAndOpacity": {
-                "R": 0.045,
-                "G": 0.066,
-                "B": 0.081,
-                "A": 0.9
-              }
-            }
-          },
-          {
             "Class": "UCanvasPanel",
             "Properties": {
               "WidgetName": "Card_WallRun",
@@ -99,8 +68,8 @@
               "Offsets": {
                 "X": 0,
                 "Y": 0,
-                "Z": 440,
-                "W": 96
+                "Z": 570,
+                "W": 104
               },
               "RenderOpacity": 1,
               "Visibility": 1,
@@ -111,7 +80,7 @@
               {
                 "Class": "UImage",
                 "Properties": {
-                  "WidgetName": "Card_WallRunAccent",
+                  "WidgetName": "Card_WallRunBackground",
                   "AlignmentX": 0,
                   "AlignmentY": 0,
                   "Anchors": {
@@ -122,19 +91,19 @@
                   },
                   "Offsets": {
                     "X": 0,
-                    "Y": 0,
-                    "Z": 3,
-                    "W": 96
+                    "Y": 7,
+                    "Z": 570,
+                    "W": 90
                   },
                   "RenderOpacity": 1,
                   "Visibility": 3,
                   "ZOrder": 0,
                   "bAutoSize": false,
-                  "TexturePath": "",
+                  "TexturePath": "Textures/UI/Tutorial/TutorialPanel.png",
                   "ColorAndOpacity": {
                     "R": 1,
-                    "G": 0.66,
-                    "B": 0.27,
+                    "G": 1,
+                    "B": 1,
                     "A": 1
                   }
                 }
@@ -142,7 +111,7 @@
               {
                 "Class": "UImage",
                 "Properties": {
-                  "WidgetName": "Card_WallRunRow1Key1Border",
+                  "WidgetName": "Card_WallRunShift",
                   "AlignmentX": 0,
                   "AlignmentY": 0,
                   "Anchors": {
@@ -152,87 +121,22 @@
                     "W": 0
                   },
                   "Offsets": {
-                    "X": 18,
-                    "Y": 25,
-                    "Z": 74,
-                    "W": 35
-                  },
-                  "RenderOpacity": 1,
-                  "Visibility": 3,
-                  "ZOrder": 0,
-                  "bAutoSize": false,
-                  "TexturePath": "",
-                  "ColorAndOpacity": {
-                    "R": 0.34,
-                    "G": 0.46,
-                    "B": 0.52,
-                    "A": 1
-                  }
-                }
-              },
-              {
-                "Class": "UImage",
-                "Properties": {
-                  "WidgetName": "Card_WallRunRow1Key1Face",
-                  "AlignmentX": 0,
-                  "AlignmentY": 0,
-                  "Anchors": {
-                    "X": 0,
-                    "Y": 0,
-                    "Z": 0,
-                    "W": 0
-                  },
-                  "Offsets": {
-                    "X": 19,
-                    "Y": 26,
-                    "Z": 72,
-                    "W": 33
-                  },
-                  "RenderOpacity": 1,
-                  "Visibility": 3,
-                  "ZOrder": 1,
-                  "bAutoSize": false,
-                  "TexturePath": "",
-                  "ColorAndOpacity": {
-                    "R": 0.085,
-                    "G": 0.13,
-                    "B": 0.16,
-                    "A": 1
-                  }
-                }
-              },
-              {
-                "Class": "UTextBlock",
-                "Properties": {
-                  "WidgetName": "Card_WallRunRow1Key1Text",
-                  "AlignmentX": 0,
-                  "AlignmentY": 0,
-                  "Anchors": {
-                    "X": 0,
-                    "Y": 0,
-                    "Z": 0,
-                    "W": 0
-                  },
-                  "Offsets": {
-                    "X": 18,
-                    "Y": 25,
-                    "Z": 74,
-                    "W": 35
+                    "X": 28,
+                    "Y": 37,
+                    "Z": 77,
+                    "W": 29
                   },
                   "RenderOpacity": 1,
                   "Visibility": 3,
                   "ZOrder": 2,
                   "bAutoSize": false,
-                  "Text": "Shift",
-                  "FontSize": 18,
-                  "FontPath": "Engine/Fonts/Pretendard.json",
+                  "TexturePath": "Textures/UI/Tutorial/TutorialKeyShift.png",
                   "ColorAndOpacity": {
-                    "R": 0.94,
-                    "G": 0.96,
-                    "B": 0.97,
+                    "R": 1,
+                    "G": 1,
+                    "B": 1,
                     "A": 1
-                  },
-                  "Justification": 1
+                  }
                 }
               },
               {
@@ -248,10 +152,10 @@
                     "W": 0
                   },
                   "Offsets": {
-                    "X": 100,
-                    "Y": 25,
-                    "Z": 14,
-                    "W": 34
+                    "X": 115,
+                    "Y": 36,
+                    "Z": 18,
+                    "W": 30
                   },
                   "RenderOpacity": 1,
                   "Visibility": 3,
@@ -261,9 +165,9 @@
                   "FontSize": 18,
                   "FontPath": "Engine/Fonts/Pretendard.json",
                   "ColorAndOpacity": {
-                    "R": 0.68,
-                    "G": 0.74,
-                    "B": 0.79,
+                    "R": 0.94,
+                    "G": 0.88,
+                    "B": 0.77,
                     "A": 1
                   },
                   "Justification": 1
@@ -272,7 +176,7 @@
               {
                 "Class": "UImage",
                 "Properties": {
-                  "WidgetName": "Card_WallRunRow1Key3Border",
+                  "WidgetName": "Card_WallRunSpace",
                   "AlignmentX": 0,
                   "AlignmentY": 0,
                   "Anchors": {
@@ -282,87 +186,53 @@
                     "W": 0
                   },
                   "Offsets": {
-                    "X": 122,
-                    "Y": 25,
-                    "Z": 74,
-                    "W": 35
-                  },
-                  "RenderOpacity": 1,
-                  "Visibility": 3,
-                  "ZOrder": 0,
-                  "bAutoSize": false,
-                  "TexturePath": "",
-                  "ColorAndOpacity": {
-                    "R": 0.34,
-                    "G": 0.46,
-                    "B": 0.52,
-                    "A": 1
-                  }
-                }
-              },
-              {
-                "Class": "UImage",
-                "Properties": {
-                  "WidgetName": "Card_WallRunRow1Key3Face",
-                  "AlignmentX": 0,
-                  "AlignmentY": 0,
-                  "Anchors": {
-                    "X": 0,
-                    "Y": 0,
-                    "Z": 0,
-                    "W": 0
-                  },
-                  "Offsets": {
-                    "X": 123,
-                    "Y": 26,
-                    "Z": 72,
-                    "W": 33
-                  },
-                  "RenderOpacity": 1,
-                  "Visibility": 3,
-                  "ZOrder": 1,
-                  "bAutoSize": false,
-                  "TexturePath": "",
-                  "ColorAndOpacity": {
-                    "R": 0.085,
-                    "G": 0.13,
-                    "B": 0.16,
-                    "A": 1
-                  }
-                }
-              },
-              {
-                "Class": "UTextBlock",
-                "Properties": {
-                  "WidgetName": "Card_WallRunRow1Key3Text",
-                  "AlignmentX": 0,
-                  "AlignmentY": 0,
-                  "Anchors": {
-                    "X": 0,
-                    "Y": 0,
-                    "Z": 0,
-                    "W": 0
-                  },
-                  "Offsets": {
-                    "X": 122,
-                    "Y": 25,
-                    "Z": 74,
-                    "W": 35
+                    "X": 145,
+                    "Y": 37,
+                    "Z": 111,
+                    "W": 27
                   },
                   "RenderOpacity": 1,
                   "Visibility": 3,
                   "ZOrder": 2,
                   "bAutoSize": false,
-                  "Text": "Space",
-                  "FontSize": 18,
-                  "FontPath": "Engine/Fonts/Pretendard.json",
+                  "TexturePath": "Textures/UI/Tutorial/TutorialKeySpace.png",
                   "ColorAndOpacity": {
-                    "R": 0.94,
-                    "G": 0.96,
-                    "B": 0.97,
+                    "R": 1,
+                    "G": 1,
+                    "B": 1,
                     "A": 1
+                  }
+                }
+              },
+              {
+                "Class": "UImage",
+                "Properties": {
+                  "WidgetName": "Card_WallRunAccent",
+                  "AlignmentX": 0,
+                  "AlignmentY": 0,
+                  "Anchors": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 0,
+                    "W": 0
                   },
-                  "Justification": 1
+                  "Offsets": {
+                    "X": 258,
+                    "Y": 26,
+                    "Z": 2,
+                    "W": 54
+                  },
+                  "RenderOpacity": 1,
+                  "Visibility": 3,
+                  "ZOrder": 2,
+                  "bAutoSize": false,
+                  "TexturePath": "",
+                  "ColorAndOpacity": {
+                    "R": 1,
+                    "G": 0.66,
+                    "B": 0.27,
+                    "A": 1
+                  }
                 }
               },
               {
@@ -378,22 +248,22 @@
                     "W": 0
                   },
                   "Offsets": {
-                    "X": 215,
-                    "Y": 21,
-                    "Z": 205,
-                    "W": 29
+                    "X": 274,
+                    "Y": 20,
+                    "Z": 278,
+                    "W": 34
                   },
                   "RenderOpacity": 1,
                   "Visibility": 3,
                   "ZOrder": 2,
                   "bAutoSize": false,
                   "Text": "벽 타기",
-                  "FontSize": 24,
+                  "FontSize": 28,
                   "FontPath": "Engine/Fonts/Pretendard.json",
                   "ColorAndOpacity": {
-                    "R": 0.94,
-                    "G": 0.96,
-                    "B": 0.97,
+                    "R": 0.96,
+                    "G": 0.94,
+                    "B": 0.9,
                     "A": 1
                   },
                   "Justification": 0
@@ -412,22 +282,22 @@
                     "W": 0
                   },
                   "Offsets": {
-                    "X": 215,
-                    "Y": 51,
-                    "Z": 205,
-                    "W": 24
+                    "X": 274,
+                    "Y": 56,
+                    "Z": 290,
+                    "W": 28
                   },
                   "RenderOpacity": 1,
                   "Visibility": 3,
                   "ZOrder": 2,
                   "bAutoSize": false,
-                  "Text": "벽 옆에서 달리며 점프",
+                  "Text": "벽 옆에서 달리면서 점프하세요",
                   "FontSize": 17,
                   "FontPath": "Engine/Fonts/Pretendard.json",
                   "ColorAndOpacity": {
-                    "R": 0.68,
-                    "G": 0.74,
-                    "B": 0.79,
+                    "R": 0.84,
+                    "G": 0.82,
+                    "B": 0.78,
                     "A": 1
                   },
                   "Justification": 0

@@ -30,7 +30,7 @@ local GUN_YELLOW = { 1.0, 0.86, 0.1 }
 local prompts = {
     { y = -45, art = "Card_Move" },
     { y = -22, art = "Card_Sprint" },
-    { y = -2, art = "Card_WallRun", nativeBackground = true },
+    { y = -2, art = "Card_WallRun" },
     -- 직선 끝(꺾이기 직전)부터는 조건이 풀릴 때까지 카드를 붙잡아 둔다
     { y = 33, art = "Card_Combat", target = true, holdUntil = "killed" },
     { after = "killed", art = "Card_Pickup", holdUntil = "pickedUp" },
@@ -38,7 +38,7 @@ local prompts = {
 }
 
 local PART_NAMES = {
-    "TutorialPanel", "TutorialBackground", "SkipHint",
+    "TutorialPanel", "SkipHint",
     "TargetMarker", "TargetLabel", "TargetDistance", "TargetBrackets",
     "EdgeRight", "EdgeRightText", "EdgeRightChevron",
     "EdgeLeft", "EdgeLeftText", "EdgeLeftChevron",
@@ -146,8 +146,6 @@ function Tutorial:ShowPrompt(prompt)
     if self.shown then p[self.shown.art].Visible = false end
     self.shown = prompt
     p.TutorialPanel:SetOffsets(32, 0, 620, 104)
-    p.TutorialBackground:SetOffsets(0, 0, 440, 96)
-    p.TutorialBackground.Visibility = prompt.nativeBackground and 3 or 1
     p[prompt.art].Visible = true
 end
 

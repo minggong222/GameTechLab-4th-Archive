@@ -601,7 +601,7 @@ local function BodyExtra(actor)
 end
 Core.BodyExtra = BodyExtra
 
-function Core.FindInCylinder(center, radius, tag, height)
+function Core.FindInCylinder(center, radius, tag, height, includeBarriers)
     height = height or Core.DEFAULT_HEIGHT
     local result = {}
     for _, actor in ipairs(FindActorsInRadius(center, radius + height + 2.0, tag)) do
@@ -613,7 +613,7 @@ function Core.FindInCylinder(center, radius, tag, height)
     end
     -- A shield is an attackable surface, even when the robot is beyond melee range.
     -- Replace protected bodies so one area hit cannot damage both body and shield.
-    if cfg and tag == cfg.targetTag then
+    if includeBarriers or tag == cfg.targetTag then
         local fields, blocked = {}, {}
         for _, field in ipairs(GetActorsWithTag("MechaBarrier")) do
             local owner = field:GetMechaBarrierOwner()
@@ -636,9 +636,9 @@ end
 
 -- 바닥 원 안의 tag 액터 모두에게 피해(GE_Damage)를 준다. 피해를 받은 액터 목록을 돌려준다.
 -- 적·플레이어 어느 스크립트에서나 쓸 수 있다.
-function Core.DamageInRadius(center, radius, tag, amount, instigator, height)
+function Core.DamageInRadius(center, radius, tag, amount, instigator, height, includeBarriers)
     local hit = {}
-    for _, actor in ipairs(Core.FindInCylinder(center, radius, tag, height)) do
+    for _, actor in ipairs(Core.FindInCylinder(center, radius, tag, height, includeBarriers)) do
         if actor:IsValid() and (not instigator or actor.UUID ~= instigator.UUID) then
             local direction = Horizontal(actor.Location - center)
             if Combat.ApplyDamage(instigator, actor, amount, direction) then
@@ -679,7 +679,7 @@ function Core.HandleHit(other)
 end
 
 -- ---------- 지면 발사체 ----------
--- 바닥을 미끄러지는 데칼 구체. 이 적의 Tick(Core.Tick)이 움직이고 판정한다.
+-- 바닥을 미끄러지는 데칼 구체. 발사체를 가진 스크립트가 움직이고 판정한다.
 -- spec = { from, direction, speed, radius, damage, lifetime, color, texture }
 --   decal = false면 바닥 데칼 없이 움직인다. 이때는 burst(파티클 경로)를 burstInterval초마다 지나가는 자리에 터뜨려 보이게 한다
 function Core.FireGroundProjectile(spec)
@@ -712,6 +712,7 @@ function Core.FireGroundProjectile(spec)
         speed = spec.speed or 8.0,
         radius = radius,
         damage = spec.damage or 1,
+        targetTag = spec.targetTag or cfg.targetTag,
         remaining = lifetime,
         groundTimer = 0.0,
         groundZ = GroundAt(spec.from).z,
@@ -725,11 +726,12 @@ end
 function Core.ClearProjectiles()
     for _, p in ipairs(projectiles) do
         if p.decal and p.decal:IsValid() then p.decal:Destroy() end
+        if p.trail and p.trail:IsValid() then p.trail:Destroy() end
     end
     projectiles = {}
 end
 
-local function UpdateProjectiles(dt)
+function Core.TickProjectiles(dt)
     for i = #projectiles, 1, -1 do
         local p = projectiles[i]
         local start = p.airborne and p.position or FVector(p.position.x, p.position.y, p.groundZ + 1.0)
@@ -760,7 +762,7 @@ local function UpdateProjectiles(dt)
                 Combat.ApplyDamage(obj, field, p.damage, p.direction, contact)
                 alive = false
                 Core.SpawnFx(p.impact, contact, p.direction, 1.5)
-            elseif #Core.DamageInRadius(probe, p.radius + 0.3, cfg.targetTag, p.damage, obj, p.airborne and p.radius or 2.0) > 0 then
+            elseif #Core.DamageInRadius(probe, p.radius + 0.3, p.targetTag, p.damage, obj, p.airborne and p.radius or 2.0, true) > 0 then
                 alive = false
                 Core.SpawnFx(p.impact, FVector(p.position.x, p.position.y, p.groundZ + p.trailHeight), p.direction, 1.5)
             end
@@ -772,6 +774,7 @@ local function UpdateProjectiles(dt)
             table.remove(projectiles, i)
         end
     end
+    return #projectiles > 0
 end
 
 -- ---------- 대상 탐색·이동 ----------
@@ -1257,7 +1260,7 @@ function Core.Tick(dt)
         poiseTimer = poiseTimer - dt
         if poiseTimer <= 0.0 then poiseDamage = 0.0 end
     end
-    if #projectiles > 0 then UpdateProjectiles(dt) end
+    if #projectiles > 0 then Core.TickProjectiles(dt) end
 end
 
 return Core
