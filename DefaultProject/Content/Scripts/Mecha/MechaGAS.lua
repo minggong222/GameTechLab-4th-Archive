@@ -297,6 +297,7 @@ local MechaAssault = Ability.Define({
                 self.data.hit[enemy.UUID] = true
                 local direction = Horizontal(enemy.Location - obj.Location):Normalize()
                 if Combat.ApplyDamage(obj, enemy, CONFIG.ramDamage, direction, enemy.Location) then
+                    pcall(function() obj:PlayMechaHitImpact(enemy.Location + FVector(0, 0, 1.0), 2) end)
                     self:ApplyEffectToTarget(enemy, Combat.StunEffect, { setByCaller = { Duration = CONFIG.ramStun } })
                     if CONFIG.assaultShake > 0.0 then pcall(function() StartCameraShake(CONFIG.assaultShake) end) end
                 end
@@ -388,6 +389,7 @@ end
 -- 적 하나에 스킬 피해 + 경직 + 날려 보내기 (보스는 날리지 않는다). 맞았으면 true
 local function SkillHit(self, enemy, raw, away, stunSeconds, launch, up)
     if not Combat.ApplyDamage(obj, enemy, raw, away, enemy.Location) then return false end
+    pcall(function() obj:PlayMechaHitImpact(enemy.Location + FVector(0, 0, 1.0), 2) end)
     if (stunSeconds or 0) > 0 then
         self:ApplyEffectToTarget(enemy, Combat.StunEffect, { setByCaller = { Duration = stunSeconds } })
     end

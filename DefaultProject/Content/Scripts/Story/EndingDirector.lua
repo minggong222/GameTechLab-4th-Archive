@@ -13,6 +13,7 @@
 -- 위젯: Content/UI/Ending.widget (Tools/Story/make_story_assets.py). MAP 좌표는 그 스크립트와 같다.
 
 local Radio = require("Story/Radio")
+local Scoreboard = require("UI/Scoreboard")
 
 local WIDGET_PATH = "Content/UI/Ending.widget"
 local Z_ORDER = 65
@@ -322,9 +323,19 @@ end
 local function Leave()
     if leaving then return end
     leaving = true
-    SetGameValue("CinematicActive", 0)
-    print("[Ending] done → Title")
-    OpenLevel("Title")
+    local function ToTitle()
+        SetGameValue("CinematicActive", 0)
+        print("[Ending] done → Title")
+        OpenLevel("Title")
+    end
+    -- 이번 판을 깼으면 클리어 타임을 스코어보드에 남기고 나서 타이틀로 (개발자 엔딩 Shift+9는 기록 없이 바로)
+    local clearTime = GetGameValue("RunClearTime", 0)
+    if GetGameValue("RunCleared", 0) >= 1 and clearTime > 0 then
+        SetGameValue("RunCleared", 0)
+        Scoreboard.Open(clearTime, ToTitle)
+        return
+    end
+    ToTitle()
 end
 
 local function UpdateCookie()
@@ -372,6 +383,7 @@ function Tick(dt)
         end
         return
     end
+    if Scoreboard.IsOpen() then Scoreboard.Tick(dt) return end
     if not EnsureWidget() then return end
     time = time + dt
     if boss and boss:IsValid() then bossLocation = boss.Location end

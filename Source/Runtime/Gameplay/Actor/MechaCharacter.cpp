@@ -353,8 +353,7 @@ bool AMechaCharacter::IsQuickBoostKeyDown() const
 }
 bool AMechaCharacter::RequestQuickBoost(const FVector& Direction)
 {
-    if (IsMechaDestroyed() || IsMechaStunned() || bDebugControlsOpen || !GetController() || GetController()->GetPawn()!=this ||
-        (GetWorld()->GetGameMode() && !GetWorld()->GetGameMode()->AllowsPlayerControllerInput())) return false;
+    if (!CanOperate()) return false;
     if (!CombatComponent->CanEvade()) return false;
     if (!GetMechaMovement()->TryQuickBoost(Direction)) return false;
     if(CombatComponent->IsAttacking())CombatComponent->Cancel("퀵부스트로 회복 취소");
@@ -365,6 +364,7 @@ bool AMechaCharacter::RequestQuickBoost(const FVector& Direction)
 bool AMechaCharacter::CanOperate() const
 {
     return !IsMechaDestroyed() && !IsMechaStunned() && !bDebugControlsOpen && GetController() && GetController()->GetPawn()==this &&
+        !GetController()->IsCinematicInputBlocked() && !GetController()->IsSequenceGameplayLocked() &&
         (!GetWorld()->GetGameMode()||GetWorld()->GetGameMode()->AllowsPlayerControllerInput());
 }
 void AMechaCharacter::Attack() { if(CanOperate())CombatComponent->RequestAttack(); }

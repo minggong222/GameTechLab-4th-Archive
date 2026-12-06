@@ -55,20 +55,21 @@ float4 SampleSoftPlasmaPlume(Texture2D Atlas, SamplerState AtlasSampler, float2 
 {
     const float2 AtlasSize = float2(1774.0f, 887.0f);
     const float2 P = UV * AtlasSize;
+    const bool IsOuterPlasma = P.x > 1000.0f && P.x <= 1390.0f;
     float4 Tile = float4(421, 78, 710, 839);
     if (P.x > 1390.0f) Tile = float4(1391, 170, 1735, 541);
-    else if (P.x > 1000.0f) Tile = float4(1010, 53, 1378, 873);
+    else if (IsOuterPlasma) Tile = float4(1010, 53, 1378, 873);
     else if (P.x > 730.0f) Tile = float4(739, 98, 982, 734);
 
     const float2 Local = saturate((P - Tile.xy) / (Tile.zw - Tile.xy));
     const float Side = smoothstep(0.0f, 0.20f, min(Local.x, 1.0f - Local.x));
-    const float EndBlur = smoothstep(0.42f, 0.93f, Local.y);
+    const float EndBlur = smoothstep(0.32f, 0.74f, Local.y);
     const float Time = ViewTimeParams.x;
     const float EdgeMotion = sin(Local.x * 12.0f + Time * 12.0f) * 0.035f
                            + sin(Local.x * 23.0f - Time * 19.0f) * 0.020f;
-    const float TipEnd = (P.x < 730.0f ? 0.78f : 0.94f) + EdgeMotion;
-    const float Tip = 1.0f - smoothstep(TipEnd - 0.36f, TipEnd, Local.y);
-    const float2 BlurRadius = lerp(float2(31.0f, 21.0f), float2(48.0f, 42.0f), EndBlur);
+    const float TipEnd = (P.x > 1390.0f ? 0.75f : 0.57f) + EdgeMotion;
+    const float DetailFade = 1.0f - smoothstep(0.24f, TipEnd, Local.y);
+    const float2 BlurRadius = lerp(float2(31.0f, 21.0f), float2(84.0f, 69.0f), EndBlur);
     const float3 Weights = float3(0.27f, 0.46f, 0.27f);
     float4 Energy = float4(Center.rgb * Center.a, Center.a) * (Weights.y * Weights.y);
     [unroll]
@@ -83,7 +84,22 @@ float4 SampleSoftPlasmaPlume(Texture2D Atlas, SamplerState AtlasSampler, float2 
             Energy += float4(Texel.rgb * Texel.a, Texel.a) * (Weights[X + 1] * Weights[Y + 1]);
         }
     }
-    return float4(Energy.rgb / max(Energy.a, 0.0001f), Energy.a * Side * Tip);
+    Energy *= DetailFade;
+    if (IsOuterPlasma)
+    {
+        // Transition from the atlas contour into a broad, smoothly dying exhaust haze.
+        const float Drift = 0.07f * sin(Local.y * 11.0f - Time * 8.0f);
+        const float HazeWidth = lerp(0.15f, 0.34f, EndBlur);
+        const float Left = (Local.x - 0.42f - Drift) / HazeWidth;
+        const float Right = (Local.x - 0.59f + Drift) / HazeWidth;
+        const float Cloud = 0.6f * exp(-0.5f * Left * Left) + 0.4f * exp(-0.5f * Right * Right);
+        const float Haze = 0.34f * smoothstep(0.22f, 0.47f, Local.y)
+                         * (1.0f - smoothstep(0.50f, 1.0f, Local.y)) * Cloud;
+        const float2 TintUV = lerp(Tile.xy, Tile.zw, float2(0.5f, 0.36f)) / AtlasSize;
+        const float3 HazeColor = Atlas.Sample(AtlasSampler, TintUV).rgb;
+        Energy += float4(HazeColor * Haze, Haze);
+    }
+    return float4(Energy.rgb / max(Energy.a, 0.0001f), Energy.a * Side);
 }
 
 #include MATERIAL_GRAPH_INCLUDE

@@ -34,6 +34,7 @@ public:
     FVector GetAimPoint() const;
     FVector AimFrom(const FVector& Origin,const FVector& Fallback) const;
     bool ProjectTarget(FVector2& NDC) const;
+    bool ProjectPoint(const FVector& Point,FVector2& NDC) const { return Project(Point,NDC); }
     float GetOccludedTime() const { return OccludedTime; }
     float GetMovementYaw() const { return MovementYaw; }
     void HoldCamera(float Seconds);

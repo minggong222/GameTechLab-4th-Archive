@@ -7,6 +7,7 @@
 --  9.4~12.0 복귀: 도착실로 돌아와 플레이어 시점으로 합류, 레터박스 해제
 local Cinematic = require("Cinematic/CinematicPlayer")
 local Developer = require("DropZoneDeveloper")
+local RunTimer = require("UI/RunTimer")
 
 local cine
 
@@ -31,6 +32,7 @@ function BeginPlay()
 end
 
 function Tick(dt)
+    RunTimer.Tick(dt)
     if Developer.Tick(dt) then return end
     if cine then cine:Tick(dt) end
 end

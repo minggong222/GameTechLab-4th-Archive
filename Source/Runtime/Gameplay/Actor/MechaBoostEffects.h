@@ -94,7 +94,6 @@ public:
     {
         Audio.Stop();
         Mode=0;Emitting=0;
-        for(auto& N:Nozzles)N.LoopOn=false;
         for (auto* Light : RiseLights) if (Light) Light->SetVisibility(false);
         for (auto* Glow : FloorGlow)
             if (Glow && !Glow->GetEmitterInstances().IsEmpty()) Glow->ResetParticles();

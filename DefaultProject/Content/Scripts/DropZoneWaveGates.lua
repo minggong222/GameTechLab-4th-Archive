@@ -1,6 +1,7 @@
 local Tutorial = require("DropZoneTutorial")
 local Developer = require("DropZoneDeveloper")
 local Radio = require("Story/Radio")
+local RunTimer = require("UI/RunTimer")
 
 local stages = {
     {
@@ -364,6 +365,7 @@ local function openGate(stage)
 end
 
 function Tick(dt)
+    RunTimer.Tick(dt)
     if pendingSection then
         startDeveloperSection()
         return

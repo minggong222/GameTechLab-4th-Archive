@@ -2251,6 +2251,10 @@ function OnReload()
 end
 
 function Tick(dt)
+    if GetGameValue("CinematicActive", 0) > 0 then
+        if started then Core.Stop() end
+        return
+    end
     Core.Tick(dt)
     if Core.IsDead() then return end
     -- 맞아도 밀리지 않는다: 경직·기절 클립(GetHit1 등)의 루트 모션이 몸을 뒤로 끌지 않게

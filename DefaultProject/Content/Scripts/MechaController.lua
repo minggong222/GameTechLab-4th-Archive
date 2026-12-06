@@ -96,10 +96,9 @@ function Tick(dt)
         obj:SetMechaAscendHeld(false)
         if tuning.IndependentAssaultFlight then obj:SetAssaultDescentHeld(false) end
         if obj:IsMechaAssaulting() then obj:StopMechaAssault("컷씬") end
-        local actions = obj:ReadMechaActionInput()
-        wasSpaceDown, wasControlDown = actions.x > 0, actions.y > 0
-        wasBarrierDown = obj:IsMechaBarrierKeyDown()
-        wasQuickBoostDown = obj:IsQuickBoostKeyDown()
+        wasSpaceDown, wasControlDown = IsKeyDown("space"), IsKeyDown("ctrl")
+        wasBarrierDown = IsKeyDown("q")
+        wasQuickBoostDown = IsKeyDown("shift")
         return
     end
     local barrierDown = obj:IsMechaBarrierKeyDown()

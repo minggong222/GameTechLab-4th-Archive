@@ -10,6 +10,8 @@
 #include "GameFramework/GameMode.h"
 #include "GameFramework/GameHUD.h"
 #include "Engine/Engine.h"
+#include "Engine/GameInstance.h"
+#include "Engine/GameplayStatics.h"
 #include "Camera/PlayerCameraManager.h" 
 #include "Engine/World.h"               
 #include "Camera/CameraShakeBase.h"
@@ -43,7 +45,7 @@ float APlayerController::SetMouseSensitivityScale(float Scale)
 
 void APlayerController::ProcessPlayerInput(float DeltaTime)
 {
-	if (IsCinematicInputBlocked()) { ClearInputState(); return; }
+	if (IsCinematicInputBlocked() || IsSequenceGameplayLocked()) { ClearInputState(); return; }
 	if (!PossessedPawn) { MouseWheelAxis=0; return; }
 	if (!PossessedPawn->IsGameplayInputEnabled())
 	{
@@ -109,6 +111,13 @@ void APlayerController::ProcessPlayerInput(float DeltaTime)
 	}
 }
 
+bool APlayerController::IsSequenceGameplayLocked() const
+{
+	const UWorld* World = GetWorld();
+	const UGameInstance* Game = World ? UGameplayStatics::GetGameInstance(World) : nullptr;
+	return Game && Game->GetValue("CinematicActive", 0.0) >= 1.0;
+}
+
 void APlayerController::Possess(APawn* InPawn)
 {
 	if (PossessedPawn == InPawn) return;
@@ -137,7 +146,7 @@ void APlayerController::InputKey(int32 Key, bool bDown)
 	const bool bJustPressed = bDown && !bKeyDown[Key];
 	bKeyDown[Key] = bDown;
 	ACharacter* Character = Cast<ACharacter>(PossessedPawn);
-	const bool bInputAllowed = !IsCinematicInputBlocked() &&
+	const bool bInputAllowed = !IsCinematicInputBlocked() && !IsSequenceGameplayLocked() &&
 		(!PossessedPawn || PossessedPawn->IsGameplayInputEnabled()) &&
 		GetWorld() && !GetWorld()->IsPaused() &&
 		(!GetWorld()->GetGameMode() || GetWorld()->GetGameMode()->AllowsPlayerControllerInput());
@@ -251,6 +260,7 @@ void APlayerController::InputKey(int32 Key, bool bDown)
 
 void APlayerController::InputAxis(EGameInputAxis Axis, float Delta)
 {
+	if (IsSequenceGameplayLocked()) return;
 	if (Axis==EGameInputAxis::MouseWheel)
     {
         if(auto* M=Cast<AMechaCharacter>(PossessedPawn))

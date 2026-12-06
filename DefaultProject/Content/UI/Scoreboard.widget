@@ -1,0 +1,1348 @@
+{
+   "DesignSize" : [
+      1920,
+      1080
+   ],
+   "ParentClass" : "UUserWidget",
+   "Root" : {
+      "Children" : [
+         {
+            "Class" : "UImage",
+            "Properties" : {
+               "AlignmentX" : 0,
+               "AlignmentY" : 0,
+               "Anchors" : {
+                  "W" : 1,
+                  "X" : 0,
+                  "Y" : 0,
+                  "Z" : 1
+               },
+               "ColorAndOpacity" : {
+                  "A" : 0.88,
+                  "B" : 0,
+                  "G" : 0,
+                  "R" : 0
+               },
+               "Offsets" : {
+                  "W" : 0,
+                  "X" : 0,
+                  "Y" : 0,
+                  "Z" : 0
+               },
+               "RenderOpacity" : 1,
+               "TexturePath" : "",
+               "Visibility" : 3,
+               "WidgetName" : "Dim",
+               "ZOrder" : 0,
+               "bAutoSize" : false
+            }
+         },
+         {
+            "Class" : "UImage",
+            "Properties" : {
+               "AlignmentX" : 0.5,
+               "AlignmentY" : 0,
+               "Anchors" : {
+                  "W" : 0,
+                  "X" : 0.5,
+                  "Y" : 0,
+                  "Z" : 0.5
+               },
+               "ColorAndOpacity" : {
+                  "A" : 0.92,
+                  "B" : 0.07,
+                  "G" : 0.06,
+                  "R" : 0.05
+               },
+               "Offsets" : {
+                  "W" : 860,
+                  "X" : 0,
+                  "Y" : 110,
+                  "Z" : 820
+               },
+               "RenderOpacity" : 1,
+               "TexturePath" : "",
+               "Visibility" : 3,
+               "WidgetName" : "Panel",
+               "ZOrder" : 0,
+               "bAutoSize" : false
+            }
+         },
+         {
+            "Class" : "UImage",
+            "Properties" : {
+               "AlignmentX" : 0.5,
+               "AlignmentY" : 0,
+               "Anchors" : {
+                  "W" : 0,
+                  "X" : 0.5,
+                  "Y" : 0,
+                  "Z" : 0.5
+               },
+               "ColorAndOpacity" : {
+                  "A" : 1,
+                  "B" : 1,
+                  "G" : 0.88,
+                  "R" : 0.42
+               },
+               "Offsets" : {
+                  "W" : 3,
+                  "X" : 0,
+                  "Y" : 110,
+                  "Z" : 820
+               },
+               "RenderOpacity" : 1,
+               "TexturePath" : "",
+               "Visibility" : 3,
+               "WidgetName" : "PanelLine",
+               "ZOrder" : 0,
+               "bAutoSize" : false
+            }
+         },
+         {
+            "Class" : "UTextBlock",
+            "Properties" : {
+               "AlignmentX" : 0.5,
+               "AlignmentY" : 0,
+               "Anchors" : {
+                  "W" : 0,
+                  "X" : 0.5,
+                  "Y" : 0,
+                  "Z" : 0.5
+               },
+               "ColorAndOpacity" : {
+                  "A" : 1,
+                  "B" : 0.78,
+                  "G" : 0.9,
+                  "R" : 0.95
+               },
+               "FontPath" : "Engine/Fonts/Pretendard.json",
+               "FontSize" : 44,
+               "Justification" : 1,
+               "Offsets" : {
+                  "W" : 60,
+                  "X" : 0,
+                  "Y" : 140,
+                  "Z" : 800
+               },
+               "RenderOpacity" : 1,
+               "Text" : "SCOREBOARD",
+               "Visibility" : 3,
+               "WidgetName" : "Header",
+               "ZOrder" : 0,
+               "bAutoSize" : false
+            }
+         },
+         {
+            "Class" : "UTextBlock",
+            "Properties" : {
+               "AlignmentX" : 0.5,
+               "AlignmentY" : 0,
+               "Anchors" : {
+                  "W" : 0,
+                  "X" : 0.5,
+                  "Y" : 0,
+                  "Z" : 0.5
+               },
+               "ColorAndOpacity" : {
+                  "A" : 1,
+                  "B" : 1,
+                  "G" : 0.88,
+                  "R" : 0.42
+               },
+               "FontPath" : "Engine/Fonts/Pretendard.json",
+               "FontSize" : 30,
+               "Justification" : 1,
+               "Offsets" : {
+                  "W" : 44,
+                  "X" : 0,
+                  "Y" : 205,
+                  "Z" : 800
+               },
+               "RenderOpacity" : 1,
+               "Text" : "",
+               "Visibility" : 3,
+               "WidgetName" : "ClearTime",
+               "ZOrder" : 0,
+               "bAutoSize" : false
+            }
+         },
+         {
+            "Class" : "UTextBlock",
+            "Properties" : {
+               "AlignmentX" : 0.5,
+               "AlignmentY" : 0,
+               "Anchors" : {
+                  "W" : 0,
+                  "X" : 0.5,
+                  "Y" : 0,
+                  "Z" : 0.5
+               },
+               "ColorAndOpacity" : {
+                  "A" : 1,
+                  "B" : 0.78,
+                  "G" : 0.74,
+                  "R" : 0.68
+               },
+               "FontPath" : "Engine/Fonts/Pretendard.json",
+               "FontSize" : 24,
+               "Justification" : 1,
+               "Offsets" : {
+                  "W" : 36,
+                  "X" : 0,
+                  "Y" : 262,
+                  "Z" : 800
+               },
+               "RenderOpacity" : 1,
+               "Text" : "",
+               "Visibility" : 3,
+               "WidgetName" : "Prompt",
+               "ZOrder" : 0,
+               "bAutoSize" : false
+            }
+         },
+         {
+            "Class" : "UImage",
+            "Properties" : {
+               "AlignmentX" : 0.5,
+               "AlignmentY" : 0,
+               "Anchors" : {
+                  "W" : 0,
+                  "X" : 0.5,
+                  "Y" : 0,
+                  "Z" : 0.5
+               },
+               "ColorAndOpacity" : {
+                  "A" : 0.95,
+                  "B" : 0.16,
+                  "G" : 0.14,
+                  "R" : 0.12
+               },
+               "Offsets" : {
+                  "W" : 64,
+                  "X" : 0,
+                  "Y" : 320,
+                  "Z" : 520
+               },
+               "RenderOpacity" : 1,
+               "TexturePath" : "",
+               "Visibility" : 3,
+               "WidgetName" : "EntryBox",
+               "ZOrder" : 0,
+               "bAutoSize" : false
+            }
+         },
+         {
+            "Class" : "UTextBlock",
+            "Properties" : {
+               "AlignmentX" : 0.5,
+               "AlignmentY" : 0,
+               "Anchors" : {
+                  "W" : 0,
+                  "X" : 0.5,
+                  "Y" : 0,
+                  "Z" : 0.5
+               },
+               "ColorAndOpacity" : {
+                  "A" : 1,
+                  "B" : 0.13,
+                  "G" : 0.62,
+                  "R" : 1
+               },
+               "FontPath" : "Engine/Fonts/Pretendard.json",
+               "FontSize" : 36,
+               "Justification" : 1,
+               "Offsets" : {
+                  "W" : 52,
+                  "X" : 0,
+                  "Y" : 328,
+                  "Z" : 500
+               },
+               "RenderOpacity" : 1,
+               "Text" : "",
+               "Visibility" : 3,
+               "WidgetName" : "Entry",
+               "ZOrder" : 0,
+               "bAutoSize" : false
+            }
+         },
+         {
+            "Class" : "UTextBlock",
+            "Properties" : {
+               "AlignmentX" : 0,
+               "AlignmentY" : 0,
+               "Anchors" : {
+                  "W" : 0,
+                  "X" : 0.5,
+                  "Y" : 0,
+                  "Z" : 0.5
+               },
+               "ColorAndOpacity" : {
+                  "A" : 1,
+                  "B" : 0.78,
+                  "G" : 0.74,
+                  "R" : 0.68
+               },
+               "FontPath" : "Engine/Fonts/Pretendard.json",
+               "FontSize" : 28,
+               "Justification" : 2,
+               "Offsets" : {
+                  "W" : 40,
+                  "X" : -330,
+                  "Y" : 330,
+                  "Z" : 80
+               },
+               "RenderOpacity" : 1,
+               "Text" : "",
+               "Visibility" : 3,
+               "WidgetName" : "Rank0",
+               "ZOrder" : 0,
+               "bAutoSize" : false
+            }
+         },
+         {
+            "Class" : "UTextBlock",
+            "Properties" : {
+               "AlignmentX" : 0,
+               "AlignmentY" : 0,
+               "Anchors" : {
+                  "W" : 0,
+                  "X" : 0.5,
+                  "Y" : 0,
+                  "Z" : 0.5
+               },
+               "ColorAndOpacity" : {
+                  "A" : 1,
+                  "B" : 0.78,
+                  "G" : 0.9,
+                  "R" : 0.95
+               },
+               "FontPath" : "Engine/Fonts/Pretendard.json",
+               "FontSize" : 28,
+               "Justification" : 0,
+               "Offsets" : {
+                  "W" : 40,
+                  "X" : -220,
+                  "Y" : 330,
+                  "Z" : 380
+               },
+               "RenderOpacity" : 1,
+               "Text" : "",
+               "Visibility" : 3,
+               "WidgetName" : "Name0",
+               "ZOrder" : 0,
+               "bAutoSize" : false
+            }
+         },
+         {
+            "Class" : "UTextBlock",
+            "Properties" : {
+               "AlignmentX" : 0,
+               "AlignmentY" : 0,
+               "Anchors" : {
+                  "W" : 0,
+                  "X" : 0.5,
+                  "Y" : 0,
+                  "Z" : 0.5
+               },
+               "ColorAndOpacity" : {
+                  "A" : 1,
+                  "B" : 0.78,
+                  "G" : 0.9,
+                  "R" : 0.95
+               },
+               "FontPath" : "Engine/Fonts/Pretendard.json",
+               "FontSize" : 28,
+               "Justification" : 2,
+               "Offsets" : {
+                  "W" : 40,
+                  "X" : 160,
+                  "Y" : 330,
+                  "Z" : 200
+               },
+               "RenderOpacity" : 1,
+               "Text" : "",
+               "Visibility" : 3,
+               "WidgetName" : "Time0",
+               "ZOrder" : 0,
+               "bAutoSize" : false
+            }
+         },
+         {
+            "Class" : "UTextBlock",
+            "Properties" : {
+               "AlignmentX" : 0,
+               "AlignmentY" : 0,
+               "Anchors" : {
+                  "W" : 0,
+                  "X" : 0.5,
+                  "Y" : 0,
+                  "Z" : 0.5
+               },
+               "ColorAndOpacity" : {
+                  "A" : 1,
+                  "B" : 0.78,
+                  "G" : 0.74,
+                  "R" : 0.68
+               },
+               "FontPath" : "Engine/Fonts/Pretendard.json",
+               "FontSize" : 28,
+               "Justification" : 2,
+               "Offsets" : {
+                  "W" : 40,
+                  "X" : -330,
+                  "Y" : 376,
+                  "Z" : 80
+               },
+               "RenderOpacity" : 1,
+               "Text" : "",
+               "Visibility" : 3,
+               "WidgetName" : "Rank1",
+               "ZOrder" : 0,
+               "bAutoSize" : false
+            }
+         },
+         {
+            "Class" : "UTextBlock",
+            "Properties" : {
+               "AlignmentX" : 0,
+               "AlignmentY" : 0,
+               "Anchors" : {
+                  "W" : 0,
+                  "X" : 0.5,
+                  "Y" : 0,
+                  "Z" : 0.5
+               },
+               "ColorAndOpacity" : {
+                  "A" : 1,
+                  "B" : 0.78,
+                  "G" : 0.9,
+                  "R" : 0.95
+               },
+               "FontPath" : "Engine/Fonts/Pretendard.json",
+               "FontSize" : 28,
+               "Justification" : 0,
+               "Offsets" : {
+                  "W" : 40,
+                  "X" : -220,
+                  "Y" : 376,
+                  "Z" : 380
+               },
+               "RenderOpacity" : 1,
+               "Text" : "",
+               "Visibility" : 3,
+               "WidgetName" : "Name1",
+               "ZOrder" : 0,
+               "bAutoSize" : false
+            }
+         },
+         {
+            "Class" : "UTextBlock",
+            "Properties" : {
+               "AlignmentX" : 0,
+               "AlignmentY" : 0,
+               "Anchors" : {
+                  "W" : 0,
+                  "X" : 0.5,
+                  "Y" : 0,
+                  "Z" : 0.5
+               },
+               "ColorAndOpacity" : {
+                  "A" : 1,
+                  "B" : 0.78,
+                  "G" : 0.9,
+                  "R" : 0.95
+               },
+               "FontPath" : "Engine/Fonts/Pretendard.json",
+               "FontSize" : 28,
+               "Justification" : 2,
+               "Offsets" : {
+                  "W" : 40,
+                  "X" : 160,
+                  "Y" : 376,
+                  "Z" : 200
+               },
+               "RenderOpacity" : 1,
+               "Text" : "",
+               "Visibility" : 3,
+               "WidgetName" : "Time1",
+               "ZOrder" : 0,
+               "bAutoSize" : false
+            }
+         },
+         {
+            "Class" : "UTextBlock",
+            "Properties" : {
+               "AlignmentX" : 0,
+               "AlignmentY" : 0,
+               "Anchors" : {
+                  "W" : 0,
+                  "X" : 0.5,
+                  "Y" : 0,
+                  "Z" : 0.5
+               },
+               "ColorAndOpacity" : {
+                  "A" : 1,
+                  "B" : 0.78,
+                  "G" : 0.74,
+                  "R" : 0.68
+               },
+               "FontPath" : "Engine/Fonts/Pretendard.json",
+               "FontSize" : 28,
+               "Justification" : 2,
+               "Offsets" : {
+                  "W" : 40,
+                  "X" : -330,
+                  "Y" : 422,
+                  "Z" : 80
+               },
+               "RenderOpacity" : 1,
+               "Text" : "",
+               "Visibility" : 3,
+               "WidgetName" : "Rank2",
+               "ZOrder" : 0,
+               "bAutoSize" : false
+            }
+         },
+         {
+            "Class" : "UTextBlock",
+            "Properties" : {
+               "AlignmentX" : 0,
+               "AlignmentY" : 0,
+               "Anchors" : {
+                  "W" : 0,
+                  "X" : 0.5,
+                  "Y" : 0,
+                  "Z" : 0.5
+               },
+               "ColorAndOpacity" : {
+                  "A" : 1,
+                  "B" : 0.78,
+                  "G" : 0.9,
+                  "R" : 0.95
+               },
+               "FontPath" : "Engine/Fonts/Pretendard.json",
+               "FontSize" : 28,
+               "Justification" : 0,
+               "Offsets" : {
+                  "W" : 40,
+                  "X" : -220,
+                  "Y" : 422,
+                  "Z" : 380
+               },
+               "RenderOpacity" : 1,
+               "Text" : "",
+               "Visibility" : 3,
+               "WidgetName" : "Name2",
+               "ZOrder" : 0,
+               "bAutoSize" : false
+            }
+         },
+         {
+            "Class" : "UTextBlock",
+            "Properties" : {
+               "AlignmentX" : 0,
+               "AlignmentY" : 0,
+               "Anchors" : {
+                  "W" : 0,
+                  "X" : 0.5,
+                  "Y" : 0,
+                  "Z" : 0.5
+               },
+               "ColorAndOpacity" : {
+                  "A" : 1,
+                  "B" : 0.78,
+                  "G" : 0.9,
+                  "R" : 0.95
+               },
+               "FontPath" : "Engine/Fonts/Pretendard.json",
+               "FontSize" : 28,
+               "Justification" : 2,
+               "Offsets" : {
+                  "W" : 40,
+                  "X" : 160,
+                  "Y" : 422,
+                  "Z" : 200
+               },
+               "RenderOpacity" : 1,
+               "Text" : "",
+               "Visibility" : 3,
+               "WidgetName" : "Time2",
+               "ZOrder" : 0,
+               "bAutoSize" : false
+            }
+         },
+         {
+            "Class" : "UTextBlock",
+            "Properties" : {
+               "AlignmentX" : 0,
+               "AlignmentY" : 0,
+               "Anchors" : {
+                  "W" : 0,
+                  "X" : 0.5,
+                  "Y" : 0,
+                  "Z" : 0.5
+               },
+               "ColorAndOpacity" : {
+                  "A" : 1,
+                  "B" : 0.78,
+                  "G" : 0.74,
+                  "R" : 0.68
+               },
+               "FontPath" : "Engine/Fonts/Pretendard.json",
+               "FontSize" : 28,
+               "Justification" : 2,
+               "Offsets" : {
+                  "W" : 40,
+                  "X" : -330,
+                  "Y" : 468,
+                  "Z" : 80
+               },
+               "RenderOpacity" : 1,
+               "Text" : "",
+               "Visibility" : 3,
+               "WidgetName" : "Rank3",
+               "ZOrder" : 0,
+               "bAutoSize" : false
+            }
+         },
+         {
+            "Class" : "UTextBlock",
+            "Properties" : {
+               "AlignmentX" : 0,
+               "AlignmentY" : 0,
+               "Anchors" : {
+                  "W" : 0,
+                  "X" : 0.5,
+                  "Y" : 0,
+                  "Z" : 0.5
+               },
+               "ColorAndOpacity" : {
+                  "A" : 1,
+                  "B" : 0.78,
+                  "G" : 0.9,
+                  "R" : 0.95
+               },
+               "FontPath" : "Engine/Fonts/Pretendard.json",
+               "FontSize" : 28,
+               "Justification" : 0,
+               "Offsets" : {
+                  "W" : 40,
+                  "X" : -220,
+                  "Y" : 468,
+                  "Z" : 380
+               },
+               "RenderOpacity" : 1,
+               "Text" : "",
+               "Visibility" : 3,
+               "WidgetName" : "Name3",
+               "ZOrder" : 0,
+               "bAutoSize" : false
+            }
+         },
+         {
+            "Class" : "UTextBlock",
+            "Properties" : {
+               "AlignmentX" : 0,
+               "AlignmentY" : 0,
+               "Anchors" : {
+                  "W" : 0,
+                  "X" : 0.5,
+                  "Y" : 0,
+                  "Z" : 0.5
+               },
+               "ColorAndOpacity" : {
+                  "A" : 1,
+                  "B" : 0.78,
+                  "G" : 0.9,
+                  "R" : 0.95
+               },
+               "FontPath" : "Engine/Fonts/Pretendard.json",
+               "FontSize" : 28,
+               "Justification" : 2,
+               "Offsets" : {
+                  "W" : 40,
+                  "X" : 160,
+                  "Y" : 468,
+                  "Z" : 200
+               },
+               "RenderOpacity" : 1,
+               "Text" : "",
+               "Visibility" : 3,
+               "WidgetName" : "Time3",
+               "ZOrder" : 0,
+               "bAutoSize" : false
+            }
+         },
+         {
+            "Class" : "UTextBlock",
+            "Properties" : {
+               "AlignmentX" : 0,
+               "AlignmentY" : 0,
+               "Anchors" : {
+                  "W" : 0,
+                  "X" : 0.5,
+                  "Y" : 0,
+                  "Z" : 0.5
+               },
+               "ColorAndOpacity" : {
+                  "A" : 1,
+                  "B" : 0.78,
+                  "G" : 0.74,
+                  "R" : 0.68
+               },
+               "FontPath" : "Engine/Fonts/Pretendard.json",
+               "FontSize" : 28,
+               "Justification" : 2,
+               "Offsets" : {
+                  "W" : 40,
+                  "X" : -330,
+                  "Y" : 514,
+                  "Z" : 80
+               },
+               "RenderOpacity" : 1,
+               "Text" : "",
+               "Visibility" : 3,
+               "WidgetName" : "Rank4",
+               "ZOrder" : 0,
+               "bAutoSize" : false
+            }
+         },
+         {
+            "Class" : "UTextBlock",
+            "Properties" : {
+               "AlignmentX" : 0,
+               "AlignmentY" : 0,
+               "Anchors" : {
+                  "W" : 0,
+                  "X" : 0.5,
+                  "Y" : 0,
+                  "Z" : 0.5
+               },
+               "ColorAndOpacity" : {
+                  "A" : 1,
+                  "B" : 0.78,
+                  "G" : 0.9,
+                  "R" : 0.95
+               },
+               "FontPath" : "Engine/Fonts/Pretendard.json",
+               "FontSize" : 28,
+               "Justification" : 0,
+               "Offsets" : {
+                  "W" : 40,
+                  "X" : -220,
+                  "Y" : 514,
+                  "Z" : 380
+               },
+               "RenderOpacity" : 1,
+               "Text" : "",
+               "Visibility" : 3,
+               "WidgetName" : "Name4",
+               "ZOrder" : 0,
+               "bAutoSize" : false
+            }
+         },
+         {
+            "Class" : "UTextBlock",
+            "Properties" : {
+               "AlignmentX" : 0,
+               "AlignmentY" : 0,
+               "Anchors" : {
+                  "W" : 0,
+                  "X" : 0.5,
+                  "Y" : 0,
+                  "Z" : 0.5
+               },
+               "ColorAndOpacity" : {
+                  "A" : 1,
+                  "B" : 0.78,
+                  "G" : 0.9,
+                  "R" : 0.95
+               },
+               "FontPath" : "Engine/Fonts/Pretendard.json",
+               "FontSize" : 28,
+               "Justification" : 2,
+               "Offsets" : {
+                  "W" : 40,
+                  "X" : 160,
+                  "Y" : 514,
+                  "Z" : 200
+               },
+               "RenderOpacity" : 1,
+               "Text" : "",
+               "Visibility" : 3,
+               "WidgetName" : "Time4",
+               "ZOrder" : 0,
+               "bAutoSize" : false
+            }
+         },
+         {
+            "Class" : "UTextBlock",
+            "Properties" : {
+               "AlignmentX" : 0,
+               "AlignmentY" : 0,
+               "Anchors" : {
+                  "W" : 0,
+                  "X" : 0.5,
+                  "Y" : 0,
+                  "Z" : 0.5
+               },
+               "ColorAndOpacity" : {
+                  "A" : 1,
+                  "B" : 0.78,
+                  "G" : 0.74,
+                  "R" : 0.68
+               },
+               "FontPath" : "Engine/Fonts/Pretendard.json",
+               "FontSize" : 28,
+               "Justification" : 2,
+               "Offsets" : {
+                  "W" : 40,
+                  "X" : -330,
+                  "Y" : 560,
+                  "Z" : 80
+               },
+               "RenderOpacity" : 1,
+               "Text" : "",
+               "Visibility" : 3,
+               "WidgetName" : "Rank5",
+               "ZOrder" : 0,
+               "bAutoSize" : false
+            }
+         },
+         {
+            "Class" : "UTextBlock",
+            "Properties" : {
+               "AlignmentX" : 0,
+               "AlignmentY" : 0,
+               "Anchors" : {
+                  "W" : 0,
+                  "X" : 0.5,
+                  "Y" : 0,
+                  "Z" : 0.5
+               },
+               "ColorAndOpacity" : {
+                  "A" : 1,
+                  "B" : 0.78,
+                  "G" : 0.9,
+                  "R" : 0.95
+               },
+               "FontPath" : "Engine/Fonts/Pretendard.json",
+               "FontSize" : 28,
+               "Justification" : 0,
+               "Offsets" : {
+                  "W" : 40,
+                  "X" : -220,
+                  "Y" : 560,
+                  "Z" : 380
+               },
+               "RenderOpacity" : 1,
+               "Text" : "",
+               "Visibility" : 3,
+               "WidgetName" : "Name5",
+               "ZOrder" : 0,
+               "bAutoSize" : false
+            }
+         },
+         {
+            "Class" : "UTextBlock",
+            "Properties" : {
+               "AlignmentX" : 0,
+               "AlignmentY" : 0,
+               "Anchors" : {
+                  "W" : 0,
+                  "X" : 0.5,
+                  "Y" : 0,
+                  "Z" : 0.5
+               },
+               "ColorAndOpacity" : {
+                  "A" : 1,
+                  "B" : 0.78,
+                  "G" : 0.9,
+                  "R" : 0.95
+               },
+               "FontPath" : "Engine/Fonts/Pretendard.json",
+               "FontSize" : 28,
+               "Justification" : 2,
+               "Offsets" : {
+                  "W" : 40,
+                  "X" : 160,
+                  "Y" : 560,
+                  "Z" : 200
+               },
+               "RenderOpacity" : 1,
+               "Text" : "",
+               "Visibility" : 3,
+               "WidgetName" : "Time5",
+               "ZOrder" : 0,
+               "bAutoSize" : false
+            }
+         },
+         {
+            "Class" : "UTextBlock",
+            "Properties" : {
+               "AlignmentX" : 0,
+               "AlignmentY" : 0,
+               "Anchors" : {
+                  "W" : 0,
+                  "X" : 0.5,
+                  "Y" : 0,
+                  "Z" : 0.5
+               },
+               "ColorAndOpacity" : {
+                  "A" : 1,
+                  "B" : 0.78,
+                  "G" : 0.74,
+                  "R" : 0.68
+               },
+               "FontPath" : "Engine/Fonts/Pretendard.json",
+               "FontSize" : 28,
+               "Justification" : 2,
+               "Offsets" : {
+                  "W" : 40,
+                  "X" : -330,
+                  "Y" : 606,
+                  "Z" : 80
+               },
+               "RenderOpacity" : 1,
+               "Text" : "",
+               "Visibility" : 3,
+               "WidgetName" : "Rank6",
+               "ZOrder" : 0,
+               "bAutoSize" : false
+            }
+         },
+         {
+            "Class" : "UTextBlock",
+            "Properties" : {
+               "AlignmentX" : 0,
+               "AlignmentY" : 0,
+               "Anchors" : {
+                  "W" : 0,
+                  "X" : 0.5,
+                  "Y" : 0,
+                  "Z" : 0.5
+               },
+               "ColorAndOpacity" : {
+                  "A" : 1,
+                  "B" : 0.78,
+                  "G" : 0.9,
+                  "R" : 0.95
+               },
+               "FontPath" : "Engine/Fonts/Pretendard.json",
+               "FontSize" : 28,
+               "Justification" : 0,
+               "Offsets" : {
+                  "W" : 40,
+                  "X" : -220,
+                  "Y" : 606,
+                  "Z" : 380
+               },
+               "RenderOpacity" : 1,
+               "Text" : "",
+               "Visibility" : 3,
+               "WidgetName" : "Name6",
+               "ZOrder" : 0,
+               "bAutoSize" : false
+            }
+         },
+         {
+            "Class" : "UTextBlock",
+            "Properties" : {
+               "AlignmentX" : 0,
+               "AlignmentY" : 0,
+               "Anchors" : {
+                  "W" : 0,
+                  "X" : 0.5,
+                  "Y" : 0,
+                  "Z" : 0.5
+               },
+               "ColorAndOpacity" : {
+                  "A" : 1,
+                  "B" : 0.78,
+                  "G" : 0.9,
+                  "R" : 0.95
+               },
+               "FontPath" : "Engine/Fonts/Pretendard.json",
+               "FontSize" : 28,
+               "Justification" : 2,
+               "Offsets" : {
+                  "W" : 40,
+                  "X" : 160,
+                  "Y" : 606,
+                  "Z" : 200
+               },
+               "RenderOpacity" : 1,
+               "Text" : "",
+               "Visibility" : 3,
+               "WidgetName" : "Time6",
+               "ZOrder" : 0,
+               "bAutoSize" : false
+            }
+         },
+         {
+            "Class" : "UTextBlock",
+            "Properties" : {
+               "AlignmentX" : 0,
+               "AlignmentY" : 0,
+               "Anchors" : {
+                  "W" : 0,
+                  "X" : 0.5,
+                  "Y" : 0,
+                  "Z" : 0.5
+               },
+               "ColorAndOpacity" : {
+                  "A" : 1,
+                  "B" : 0.78,
+                  "G" : 0.74,
+                  "R" : 0.68
+               },
+               "FontPath" : "Engine/Fonts/Pretendard.json",
+               "FontSize" : 28,
+               "Justification" : 2,
+               "Offsets" : {
+                  "W" : 40,
+                  "X" : -330,
+                  "Y" : 652,
+                  "Z" : 80
+               },
+               "RenderOpacity" : 1,
+               "Text" : "",
+               "Visibility" : 3,
+               "WidgetName" : "Rank7",
+               "ZOrder" : 0,
+               "bAutoSize" : false
+            }
+         },
+         {
+            "Class" : "UTextBlock",
+            "Properties" : {
+               "AlignmentX" : 0,
+               "AlignmentY" : 0,
+               "Anchors" : {
+                  "W" : 0,
+                  "X" : 0.5,
+                  "Y" : 0,
+                  "Z" : 0.5
+               },
+               "ColorAndOpacity" : {
+                  "A" : 1,
+                  "B" : 0.78,
+                  "G" : 0.9,
+                  "R" : 0.95
+               },
+               "FontPath" : "Engine/Fonts/Pretendard.json",
+               "FontSize" : 28,
+               "Justification" : 0,
+               "Offsets" : {
+                  "W" : 40,
+                  "X" : -220,
+                  "Y" : 652,
+                  "Z" : 380
+               },
+               "RenderOpacity" : 1,
+               "Text" : "",
+               "Visibility" : 3,
+               "WidgetName" : "Name7",
+               "ZOrder" : 0,
+               "bAutoSize" : false
+            }
+         },
+         {
+            "Class" : "UTextBlock",
+            "Properties" : {
+               "AlignmentX" : 0,
+               "AlignmentY" : 0,
+               "Anchors" : {
+                  "W" : 0,
+                  "X" : 0.5,
+                  "Y" : 0,
+                  "Z" : 0.5
+               },
+               "ColorAndOpacity" : {
+                  "A" : 1,
+                  "B" : 0.78,
+                  "G" : 0.9,
+                  "R" : 0.95
+               },
+               "FontPath" : "Engine/Fonts/Pretendard.json",
+               "FontSize" : 28,
+               "Justification" : 2,
+               "Offsets" : {
+                  "W" : 40,
+                  "X" : 160,
+                  "Y" : 652,
+                  "Z" : 200
+               },
+               "RenderOpacity" : 1,
+               "Text" : "",
+               "Visibility" : 3,
+               "WidgetName" : "Time7",
+               "ZOrder" : 0,
+               "bAutoSize" : false
+            }
+         },
+         {
+            "Class" : "UTextBlock",
+            "Properties" : {
+               "AlignmentX" : 0,
+               "AlignmentY" : 0,
+               "Anchors" : {
+                  "W" : 0,
+                  "X" : 0.5,
+                  "Y" : 0,
+                  "Z" : 0.5
+               },
+               "ColorAndOpacity" : {
+                  "A" : 1,
+                  "B" : 0.78,
+                  "G" : 0.74,
+                  "R" : 0.68
+               },
+               "FontPath" : "Engine/Fonts/Pretendard.json",
+               "FontSize" : 28,
+               "Justification" : 2,
+               "Offsets" : {
+                  "W" : 40,
+                  "X" : -330,
+                  "Y" : 698,
+                  "Z" : 80
+               },
+               "RenderOpacity" : 1,
+               "Text" : "",
+               "Visibility" : 3,
+               "WidgetName" : "Rank8",
+               "ZOrder" : 0,
+               "bAutoSize" : false
+            }
+         },
+         {
+            "Class" : "UTextBlock",
+            "Properties" : {
+               "AlignmentX" : 0,
+               "AlignmentY" : 0,
+               "Anchors" : {
+                  "W" : 0,
+                  "X" : 0.5,
+                  "Y" : 0,
+                  "Z" : 0.5
+               },
+               "ColorAndOpacity" : {
+                  "A" : 1,
+                  "B" : 0.78,
+                  "G" : 0.9,
+                  "R" : 0.95
+               },
+               "FontPath" : "Engine/Fonts/Pretendard.json",
+               "FontSize" : 28,
+               "Justification" : 0,
+               "Offsets" : {
+                  "W" : 40,
+                  "X" : -220,
+                  "Y" : 698,
+                  "Z" : 380
+               },
+               "RenderOpacity" : 1,
+               "Text" : "",
+               "Visibility" : 3,
+               "WidgetName" : "Name8",
+               "ZOrder" : 0,
+               "bAutoSize" : false
+            }
+         },
+         {
+            "Class" : "UTextBlock",
+            "Properties" : {
+               "AlignmentX" : 0,
+               "AlignmentY" : 0,
+               "Anchors" : {
+                  "W" : 0,
+                  "X" : 0.5,
+                  "Y" : 0,
+                  "Z" : 0.5
+               },
+               "ColorAndOpacity" : {
+                  "A" : 1,
+                  "B" : 0.78,
+                  "G" : 0.9,
+                  "R" : 0.95
+               },
+               "FontPath" : "Engine/Fonts/Pretendard.json",
+               "FontSize" : 28,
+               "Justification" : 2,
+               "Offsets" : {
+                  "W" : 40,
+                  "X" : 160,
+                  "Y" : 698,
+                  "Z" : 200
+               },
+               "RenderOpacity" : 1,
+               "Text" : "",
+               "Visibility" : 3,
+               "WidgetName" : "Time8",
+               "ZOrder" : 0,
+               "bAutoSize" : false
+            }
+         },
+         {
+            "Class" : "UTextBlock",
+            "Properties" : {
+               "AlignmentX" : 0,
+               "AlignmentY" : 0,
+               "Anchors" : {
+                  "W" : 0,
+                  "X" : 0.5,
+                  "Y" : 0,
+                  "Z" : 0.5
+               },
+               "ColorAndOpacity" : {
+                  "A" : 1,
+                  "B" : 0.78,
+                  "G" : 0.74,
+                  "R" : 0.68
+               },
+               "FontPath" : "Engine/Fonts/Pretendard.json",
+               "FontSize" : 28,
+               "Justification" : 2,
+               "Offsets" : {
+                  "W" : 40,
+                  "X" : -330,
+                  "Y" : 744,
+                  "Z" : 80
+               },
+               "RenderOpacity" : 1,
+               "Text" : "",
+               "Visibility" : 3,
+               "WidgetName" : "Rank9",
+               "ZOrder" : 0,
+               "bAutoSize" : false
+            }
+         },
+         {
+            "Class" : "UTextBlock",
+            "Properties" : {
+               "AlignmentX" : 0,
+               "AlignmentY" : 0,
+               "Anchors" : {
+                  "W" : 0,
+                  "X" : 0.5,
+                  "Y" : 0,
+                  "Z" : 0.5
+               },
+               "ColorAndOpacity" : {
+                  "A" : 1,
+                  "B" : 0.78,
+                  "G" : 0.9,
+                  "R" : 0.95
+               },
+               "FontPath" : "Engine/Fonts/Pretendard.json",
+               "FontSize" : 28,
+               "Justification" : 0,
+               "Offsets" : {
+                  "W" : 40,
+                  "X" : -220,
+                  "Y" : 744,
+                  "Z" : 380
+               },
+               "RenderOpacity" : 1,
+               "Text" : "",
+               "Visibility" : 3,
+               "WidgetName" : "Name9",
+               "ZOrder" : 0,
+               "bAutoSize" : false
+            }
+         },
+         {
+            "Class" : "UTextBlock",
+            "Properties" : {
+               "AlignmentX" : 0,
+               "AlignmentY" : 0,
+               "Anchors" : {
+                  "W" : 0,
+                  "X" : 0.5,
+                  "Y" : 0,
+                  "Z" : 0.5
+               },
+               "ColorAndOpacity" : {
+                  "A" : 1,
+                  "B" : 0.78,
+                  "G" : 0.9,
+                  "R" : 0.95
+               },
+               "FontPath" : "Engine/Fonts/Pretendard.json",
+               "FontSize" : 28,
+               "Justification" : 2,
+               "Offsets" : {
+                  "W" : 40,
+                  "X" : 160,
+                  "Y" : 744,
+                  "Z" : 200
+               },
+               "RenderOpacity" : 1,
+               "Text" : "",
+               "Visibility" : 3,
+               "WidgetName" : "Time9",
+               "ZOrder" : 0,
+               "bAutoSize" : false
+            }
+         },
+         {
+            "Class" : "UTextBlock",
+            "Properties" : {
+               "AlignmentX" : 0.5,
+               "AlignmentY" : 0,
+               "Anchors" : {
+                  "W" : 0,
+                  "X" : 0.5,
+                  "Y" : 0,
+                  "Z" : 0.5
+               },
+               "ColorAndOpacity" : {
+                  "A" : 1,
+                  "B" : 0.78,
+                  "G" : 0.74,
+                  "R" : 0.68
+               },
+               "FontPath" : "Engine/Fonts/Pretendard.json",
+               "FontSize" : 22,
+               "Justification" : 1,
+               "Offsets" : {
+                  "W" : 36,
+                  "X" : 0,
+                  "Y" : 900,
+                  "Z" : 800
+               },
+               "RenderOpacity" : 1,
+               "Text" : "",
+               "Visibility" : 3,
+               "WidgetName" : "Hint",
+               "ZOrder" : 0,
+               "bAutoSize" : false
+            }
+         }
+      ],
+      "Class" : "UCanvasPanel",
+      "Properties" : {
+         "AlignmentX" : 0,
+         "AlignmentY" : 0,
+         "Anchors" : {
+            "W" : 1,
+            "X" : 0,
+            "Y" : 0,
+            "Z" : 1
+         },
+         "Offsets" : {
+            "W" : 0,
+            "X" : 0,
+            "Y" : 0,
+            "Z" : 0
+         },
+         "RenderOpacity" : 1,
+         "Visibility" : 3,
+         "WidgetName" : "Root",
+         "ZOrder" : 0,
+         "bAutoSize" : false
+      }
+   },
+   "Version" : 2
+}

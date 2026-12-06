@@ -35,7 +35,7 @@ namespace
     constexpr float Margin=48;
     constexpr float StatusW=380,StatusH=140,GaugeX=55,GaugeW=310,GaugeH=18,APY=44,ENY=110;
     constexpr float GroupW=480,GroupH=148,SlotW=160,SlotH=112,StateH=36,GroupGap=16;
-    constexpr float TargetTop=36,TargetW=700,HeaderH=29,HPH=24,SubW=660,SubH=16;
+    constexpr float TargetTop=74,TargetW=700,HeaderH=29,HPH=24,SubW=660,SubH=16;
     constexpr float ReticleSize=70;
     // Charge_UI_Stage0N: 460x400, 원호 중심이 (230,143)에 있다.
     constexpr float ChargeW=460,ChargeH=400,ChargePivotX=230,ChargePivotY=143;
@@ -254,7 +254,14 @@ void UMechaHUDWidget::Paint(FUIDrawList& List,float Opacity) const
     if(Game&&Game->GetValue("BossActive",0)>=1&&ShownBossHealth>=0)
     {
         const float X=L.CenterX-TargetW*.5f*S,Y=R.Y+TargetTop*S;
-        Image(EMechaHUDTex::TargetHeader,X,Y,TargetW,HeaderH);
+        // 헤더 이미지의 "TARGET" 글자 부분(가운데 40~60%)은 잘라내고 보스 이름을 같은 톤으로 쓴다
+        if(auto* HeaderTex=Tex(EMechaHUDTex::TargetHeader))
+        {
+            const FLinearColor Tint(1,1,1,Opacity);
+            List.AddImageUV({X,Y,TargetW*.4f*S,HeaderH*S},HeaderTex,0,0,.4f,1,Tint);
+            List.AddImageUV({X+TargetW*.6f*S,Y,TargetW*.4f*S,HeaderH*S},HeaderTex,.6f,0,1,1,Tint);
+        }
+        Text(X,Y+2*S,TargetW,"D A V I D",22,Cream,1);
         const bool Enraged=Game->GetValue("BossPhase",1)>=2,Stunned=Game->GetValue("BossStunned",0)>=1;
         Gauge(EMechaHUDTex::TargetHPTrack,X,Y+(HeaderH+6)*S,TargetW,HPH,ShownBossHealth,
             Enraged?FLinearColor(1,.55f,.85f,1):FLinearColor(1,1,1,1));
@@ -294,6 +301,23 @@ void UMechaHUDWidget::Paint(FUIDrawList& List,float Opacity) const
     }
     else if(Feedback==EMechaFeedback::Blocked)
         Text(CX-80*S,CY+(Radius+27)*S,160,"BLOCK",17,Amber,1);
+    // ── 보스 데미지 숫자: 튀어나오듯 커졌다 줄고, 위로 떠오르며 사라짐
+    for(const auto& P:C->GetDamagePopups())
+    {
+        FVector2 N;if(!M->GetMechaLockOn()->ProjectPoint(P.Position,N))continue;
+        const float T=std::clamp(P.Age/UMechaCombatComponent::DamagePopupLife,0.f,1.f);
+        const float Pop=T<.12f?(P.bStrong?2.f:1.75f)-(P.bStrong?1.f:.75f)*(T/.12f):1.f;
+        const float Rise=58.f*(1.f-(1.f-T)*(1.f-T));
+        const float Alpha=(T<.62f?1.f:1.f-(T-.62f)/.38f)*Opacity;
+        const float Size=(P.bStrong?42.f:32.f)*Pop*S;
+        const float PX=R.X+(N.X*.5f+.5f)*R.W+P.OffsetX*S,PY=R.Y+(.5f-N.Y*.5f)*R.H-(40.f+Rise)*S;
+        const FString Value=std::format("{}",int64(std::floor(P.Damage)));
+        const float BoxW=260*S,BoxH=Size*1.5f;
+        FLinearColor Body=P.Age<.06f?FLinearColor(1,1,1,1):P.bStrong?Orange:Cream;Body.A=Alpha;
+        for(int I:{-1,1})for(int J:{-1,1})
+            List.AddText({PX-BoxW*.5f+I*2*S,PY-BoxH*.5f+J*2*S,BoxW,BoxH},Value,*Font,Size,FLinearColor(.08f,.05f,.02f,.9f*Alpha),1);
+        List.AddText({PX-BoxW*.5f,PY-BoxH*.5f,BoxW,BoxH},Value,*Font,Size,Body,1);
+    }
     auto* Lock=M->GetMechaLockOn();FVector2 Point;
     if(Lock->GetOccludedTime()<=0&&Lock->ProjectTarget(Point))
     {

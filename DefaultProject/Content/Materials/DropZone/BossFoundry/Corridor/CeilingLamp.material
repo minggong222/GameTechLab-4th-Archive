@@ -1,0 +1,290 @@
+{
+  "Class": "UMaterial",
+  "Object": {
+    "BaseColor": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1,
+      "W": 1
+    },
+    "BlendState": "Opaque",
+    "EmissiveColor": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "EmissiveFactor": 0,
+    "ExpressionConnections": [
+      {
+        "OutputNodeId": 1,
+        "OutputPin": 0,
+        "InputNodeId": 2,
+        "InputPin": 0
+      },
+      {
+        "OutputNodeId": 2,
+        "OutputPin": 0,
+        "InputNodeId": 3,
+        "InputPin": 0
+      },
+      {
+        "OutputNodeId": 2,
+        "OutputPin": 0,
+        "InputNodeId": 4,
+        "InputPin": 0
+      },
+      {
+        "OutputNodeId": 4,
+        "OutputPin": 0,
+        "InputNodeId": 3,
+        "InputPin": 7
+      },
+      {
+        "OutputNodeId": 1,
+        "OutputPin": 0,
+        "InputNodeId": 5,
+        "InputPin": 0
+      },
+      {
+        "OutputNodeId": 5,
+        "OutputPin": 0,
+        "InputNodeId": 6,
+        "InputPin": 0
+      },
+      {
+        "OutputNodeId": 7,
+        "OutputPin": 0,
+        "InputNodeId": 8,
+        "InputPin": 0
+      },
+      {
+        "OutputNodeId": 6,
+        "OutputPin": 0,
+        "InputNodeId": 8,
+        "InputPin": 1
+      },
+      {
+        "OutputNodeId": 8,
+        "OutputPin": 0,
+        "InputNodeId": 3,
+        "InputPin": 3
+      },
+      {
+        "OutputNodeId": 9,
+        "OutputPin": 0,
+        "InputNodeId": 3,
+        "InputPin": 4
+      }
+    ],
+    "ExpressionNodes": [
+      {
+        "Id": 1,
+        "Type": 7,
+        "Position": [
+          135,
+          265
+        ],
+        "ScalarValue": 0,
+        "VectorValue": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0,
+          "W": 0
+        },
+        "ParameterName": "",
+        "ParameterGroup": "Default",
+        "TexturePath": "",
+        "CoordinateIndex": 0
+      },
+      {
+        "Id": 2,
+        "Type": 6,
+        "Position": [
+          270,
+          100
+        ],
+        "ScalarValue": 0,
+        "VectorValue": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0,
+          "W": 0
+        },
+        "ParameterName": "",
+        "ParameterGroup": "Default",
+        "TexturePath": "Textures/DropZone/Foundry/Corridor/Decals/Lamp_WarmWhite_Ceiling.png",
+        "CoordinateIndex": 0,
+        "SRGB": false
+      },
+      {
+        "Id": 3,
+        "Type": 12,
+        "Position": [
+          405,
+          265
+        ],
+        "ScalarValue": 0,
+        "VectorValue": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0,
+          "W": 0
+        },
+        "ParameterName": "",
+        "ParameterGroup": "Default",
+        "TexturePath": "",
+        "CoordinateIndex": 0
+      },
+      {
+        "Id": 4,
+        "Type": 23,
+        "Position": [
+          540,
+          100
+        ],
+        "ScalarValue": 0,
+        "VectorValue": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0,
+          "W": 0
+        },
+        "ParameterName": "",
+        "ParameterGroup": "Default",
+        "TexturePath": "",
+        "CoordinateIndex": 0,
+        "ComponentMask": 8
+      },
+      {
+        "Id": 5,
+        "Type": 6,
+        "Position": [
+          675,
+          265
+        ],
+        "ScalarValue": 0,
+        "VectorValue": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0,
+          "W": 0
+        },
+        "ParameterName": "",
+        "ParameterGroup": "Default",
+        "TexturePath": "Textures/DropZone/Foundry/Corridor/EmissiveMasks/Lamp_WarmWhite_Ceiling_EmissiveMask.png",
+        "CoordinateIndex": 0,
+        "SRGB": false
+      },
+      {
+        "Id": 6,
+        "Type": 23,
+        "Position": [
+          810,
+          100
+        ],
+        "ScalarValue": 0,
+        "VectorValue": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0,
+          "W": 0
+        },
+        "ParameterName": "",
+        "ParameterGroup": "Default",
+        "TexturePath": "",
+        "CoordinateIndex": 0,
+        "ComponentMask": 1
+      },
+      {
+        "Id": 7,
+        "Type": 2,
+        "Position": [
+          945,
+          265
+        ],
+        "ScalarValue": 0,
+        "VectorValue": {
+          "X": 2.1,
+          "Y": 1.55,
+          "Z": 1.03,
+          "W": 0
+        },
+        "ParameterName": "",
+        "ParameterGroup": "Default",
+        "TexturePath": "",
+        "CoordinateIndex": 0
+      },
+      {
+        "Id": 8,
+        "Type": 9,
+        "Position": [
+          1080,
+          100
+        ],
+        "ScalarValue": 0,
+        "VectorValue": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0,
+          "W": 0
+        },
+        "ParameterName": "",
+        "ParameterGroup": "Default",
+        "TexturePath": "",
+        "CoordinateIndex": 0
+      },
+      {
+        "Id": 9,
+        "Type": 0,
+        "Position": [
+          1215,
+          265
+        ],
+        "ScalarValue": 1,
+        "VectorValue": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0,
+          "W": 0
+        },
+        "ParameterName": "",
+        "ParameterGroup": "Default",
+        "TexturePath": "",
+        "CoordinateIndex": 0
+      }
+    ],
+    "FlipNormalY": false,
+    "OutputNodeId": 3,
+    "OverrideShadingModel": false,
+    "PSOType": 0,
+    "Properties": {},
+    "SamplerState": "LinearClamp",
+    "ShadingModel": 2,
+    "Shininess": 24,
+    "SpecularColor": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "SpecularFactor": 0.1,
+    "Textures": [
+      "Textures/DropZone/Foundry/Corridor/Decals/Lamp_WarmWhite_Ceiling.png",
+      "FlatNormalTexture"
+    ],
+    "UVScrollSpeed": [
+      0,
+      0
+    ],
+    "UVTiling": [
+      1,
+      1
+    ],
+    "UsageFlags": 3,
+    "WorldUVLocalSpace": false,
+    "WorldUVTileSize": [
+      0,
+      0
+    ]
+  },
+  "Version": 1
+}

@@ -381,6 +381,11 @@ namespace LuaBindingsDetail
         Actor["GetMechaFeedbackState"]=[MechaOf](const FLuaActorRef& R)
         {auto* C=MechaOf(R).GetMechaCombat();return std::make_tuple(int(C->GetHitFeedback()),C->GetHitFeedbackRemaining(),C->GetRingEmphasisRemaining(),C->GetHitSoundCount(),C->GetKillSoundCount());};
         Actor["ResetMechaHUDFeedback"]=[MechaOf](const FLuaActorRef& R){MechaOf(R).GetMechaCombat()->ClearHitFeedback();};
+        // 메카가 준 실제 피해 숫자 / 타격 이펙트 (메카가 아니면 무시)
+        Actor["AddMechaDamagePopup"]=[](const FLuaActorRef& R,const FVector& Position,float Amount,bool Strong)
+        {if(auto* M=Cast<AMechaCharacter>(R.Get()))M->GetMechaCombat()->AddDamagePopup(Position,Amount,Strong);};
+        Actor["PlayMechaHitImpact"]=[](const FLuaActorRef& R,const FVector& Position,int Stage)
+        {if(auto* M=Cast<AMechaCharacter>(R.Get()))M->GetMechaCombat()->PlayWaveImpact(Position,std::clamp(Stage,1,3),false);};
         Actor["DebugMechaReceiverHit"]=[MechaOf](const FLuaActorRef& R,const FLuaActorRef& Target,float Damage,bool Strong,bool Ranged,uint64 Id)
         {
             auto& M=MechaOf(R);auto* A=Target.Get();

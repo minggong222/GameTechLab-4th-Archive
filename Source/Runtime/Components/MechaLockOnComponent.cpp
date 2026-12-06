@@ -134,6 +134,7 @@ void UMechaLockOnComponent::Update(float DT)
     auto* M=Cast<AMechaCharacter>(GetOwner());auto* PC=M->GetController();
     SwitchCooldown=std::max(0.f,SwitchCooldown-DT);CameraHold=std::max(0.f,CameraHold-DT);
     const bool Allowed=PC&&PC->GetPawn()==M&&!M->IsMechaDestroyed()&&!M->IsDebugControlsOpen()&&!PC->UsesFreeCursorInput()&&
+        !PC->IsCinematicInputBlocked()&&!PC->IsSequenceGameplayLocked()&&
         (!GetWorld()->GetGameMode()||GetWorld()->GetGameMode()->AllowsPlayerControllerInput());
     DWORD Foreground=0;GetWindowThreadProcessId(GetForegroundWindow(),&Foreground);
     // Optional Windows pad support without a new link-time/runtime dependency.

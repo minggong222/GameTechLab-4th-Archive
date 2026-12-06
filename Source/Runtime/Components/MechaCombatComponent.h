@@ -86,6 +86,13 @@ public:
     bool CanStartDashSlash() const;
     bool CanStartCharge() const;
     void RecordHitFeedback(EMechaFeedback Kind);
+    // 보스 피격 데미지 숫자 (HUD가 월드 위치를 투영해 그린다)
+    struct FDamagePopup { FVector Position; float Damage=0,Age=0,OffsetX=0; bool bStrong=false; };
+    void AddDamagePopup(const FVector& Position,float Damage,bool bStrong);
+    const TArray<FDamagePopup>& GetDamagePopups() const { return DamagePopups; }
+    static constexpr float DamagePopupLife=.95f;
+    // 타격 이펙트 (스파크 + 섬광 스프라이트). Stage 1~3이 크기를 정한다
+    void PlayWaveImpact(const FVector& Position,int Stage,bool bBoss);
     void UpdateHitFeedback(float DT);
     void ClearHitFeedback();
     EMechaFeedback GetHitFeedback() const { return Feedback; }
@@ -217,6 +224,10 @@ private:
     void RefreshChargeEffect();
     void UpdateWaves(float DT);
     void FireChargeWave();
+    TArray<UParticleSystemComponent*> ImpactFX;
+    TArray<FDamagePopup> DamagePopups;
+    uint32 DamagePopupSeed=1;
+    int ImpactFXNext=0;
     void AddSwordTrailSample(const FVector& Base, const FVector& Tip, float Age, float Life,
         const FLinearColor& Color, bool bNewTrail);
     void StopCharge(const FString& Reason,float Cooldown);
@@ -225,10 +236,14 @@ private:
         FVector Position,Direction;
         float Remaining=0,Radius=0,Damage=0,Speed=0;
         FVector VisualRotation;
+        // 두께용 레이어: 진행 방향 축(좌우)을 기준으로 살짝 기울인 판들
+        FVector LayerRotations[5];
         float AfterimageDistance=0;
         int Limit=0;
         bool bUnlimitedPiercing=false;
         bool bStrongFeedback=false;
+        bool bImpactPlayed=false;
+        int Stage=1;
         uint64 Id=0;
         TArray<AActor*> Hit;
         UParticleSystemComponent* Effect=nullptr;
