@@ -1,5 +1,6 @@
 #pragma once
 #include "ActorComponent.h"
+#include "UI/MechaHUDSettings.h"
 #include "MechaCombatComponent.generated.h"
 class AMechaCharacter;
 class UMechaDamageReceiverComponent;
@@ -8,6 +9,7 @@ class FLineBatcher;
 class UAudioComponent;
 class UParticleSystemComponent;
 struct FMechaBladeSegment { FVector Base,Tip; };
+enum class EMechaFeedback { None,Blocked,Hit,StrongHit,Kill };
 UCLASS()
 class UMechaCombatComponent : public UActorComponent
 {
@@ -80,6 +82,17 @@ public:
     UPROPERTY(EditAnywhere)
     int DashEndSparkCount=18;
     bool RequestDashSlash();
+    bool CanStartDashSlash() const;
+    bool CanStartCharge() const;
+    void RecordHitFeedback(EMechaFeedback Kind);
+    void UpdateHitFeedback(float DT);
+    void ClearHitFeedback();
+    EMechaFeedback GetHitFeedback() const { return Feedback; }
+    float GetHitFeedbackRemaining() const { return FeedbackRemaining; }
+    float GetRingEmphasisRemaining() const { return RingEmphasisRemaining; }
+    int GetHitSoundCount() const { return HitSoundCount; }
+    int GetKillSoundCount() const { return KillSoundCount; }
+    const FMechaHUDSettings& GetHUDSettings() const { return HUDSettings; }
     void AdvanceDash(float DT);
     bool IsDashSkill() const { return DashPhase!=0; }
     bool IsDashTravel() const { return DashPhase==2; }
@@ -89,6 +102,7 @@ public:
     void DebugResetDashCooldown() { DashCooldownLeft=0; }
     void NotifyDashHit();
     FVector GetChargeAimDirection() const;
+    FVector GetChargeAimPoint() const;
     FVector GetLastWaveDirection() const { return LastWaveDirection; }
     FVector GetLastWavePosition() const;
     int GetDashRibbonParticles() const;
@@ -165,6 +179,12 @@ public:
     bool bQueued=false;
     FString Message="대기";
 private:
+    FMechaHUDSettings HUDSettings;
+    EMechaFeedback Feedback=EMechaFeedback::None,PendingSound=EMechaFeedback::None;
+    float FeedbackRemaining=0,RingEmphasisRemaining=0,FeedbackMergeLeft=0,HitSoundLeft=0,KillSoundLeft=0;
+    bool bFeedbackRefreshed=false,bRingRefreshed=false;
+    int HitSoundCount=0,KillSoundCount=0;
+    UAudioComponent* KillAudio=nullptr;
     void UpdateCharge(float DT);
     void EndDashTravel();
     void EmitDashSparks(const FVector& Start,const FVector& End);
@@ -191,6 +211,7 @@ private:
         float Remaining=0,Radius=0,Damage=0,Speed=0;
         int Limit=0;
         bool bUnlimitedPiercing=false;
+        bool bStrongFeedback=false;
         uint64 Id=0;
         TArray<AActor*> Hit;
         UParticleSystemComponent* Effect=nullptr;

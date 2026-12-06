@@ -381,7 +381,12 @@ function Core.InstallMessages()
     -- 메카(C++) 검·검기에 맞았다 (AddMechaHitReceiver). 피해 = damage × 메카 ASC의 AttackPower (Mecha/MechaGAS.lua)
     function OnMechaHit(damage, attacker, direction, position)
         if Core.IsDead() then return false end
-        return Combat.ApplyDamage(attacker, obj, damage, direction, position) == true
+        local before = Core.GetHealth()
+        local accepted = Combat.ApplyDamage(attacker, obj, damage, direction, position) == true
+        -- Presentation result is independent of the existing attack acceptance contract.
+        local after = Core.GetHealth()
+        local outcome = after < before and (Core.IsDead() and "kill" or "damage") or "none"
+        return accepted, outcome
     end
     -- 다른 적·총소리가 보낸 경보 (Core.AlertInRadius)
     function OnAlert(instigator, hops)

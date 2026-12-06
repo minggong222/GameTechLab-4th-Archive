@@ -1,0 +1,20 @@
+{
+    "HitDuration": 0.12,
+    "StrongHitDuration": 0.12,
+    "KillDuration": 0.25,
+    "BlockedDuration": 0.12,
+    "HitSize": 10,
+    "StrongHitSize": 15,
+    "KillSize": 17,
+    "MarkerGap": 8,
+    "MarkerWidth": 2,
+    "RingEmphasisDuration": 0.10,
+    "MergeInterval": 0.06,
+    "HitSoundInterval": 0.08,
+    "KillSoundInterval": 0.15,
+    "ReticleRadius": 90,
+    "ReticleOpacity": 0.32,
+    "ReticleWidth": 1.2,
+    "HitVolume": 0.3,
+    "KillVolume": 0.3
+}

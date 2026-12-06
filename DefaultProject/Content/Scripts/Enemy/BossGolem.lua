@@ -2291,9 +2291,10 @@ local NormalMechaHit = OnMechaHit
 function OnMechaHit(damage, attacker, direction, position, ranged, attackId)
     if asc and asc:HasTag("Boss.ShieldChannel") then
         if shieldDome and shieldDome:IsValid() then
-            return shieldDome:SendMessage("OnBossShieldHit", damage, attacker, direction, position, ranged, attackId)
+            local accepted = shieldDome:SendMessage("OnBossShieldHit", damage, attacker, direction, position, ranged, attackId)
+            return accepted, "blocked"
         end
-        return true
+        return true, "blocked"
     end
     return NormalMechaHit(damage, attacker, direction, position, ranged, attackId)
 end
