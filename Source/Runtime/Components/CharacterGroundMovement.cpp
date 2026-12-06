@@ -91,7 +91,7 @@ bool UCharacterMovementComponent::SweepGroundCapsule(
         Start, Delta,
         Capsule->GetScaledCapsuleRadius() - SweepInset,
         Capsule->GetScaledCapsuleHalfHeight() - SweepInset,
-        GetOwner(), OutHit);
+        GetOwner(), OutHit, Capsule);
 }
 
 bool UCharacterMovementComponent::FindGeometryFloor(

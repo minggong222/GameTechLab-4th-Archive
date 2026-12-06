@@ -973,31 +973,33 @@ FTransform USkeletalMeshComponent::ConsumeRootMotion()
 	return Result;
 }
 
-FTransform USkeletalMeshComponent::ConvertRootMotionToWorld(const FTransform& ParentSpaceDelta) const
+FTransform USkeletalMeshComponent::ConvertRootMotionToWorld(const FTransform& RootSpaceDelta) const
 {
-	// delta는 root 본의 부모 공간 값이다. UAL은 Armature → root 구조라 부모(Armature)를 거쳐야 컴포넌트 공간이 된다.
+	// delta는 root 트랙의 RootEnd.GetRelativeTransform(RootStart), 즉 시작 시점 root 본의 로컬 공간 값이다.
+	// root 본 자체의 바인드 회전까지 거쳐야 컴포넌트 공간이 된다. UAL(Armature → root)·마네킹은 root 바인드 회전이
+	// 단위라 부모만 거친 것과 같고, BossGolem처럼 root가 돌아가 있는 리그(-90° Y)는 이걸 빼면 앞 이동이 위아래 이동이 된다.
+	// (root 회전이 클립 내내 바인드와 같다고 본다)
 	const TArray<FBoneInfo>& Bones = GetBones();
 	const int32 RootIndex = GetRootMotionBoneIndex();
-	const int32 ParentIndex = RootIndex >= 0 ? Bones[RootIndex].ParentIndex : -1;
 
-	// 이동: 부모(바인드 포즈) → 컴포넌트 → 월드 행렬로 방향·스케일만 적용 (Armature 스케일, 메시 0.01, yaw −180 모두 여기서)
+	// 이동: root(바인드 포즈) → 컴포넌트 → 월드 행렬로 방향·스케일만 적용 (Armature 스케일, 메시 0.01, yaw −180 모두 여기서)
 	const FMatrix ComponentToWorld = GetWorldMatrix();
-	const FMatrix ParentToWorld = ParentIndex >= 0
-		? Bones[ParentIndex].InverseBindPose.Inverse() * ComponentToWorld
+	const FMatrix RootToWorld = RootIndex >= 0
+		? Bones[RootIndex].InverseBindPose.Inverse() * ComponentToWorld
 		: ComponentToWorld;
 
 	FTransform Result;
-	Result.Location = ParentToWorld.TransformVector(ParentSpaceDelta.Location);
+	Result.Location = RootToWorld.TransformVector(RootSpaceDelta.Location);
 
-	// 회전: 부모 공간 회전을 월드 공간 회전으로 바꾼다 (P × Δ × P⁻¹, P = 컴포넌트 월드 회전 × 부모 본 회전)
+	// 회전: root 로컬 회전을 월드 공간 회전으로 바꾼다 (P × Δ × P⁻¹, P = 컴포넌트 월드 회전 × root까지의 바인드 회전)
 	FQuat ParentRotation = FQuat(GetWorldRotation());
 	FQuat BoneChainRotation;
-	for (int32 Index = ParentIndex; Index >= 0; Index = Bones[Index].ParentIndex)
+	for (int32 Index = RootIndex; Index >= 0; Index = Bones[Index].ParentIndex)
 	{
 		BoneChainRotation = Bones[Index].LocalBindPose.Rotation * BoneChainRotation;
 	}
 	ParentRotation = (ParentRotation * BoneChainRotation).Normalized();
-	Result.Rotation = (ParentRotation * ParentSpaceDelta.Rotation * ParentRotation.Inverse()).Normalized();
+	Result.Rotation = (ParentRotation * RootSpaceDelta.Rotation * ParentRotation.Inverse()).Normalized();
 	return Result;
 }
 

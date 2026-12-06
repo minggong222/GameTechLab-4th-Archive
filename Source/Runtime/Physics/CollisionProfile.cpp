@@ -45,7 +45,7 @@ FCollisionProfileData CollisionProfile::Get(ECollisionProfile Profile)
 	case ECollisionProfile::Trigger:
 		return Make(ECollisionEnabled::QueryOnly, WorldDynamic, Overlap, { { Visibility, Ignore } });
 	case ECollisionProfile::Ragdoll:
-		return Make(ECollisionEnabled::QueryAndPhysics, PhysicsBody, Block, { { Pawn, Ignore }, { Visibility, Ignore } });
+		return Make(ECollisionEnabled::QueryAndPhysics, PhysicsBody, Block, { { Pawn, Ignore }, { Destructible, Ignore }, { Visibility, Ignore } }); // Destructible: EnemySpawner 적 캡슐
 	case ECollisionProfile::Vehicle:
 		return Make(ECollisionEnabled::QueryAndPhysics, Vehicle, Block);
 	}

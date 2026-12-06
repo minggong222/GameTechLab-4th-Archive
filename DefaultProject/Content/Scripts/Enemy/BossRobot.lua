@@ -31,6 +31,7 @@ local CONFIG = {
     walkSpeed = 300.0,
     detectionRadius = 30.0,     -- 이 안에 플레이어가 들어오면 등장 연출을 시작한다
     loseRadius = 80.0,
+    ignoreAlerts = true,        -- 총소리·다른 적의 경보로 등장 연출이 먼저 시작되지 않게 한다 (EnemyCore)
     countKill = false,
     healthKey = "BossHealth",
     poise = 4,                  -- 누적 피해가 이를 넘으면 경직
@@ -283,7 +284,7 @@ local Charge = Ability.Define({
     OnActivate = function(self, targetActor)
         Core.Stop()
         local direction = Core.DirectionTo(targetActor.Location)
-        Core.FaceDirection(direction)
+        Core.FaceDirection(direction, true)
         -- 대상 위치를 조금 지나칠 만큼만 달린다. 예고 길이와 실제 거리가 같다
         local metersPerSecond = cfg.chargeSpeed / 100.0
         local length = math.min(Core.DistanceTo(targetActor) + cfg.chargeOvershoot, metersPerSecond * cfg.chargeMaxTime)
@@ -340,7 +341,7 @@ local Barrage = Ability.Define({
 
     OnActivate = function(self, targetActor)
         Core.Stop()
-        Core.FaceLocation(targetActor.Location)
+        Core.FaceLocation(targetActor.Location, true)
         local windup = Windup(cfg.barrageWindup)
         local strikes = {}
         for i = 1, cfg.barrageCount do

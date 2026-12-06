@@ -33,7 +33,7 @@ enum class EEnemySpawnType : uint8
 // 다음 생성 때 다시 쓴다. 다시 쓸 때는 위치를 옮기고 애님 블루프린트와 Lua 스크립트를 처음부터 다시 시작한다.
 // 풀에 든 적은 "Pooled" 태그가 붙어 있어 Lua(EnemyCore)가 죽을 때 SetLifeSpan으로 지우지 않는다.
 // PoolPrewarmCount만큼은 플레이 시작과 함께 숨긴 채 미리 만들어 풀에 넣어 둔다 (전투 중 첫 생성 끊김 방지).
-// 거리 LOD: 플레이어에게서 LODDistance보다 먼 적은 Lua Tick과 애니메이션을 드물게 갱신한다 (그 거리면 대상을 놓쳐 서 있다).
+// 거리 LOD: 플레이어에게서 LODDistance보다 먼 적은 Lua Tick과 애니메이션을 드물게 갱신한다 (쫓는 중이면 내비 경로 이동은 엔진이 매 프레임 하므로 계속 따라온다).
 UCLASS()
 class AEnemySpawner : public AActor
 {
@@ -48,6 +48,14 @@ public:
 	// 만들 적
 	UPROPERTY(EditAnywhere)
 	EEnemySpawnType EnemyType = EEnemySpawnType::MeleeToiletMech;
+	// 켜면 한 마리씩 만들 때마다 MixChance 확률로 EnemyType 대신 MixEnemyType을 만든다 (근접·원거리를 섞어서 내보낼 때).
+	// *Override 경로는 EnemyType으로 만들 때만 쓴다. MixEnemyType이 Custom이면 섞지 않는다
+	UPROPERTY(EditAnywhere)
+	bool bMixEnemyTypes = false;
+	UPROPERTY(EditAnywhere)
+	EEnemySpawnType MixEnemyType = EEnemySpawnType::RangedToiletMech;
+	UPROPERTY(EditAnywhere, meta=(ClampMin=0.0, ClampMax=1.0, Delta=0.05))
+	float MixChance = 0.5f;
 
 	// 생성 주기 (초). 한 번에 SpawnPerInterval마리씩 만든다
 	UPROPERTY(EditAnywhere, meta=(ClampMin=0.1, Delta=0.1))
@@ -74,6 +82,13 @@ public:
 	// 예: 점령이 끝나면 Lua에서 SetGameValue("DropZoneCaptured", 1)
 	UPROPERTY(EditAnywhere)
 	FString ActivationGameValue;
+	// 활성화되는 순간(예: 점령 완료) MaxAlive와 상관없이 한꺼번에 만들 수. TotalSpawnCount에 포함된다.
+	// 그 뒤로는 살아 있는 수가 MaxAlive 아래로 내려갈 때마다 주기대로 채운다
+	UPROPERTY(EditAnywhere, meta=(ClampMin=0, ClampMax=100))
+	int32 ActivationBurstCount = 0;
+	// 켜면 만든 적이 처음부터 플레이어를 대상으로 삼아 끝까지 쫓는다 (적 액터에 "Hunt" 태그, Lua EnemyCore가 읽는다)
+	UPROPERTY(EditAnywhere)
+	bool bHuntPlayer = false;
 	// 활성화된 뒤 첫 생성까지 기다리는 시간 (초)
 	UPROPERTY(EditAnywhere, meta=(ClampMin=0.0, Delta=0.1))
 	float FirstSpawnDelay = 0.5f;
@@ -101,7 +116,7 @@ public:
 	UPROPERTY(EditAnywhere, meta=(ClampMin=0.5, Delta=0.5))
 	float CorpseTime = 4.0f;
 	// 풀링할 때 플레이 시작과 함께 숨긴 채 미리 만들어 둘 수 (메시·애님 로드와 액터 생성을 전투 중이 아니라 시작할 때 한다).
-	// -1이면 MaxAlive - InitialSpawnCount (MaxAlive가 0이면 SpawnPerInterval). 0이면 미리 만들지 않는다
+	// -1이면 max(MaxAlive, ActivationBurstCount) - InitialSpawnCount (MaxAlive가 0이면 SpawnPerInterval 대신). 0이면 미리 만들지 않는다
 	UPROPERTY(EditAnywhere, meta=(ClampMin=-1, ClampMax=100))
 	int32 PoolPrewarmCount = -1;
 
@@ -156,6 +171,7 @@ private:
 	struct FPooledEnemy
 	{
 		FLuaActorRef Ref;
+		EEnemySpawnType Type = EEnemySpawnType::MeleeToiletMech; // 이 적을 만든 종류 (풀에서 같은 종류끼리만 다시 쓴다)
 		EPoolState State = EPoolState::Active;
 		float Timer = 0.0f;
 		FCollisionResponseContainer MeshResponses;
@@ -167,19 +183,21 @@ private:
 	bool IsGameValueReady() const;
 	void UpdatePassState();
 	void SpawnBatch(int32 Count, bool bRespectMaxAlive);
-	ACharacter* SpawnOne(const FVector& Location, const FRotator& Rotation, FPooledEnemy* ParkedEntry = nullptr);
+	ACharacter* SpawnOne(EEnemySpawnType Type, const FVector& Location, const FRotator& Rotation, FPooledEnemy* ParkedEntry = nullptr);
+	EEnemySpawnType PickEnemyType();
 	void PrewarmPool();
 	void UpdateLOD(FPooledEnemy& Entry, ACharacter* Enemy, const FVector* PlayerLocation);
 	void SetLowDetail(FPooledEnemy& Entry, ACharacter* Enemy, bool bLowDetail);
 	bool PickSpawnTransform(FVector& OutLocation, FRotator& OutRotation) const;
 	bool FindSpawnLocation(FVector& OutLocation) const;
-	bool ReuseFromPool(const FVector& Location, const FRotator& Rotation);
+	bool ReuseFromPool(EEnemySpawnType Type, const FVector& Location, const FRotator& Rotation);
 	void UpdatePool(float DeltaTime);
 	void ParkEnemy(FPooledEnemy& Entry, ACharacter* Enemy);
 	void FinishParking(ACharacter* Enemy);
 	void FinishWaking(FPooledEnemy& Entry, ACharacter* Enemy);
-	FString GetScriptPath() const;
-	FString GetAnimBlueprintPath() const;
+	FString GetScriptPath(EEnemySpawnType Type) const;
+	FString GetActiveTags() const;
+	FString GetAnimBlueprintPath(EEnemySpawnType Type) const;
 
 	USceneComponent* SceneRoot = nullptr;
 	UBillboardComponent* BillboardComponent = nullptr;

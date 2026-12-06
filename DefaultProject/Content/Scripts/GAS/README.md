@@ -36,6 +36,7 @@ Scripts/Enemy/EnemyCore.lua   적 공통: Core.Setup이 ASC를 만든다. 이동
 Scripts/Enemy/MeleeBrain.lua  근접 적 두뇌 (Ability.Attack.Melee)
 Scripts/Enemy/RangedBrain.lua 원거리 적 두뇌 (Ability.Attack.Ranged)
 Scripts/Enemy/BossRobot.lua   보스 (Ability.Boss.*)
+Scripts/Enemy/BossGolem.lua   보스 골렘, 몽타주 패턴 (Ability.Boss.Intro/PhaseShift + Ability.Golem.*)
 Scripts/Player/PlayerHealth.lua      플레이어 ASC 주인
 Scripts/Player/PlayerMeleeBridge.lua 플레이어 근접 공격 어빌리티
 Scripts/Player/FPSCharacter.lua      FPS 사격. WeaponTrace로 맞은 "Enemy"에 Combat.ApplyDamage
@@ -94,15 +95,18 @@ Core.DamageInRadius(center, radius, "Enemy", amount, obj)  -- 맞은 액터 목�
 | `State.Dead` | 죽음. 피해·회복·대부분의 어빌리티를 막음 |
 | `State.Invulnerable` | 무적. 피해를 막음 (플레이어 피격 직후, 보스 등장·전환 연출) |
 | `State.Stunned` | 경직 (`GE_Stun`). 이동·발동을 막고 `cancelOnTags`로 공격을 끊음 |
-| `State.SuperArmor` | 경직 면역 (`GE_Stun`이 안 걸림). 보스 돌진 중 |
+| `State.SuperArmor` | 경직 면역 (`GE_Stun`이 안 걸림). 보스 돌진 중, 골렘 망치 내리치는 순간·도약 강타 |
 | `State.Recovering` | 공격이 끊긴 뒤/패턴 뒤 잠시 멈춤 (`GE_Recover`) |
 | `State.Attacking` | 공격 어빌리티가 도는 동안 (activationOwnedTags) |
+| `State.Groggy` | 보스 기절(그로기) 중 (`GolemGroggy`). 다른 패턴·페이즈 전환을 막음. 함께 `State.SuperArmor`가 붙어 경직이 기절 몽타주를 끊지 않음 |
 | `Ability.Attack.Melee` / `Ability.Attack.Ranged` | 근접/원거리 공격 어빌리티 (플레이어·적 공용 이름) |
 | `Ability.Boss.Intro` / `Ability.Boss.PhaseShift` | 보스 등장 / 2페이즈 전환 |
 | `Ability.Boss.Pattern.Slam` / `.Charge` / `.Barrage` | 보스 패턴 (전환 때 `Ability.Boss.Pattern`으로 한 번에 취소) |
+| `Ability.Boss.Groggy` | 보스 기절 (BossGolem `GolemGroggy`). `Ability.Golem`이 아니라서 패턴 취소에 같이 끊기지 않음 |
+| `Ability.Golem.Light.Combo` / `Ability.Golem.Heavy.Slam` / `.Leap` | 골렘 약공격(3타 콤보) / 강공격(망치 내려찍기, 도약 강타). 전환 때 `Ability.Golem`으로 한 번에 취소 |
 | `Cooldown.<어빌리티 name>` | 어빌리티 쿨다운 (자동 생성. 예: `Cooldown.PlayerMelee`, `Cooldown.EnemyMelee`) |
-| `Cooldown.Boss.Pattern` | 보스 패턴 사이 간격 |
-| `Boss.Phase2` | 보스 2페이즈 (`GE_BossPhase2`) |
+| `Cooldown.Boss.Pattern` | 보스 패턴 사이 간격 (BossRobot `GE_BossPatternCooldown`, BossGolem `GE_GolemPatternCooldown`) |
+| `Boss.Phase2` | 보스 2페이즈 (BossRobot `GE_BossPhase2`, BossGolem `GE_GolemPhase2`) |
 | `Effect.Damage` / `Effect.Heal` / `Effect.Cooldown` | 이펙트 분류(assetTags) |
 | `Cue.Hit` / `Cue.Heal` | 연출 큐 |
 
@@ -162,10 +166,35 @@ asc:TryActivate("Ability.Attack.Spin")        -- 성공하면 인스턴스, 실�
 - 플레이어 어빌리티는 `PlayerMeleeBridge.lua`처럼 별도 스크립트에서 `AbilitySystem.Find(obj)`로 ASC를 찾아 준다.
 - 적 두뇌는 `Core.IsBusy()`(죽음·경직·멈춤·어빌리티 실행 중)가 true면 이동·새 행동을 하지 않는 패턴을 따른다.
   - 설정 `animLock = true`(MeleeBrain·RangedBrain 기본값)이면 애님 블루프린트가 `Attack`·`Hit`·`GetHitF`·`Cast`·`Rage`·`Fire` 상태를 재생(블렌딩 포함)하는 동안도 바쁜 것으로 보고, `Core.Tick`이 남은 이동을 멈춘다 (`Core.IsAnimLocked()`). 클립이 어빌리티보다 길어도 동작 도중에 돌거나 미끄러지지 않는다. 보스(`BossRobot`)는 패턴 중 이동하므로 끈 채로 둔다.
-  - 죽으면 기본은 래그돌(`obj:StartRagdoll()`)이다. 설정 `ragdollOnDeath = false`면 래그돌 없이 애님 블루프린트 `Death` 상태(`IsDead` 변수)의 클립으로 쓰러진다 (MeleeWarrior). 래그돌이 실패하거나 꺼져 있으면 `deathMontage`가 있을 때 그것도 재생한다.
+  - **몽타주 패턴 (BossGolem)**: 공격은 애님 블루프린트 상태가 아니라 몽타주로 돈다 (`obj:GetAnimGraph():PlayMontage`). 블루프린트에 `FullBody` 슬롯 노드가 있어야 재생된다 (`BossGolem.animblueprint`: 상태 머신 → FullBody Slot → Output Pose).
+    - 판정 시간은 몽타주 기준 초를 `AnimRate` 어트리뷰트로 나눠 `self:Delay`로 건다. 2페이즈 이펙트가 `AnimRate`를 올리면 몽타주와 판정이 같이 빨라진다.
+    - 어빌리티가 취소되면(경직·전환·사망) `OnEnd`에서 `graph:StopMontage("FullBody", blend)`로 몽타주를 멈춘다. 안 멈추면 경직 애니메이션 위에 공격 몽타주가 계속 덮인다.
+    - 점프 내려찍기는 반대로 클립에 높이만 있고(루트 모션 없음), 시작할 때 대상까지 거리로 점프 거리를 정해 이륙~착지 동안 `obj:OverrideGroundVelocity`로 캡슐을 옮긴다. 거리가 매번 달라야 해서 고정 거리인 루트 모션 대신 이렇게 한다.
+    - 도약 강타는 시퀀스 루트 모션으로 캡슐이 움직인다 (블루프린트 `RootMotionMode = 2`, 시퀀스 루트 모션 플래그). 도는 동안 이동·회전 입력을 주지 않고 끝나면 `Core.Stop()`. 착지 판정은 시작할 때 예측한 바닥 원 그대로 쓴다 (예고와 판정이 일치).
+    - 패턴 고르기: 거리별 가중치 랜덤 + 같은 패턴 반감 + 약공격 3연속 뒤 강공격 강제 / 강공격 2연속 뒤 약공격 우선 + 강공격 개별 쿨다운 + 랜덤 간격·간보기(옆걸음) + 콤보 끝 내려찍기 연계.
+    - **기절(그로기)**: `onDamaged`에서 받은 피해를 기절 게이지에 쌓고(강공격 중에 맞으면 2배), 가득 차면 `GolemGroggy`(6초 몽타주, 4.6초 무방비)를 건다. 슈퍼아머 중(공중)에 차면 `Tick`이 슈퍼아머가 풀리는 프레임까지 미룬다. 기절 중 체력이 50% 아래로 내려가면 페이즈 전환은 일어난 뒤에 한다. HUD 신호: `BossGroggy`(게이지 0~1), `BossStunned`(기절 중 1). 골렘은 죽을 때 래그돌 없이(`ragdollOnDeath = false`) 블루프린트 Death 상태(Death1)로 쓰러진다.
+    - 골렘 클립은 `Tools/EnemyTest/anim_retarget/make_golem_attacks.py`로 굽는다 (ComboLight = Attack3→Attack2, HammerSlam = 새로 만든 점프 내려찍기, Groggy = 새로 만든 기절(한쪽 무릎 꿇기), Attack4 루트 모션 켬).
+  - 죽으면 기본은 래그돌(`obj:StartRagdoll()`)이다. 설정 `ragdollOnDeath = false`면 래그돌 없이 애님 블루프린트 `Death` 상태(`IsDead` 변수)의 클립으로 쓰러진다 (MeleeWarrior). 래그돌이 실패하거나 꺼져 있으면 `deathMontage`가 있을 때 그것도 재생한다. 죽는 순간 `obj:SetBlocksPawns(false)`로 캡슐이 다른 캐릭터(Pawn·스포너 적)를 막지 않게 해서, 쓰러지는 몸이 길을 막지 않는다 (바닥·총알 충돌은 그대로). 래그돌 profile도 캐릭터를 무시한다. 스포너가 풀에서 다시 꺼낼 때 되돌린다.
   - 인지·이동 (`EnemyCore` "인지·이동" 절, MeleeBrain·RangedBrain이 쓴다):
     - `requireSight = true`면 `Core.UpdateTarget`이 벽 너머의 대상은 찾지 않는다 (`closeSenseRadius` 안이거나 맞으면 알아챈다). 놓치면 `memoryTime`초 동안 `Core.LastSeenLocation()`으로 간다. 시야는 `Core.CanSee(actor)` (Visibility 채널 레이, 0.2초 캐시).
     - `Core.ChaseTo(location, dt, direct)`: 내비메시가 있으면(`useNavigation`) `MoveToLocation` 경로 이동, 없으면 벽을 피해 조향하고 1초 넘게 끼이면 옆으로 비켜 간다. `separationRadius` 안의 다른 적과는 서로 밀어낸다. `Core.StrafeTo(direction, dt, scale)`는 바라보는 방향을 두고 벽을 피해 옆·뒤로 움직인다.
+    - 내비 목표는 `RaycastGround`로 바닥에 내려서 넘긴다 (내비메시는 목표점을 위아래로 MaxStepHeight + 2셀까지만 찾으므로, 캡슐 중심을 그대로 넘기면 `GoalProjectionFailed`). 경로 요청이 실패하면 이유가 바뀔 때마다 `[Enemy] ... navigation failed: <상태>`를 로그에 남기고 조향으로 간다.
+    - 스포너가 만든 적은 `bUsePhysXGroundMovement = true`이고 `UPathFollowingComponent`가 붙는다 (EnemyArena와 같음). 경로 이동 컴포넌트가 없으면 `MoveToLocation`이 바로 `QueryFailed`(5)를 돌려주고, 지면 이동이 꺼져 있으면 내비 에이전트가 계단 높이 0으로 잡혀 Zombie 프리셋에 맞지 않는다. 씬에 직접 놓는 Lua 적도 이 둘이 있어야 경로를 따라간다.
+    - **근접 포위 (MeleeBrain)**: 대상이 `surroundRadius`(10m) 안이면 대상 주변 공격 거리 고리에서 자기 자리(방향)를 하나 맡아 그쪽으로 돌아 들어가 때린다. 자리는 맡을 때의 순번(대상에게 나보다 가까운 아군 수)으로 정한다: 정면, 양옆 60도, 120도, 뒤 순. 대상에서 벽에 막힌 방향은 건너뛰고, 자리가 대상 너머면 옆으로 크게 돌아서 간다. 2초 넘게 자리에 못 다가가면 다음 자리로 바꾼다. 이미 아군이 서 있는 자리는 건너뛴다.
+      - 자리 고리 반지름은 `attackRange × 0.92`, 자리 간격은 이웃 캡슐이 겹치지 않게 캡슐 반지름으로 정한다 (스파이더 0.85m면 정면·양옆 90도·뒤 4자리).
+      - 비켜 주기: 공격 거리 안에서 쿨다운을 기다리는 동안 바로 뒤(같은 방향, 더 먼 쪽)에 못 들어온 아군이 있으면 자리를 내준다. 이웃 자리가 비었으면 대상을 바라본 채 옆걸음으로 옮기고("ring"), 다 찼으면 바깥 옆으로 0.9초 물러났다가 새 자리를 맡아 다시 들어온다("backoff"). 좁은 통로처럼 비킬 데가 없으면 그대로 있는다.
+    - 경로 이동 중에도 아군 분리 힘(`separationRadius` 2.4m, `separationWeight` 0.7)을 경로 방향에 얹는다. 같은 길로 오는 적끼리 겹쳐 버벅이지 않고 옆으로 벌어진다.
+      - `Core.ChaseTo`는 내비 경로를 따라가면 true를 돌려준다.
+    - 다른 적에게 둘러싸여 못 움직일 때(분리 힘이 클 때)는 무작위 옆걸음(끼임 탈출)을 하지 않는다.
+    - `Core.FaceLocation/FaceDirection(target, instant)`는 몸을 한 번에 꺾지 않고 `turnRate`(기본 720도/초)로 돌린다. 매 프레임 부르는 곳(조향·옆걸음·대기)은 그대로 두고, 공격·스킬 시작처럼 한 번만 부르는 곳은 `instant = true`를 넘긴다. 분리 힘도 0.15초마다 목표만 다시 구하고 실제 값은 매 프레임 부드럽게 따라가서, 이동 방향과 몸이 툭툭 꺾이지 않는다.
+    - `EnemySpawner`가 만든 적은 캡슐 object type이 `Destructible`(스포너 적 전용으로 씀)이고 서로 `Ignore`라 몸으로 막지 않는다 (C++ 캐릭터 이동 스윕이 양쪽 response를 본다). 좁은 통로에서 서로 끼지 않고, 간격은 위의 분리 힘과 포위 슬롯이 맡는다. 플레이어·벽·총알에는 그대로 막힌다.
+    - 경로 이동 중 1.5초 넘게 거의 못 움직이면(다른 적·소품에 막힘) 1초 동안 조향으로 빠져나왔다가 다시 경로를 찾는다.
+    - **점령·몰려오는 적**: `DropZoneCapturePoint.lua`(점령 지점)가 다 차면 `SetGameValue("DropZoneCaptured", 1)`을 켠다. `EnemySpawner`의 `ActivationGameValue`가 이 이름이면 그때 깨어나고, `ActivationBurstCount`만큼 한꺼번에 만든다. `bHuntPlayer`를 켠 스포너의 적은 액터 태그 `"Hunt"`가 붙어, `Core.UpdateTarget`이 감지 없이 바로 플레이어를 대상으로 삼는다 (GAS 태그가 아니라 액터 태그다). 테스트는 PIE 중 콘솔 `SetGameValue DropZoneCaptured 1`.
+    - **끝까지 추적**: 설정 `chaseForever`(기본 true)면 한 번 찾은 대상은 죽을 때까지 놓지 않는다. 멀어지거나(`loseRadius`) 시야에서 사라져도(`memoryTime`) 포기하지 않고, `Core.ChaseGoal`은 마지막으로 본 곳 대신 대상의 지금 위치를 준다. false면 아래 규칙대로 놓친다.
+    - **어그로·경보**: 맞거나 경보를 받으면 `Core.Aggro`로 `aggroTime`(15초) 동안 대상의 지금 위치를 알고 쫓는다. 그동안은 시야·`memoryTime`을 무시하고 `loseRadius` 대신 `aggroLoseRadius`(80m)까지 쫓는다 (멀리서 쏴도 반응한다). 쫓을 곳은 `Core.ChaseGoal(actor)` (보이거나 어그로면 지금 위치, 아니면 마지막으로 본 곳).
+      - 대상을 처음 찾거나 맞으면 `alertRadius`(15m) 안의 다른 적에게 `OnAlert(instigator, hops)` 메시지를 보낸다 (`Core.AlertNearby`, 2초에 한 번). 받은 적이 대상이 없었고 `hops`가 남았으면 한 번 더 퍼뜨린다.
+      - 플레이어 사격(`Player/FPSCharacter.lua`)은 `Core.AlertInRadius`로 총구 주변 `shotNoiseRadius`(30m)와 탄착점 주변 `impactNoiseRadius`(8m)의 적에게 경보를 보낸다 (총소리).
+      - 보스는 `ignoreAlerts = true`라 경보로 등장 연출이 먼저 시작되지 않는다.
     - `Core.MoveToward`(직선 이동)는 그대로 있다 (보스용).
   - 오브젝트 풀링: `EnemySpawner`(C++)가 만든 적은 `"Pooled"` 태그가 붙는다. 죽어도 `deathLifeSpan`으로 지우지 않고, 스포너가 `CorpseTime` 뒤 숨겨 두었다가 다음 생성 때 같은 액터의 Lua 스크립트를 처음부터 다시 시작한다 (`BeginPlay` → `Core.Setup`이 ASC를 새로 만든다).
     - 그래서 적 스크립트는 **상태를 `Core.Setup`/`BeginPlay`에서 초기화**해야 한다. 스크립트 지역 변수는 재시작 때 새로 만들어지지만, 액터 쪽 상태(태그, MaxWalkSpeed, 붙인 컴포넌트 등)를 바꿨다면 `BeginPlay`에서 되돌린다.

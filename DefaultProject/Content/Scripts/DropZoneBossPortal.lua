@@ -1,27 +1,83 @@
-local halfWidth = 2.8
-local halfDepth = 1.25
-local halfHeight = 3.3
+-- 보스 포털 트리거. 포털 막 앞에 놓은 액터(보이지 않는 큐브 등)에 ScriptComponent로 붙인다.
+-- 점령(DropZoneCapturePoint.lua)이 끝나 CONFIG.unlockValue가 1이 되기 전에는 닫혀 있다:
+--   - 포털 막(CONFIG.membraneName 액터)을 숨겨 두고, 열리는 순간 보이게 한다
+--   - 닫혀 있을 때 들어오면 HUD에 안내를 띄운다 (게임 값 PortalLocked = 1, PlayerHUD.lua가 읽는다)
+-- 열린 뒤 들어오면 점령 HUD 값을 지우고 CONFIG.level을 연다.
+-- 테스트: PIE 중 콘솔 `SetGameValue DropZoneCaptured 1`
+
+local CONFIG = {
+    level = "DropZoneBoss",
+    unlockValue = "DropZoneCaptured",
+    membraneName = "Main_TransferGate_Membrane",
+    halfWidth = 2.8,
+    halfDepth = 1.25,
+    halfHeight = 3.3,
+    openShake = 0.3,
+}
+
 local playerWasInside = false
+local unlocked = false
+local membrane
 
-function Tick()
-    local player = GetPlayerPawn()
-    if not player then
-        playerWasInside = false
-        return
+local function SetMembraneVisible(visible)
+    if membrane and membrane:IsValid() then
+        pcall(function() membrane:SetVisible(visible) end)
     end
+end
 
+local function IsInside(player)
     local offset = player.Location - obj.Location
     local yaw = math.rad(obj.Rotation.yaw)
     local cosine = math.cos(yaw)
     local sine = math.sin(yaw)
     local across = offset.x * cosine + offset.y * sine
     local depth = -offset.x * sine + offset.y * cosine
-    local inside = math.abs(across) <= halfWidth
-        and math.abs(depth) <= halfDepth
-        and math.abs(offset.z) <= halfHeight
+    return math.abs(across) <= CONFIG.halfWidth
+        and math.abs(depth) <= CONFIG.halfDepth
+        and math.abs(offset.z) <= CONFIG.halfHeight
+end
 
-    if inside and not playerWasInside then
-        OpenLevel("DropZoneBoss")
+local function Unlock()
+    unlocked = true
+    SetMembraneVisible(true)
+    SetGameValue("PortalLocked", 0)
+    print("[Portal] unlocked")
+end
+
+local function Travel()
+    -- 게임 값은 레벨을 넘어가도 남는다: 보스 맵 HUD에 점령 문구가 다시 뜨지 않게 지운다
+    SetGameValue("CaptureState", 0)
+    SetGameValue("CaptureProgress", 0)
+    SetGameValue("CaptureEnemies", 0)
+    SetGameValue("PortalLocked", 0)
+    OpenLevel(CONFIG.level)
+end
+
+function BeginPlay()
+    playerWasInside = false
+    unlocked = false
+    membrane = GetActorByName(CONFIG.membraneName)
+    SetMembraneVisible(false)
+    SetGameValue("PortalLocked", 0)
+end
+
+function Tick()
+    if not unlocked and GetGameValue(CONFIG.unlockValue, 0) >= 1 then
+        Unlock()
+        if CONFIG.openShake > 0.0 then pcall(function() StartCameraShake(CONFIG.openShake) end) end
+    end
+
+    local player = GetPlayerPawn()
+    if not player then
+        playerWasInside = false
+        return
+    end
+
+    local inside = IsInside(player)
+    if not unlocked then
+        SetGameValue("PortalLocked", inside and 1 or 0)
+    elseif inside and not playerWasInside then
+        Travel()
     end
     playerWasInside = inside
 end
