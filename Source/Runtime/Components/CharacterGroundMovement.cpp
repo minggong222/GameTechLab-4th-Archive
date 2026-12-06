@@ -181,6 +181,41 @@ std::optional<FVector> UCharacterMovementComponent::ProbeCapsuleWall(
     return GetWallRunSurfaceNormal(Hit);
 }
 
+std::optional<FVector> UCharacterMovementComponent::ProbeMovementObstacle(
+    const FVector& Direction, float Distance) const
+{
+    if (!CanUseCapsuleGeometry() || !std::isfinite(Distance) || Distance <= 0.0f)
+        return std::nullopt;
+    const FVector Horizontal = HorizontalPart(Direction).GetSafeNormal();
+    if (Horizontal.SizeSquared() <= SMALL_NUMBER) return std::nullopt;
+
+    const auto* Capsule = Cast<UCapsuleComponent>(UpdatedComponent);
+    const float Radius = Capsule->GetScaledCapsuleRadius() - SweepInset;
+    const float HalfHeight = Capsule->GetScaledCapsuleHalfHeight() - SweepInset;
+    // Lift only the bottom of the probe so an otherwise valid step is not a wall.
+    const float Lift = std::min(GetStepHeightWorld() + GroundClearance,
+        std::max(0.0f, 2.0f * (HalfHeight - Radius)));
+    const FVector Start = UpdatedComponent->GetWorldLocation() + FVector(0, 0, Lift * 0.5f);
+    FHitResult Hit;
+    bool bBlocked = GetWorld()->GetPhysicsScene()->SweepCharacterCapsule(
+        Start, Horizontal * Distance, Radius, HalfHeight - Lift * 0.5f,
+        GetOwner(), Hit, Capsule, true);
+    FHitResult BarrierHit;
+    if (AMechaBarrier::SweepEnemy(GetOwner(), Start, Start + Horizontal * Distance, BarrierHit)
+        && (!bBlocked || BarrierHit.Time < Hit.Time))
+    {
+        Hit = BarrierHit;
+        bBlocked = true;
+    }
+    if (!bBlocked || IsWalkable(Hit)) return std::nullopt;
+    // Combat decides when to stop approaching the player. Reserving avoidance
+    // clearance around the attack target would keep short-range enemies out of reach.
+    const AActor* Obstacle = Hit.HitComponent ? Hit.HitComponent->GetOwner() : nullptr;
+    if (Obstacle && Obstacle->HasTag("Player")) return std::nullopt;
+    const FVector Normal = HorizontalPart(Hit.bStartPenetrating ? Hit.Normal : Hit.ImpactNormal).GetSafeNormal();
+    return Normal.SizeSquared() > SMALL_NUMBER ? std::optional<FVector>{Normal} : std::nullopt;
+}
+
 bool UCharacterMovementComponent::MoveWithGeometrySweep(
     const FVector& Delta, const FRotator& Rotation, FHitResult& OutHit)
 {

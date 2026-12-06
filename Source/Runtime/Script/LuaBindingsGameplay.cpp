@@ -825,6 +825,15 @@ namespace LuaBindingsDetail
 			if (Normal) return *Normal;
 			return {};
 		};
+		Actor["ProbeMovementObstacle"] = [](const FLuaActorRef& Ref, const FVector& Direction, float Distance) -> sol::optional<FVector>
+		{
+			if (!std::isfinite(Direction.X) || !std::isfinite(Direction.Y)
+				|| !std::isfinite(Distance) || Distance <= 0.0f)
+				throw sol::error("ProbeMovementObstacle: invalid direction or distance.");
+			const auto Normal = MovementOf(Ref, "ProbeMovementObstacle").ProbeMovementObstacle(Direction, Distance);
+			if (Normal) return *Normal;
+			return {};
+		};
 		Actor["OverrideAirVelocity"] = [](const FLuaActorRef& Ref, const FVector& Velocity, float GravityScale)
 		{
 			if (!std::isfinite(Velocity.X) || !std::isfinite(Velocity.Y) || !std::isfinite(Velocity.Z)
