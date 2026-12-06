@@ -18,6 +18,11 @@
 --   Boss.Phase2         보스 2페이즈
 --   Ability.Golem.*     골렘 보스 패턴 (Light.Combo / .Jab / .Sweep / .Stomp, Heavy.Slam / .Leap / .Spin / .Pound / .DoublePound / .Dash)
 --   Boss.Charging       골렘이 멀리 있는 대상에게 뛰어가는 중 (GE_GolemCharge)
+--   Ability.Golem.Heavy.AirGrab / .EmpRoar   전용 몽타주 대공 잡기 / EMP 포효
+--   Ability.Golem.ShieldChannel             검기 전용 배리어 채널링
+--   Cooldown.GolemAirGrab / Cooldown.GolemEmpRoar / Cooldown.GolemShieldChannel   신규 패턴 개별 쿨다운
+--   Boss.ShieldChannel  배리어 패턴 도중. State.Invulnerable로 몸 피해 차단, 별도 돔 ASC가 HP 소유
+--   State.MechaEmpDisabled  GE_GolemEmpDisruption 동안 EN 0 / 모든 부스트 봉쇄 (MechaGAS가 C++ 동기화)
 --   Ability.Mecha.*     메카 어빌리티 (Melee / ChargeSlash / QuickBoost / Assault / Barrier / Landing). Mecha/MechaGAS.lua
 --   State.Barrier       메카 배리어가 펼쳐져 있는 동안
 --   Event.Mecha.Landed  메카 착지 게임플레이 이벤트 (MechaLanding 발동)

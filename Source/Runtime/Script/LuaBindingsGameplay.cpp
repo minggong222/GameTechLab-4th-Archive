@@ -11,6 +11,7 @@
 #include "Components/MechaEnergyComponent.h"
 #include "Components/MechaHealthComponent.h"
 #include "Gameplay/Actor/MechaBarrier.h"
+#include "Gameplay/Actor/BossShieldDome.h"
 #include "Gameplay/Actor/ProjectileActor.h"
 #include "UI/MechaMovementDebugWidget.h"
 #include "GameFramework/PlayerController.h"
@@ -541,6 +542,29 @@ namespace LuaBindingsDetail
         };
         Actor["GetMechaFlightState"]=[MechaOf](const FLuaActorRef& R){auto& M=MechaOf(R);return std::make_tuple(M.GetMechaMovement()->GetDriveLabel(),M.GetMechaEnergy()->GetCurrent(),M.GetMechaEnergy()->GetRechargeWait(),M.GetMechaMovement()->Velocity,M.GetMechaMovement()->GetLastMessage());};
         Actor["RefillMechaEnergy"]=[MechaOf](const FLuaActorRef& R){MechaOf(R).GetMechaEnergy()->Refill();};
+        Actor["DrainMechaEnergy"]=[MechaOf](const FLuaActorRef& R)
+        {
+            auto& M=MechaOf(R);M.GetMechaEnergy()->Drain();M.GetMechaMovement()->InterruptBoostsForEmp();
+        };
+        Actor["SetMechaEmpDisabled"]=[MechaOf](const FLuaActorRef& R,bool Disabled)
+        {
+            auto& M=MechaOf(R);M.GetMechaEnergy()->SetEmpDisabled(Disabled);
+            if(Disabled){M.GetMechaEnergy()->Drain();M.GetMechaMovement()->InterruptBoostsForEmp();}
+        };
+        Actor["UpdateBossShieldDome"]=[](const FLuaActorRef& R,float Radius,float Fraction,float Seconds,bool Hit)
+        {
+            auto* Dome=Cast<ABossShieldDome>(&Deref(R));
+            if(!Dome)throw sol::error("UpdateBossShieldDome: requires ABossShieldDome");
+            Dome->UpdateShield(Radius,Fraction,Seconds,Hit);
+        };
+        Actor["FlashBossShieldDome"]=[](const FLuaActorRef& R)
+        {
+            if(auto* Dome=Cast<ABossShieldDome>(&Deref(R)))Dome->FlashShield();
+        };
+        Actor["ConfigureBossCeilingField"]=[](const FLuaActorRef& R,float Radius)
+        {
+            if(auto* Dome=Cast<ABossShieldDome>(&Deref(R)))Dome->ConfigureCeiling(Radius);
+        };
         Actor["SetMechaInfiniteEnergy"]=[MechaOf](const FLuaActorRef& R,bool V){MechaOf(R).GetMechaEnergy()->SetInfinite(V);};
         Actor["SetMechaControlRotation"]=[MechaOf](const FLuaActorRef& R,const FRotator& Rot){if(auto* PC=MechaOf(R).GetController())PC->ControlRotation=Rot;};
         Actor["GetMechaDebugState"]=[MechaOf](const FLuaActorRef& R){auto* W=MechaOf(R).GetMovementDebugWidget();return std::make_tuple(W&&W->IsInViewport(),W?W->GetDrawVertexCount():0,MechaOf(R).IsDebugControlsOpen());};

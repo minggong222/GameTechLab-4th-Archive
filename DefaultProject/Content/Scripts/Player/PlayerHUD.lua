@@ -184,6 +184,8 @@ local function UpdateBoss(dt)
     if Valid("BossName") then
         local text = phase2 and BOSS_NAME .. "  -  ENRAGED" or BOSS_NAME
         if stunned then text = text .. "  -  STUNNED" end
+        if GetGameValue("BossShield", 0) >= 1 then text = text .. "  -  USE SWORD WAVES" end
+        if GetGameValue("BossCeilingWarning", 0) >= 1 then text = text .. "  -  DANGER: DESCEND" end
         parts.BossName:SetText(text)
     end
 end

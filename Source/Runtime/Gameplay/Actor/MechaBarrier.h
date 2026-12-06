@@ -7,6 +7,10 @@ class UBillboardComponent;
 class UTextRenderComponent;
 class UMaterialInstanceDynamic;
 struct FMechaHit;
+// Shared procedural geometry/material. Each actor owns its dynamic color instance.
+class UStaticMesh;
+class UMaterial;
+namespace BarrierVisual { UStaticMesh* BarrierMesh(); UMaterial* BarrierMaterial(); }
 UCLASS()
 class AMechaBarrier : public AActor
 {

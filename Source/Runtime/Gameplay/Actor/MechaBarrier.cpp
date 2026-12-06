@@ -15,7 +15,7 @@
 #include "Engine/Level.h"
 #include <algorithm>
 #include <cmath>
-namespace
+namespace BarrierVisual
 {
     UStaticMesh* BarrierMesh()
     {
@@ -73,8 +73,8 @@ AMechaBarrier::AMechaBarrier()
 void AMechaBarrier::Initialize(AMechaCharacter* Owner,float InRadius,float Maximum,float Lifetime)
 {
     Deployer=Owner;Radius=InRadius;Health=MaxHealth=Maximum;Remaining=Lifetime;
-    Dome->SetStaticMesh(BarrierMesh());Dome->SetRelativeScale3D(FVector(Radius,Radius,Radius));
-    DomeMaterial=UMaterial::CreateDynamicInstance(BarrierMaterial());Dome->SetMaterial(0,DomeMaterial);
+    Dome->SetStaticMesh(BarrierVisual::BarrierMesh());Dome->SetRelativeScale3D(FVector(Radius,Radius,Radius));
+    DomeMaterial=UMaterial::CreateDynamicInstance(BarrierVisual::BarrierMaterial());Dome->SetMaterial(0,DomeMaterial);
     Background->SetRelativeLocation(FVector(0,0,Radius+.55f));Background->SetRelativeScale3D(FVector(1,2.8f,.18f));
     Fill->SetRelativeLocation(FVector(0,0,Radius+.55f));Label->SetRelativeLocation(FVector(0,0,Radius+1.05f));UpdateDisplay();
 }
