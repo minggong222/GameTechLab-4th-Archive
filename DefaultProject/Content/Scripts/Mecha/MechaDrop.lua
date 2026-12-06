@@ -3,7 +3,8 @@
 --
 --   1. CONFIG.trigger 게임 값이 1이 되면 CONFIG.delay초 뒤 컷씬(CONFIG.cutsceneWidget, 지금은 임시 이미지)을 CONFIG.cutsceneTime초 보여 준다
 --      (Space로 건너뛴다). 컷씬 동안 보병 플레이어는 무적(GE_MechaDropCutsceneInvulnerable → State.Invulnerable). 진짜 컷씬이 생기면 StartCutscene/EndCutscene만 바꾸면 된다
---   2. 착지 지점(이 액터 아래 바닥)에 경고 고리를 띄운다
+--   2. 착지 지점(이 액터 아래 바닥)에 경고 고리를 띄우고 시네마틱 카메라로 바꾼다 (StartCinematic: 강하·착지·적이 날아가는
+--      장면까지 보여 주고 플레이어 시점으로 돌아온다. HUD는 CinematicActive 동안 내려간다)
 --   3. 메카를 착지 지점 위 비스듬히 먼 하늘(CONFIG.height, CONFIG.approach)에 만들고 CONFIG.fallTime초 동안 가속하며 사선으로
 --      내리꽂는다. 몸을 돌리며 떨어지고 연기 꼬리를 남긴다. 낙하 자세(두 팔 V자·한 무릎 들기, SetMechaDropPose)는 C++ MechaAnimInstance가 그린다
 --   4. 착지: 오른발을 넓게 내딛고 왼무릎을 꿇은 채 왼주먹으로 땅을 짚는 자세(칼은 옆에 세운다) → CONFIG.heroHold초 뒤 일어선다. 충격파 파티클·바깥으로 퍼지는 먼지 고리·화면 흔들림
@@ -30,6 +31,17 @@ local CONFIG = {
     cutsceneWidget = "Content/UI/MechaDropCutscene.widget", -- 임시 컷씬 (이미지 한 장)
     cutsceneTime = 3.5,
     cutsceneSkipKey = "space",
+    -- 시네마틱: 컷씬이 끝나면 카메라가 플레이어 쪽 대각선에서 하늘 → 떨어지는 메카 → 착지·적이 날아가는 장면을 보여 주고
+    -- 착지 뒤 cinematicHold초가 지나면 플레이어 시점으로 돌아온다 (Space로 건너뛴다). 그동안 HUD는 내리고(CinematicActive)
+    -- 플레이어는 무적, 돌아온 뒤에도 invulnerableGrace초 더 무적
+    letterboxWidget = "Content/UI/MechaDropLetterbox.widget",
+    cinematicDistance = 10.0,   -- 착지 지점에서 카메라까지 수평 거리 (플레이어 쪽)
+    cinematicSide = 4.5,        -- 옆으로 비킨 거리
+    cinematicHeight = 2.2,      -- 착지 지점 바닥 위 카메라 높이
+    cinematicLookRate = 7.0,    -- 카메라가 목표를 따라가는 빠르기
+    cinematicHold = 3.2,        -- 착지 뒤 시네마틱을 더 보여 주는 시간
+    cinematicBlendBack = 0.8,   -- 플레이어 시점으로 돌아가는 블렌드 시간
+    invulnerableGrace = 1.5,
     warnTime = 1.0,             -- 경고 고리만 보이는 시간 (그 뒤 낙하)
     height = 95.0,              -- 낙하 시작 높이 (m)
     approach = 30.0,            -- 낙하 시작 지점의 수평 거리 (플레이어 반대편에서 비스듬히 날아든다)
@@ -59,7 +71,8 @@ local mecha
 local landing                   -- 착지했을 때 메카 위치 (캡슐 가운데)
 local top
 local cutscene                  -- 임시 컷씬 위젯
-local invulnerable              -- { asc, handle } 컷씬 무적
+local invulnerable              -- { asc, handle } 컷씬·시네마틱 무적
+local cinematic                 -- { camera, letterbox, look, timer } 강하 시네마틱
 local startYaw, endYaw = 0.0, 0.0
 local trailTimer = 0.0
 local heroTimer = -1.0
@@ -100,11 +113,78 @@ local function StartCutscene()
     end
 end
 
+local function EndInvulnerable()
+    if invulnerable then pcall(function() invulnerable.asc:RemoveEffect(invulnerable.handle) end) end
+    invulnerable = nil
+end
+
 local function EndCutscene()
     if cutscene then pcall(function() cutscene:RemoveFromViewport() end) end
     cutscene = nil
-    if invulnerable then pcall(function() invulnerable.asc:RemoveEffect(invulnerable.handle) end) end
-    invulnerable = nil
+
+end
+
+local function LookRotation(from, to)
+    local look = to - from
+    local horizontal = math.sqrt(look.x * look.x + look.y * look.y)
+    -- 이 엔진의 FRotator 피치는 + 가 아래를 본다
+    return FRotator(math.deg(math.atan(-look.z, horizontal)), math.deg(math.atan(look.y, look.x)), 0.0)
+end
+
+-- 착지 지점(ground)을 플레이어 쪽 대각선에서 보는 카메라를 세운다. 벽에 막히면 당겨 온다
+local function StartCinematic(ground)
+    local player = GetPlayerPawn()
+    local toPlayer = player and player:IsValid() and Horizontal(player.Location - ground) or FVector(1, 0, 0)
+    toPlayer = toPlayer:Length() > 0.1 and toPlayer:Normalize() or FVector(1, 0, 0)
+    local side = FVector(-toPlayer.y, toPlayer.x, 0.0)
+    local eye = ground + FVector(0, 0, CONFIG.cinematicHeight)
+    local offset = toPlayer * CONFIG.cinematicDistance + side * CONFIG.cinematicSide
+    local distance = offset:Length()
+    local hit = Raycast(eye, offset:Normalize())
+    if hit then distance = math.max(4.0, math.min(distance, (hit - eye):Length() - 1.0)) end
+    local position = eye + offset:Normalize() * distance
+    local look = ground + FVector(0, 0, 10.0)
+    local camera = SpawnActor("ACameraActor", position, LookRotation(position, look), {})
+    if not camera then print("[MechaDrop] cinematic camera failed") return end
+    cinematic = { camera = camera, look = look, timer = -1.0 }
+    pcall(function() SetViewTargetWithBlend(camera, 0.0) end)
+    local ok, widget = pcall(function() return CreateWidget(CONFIG.letterboxWidget) end)
+    if ok and widget then
+        cinematic.letterbox = widget
+        pcall(function() widget:AddToViewport(100) end)
+    end
+    SetValue("CinematicActive", 1)
+end
+
+local function EndCinematic()
+    if not cinematic then return end
+    local camera, letterbox = cinematic.camera, cinematic.letterbox
+    cinematic = nil
+    if letterbox then pcall(function() letterbox:RemoveFromViewport() end) end
+    SetValue("CinematicActive", 0)
+    local player = GetPlayerPawn()
+    if player and player:IsValid() then pcall(function() SetViewTargetWithBlend(player, CONFIG.cinematicBlendBack) end) end
+    After(CONFIG.cinematicBlendBack + 0.2, function() if camera:IsValid() then camera:Destroy() end end)
+    After(CONFIG.invulnerableGrace, EndInvulnerable)
+end
+
+-- 카메라가 지금 볼 곳: 경고 중엔 하늘, 낙하 중엔 메카, 착지 뒤엔 메카 몸통
+local function UpdateCinematic(dt)
+    if not cinematic then return end
+    if not cinematic.camera:IsValid() then EndCinematic() return end
+    local target = cinematic.look
+    if phase == "fall" and mecha and mecha:IsValid() then
+        target = mecha.Location
+    elseif phase == "ready" and landing then
+        target = landing - FVector(0, 0, 0.6)
+        cinematic.timer = cinematic.timer < 0.0 and 0.0 or cinematic.timer + dt
+        if cinematic.timer >= CONFIG.cinematicHold then EndCinematic() return end
+    end
+    local alpha = 1.0 - math.exp(-CONFIG.cinematicLookRate * dt)
+    cinematic.look = cinematic.look + (target - cinematic.look) * alpha
+    local camera = cinematic.camera
+    camera.Rotation = LookRotation(camera.Location, cinematic.look)
+    if IsKeyPressed(CONFIG.cutsceneSkipKey) then EndCinematic() end
 end
 
 local function StartWarning()
@@ -112,6 +192,7 @@ local function StartWarning()
     local ground = EnemyCore.GroundAt(obj.Location + CONFIG.landOffset)
     EnemyCore.ShowTelegraph(ground, CONFIG.impactRadius, CONFIG.warnTime + CONFIG.fallTime, CONFIG.ringColor)
     landing = ground
+    StartCinematic(ground)
     print("[MechaDrop] incoming at " .. tostring(ground))
 end
 
@@ -198,6 +279,8 @@ end
 function BeginPlay()
     phase, timer = "wait", 0.0
     mecha, landing, top, cutscene, heroTimer, pending = nil, nil, nil, nil, -1.0, {}
+    cinematic, invulnerable = nil, nil
+    SetValue("CinematicActive", 0)
     SetValue("MechaBoardPrompt", 0)
     SetValue("MechaBoarded", 0)
 end
@@ -220,6 +303,7 @@ end
 
 function Tick(dt)
     UpdatePending(dt)
+    UpdateCinematic(dt)
     if phase == "wait" then
         if GetGameValue(CONFIG.trigger, 0) >= 1 then
             timer = timer + dt
@@ -255,5 +339,7 @@ end
 
 function EndPlay()
     EndCutscene()
+    if cinematic then EndCinematic() end
+    EndInvulnerable()
     SetValue("MechaBoardPrompt", 0)
 end

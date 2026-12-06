@@ -101,7 +101,9 @@ Core.DamageInRadius(center, radius, "Enemy", amount, obj)  -- 맞은 액터 목�
   `landingDamageDelay`초 뒤(공중에서) 거리 감쇠 피해를 준다 (죽으면 공중에서 래그돌). 연출(컷씬·낙하 자세 `SetMechaDropPose(fall, hero)`·
   충격파 파티클 `MechaDropShockwave`·먼지 고리)은 MechaDrop.lua가 맡는다. 낙하·착지 자세는 C++ `UMechaAnimInstance::ApplyDropPose`가
   마디 방향을 컴포넌트 공간에서 직접 잡는다 (낙하: 두 팔 V자·한 무릎 들기 / 착지: 골반을 내리고 오른발은 IK로 넓게 딛고 왼무릎을 꿇고
-  왼주먹으로 땅을 짚는다, 2.5초 버틴 뒤 일어선다). 컷씬 동안 보병 플레이어는 `GE_MechaDropCutsceneInvulnerable`(State.Invulnerable)로 무적. 충격파·추진기 파티클이 쓰는 건담 머티리얼은
+  왼주먹으로 땅을 짚는다, 2.5초 버틴 뒤 일어선다). 컷씬 뒤엔 시네마틱 카메라가 강하·착지·적이 날아가는 장면을 보여 주고 플레이어 시점으로 돌아온다 (그동안 게임 값
+  `CinematicActive` = 1 → PlayerHUD가 HUD를 내린다). 컷씬부터 시네마틱이 끝나고 `invulnerableGrace`초까지 보병 플레이어는
+  `GE_MechaDropCutsceneInvulnerable`(State.Invulnerable)로 무적. 충격파·추진기 파티클이 쓰는 건담 머티리얼은
   `AMechaCharacter::BeginPlay`가 `AGundamCharacter::EnsureParticleMaterials()`로 등록한다 (건담이 없는 씬에서 파티클이 깨지지 않게).
 - 피격 애니메이션은 C++ `UMechaAnimInstance`가 맡는다: 체력 컴포넌트의 `HitCount/LastDamage/LastDirection`을 보고 맞을 때마다 변형 하나를 고른다 — 뒤로 젖힘 / 몸통 비틀림(맞은 어깨가 밀리고 머리가 반대로) / 무릎 꺾임(앞으로 접힘) / 크게 휘청(강타 전용, 머리가 늦게 꺾이고 팔을 허우적댐). 같은 변형은 연달아 나오지 않고 세기는 피격마다 0.85~1.15배로 흔들린다 (C++ 피해 90 이상이 최대). 파괴되면 주저앉는다. Lua 쪽은 할 일이 없다 (`ApplyMechaPointDamage`를 거치면 저절로 나온다).
 - 강공격(한 번에 GAS 체력 `knockbackFrom` 이상)에 맞으면 `MechaGAS.lua`가 때린 쪽 반대로 `obj:Launch` 해서 밀려난다. 벽을 등지고 밀려 카메라가 몸 안까지 당겨지면 C++ `UMechaSpringArmComponent`가 그동안 메카 메시(무기 포함)를 숨긴다 (파괴된 뒤에는 숨기지 않는다).
