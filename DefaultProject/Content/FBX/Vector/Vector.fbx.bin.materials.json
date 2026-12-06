@@ -5,22 +5,10 @@
                 "Instance": {
                     "ParameterOverrides": [
                         {
-                            "Name": "Texture0",
-                            "ScalarValue": 0.0,
-                            "TexturePath": "FBX/Mark23/Textures/Hand_D.png",
-                            "Type": 2,
-                            "VectorValue": {
-                                "W": 0.0,
-                                "X": 0.0,
-                                "Y": 0.0,
-                                "Z": 0.0
-                            }
-                        },
-                        {
-                            "Name": "Texture1",
-                            "ScalarValue": 0.0,
-                            "TexturePath": "C:/JUNGLE/Week15/Techlab4_Week15_Team2/DefaultProject/Content/FBX/M4/Textures/Hand_N.png",
-                            "Type": 2,
+                            "Name": "SpecularFactor",
+                            "ScalarValue": 0.10000000149011612,
+                            "TexturePath": "",
+                            "Type": 0,
                             "VectorValue": {
                                 "W": 0.0,
                                 "X": 0.0,
@@ -34,22 +22,10 @@
                         "Instance": {
                             "ParameterOverrides": [
                                 {
-                                    "Name": "Texture0",
-                                    "ScalarValue": 0.0,
-                                    "TexturePath": "FBX/Mark23/Textures/Glove_D.png",
-                                    "Type": 2,
-                                    "VectorValue": {
-                                        "W": 0.0,
-                                        "X": 0.0,
-                                        "Y": 0.0,
-                                        "Z": 0.0
-                                    }
-                                },
-                                {
-                                    "Name": "Texture1",
-                                    "ScalarValue": 0.0,
-                                    "TexturePath": "C:/JUNGLE/Week15/Techlab4_Week15_Team2/DefaultProject/Content/FBX/M4/Textures/Glove_N.png",
-                                    "Type": 2,
+                                    "Name": "Shininess",
+                                    "ScalarValue": 4.0,
+                                    "TexturePath": "",
+                                    "Type": 0,
                                     "VectorValue": {
                                         "W": 0.0,
                                         "X": 0.0,
@@ -60,228 +36,14 @@
                             ],
                             "Parent": "",
                             "ParentMaterial": {
-                                "Base": "DefaultMaterial",
                                 "Instance": {
-                                    "AlphaMasked": false,
-                                    "BaseColor": {
-                                        "W": 1.0,
-                                        "X": 1.0,
-                                        "Y": 1.0,
-                                        "Z": 1.0
-                                    },
-                                    "BlendState": "Opaque",
-                                    "EmissiveColor": {
-                                        "X": 0.0,
-                                        "Y": 0.0,
-                                        "Z": 0.0
-                                    },
-                                    "EmissiveFactor": 1.0,
-                                    "ExpressionConnections": [
+                                    "ParameterOverrides": [
                                         {
-                                            "InputNodeId": 4,
-                                            "InputPin": 0,
-                                            "OutputNodeId": 3,
-                                            "OutputPin": 0
-                                        },
-                                        {
-                                            "InputNodeId": 5,
-                                            "InputPin": 0,
-                                            "OutputNodeId": 4,
-                                            "OutputPin": 0
-                                        },
-                                        {
-                                            "InputNodeId": 5,
-                                            "InputPin": 1,
-                                            "OutputNodeId": 2,
-                                            "OutputPin": 0
-                                        },
-                                        {
-                                            "InputNodeId": 1,
-                                            "InputPin": 0,
-                                            "OutputNodeId": 5,
-                                            "OutputPin": 0
-                                        },
-                                        {
-                                            "InputNodeId": 1,
-                                            "InputPin": 1,
-                                            "OutputNodeId": 6,
-                                            "OutputPin": 0
-                                        },
-                                        {
-                                            "InputNodeId": 1,
-                                            "InputPin": 2,
-                                            "OutputNodeId": 7,
-                                            "OutputPin": 0
-                                        },
-                                        {
-                                            "InputNodeId": 1,
-                                            "InputPin": 3,
-                                            "OutputNodeId": 8,
-                                            "OutputPin": 0
-                                        },
-                                        {
-                                            "InputNodeId": 1,
-                                            "InputPin": 4,
-                                            "OutputNodeId": 9,
-                                            "OutputPin": 0
-                                        }
-                                    ],
-                                    "ExpressionNodes": [
-                                        {
-                                            "ComponentMask": 1,
-                                            "CoordinateIndex": 0,
-                                            "CustomCode": "cross(A, B)",
-                                            "CustomOutputType": 2,
-                                            "Id": 1,
-                                            "ParameterGroup": "Default",
-                                            "ParameterName": "",
-                                            "Position": [
-                                                650.0,
-                                                180.0
-                                            ],
-                                            "SRGB": true,
+                                            "Name": "Texture0",
                                             "ScalarValue": 0.0,
-                                            "TexturePath": "",
-                                            "Type": 12,
-                                            "VectorValue": {
-                                                "W": 0.0,
-                                                "X": 0.0,
-                                                "Y": 0.0,
-                                                "Z": 0.0
-                                            }
-                                        },
-                                        {
-                                            "ComponentMask": 1,
-                                            "CoordinateIndex": 0,
-                                            "CustomCode": "cross(A, B)",
-                                            "CustomOutputType": 2,
-                                            "Id": 2,
-                                            "ParameterGroup": "Default",
-                                            "ParameterName": "",
-                                            "Position": [
-                                                40.0,
-                                                350.0
-                                            ],
-                                            "SRGB": true,
-                                            "ScalarValue": 0.0,
-                                            "TexturePath": "",
-                                            "Type": 3,
-                                            "VectorValue": {
-                                                "W": 1.0,
-                                                "X": 1.0,
-                                                "Y": 1.0,
-                                                "Z": 1.0
-                                            }
-                                        },
-                                        {
-                                            "ComponentMask": 1,
-                                            "CoordinateIndex": 0,
-                                            "CustomCode": "cross(A, B)",
-                                            "CustomOutputType": 2,
-                                            "Id": 3,
-                                            "ParameterGroup": "Default",
-                                            "ParameterName": "",
-                                            "Position": [
-                                                40.0,
-                                                80.0
-                                            ],
-                                            "SRGB": true,
-                                            "ScalarValue": 0.0,
-                                            "TexturePath": "",
-                                            "Type": 7,
-                                            "VectorValue": {
-                                                "W": 0.0,
-                                                "X": 0.0,
-                                                "Y": 0.0,
-                                                "Z": 0.0
-                                            }
-                                        },
-                                        {
-                                            "ComponentMask": 1,
-                                            "CoordinateIndex": 0,
-                                            "CustomCode": "cross(A, B)",
-                                            "CustomOutputType": 2,
-                                            "Id": 4,
-                                            "ParameterGroup": "Default",
-                                            "ParameterName": "",
-                                            "Position": [
-                                                300.0,
-                                                80.0
-                                            ],
-                                            "SRGB": true,
-                                            "ScalarValue": 0.0,
-                                            "TexturePath": "WhiteTexture",
-                                            "Type": 6,
-                                            "VectorValue": {
-                                                "W": 0.0,
-                                                "X": 0.0,
-                                                "Y": 0.0,
-                                                "Z": 0.0
-                                            }
-                                        },
-                                        {
-                                            "ComponentMask": 1,
-                                            "CoordinateIndex": 0,
-                                            "CustomCode": "cross(A, B)",
-                                            "CustomOutputType": 2,
-                                            "Id": 5,
-                                            "ParameterGroup": "Default",
-                                            "ParameterName": "",
-                                            "Position": [
-                                                570.0,
-                                                180.0
-                                            ],
-                                            "SRGB": true,
-                                            "ScalarValue": 0.0,
-                                            "TexturePath": "",
-                                            "Type": 9,
-                                            "VectorValue": {
-                                                "W": 0.0,
-                                                "X": 0.0,
-                                                "Y": 0.0,
-                                                "Z": 0.0
-                                            }
-                                        },
-                                        {
-                                            "ComponentMask": 1,
-                                            "CoordinateIndex": 0,
-                                            "CustomCode": "cross(A, B)",
-                                            "CustomOutputType": 2,
-                                            "Id": 6,
-                                            "ParameterGroup": "Default",
-                                            "ParameterName": "",
-                                            "Position": [
-                                                40.0,
-                                                620.0
-                                            ],
-                                            "SRGB": true,
-                                            "ScalarValue": 0.0,
-                                            "TexturePath": "",
+                                            "TexturePath": "FBX/Mark23/Textures/Hand_D.png",
                                             "Type": 2,
                                             "VectorValue": {
-                                                "W": 1.0,
-                                                "X": 1.0,
-                                                "Y": 1.0,
-                                                "Z": 1.0
-                                            }
-                                        },
-                                        {
-                                            "ComponentMask": 1,
-                                            "CoordinateIndex": 0,
-                                            "CustomCode": "cross(A, B)",
-                                            "CustomOutputType": 2,
-                                            "Id": 7,
-                                            "ParameterGroup": "Default",
-                                            "ParameterName": "",
-                                            "Position": [
-                                                300.0,
-                                                620.0
-                                            ],
-                                            "SRGB": true,
-                                            "ScalarValue": 32.0,
-                                            "TexturePath": "",
-                                            "Type": 0,
-                                            "VectorValue": {
                                                 "W": 0.0,
                                                 "X": 0.0,
                                                 "Y": 0.0,
@@ -289,44 +51,10 @@
                                             }
                                         },
                                         {
-                                            "ComponentMask": 1,
-                                            "CoordinateIndex": 0,
-                                            "CustomCode": "cross(A, B)",
-                                            "CustomOutputType": 2,
-                                            "Id": 8,
-                                            "ParameterGroup": "Default",
-                                            "ParameterName": "",
-                                            "Position": [
-                                                40.0,
-                                                760.0
-                                            ],
-                                            "SRGB": true,
+                                            "Name": "Texture1",
                                             "ScalarValue": 0.0,
-                                            "TexturePath": "",
+                                            "TexturePath": "C:/JUNGLE/Week15/Techlab4_Week15_Team2/DefaultProject/Content/FBX/M4/Textures/Hand_N.png",
                                             "Type": 2,
-                                            "VectorValue": {
-                                                "W": 1.0,
-                                                "X": 0.0,
-                                                "Y": 0.0,
-                                                "Z": 0.0
-                                            }
-                                        },
-                                        {
-                                            "ComponentMask": 1,
-                                            "CoordinateIndex": 0,
-                                            "CustomCode": "cross(A, B)",
-                                            "CustomOutputType": 2,
-                                            "Id": 9,
-                                            "ParameterGroup": "Default",
-                                            "ParameterName": "",
-                                            "Position": [
-                                                300.0,
-                                                760.0
-                                            ],
-                                            "SRGB": true,
-                                            "ScalarValue": 1.0,
-                                            "TexturePath": "",
-                                            "Type": 0,
                                             "VectorValue": {
                                                 "W": 0.0,
                                                 "X": 0.0,
@@ -335,38 +63,350 @@
                                             }
                                         }
                                     ],
-                                    "FlipNormalY": false,
-                                    "OutputNodeId": 1,
-                                    "OverrideShadingModel": false,
-                                    "PSOType": 0,
-                                    "Properties": {},
-                                    "SamplerState": "LinearWrap",
-                                    "ShadingModel": 2,
-                                    "Shininess": 32.0,
-                                    "SpecularColor": {
-                                        "X": 1.0,
-                                        "Y": 1.0,
-                                        "Z": 1.0
+                                    "Parent": "",
+                                    "ParentMaterial": {
+                                        "Instance": {
+                                            "ParameterOverrides": [
+                                                {
+                                                    "Name": "Texture0",
+                                                    "ScalarValue": 0.0,
+                                                    "TexturePath": "FBX/Mark23/Textures/Glove_D.png",
+                                                    "Type": 2,
+                                                    "VectorValue": {
+                                                        "W": 0.0,
+                                                        "X": 0.0,
+                                                        "Y": 0.0,
+                                                        "Z": 0.0
+                                                    }
+                                                },
+                                                {
+                                                    "Name": "Texture1",
+                                                    "ScalarValue": 0.0,
+                                                    "TexturePath": "C:/JUNGLE/Week15/Techlab4_Week15_Team2/DefaultProject/Content/FBX/M4/Textures/Glove_N.png",
+                                                    "Type": 2,
+                                                    "VectorValue": {
+                                                        "W": 0.0,
+                                                        "X": 0.0,
+                                                        "Y": 0.0,
+                                                        "Z": 0.0
+                                                    }
+                                                }
+                                            ],
+                                            "Parent": "",
+                                            "ParentMaterial": {
+                                                "Base": "DefaultMaterial",
+                                                "Instance": {
+                                                    "AlphaMasked": false,
+                                                    "BaseColor": {
+                                                        "W": 1.0,
+                                                        "X": 1.0,
+                                                        "Y": 1.0,
+                                                        "Z": 1.0
+                                                    },
+                                                    "BlendState": "Opaque",
+                                                    "EmissiveColor": {
+                                                        "X": 0.0,
+                                                        "Y": 0.0,
+                                                        "Z": 0.0
+                                                    },
+                                                    "EmissiveFactor": 1.0,
+                                                    "ExpressionConnections": [
+                                                        {
+                                                            "InputNodeId": 4,
+                                                            "InputPin": 0,
+                                                            "OutputNodeId": 3,
+                                                            "OutputPin": 0
+                                                        },
+                                                        {
+                                                            "InputNodeId": 5,
+                                                            "InputPin": 0,
+                                                            "OutputNodeId": 4,
+                                                            "OutputPin": 0
+                                                        },
+                                                        {
+                                                            "InputNodeId": 5,
+                                                            "InputPin": 1,
+                                                            "OutputNodeId": 2,
+                                                            "OutputPin": 0
+                                                        },
+                                                        {
+                                                            "InputNodeId": 1,
+                                                            "InputPin": 0,
+                                                            "OutputNodeId": 5,
+                                                            "OutputPin": 0
+                                                        },
+                                                        {
+                                                            "InputNodeId": 1,
+                                                            "InputPin": 1,
+                                                            "OutputNodeId": 6,
+                                                            "OutputPin": 0
+                                                        },
+                                                        {
+                                                            "InputNodeId": 1,
+                                                            "InputPin": 2,
+                                                            "OutputNodeId": 7,
+                                                            "OutputPin": 0
+                                                        },
+                                                        {
+                                                            "InputNodeId": 1,
+                                                            "InputPin": 3,
+                                                            "OutputNodeId": 8,
+                                                            "OutputPin": 0
+                                                        },
+                                                        {
+                                                            "InputNodeId": 1,
+                                                            "InputPin": 4,
+                                                            "OutputNodeId": 9,
+                                                            "OutputPin": 0
+                                                        }
+                                                    ],
+                                                    "ExpressionNodes": [
+                                                        {
+                                                            "ComponentMask": 1,
+                                                            "CoordinateIndex": 0,
+                                                            "CustomCode": "cross(A, B)",
+                                                            "CustomOutputType": 2,
+                                                            "Id": 1,
+                                                            "ParameterGroup": "Default",
+                                                            "ParameterName": "",
+                                                            "Position": [
+                                                                650.0,
+                                                                180.0
+                                                            ],
+                                                            "SRGB": true,
+                                                            "ScalarValue": 0.0,
+                                                            "TexturePath": "",
+                                                            "Type": 12,
+                                                            "VectorValue": {
+                                                                "W": 0.0,
+                                                                "X": 0.0,
+                                                                "Y": 0.0,
+                                                                "Z": 0.0
+                                                            }
+                                                        },
+                                                        {
+                                                            "ComponentMask": 1,
+                                                            "CoordinateIndex": 0,
+                                                            "CustomCode": "cross(A, B)",
+                                                            "CustomOutputType": 2,
+                                                            "Id": 2,
+                                                            "ParameterGroup": "Default",
+                                                            "ParameterName": "",
+                                                            "Position": [
+                                                                40.0,
+                                                                350.0
+                                                            ],
+                                                            "SRGB": true,
+                                                            "ScalarValue": 0.0,
+                                                            "TexturePath": "",
+                                                            "Type": 3,
+                                                            "VectorValue": {
+                                                                "W": 1.0,
+                                                                "X": 1.0,
+                                                                "Y": 1.0,
+                                                                "Z": 1.0
+                                                            }
+                                                        },
+                                                        {
+                                                            "ComponentMask": 1,
+                                                            "CoordinateIndex": 0,
+                                                            "CustomCode": "cross(A, B)",
+                                                            "CustomOutputType": 2,
+                                                            "Id": 3,
+                                                            "ParameterGroup": "Default",
+                                                            "ParameterName": "",
+                                                            "Position": [
+                                                                40.0,
+                                                                80.0
+                                                            ],
+                                                            "SRGB": true,
+                                                            "ScalarValue": 0.0,
+                                                            "TexturePath": "",
+                                                            "Type": 7,
+                                                            "VectorValue": {
+                                                                "W": 0.0,
+                                                                "X": 0.0,
+                                                                "Y": 0.0,
+                                                                "Z": 0.0
+                                                            }
+                                                        },
+                                                        {
+                                                            "ComponentMask": 1,
+                                                            "CoordinateIndex": 0,
+                                                            "CustomCode": "cross(A, B)",
+                                                            "CustomOutputType": 2,
+                                                            "Id": 4,
+                                                            "ParameterGroup": "Default",
+                                                            "ParameterName": "",
+                                                            "Position": [
+                                                                300.0,
+                                                                80.0
+                                                            ],
+                                                            "SRGB": true,
+                                                            "ScalarValue": 0.0,
+                                                            "TexturePath": "WhiteTexture",
+                                                            "Type": 6,
+                                                            "VectorValue": {
+                                                                "W": 0.0,
+                                                                "X": 0.0,
+                                                                "Y": 0.0,
+                                                                "Z": 0.0
+                                                            }
+                                                        },
+                                                        {
+                                                            "ComponentMask": 1,
+                                                            "CoordinateIndex": 0,
+                                                            "CustomCode": "cross(A, B)",
+                                                            "CustomOutputType": 2,
+                                                            "Id": 5,
+                                                            "ParameterGroup": "Default",
+                                                            "ParameterName": "",
+                                                            "Position": [
+                                                                570.0,
+                                                                180.0
+                                                            ],
+                                                            "SRGB": true,
+                                                            "ScalarValue": 0.0,
+                                                            "TexturePath": "",
+                                                            "Type": 9,
+                                                            "VectorValue": {
+                                                                "W": 0.0,
+                                                                "X": 0.0,
+                                                                "Y": 0.0,
+                                                                "Z": 0.0
+                                                            }
+                                                        },
+                                                        {
+                                                            "ComponentMask": 1,
+                                                            "CoordinateIndex": 0,
+                                                            "CustomCode": "cross(A, B)",
+                                                            "CustomOutputType": 2,
+                                                            "Id": 6,
+                                                            "ParameterGroup": "Default",
+                                                            "ParameterName": "",
+                                                            "Position": [
+                                                                40.0,
+                                                                620.0
+                                                            ],
+                                                            "SRGB": true,
+                                                            "ScalarValue": 0.0,
+                                                            "TexturePath": "",
+                                                            "Type": 2,
+                                                            "VectorValue": {
+                                                                "W": 1.0,
+                                                                "X": 1.0,
+                                                                "Y": 1.0,
+                                                                "Z": 1.0
+                                                            }
+                                                        },
+                                                        {
+                                                            "ComponentMask": 1,
+                                                            "CoordinateIndex": 0,
+                                                            "CustomCode": "cross(A, B)",
+                                                            "CustomOutputType": 2,
+                                                            "Id": 7,
+                                                            "ParameterGroup": "Default",
+                                                            "ParameterName": "",
+                                                            "Position": [
+                                                                300.0,
+                                                                620.0
+                                                            ],
+                                                            "SRGB": true,
+                                                            "ScalarValue": 32.0,
+                                                            "TexturePath": "",
+                                                            "Type": 0,
+                                                            "VectorValue": {
+                                                                "W": 0.0,
+                                                                "X": 0.0,
+                                                                "Y": 0.0,
+                                                                "Z": 0.0
+                                                            }
+                                                        },
+                                                        {
+                                                            "ComponentMask": 1,
+                                                            "CoordinateIndex": 0,
+                                                            "CustomCode": "cross(A, B)",
+                                                            "CustomOutputType": 2,
+                                                            "Id": 8,
+                                                            "ParameterGroup": "Default",
+                                                            "ParameterName": "",
+                                                            "Position": [
+                                                                40.0,
+                                                                760.0
+                                                            ],
+                                                            "SRGB": true,
+                                                            "ScalarValue": 0.0,
+                                                            "TexturePath": "",
+                                                            "Type": 2,
+                                                            "VectorValue": {
+                                                                "W": 1.0,
+                                                                "X": 0.0,
+                                                                "Y": 0.0,
+                                                                "Z": 0.0
+                                                            }
+                                                        },
+                                                        {
+                                                            "ComponentMask": 1,
+                                                            "CoordinateIndex": 0,
+                                                            "CustomCode": "cross(A, B)",
+                                                            "CustomOutputType": 2,
+                                                            "Id": 9,
+                                                            "ParameterGroup": "Default",
+                                                            "ParameterName": "",
+                                                            "Position": [
+                                                                300.0,
+                                                                760.0
+                                                            ],
+                                                            "SRGB": true,
+                                                            "ScalarValue": 1.0,
+                                                            "TexturePath": "",
+                                                            "Type": 0,
+                                                            "VectorValue": {
+                                                                "W": 0.0,
+                                                                "X": 0.0,
+                                                                "Y": 0.0,
+                                                                "Z": 0.0
+                                                            }
+                                                        }
+                                                    ],
+                                                    "FlipNormalY": false,
+                                                    "OutputNodeId": 1,
+                                                    "OverrideShadingModel": false,
+                                                    "PSOType": 0,
+                                                    "Properties": {},
+                                                    "SamplerState": "LinearWrap",
+                                                    "ShadingModel": 2,
+                                                    "Shininess": 32.0,
+                                                    "SpecularColor": {
+                                                        "X": 1.0,
+                                                        "Y": 1.0,
+                                                        "Z": 1.0
+                                                    },
+                                                    "SpecularFactor": 1.0,
+                                                    "Textures": [
+                                                        "WhiteTexture",
+                                                        "FlatNormalTexture"
+                                                    ],
+                                                    "UVScrollSpeed": [
+                                                        0.0,
+                                                        0.0
+                                                    ],
+                                                    "UVTiling": [
+                                                        1.0,
+                                                        1.0
+                                                    ],
+                                                    "UsageFlags": 1,
+                                                    "WorldUVLocalSpace": false,
+                                                    "WorldUVTileSize": [
+                                                        0.0,
+                                                        0.0
+                                                    ]
+                                                }
+                                            },
+                                            "Properties": {}
+                                        }
                                     },
-                                    "SpecularFactor": 1.0,
-                                    "Textures": [
-                                        "WhiteTexture",
-                                        "FlatNormalTexture"
-                                    ],
-                                    "UVScrollSpeed": [
-                                        0.0,
-                                        0.0
-                                    ],
-                                    "UVTiling": [
-                                        1.0,
-                                        1.0
-                                    ],
-                                    "UsageFlags": 1,
-                                    "WorldUVLocalSpace": false,
-                                    "WorldUVTileSize": [
-                                        0.0,
-                                        0.0
-                                    ]
+                                    "Properties": {}
                                 }
                             },
                             "Properties": {}
@@ -382,9 +422,394 @@
                 "Instance": {
                     "ParameterOverrides": [
                         {
+                            "Name": "SpecularFactor",
+                            "ScalarValue": 0.10000000149011612,
+                            "TexturePath": "",
+                            "Type": 0,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "",
+                    "ParentMaterial": {
+                        "Instance": {
+                            "ParameterOverrides": [
+                                {
+                                    "Name": "Shininess",
+                                    "ScalarValue": 4.0,
+                                    "TexturePath": "",
+                                    "Type": 0,
+                                    "VectorValue": {
+                                        "W": 0.0,
+                                        "X": 0.0,
+                                        "Y": 0.0,
+                                        "Z": 0.0
+                                    }
+                                }
+                            ],
+                            "Parent": "",
+                            "ParentMaterial": {
+                                "Instance": {
+                                    "ParameterOverrides": [
+                                        {
+                                            "Name": "Texture0",
+                                            "ScalarValue": 0.0,
+                                            "TexturePath": "FBX/Mark23/Textures/Glove_D.png",
+                                            "Type": 2,
+                                            "VectorValue": {
+                                                "W": 0.0,
+                                                "X": 0.0,
+                                                "Y": 0.0,
+                                                "Z": 0.0
+                                            }
+                                        },
+                                        {
+                                            "Name": "Texture1",
+                                            "ScalarValue": 0.0,
+                                            "TexturePath": "C:/JUNGLE/Week15/Techlab4_Week15_Team2/DefaultProject/Content/FBX/M4/Textures/Glove_N.png",
+                                            "Type": 2,
+                                            "VectorValue": {
+                                                "W": 0.0,
+                                                "X": 0.0,
+                                                "Y": 0.0,
+                                                "Z": 0.0
+                                            }
+                                        }
+                                    ],
+                                    "Parent": "",
+                                    "ParentMaterial": {
+                                        "Base": "DefaultMaterial",
+                                        "Instance": {
+                                            "AlphaMasked": false,
+                                            "BaseColor": {
+                                                "W": 1.0,
+                                                "X": 1.0,
+                                                "Y": 1.0,
+                                                "Z": 1.0
+                                            },
+                                            "BlendState": "Opaque",
+                                            "EmissiveColor": {
+                                                "X": 0.0,
+                                                "Y": 0.0,
+                                                "Z": 0.0
+                                            },
+                                            "EmissiveFactor": 1.0,
+                                            "ExpressionConnections": [
+                                                {
+                                                    "InputNodeId": 4,
+                                                    "InputPin": 0,
+                                                    "OutputNodeId": 3,
+                                                    "OutputPin": 0
+                                                },
+                                                {
+                                                    "InputNodeId": 5,
+                                                    "InputPin": 0,
+                                                    "OutputNodeId": 4,
+                                                    "OutputPin": 0
+                                                },
+                                                {
+                                                    "InputNodeId": 5,
+                                                    "InputPin": 1,
+                                                    "OutputNodeId": 2,
+                                                    "OutputPin": 0
+                                                },
+                                                {
+                                                    "InputNodeId": 1,
+                                                    "InputPin": 0,
+                                                    "OutputNodeId": 5,
+                                                    "OutputPin": 0
+                                                },
+                                                {
+                                                    "InputNodeId": 1,
+                                                    "InputPin": 1,
+                                                    "OutputNodeId": 6,
+                                                    "OutputPin": 0
+                                                },
+                                                {
+                                                    "InputNodeId": 1,
+                                                    "InputPin": 2,
+                                                    "OutputNodeId": 7,
+                                                    "OutputPin": 0
+                                                },
+                                                {
+                                                    "InputNodeId": 1,
+                                                    "InputPin": 3,
+                                                    "OutputNodeId": 8,
+                                                    "OutputPin": 0
+                                                },
+                                                {
+                                                    "InputNodeId": 1,
+                                                    "InputPin": 4,
+                                                    "OutputNodeId": 9,
+                                                    "OutputPin": 0
+                                                }
+                                            ],
+                                            "ExpressionNodes": [
+                                                {
+                                                    "ComponentMask": 1,
+                                                    "CoordinateIndex": 0,
+                                                    "CustomCode": "cross(A, B)",
+                                                    "CustomOutputType": 2,
+                                                    "Id": 1,
+                                                    "ParameterGroup": "Default",
+                                                    "ParameterName": "",
+                                                    "Position": [
+                                                        650.0,
+                                                        180.0
+                                                    ],
+                                                    "SRGB": true,
+                                                    "ScalarValue": 0.0,
+                                                    "TexturePath": "",
+                                                    "Type": 12,
+                                                    "VectorValue": {
+                                                        "W": 0.0,
+                                                        "X": 0.0,
+                                                        "Y": 0.0,
+                                                        "Z": 0.0
+                                                    }
+                                                },
+                                                {
+                                                    "ComponentMask": 1,
+                                                    "CoordinateIndex": 0,
+                                                    "CustomCode": "cross(A, B)",
+                                                    "CustomOutputType": 2,
+                                                    "Id": 2,
+                                                    "ParameterGroup": "Default",
+                                                    "ParameterName": "",
+                                                    "Position": [
+                                                        40.0,
+                                                        350.0
+                                                    ],
+                                                    "SRGB": true,
+                                                    "ScalarValue": 0.0,
+                                                    "TexturePath": "",
+                                                    "Type": 3,
+                                                    "VectorValue": {
+                                                        "W": 1.0,
+                                                        "X": 1.0,
+                                                        "Y": 1.0,
+                                                        "Z": 1.0
+                                                    }
+                                                },
+                                                {
+                                                    "ComponentMask": 1,
+                                                    "CoordinateIndex": 0,
+                                                    "CustomCode": "cross(A, B)",
+                                                    "CustomOutputType": 2,
+                                                    "Id": 3,
+                                                    "ParameterGroup": "Default",
+                                                    "ParameterName": "",
+                                                    "Position": [
+                                                        40.0,
+                                                        80.0
+                                                    ],
+                                                    "SRGB": true,
+                                                    "ScalarValue": 0.0,
+                                                    "TexturePath": "",
+                                                    "Type": 7,
+                                                    "VectorValue": {
+                                                        "W": 0.0,
+                                                        "X": 0.0,
+                                                        "Y": 0.0,
+                                                        "Z": 0.0
+                                                    }
+                                                },
+                                                {
+                                                    "ComponentMask": 1,
+                                                    "CoordinateIndex": 0,
+                                                    "CustomCode": "cross(A, B)",
+                                                    "CustomOutputType": 2,
+                                                    "Id": 4,
+                                                    "ParameterGroup": "Default",
+                                                    "ParameterName": "",
+                                                    "Position": [
+                                                        300.0,
+                                                        80.0
+                                                    ],
+                                                    "SRGB": true,
+                                                    "ScalarValue": 0.0,
+                                                    "TexturePath": "WhiteTexture",
+                                                    "Type": 6,
+                                                    "VectorValue": {
+                                                        "W": 0.0,
+                                                        "X": 0.0,
+                                                        "Y": 0.0,
+                                                        "Z": 0.0
+                                                    }
+                                                },
+                                                {
+                                                    "ComponentMask": 1,
+                                                    "CoordinateIndex": 0,
+                                                    "CustomCode": "cross(A, B)",
+                                                    "CustomOutputType": 2,
+                                                    "Id": 5,
+                                                    "ParameterGroup": "Default",
+                                                    "ParameterName": "",
+                                                    "Position": [
+                                                        570.0,
+                                                        180.0
+                                                    ],
+                                                    "SRGB": true,
+                                                    "ScalarValue": 0.0,
+                                                    "TexturePath": "",
+                                                    "Type": 9,
+                                                    "VectorValue": {
+                                                        "W": 0.0,
+                                                        "X": 0.0,
+                                                        "Y": 0.0,
+                                                        "Z": 0.0
+                                                    }
+                                                },
+                                                {
+                                                    "ComponentMask": 1,
+                                                    "CoordinateIndex": 0,
+                                                    "CustomCode": "cross(A, B)",
+                                                    "CustomOutputType": 2,
+                                                    "Id": 6,
+                                                    "ParameterGroup": "Default",
+                                                    "ParameterName": "",
+                                                    "Position": [
+                                                        40.0,
+                                                        620.0
+                                                    ],
+                                                    "SRGB": true,
+                                                    "ScalarValue": 0.0,
+                                                    "TexturePath": "",
+                                                    "Type": 2,
+                                                    "VectorValue": {
+                                                        "W": 1.0,
+                                                        "X": 1.0,
+                                                        "Y": 1.0,
+                                                        "Z": 1.0
+                                                    }
+                                                },
+                                                {
+                                                    "ComponentMask": 1,
+                                                    "CoordinateIndex": 0,
+                                                    "CustomCode": "cross(A, B)",
+                                                    "CustomOutputType": 2,
+                                                    "Id": 7,
+                                                    "ParameterGroup": "Default",
+                                                    "ParameterName": "",
+                                                    "Position": [
+                                                        300.0,
+                                                        620.0
+                                                    ],
+                                                    "SRGB": true,
+                                                    "ScalarValue": 32.0,
+                                                    "TexturePath": "",
+                                                    "Type": 0,
+                                                    "VectorValue": {
+                                                        "W": 0.0,
+                                                        "X": 0.0,
+                                                        "Y": 0.0,
+                                                        "Z": 0.0
+                                                    }
+                                                },
+                                                {
+                                                    "ComponentMask": 1,
+                                                    "CoordinateIndex": 0,
+                                                    "CustomCode": "cross(A, B)",
+                                                    "CustomOutputType": 2,
+                                                    "Id": 8,
+                                                    "ParameterGroup": "Default",
+                                                    "ParameterName": "",
+                                                    "Position": [
+                                                        40.0,
+                                                        760.0
+                                                    ],
+                                                    "SRGB": true,
+                                                    "ScalarValue": 0.0,
+                                                    "TexturePath": "",
+                                                    "Type": 2,
+                                                    "VectorValue": {
+                                                        "W": 1.0,
+                                                        "X": 0.0,
+                                                        "Y": 0.0,
+                                                        "Z": 0.0
+                                                    }
+                                                },
+                                                {
+                                                    "ComponentMask": 1,
+                                                    "CoordinateIndex": 0,
+                                                    "CustomCode": "cross(A, B)",
+                                                    "CustomOutputType": 2,
+                                                    "Id": 9,
+                                                    "ParameterGroup": "Default",
+                                                    "ParameterName": "",
+                                                    "Position": [
+                                                        300.0,
+                                                        760.0
+                                                    ],
+                                                    "SRGB": true,
+                                                    "ScalarValue": 1.0,
+                                                    "TexturePath": "",
+                                                    "Type": 0,
+                                                    "VectorValue": {
+                                                        "W": 0.0,
+                                                        "X": 0.0,
+                                                        "Y": 0.0,
+                                                        "Z": 0.0
+                                                    }
+                                                }
+                                            ],
+                                            "FlipNormalY": false,
+                                            "OutputNodeId": 1,
+                                            "OverrideShadingModel": false,
+                                            "PSOType": 0,
+                                            "Properties": {},
+                                            "SamplerState": "LinearWrap",
+                                            "ShadingModel": 2,
+                                            "Shininess": 32.0,
+                                            "SpecularColor": {
+                                                "X": 1.0,
+                                                "Y": 1.0,
+                                                "Z": 1.0
+                                            },
+                                            "SpecularFactor": 1.0,
+                                            "Textures": [
+                                                "WhiteTexture",
+                                                "FlatNormalTexture"
+                                            ],
+                                            "UVScrollSpeed": [
+                                                0.0,
+                                                0.0
+                                            ],
+                                            "UVTiling": [
+                                                1.0,
+                                                1.0
+                                            ],
+                                            "UsageFlags": 1,
+                                            "WorldUVLocalSpace": false,
+                                            "WorldUVTileSize": [
+                                                0.0,
+                                                0.0
+                                            ]
+                                        }
+                                    },
+                                    "Properties": {}
+                                }
+                            },
+                            "Properties": {}
+                        }
+                    },
+                    "Properties": {}
+                }
+            },
+            "Name": "Glove_D"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
                             "Name": "Texture0",
                             "ScalarValue": 0.0,
-                            "TexturePath": "FBX/Mark23/Textures/Glove_D.png",
+                            "TexturePath": "C:/JUNGLE/Week15/Techlab4_Week15_Team2/DefaultProject/Content/FBX/Vector/Textures/Vector_D.png",
                             "Type": 2,
                             "VectorValue": {
                                 "W": 0.0,
@@ -396,7 +821,7 @@
                         {
                             "Name": "Texture1",
                             "ScalarValue": 0.0,
-                            "TexturePath": "C:/JUNGLE/Week15/Techlab4_Week15_Team2/DefaultProject/Content/FBX/M4/Textures/Glove_N.png",
+                            "TexturePath": "FlatNormalTexture",
                             "Type": 2,
                             "VectorValue": {
                                 "W": 0.0,
@@ -720,94 +1145,6 @@
                     "Properties": {}
                 }
             },
-            "Name": "Glove_D"
-        },
-        {
-            "Material": {
-                "Instance": {
-                    "ParameterOverrides": [
-                        {
-                            "Name": "Texture0",
-                            "ScalarValue": 0.0,
-                            "TexturePath": "C:/JUNGLE/Week15/Techlab4_Week15_Team2/DefaultProject/Content/FBX/Vector/Textures/Vector_D.png",
-                            "Type": 2,
-                            "VectorValue": {
-                                "W": 0.0,
-                                "X": 0.0,
-                                "Y": 0.0,
-                                "Z": 0.0
-                            }
-                        },
-                        {
-                            "Name": "Texture1",
-                            "ScalarValue": 0.0,
-                            "TexturePath": "FlatNormalTexture",
-                            "Type": 2,
-                            "VectorValue": {
-                                "W": 0.0,
-                                "X": 0.0,
-                                "Y": 0.0,
-                                "Z": 0.0
-                            }
-                        }
-                    ],
-                    "Parent": "",
-                    "ParentMaterial": {
-                        "Base": "DefaultMaterial",
-                        "Instance": {
-                            "AlphaMasked": false,
-                            "BaseColor": {
-                                "W": 1.0,
-                                "X": 1.0,
-                                "Y": 1.0,
-                                "Z": 1.0
-                            },
-                            "BlendState": "Opaque",
-                            "EmissiveColor": {
-                                "X": 0.0,
-                                "Y": 0.0,
-                                "Z": 0.0
-                            },
-                            "EmissiveFactor": 1.0,
-                            "ExpressionConnections": [],
-                            "ExpressionNodes": [],
-                            "FlipNormalY": false,
-                            "OutputNodeId": 0,
-                            "OverrideShadingModel": false,
-                            "PSOType": 0,
-                            "Properties": {},
-                            "SamplerState": "LinearWrap",
-                            "ShadingModel": 2,
-                            "Shininess": 32.0,
-                            "SpecularColor": {
-                                "X": 1.0,
-                                "Y": 1.0,
-                                "Z": 1.0
-                            },
-                            "SpecularFactor": 1.0,
-                            "Textures": [
-                                "WhiteTexture",
-                                "FlatNormalTexture"
-                            ],
-                            "UVScrollSpeed": [
-                                0.0,
-                                0.0
-                            ],
-                            "UVTiling": [
-                                1.0,
-                                1.0
-                            ],
-                            "UsageFlags": 1,
-                            "WorldUVLocalSpace": false,
-                            "WorldUVTileSize": [
-                                0.0,
-                                0.0
-                            ]
-                        }
-                    },
-                    "Properties": {}
-                }
-            },
             "Name": "Vector_D"
         },
         {
@@ -857,10 +1194,267 @@
                                 "Z": 0.0
                             },
                             "EmissiveFactor": 1.0,
-                            "ExpressionConnections": [],
-                            "ExpressionNodes": [],
+                            "ExpressionConnections": [
+                                {
+                                    "InputNodeId": 4,
+                                    "InputPin": 0,
+                                    "OutputNodeId": 3,
+                                    "OutputPin": 0
+                                },
+                                {
+                                    "InputNodeId": 5,
+                                    "InputPin": 0,
+                                    "OutputNodeId": 4,
+                                    "OutputPin": 0
+                                },
+                                {
+                                    "InputNodeId": 5,
+                                    "InputPin": 1,
+                                    "OutputNodeId": 2,
+                                    "OutputPin": 0
+                                },
+                                {
+                                    "InputNodeId": 1,
+                                    "InputPin": 0,
+                                    "OutputNodeId": 5,
+                                    "OutputPin": 0
+                                },
+                                {
+                                    "InputNodeId": 1,
+                                    "InputPin": 1,
+                                    "OutputNodeId": 6,
+                                    "OutputPin": 0
+                                },
+                                {
+                                    "InputNodeId": 1,
+                                    "InputPin": 2,
+                                    "OutputNodeId": 7,
+                                    "OutputPin": 0
+                                },
+                                {
+                                    "InputNodeId": 1,
+                                    "InputPin": 3,
+                                    "OutputNodeId": 8,
+                                    "OutputPin": 0
+                                },
+                                {
+                                    "InputNodeId": 1,
+                                    "InputPin": 4,
+                                    "OutputNodeId": 9,
+                                    "OutputPin": 0
+                                }
+                            ],
+                            "ExpressionNodes": [
+                                {
+                                    "ComponentMask": 1,
+                                    "CoordinateIndex": 0,
+                                    "CustomCode": "cross(A, B)",
+                                    "CustomOutputType": 2,
+                                    "Id": 1,
+                                    "ParameterGroup": "Default",
+                                    "ParameterName": "",
+                                    "Position": [
+                                        650.0,
+                                        180.0
+                                    ],
+                                    "SRGB": true,
+                                    "ScalarValue": 0.0,
+                                    "TexturePath": "",
+                                    "Type": 12,
+                                    "VectorValue": {
+                                        "W": 0.0,
+                                        "X": 0.0,
+                                        "Y": 0.0,
+                                        "Z": 0.0
+                                    }
+                                },
+                                {
+                                    "ComponentMask": 1,
+                                    "CoordinateIndex": 0,
+                                    "CustomCode": "cross(A, B)",
+                                    "CustomOutputType": 2,
+                                    "Id": 2,
+                                    "ParameterGroup": "Default",
+                                    "ParameterName": "",
+                                    "Position": [
+                                        40.0,
+                                        350.0
+                                    ],
+                                    "SRGB": true,
+                                    "ScalarValue": 0.0,
+                                    "TexturePath": "",
+                                    "Type": 3,
+                                    "VectorValue": {
+                                        "W": 1.0,
+                                        "X": 1.0,
+                                        "Y": 1.0,
+                                        "Z": 1.0
+                                    }
+                                },
+                                {
+                                    "ComponentMask": 1,
+                                    "CoordinateIndex": 0,
+                                    "CustomCode": "cross(A, B)",
+                                    "CustomOutputType": 2,
+                                    "Id": 3,
+                                    "ParameterGroup": "Default",
+                                    "ParameterName": "",
+                                    "Position": [
+                                        40.0,
+                                        80.0
+                                    ],
+                                    "SRGB": true,
+                                    "ScalarValue": 0.0,
+                                    "TexturePath": "",
+                                    "Type": 7,
+                                    "VectorValue": {
+                                        "W": 0.0,
+                                        "X": 0.0,
+                                        "Y": 0.0,
+                                        "Z": 0.0
+                                    }
+                                },
+                                {
+                                    "ComponentMask": 1,
+                                    "CoordinateIndex": 0,
+                                    "CustomCode": "cross(A, B)",
+                                    "CustomOutputType": 2,
+                                    "Id": 4,
+                                    "ParameterGroup": "Default",
+                                    "ParameterName": "",
+                                    "Position": [
+                                        300.0,
+                                        80.0
+                                    ],
+                                    "SRGB": true,
+                                    "ScalarValue": 0.0,
+                                    "TexturePath": "WhiteTexture",
+                                    "Type": 6,
+                                    "VectorValue": {
+                                        "W": 0.0,
+                                        "X": 0.0,
+                                        "Y": 0.0,
+                                        "Z": 0.0
+                                    }
+                                },
+                                {
+                                    "ComponentMask": 1,
+                                    "CoordinateIndex": 0,
+                                    "CustomCode": "cross(A, B)",
+                                    "CustomOutputType": 2,
+                                    "Id": 5,
+                                    "ParameterGroup": "Default",
+                                    "ParameterName": "",
+                                    "Position": [
+                                        570.0,
+                                        180.0
+                                    ],
+                                    "SRGB": true,
+                                    "ScalarValue": 0.0,
+                                    "TexturePath": "",
+                                    "Type": 9,
+                                    "VectorValue": {
+                                        "W": 0.0,
+                                        "X": 0.0,
+                                        "Y": 0.0,
+                                        "Z": 0.0
+                                    }
+                                },
+                                {
+                                    "ComponentMask": 1,
+                                    "CoordinateIndex": 0,
+                                    "CustomCode": "cross(A, B)",
+                                    "CustomOutputType": 2,
+                                    "Id": 6,
+                                    "ParameterGroup": "Default",
+                                    "ParameterName": "",
+                                    "Position": [
+                                        40.0,
+                                        620.0
+                                    ],
+                                    "SRGB": true,
+                                    "ScalarValue": 0.0,
+                                    "TexturePath": "",
+                                    "Type": 2,
+                                    "VectorValue": {
+                                        "W": 1.0,
+                                        "X": 1.0,
+                                        "Y": 1.0,
+                                        "Z": 1.0
+                                    }
+                                },
+                                {
+                                    "ComponentMask": 1,
+                                    "CoordinateIndex": 0,
+                                    "CustomCode": "cross(A, B)",
+                                    "CustomOutputType": 2,
+                                    "Id": 7,
+                                    "ParameterGroup": "Default",
+                                    "ParameterName": "",
+                                    "Position": [
+                                        300.0,
+                                        620.0
+                                    ],
+                                    "SRGB": true,
+                                    "ScalarValue": 32.0,
+                                    "TexturePath": "",
+                                    "Type": 0,
+                                    "VectorValue": {
+                                        "W": 0.0,
+                                        "X": 0.0,
+                                        "Y": 0.0,
+                                        "Z": 0.0
+                                    }
+                                },
+                                {
+                                    "ComponentMask": 1,
+                                    "CoordinateIndex": 0,
+                                    "CustomCode": "cross(A, B)",
+                                    "CustomOutputType": 2,
+                                    "Id": 8,
+                                    "ParameterGroup": "Default",
+                                    "ParameterName": "",
+                                    "Position": [
+                                        40.0,
+                                        760.0
+                                    ],
+                                    "SRGB": true,
+                                    "ScalarValue": 0.0,
+                                    "TexturePath": "",
+                                    "Type": 2,
+                                    "VectorValue": {
+                                        "W": 1.0,
+                                        "X": 0.0,
+                                        "Y": 0.0,
+                                        "Z": 0.0
+                                    }
+                                },
+                                {
+                                    "ComponentMask": 1,
+                                    "CoordinateIndex": 0,
+                                    "CustomCode": "cross(A, B)",
+                                    "CustomOutputType": 2,
+                                    "Id": 9,
+                                    "ParameterGroup": "Default",
+                                    "ParameterName": "",
+                                    "Position": [
+                                        300.0,
+                                        760.0
+                                    ],
+                                    "SRGB": true,
+                                    "ScalarValue": 1.0,
+                                    "TexturePath": "",
+                                    "Type": 0,
+                                    "VectorValue": {
+                                        "W": 0.0,
+                                        "X": 0.0,
+                                        "Y": 0.0,
+                                        "Z": 0.0
+                                    }
+                                }
+                            ],
                             "FlipNormalY": false,
-                            "OutputNodeId": 0,
+                            "OutputNodeId": 1,
                             "OverrideShadingModel": false,
                             "PSOType": 0,
                             "Properties": {},

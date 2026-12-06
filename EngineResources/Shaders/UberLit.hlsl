@@ -59,6 +59,7 @@ cbuffer MaterialParams : register(b2)
     float4 SpecularColorShininess; // rgb: 정반사 색상, w: 광택 지수
     float4 WorldUVParams;
     float4 UVScrollAndFlags;
+    float4 SpecularOverrideFlags; // x: 정반사 색/세기 override, y: 광택 지수 override
 };
 
 Texture2D ColorTexture : register(t0);
@@ -593,6 +594,13 @@ FUberOutput Uber_PS(VS_OUT Input)
         ActiveSpecular = float4(F0, -Roughness);
     }
 #endif
+
+    // 그래프와 Metallic/Roughness 계산 뒤 명시적으로 지정한 인스턴스 값을 최종 적용한다.
+    // CPU에서 이미 SpecularColor * SpecularFactor를 계산했으므로 배율을 다시 곱하지 않는다.
+    if (SpecularOverrideFlags.x > 0.5f)
+        ActiveSpecular.rgb = SpecularColorShininess.rgb;
+    if (SpecularOverrideFlags.y > 0.5f)
+        ActiveSpecular.w = SpecularColorShininess.w;
 
     const int3 DecalPixelCoord = int3(int2(Input.Position.xy), 0);
     const bool bReceiveDecal = Prim.Flags.y > 0.5f;

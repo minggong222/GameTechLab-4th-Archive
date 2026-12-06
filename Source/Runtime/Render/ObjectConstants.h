@@ -43,11 +43,13 @@ struct FForwardMaterialConstants
 	FVector4 SpecularColorShininess;
 	FVector4 WorldUVParams;
 	FVector4 UVScrollAndFlags;
+	FVector4 SpecularOverrideFlags; // x: 정반사 색/세기 override, y: 광택 지수 override
 };
 
 static_assert(sizeof(FForwardObjectConstants) == 272);
-static_assert(sizeof(FForwardMaterialConstants) == 112);
+static_assert(sizeof(FForwardMaterialConstants) == 128);
 static_assert(offsetof(FForwardMaterialConstants, SpecularColorShininess) == 64);
+static_assert(offsetof(FForwardMaterialConstants, SpecularOverrideFlags) == 112);
 
 struct FViewConstants
 {
