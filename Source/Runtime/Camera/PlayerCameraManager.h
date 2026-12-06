@@ -17,6 +17,7 @@ struct FMinimalViewInfo
 	float FarClip = 10000.0f;
 	bool bIsOrthogonal = false;
 	FDepthOfFieldSettings DepthOfField{};
+	FVector BoostBlur = FVector::ZeroVector;
 
 	void BlendViewInfo(const FMinimalViewInfo& Other, float Alpha);
 	FMatrix CalculateViewMatrix() const;

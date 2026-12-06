@@ -109,6 +109,7 @@ protected:
 	std::optional<FVector> AirWallContactNormal;
 	FVector AirWallContactVelocity = FVector::ZeroVector;
 	FVector AirWallContactForward = FVector::ZeroVector;
+	static std::optional<FVector> GetWallRunSurfaceNormal(const FHitResult& Hit);
 	void RecordAirWallHit(const FHitResult& Hit, const FVector& Delta);
 	std::optional<FVector> GroundVelocityOverride;
 	std::optional<FVector> AirVelocityOverride;

@@ -297,6 +297,8 @@ function Tutorial:SkipToPickup(player)
     player.Location = FVector(self.gunAnchor.x - 1.65, self.gunAnchor.y, 1.05)
     player.Velocity = FVector(0, 0, 0)
     player.Rotation = FRotator(0.0, 0.0, 0.0)
+    -- 이동 방향은 컨트롤러 Yaw 기준이라 같이 맞춰야 WASD가 화면 방향과 일치한다
+    player:FaceHorizontalDirection(FVector(1, 0, 0))
     player:SendMessage("OnTutorialPickupSkip")
     self.index = self:LatestPrompt(player.Location)
     self.shownTime, self.remaining = FADE_IN, DISPLAY_SECONDS

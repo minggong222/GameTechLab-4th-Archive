@@ -46,6 +46,11 @@ local function ApplyTuning()
     assert(obj:ApplyMovementTuning(tuning.Speed * speedScale, tuning.Acceleration * speedScale,
         tuning.Braking * speedScale, tuning.TurnRate))
     assert(obj:ApplyCameraTuning(tuning.CameraDistance, tuning.CameraHeight, tuning.CameraFOV))
+    if obj.ApplyBoostViewTuning then
+        assert(obj:ApplyBoostViewTuning(tuning.CameraQuickBoostFOV, tuning.CameraAssaultLaunchFOV, tuning.CameraAssaultCruiseFOV,
+            tuning.CameraQuickBoostBlur, tuning.CameraAssaultLaunchBlur, tuning.CameraAssaultCruiseBlur,
+            tuning.CameraBoostViewAttack, tuning.CameraBoostViewRelease, tuning.CameraAssaultViewSettle))
+    end
     assert(obj:ApplyCameraResponseTuning(tuning.CameraSlowFollow, tuning.CameraFastFollow,
         tuning.CameraForwardLag, tuning.CameraSideLag, tuning.CameraBackLag,
         tuning.CameraVerticalLag, tuning.CameraResponseBlend))

@@ -35,6 +35,8 @@ public:
 	// Get & Set
 	float GetFieldOfView() const { return FieldOfView; }
 	void SetFieldOfView(float InFieldOfView) { FieldOfView = InFieldOfView; }
+	const FVector& GetBoostBlur() const { return BoostBlur; }
+	void SetBoostBlur(const FVector& WorldDirectionAndStrength) { BoostBlur = WorldDirectionAndStrength; }
 
 	float GetAspectRatio() const { return AspectRatio; }
 	void SetAspectRatio(float InAspectRatio) { AspectRatio = InAspectRatio; }
@@ -72,6 +74,7 @@ public:
 
 protected:
 	float FieldOfView = 60.0f;
+	FVector BoostBlur = FVector::ZeroVector;
 	float AspectRatio = 16.0f / 9.0f;
 	float NearClipPlane = 0.1f;
 	float FarClipPlane = 10000.0f;

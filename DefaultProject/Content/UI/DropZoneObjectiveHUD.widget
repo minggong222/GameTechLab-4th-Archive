@@ -42,10 +42,10 @@
             "W": 0
           },
           "Offsets": {
-            "X": -618,
-            "Y": 54,
-            "Z": 580,
-            "W": 185
+            "X": -376,
+            "Y": 32,
+            "Z": 348,
+            "W": 111
           },
           "RenderOpacity": 1,
           "Visibility": 1,
@@ -68,8 +68,8 @@
               "Offsets": {
                 "X": 0,
                 "Y": 0,
-                "Z": 580,
-                "W": 185
+                "Z": 348,
+                "W": 111
               },
               "RenderOpacity": 1,
               "Visibility": 3,
@@ -97,10 +97,10 @@
                 "W": 0
               },
               "Offsets": {
-                "X": 14,
-                "Y": 14,
-                "Z": 10,
-                "W": 112
+                "X": 8,
+                "Y": 8,
+                "Z": 6,
+                "W": 67
               },
               "RenderOpacity": 1,
               "Visibility": 3,
@@ -128,10 +128,10 @@
                 "W": 0
               },
               "Offsets": {
-                "X": 40,
-                "Y": 8,
-                "Z": 150,
-                "W": 64
+                "X": 24,
+                "Y": 5,
+                "Z": 90,
+                "W": 38
               },
               "RenderOpacity": 1,
               "Visibility": 3,
@@ -139,7 +139,7 @@
               "bAutoSize": false,
               "Text": "WAVE",
               "FontPath": "Engine/Fonts/Pretendard.json",
-              "FontSize": 52,
+              "FontSize": 31,
               "ColorAndOpacity": {
                 "R": 0.93,
                 "G": 0.92,
@@ -162,10 +162,10 @@
                 "W": 0
               },
               "Offsets": {
-                "X": 202,
-                "Y": 4,
-                "Z": 80,
-                "W": 68
+                "X": 121,
+                "Y": 2,
+                "Z": 48,
+                "W": 41
               },
               "RenderOpacity": 1,
               "Visibility": 3,
@@ -173,7 +173,7 @@
               "bAutoSize": false,
               "Text": "01",
               "FontPath": "Engine/Fonts/Pretendard.json",
-              "FontSize": 58,
+              "FontSize": 35,
               "ColorAndOpacity": {
                 "R": 1,
                 "G": 0.66,
@@ -196,10 +196,10 @@
                 "W": 0
               },
               "Offsets": {
-                "X": 286,
-                "Y": 8,
-                "Z": 140,
-                "W": 64
+                "X": 172,
+                "Y": 5,
+                "Z": 84,
+                "W": 38
               },
               "RenderOpacity": 1,
               "Visibility": 3,
@@ -207,7 +207,7 @@
               "bAutoSize": false,
               "Text": "/ 10",
               "FontPath": "Engine/Fonts/Pretendard.json",
-              "FontSize": 52,
+              "FontSize": 31,
               "ColorAndOpacity": {
                 "R": 0.93,
                 "G": 0.92,
@@ -230,10 +230,10 @@
                 "W": 0
               },
               "Offsets": {
-                "X": 24,
-                "Y": 76,
-                "Z": 500,
-                "W": 2
+                "X": 14,
+                "Y": 46,
+                "Z": 300,
+                "W": 1
               },
               "RenderOpacity": 1,
               "Visibility": 3,
@@ -261,10 +261,10 @@
                 "W": 0
               },
               "Offsets": {
-                "X": 522,
-                "Y": 64,
-                "Z": 2,
-                "W": 14
+                "X": 313,
+                "Y": 38,
+                "Z": 1,
+                "W": 8
               },
               "RenderOpacity": 1,
               "Visibility": 3,
@@ -912,10 +912,10 @@
                 "W": 0
               },
               "Offsets": {
-                "X": 40,
-                "Y": 86,
-                "Z": 470,
-                "W": 46
+                "X": 24,
+                "Y": 52,
+                "Z": 282,
+                "W": 28
               },
               "RenderOpacity": 1,
               "Visibility": 3,
@@ -938,8 +938,8 @@
                   "Offsets": {
                     "X": 0,
                     "Y": 0,
-                    "Z": 440,
-                    "W": 46
+                    "Z": 264,
+                    "W": 28
                   },
                   "RenderOpacity": 1,
                   "Visibility": 3,
@@ -967,10 +967,10 @@
                     "W": 0
                   },
                   "Offsets": {
-                    "X": 440,
+                    "X": 264,
                     "Y": 0,
-                    "Z": 3,
-                    "W": 46
+                    "Z": 2,
+                    "W": 28
                   },
                   "RenderOpacity": 1,
                   "Visibility": 3,
@@ -998,10 +998,10 @@
                     "W": 0
                   },
                   "Offsets": {
-                    "X": 22,
-                    "Y": 6,
-                    "Z": 150,
-                    "W": 36
+                    "X": 13,
+                    "Y": 4,
+                    "Z": 90,
+                    "W": 22
                   },
                   "RenderOpacity": 1,
                   "Visibility": 3,
@@ -1009,7 +1009,7 @@
                   "bAutoSize": false,
                   "Text": "ENEMIES",
                   "FontPath": "Engine/Fonts/Pretendard.json",
-                  "FontSize": 28,
+                  "FontSize": 17,
                   "ColorAndOpacity": {
                     "R": 0.78,
                     "G": 0.78,
@@ -1032,10 +1032,10 @@
                     "W": 0
                   },
                   "Offsets": {
-                    "X": 150,
-                    "Y": 5,
-                    "Z": 64,
-                    "W": 36
+                    "X": 90,
+                    "Y": 3,
+                    "Z": 38,
+                    "W": 22
                   },
                   "RenderOpacity": 1,
                   "Visibility": 3,
@@ -1043,7 +1043,7 @@
                   "bAutoSize": false,
                   "Text": "0",
                   "FontPath": "Engine/Fonts/Pretendard.json",
-                  "FontSize": 30,
+                  "FontSize": 18,
                   "ColorAndOpacity": {
                     "R": 1,
                     "G": 0.66,
@@ -1066,10 +1066,10 @@
                     "W": 0
                   },
                   "Offsets": {
-                    "X": 224,
-                    "Y": 6,
-                    "Z": 110,
-                    "W": 36
+                    "X": 134,
+                    "Y": 4,
+                    "Z": 66,
+                    "W": 22
                   },
                   "RenderOpacity": 1,
                   "Visibility": 3,
@@ -1077,7 +1077,7 @@
                   "bAutoSize": false,
                   "Text": "/ 0",
                   "FontPath": "Engine/Fonts/Pretendard.json",
-                  "FontSize": 28,
+                  "FontSize": 17,
                   "ColorAndOpacity": {
                     "R": 0.78,
                     "G": 0.78,
@@ -1100,10 +1100,10 @@
                     "W": 0
                   },
                   "Offsets": {
-                    "X": 392,
-                    "Y": 12,
-                    "Z": 22,
-                    "W": 22
+                    "X": 235,
+                    "Y": 7,
+                    "Z": 13,
+                    "W": 13
                   },
                   "RenderOpacity": 1,
                   "Visibility": 3,
@@ -1131,10 +1131,10 @@
                     "W": 0
                   },
                   "Offsets": {
-                    "X": 392,
-                    "Y": 12,
-                    "Z": 22,
-                    "W": 22
+                    "X": 235,
+                    "Y": 7,
+                    "Z": 13,
+                    "W": 13
                   },
                   "RenderOpacity": 1,
                   "Visibility": 1,
@@ -1164,10 +1164,10 @@
                 "W": 0
               },
               "Offsets": {
-                "X": 40,
-                "Y": 136,
-                "Z": 470,
-                "W": 46
+                "X": 24,
+                "Y": 82,
+                "Z": 282,
+                "W": 28
               },
               "RenderOpacity": 1,
               "Visibility": 3,
@@ -1190,8 +1190,8 @@
                   "Offsets": {
                     "X": 0,
                     "Y": 0,
-                    "Z": 440,
-                    "W": 46
+                    "Z": 264,
+                    "W": 28
                   },
                   "RenderOpacity": 1,
                   "Visibility": 3,
@@ -1219,10 +1219,10 @@
                     "W": 0
                   },
                   "Offsets": {
-                    "X": 440,
+                    "X": 264,
                     "Y": 0,
-                    "Z": 3,
-                    "W": 46
+                    "Z": 2,
+                    "W": 28
                   },
                   "RenderOpacity": 1,
                   "Visibility": 3,
@@ -1250,10 +1250,10 @@
                     "W": 0
                   },
                   "Offsets": {
-                    "X": 22,
-                    "Y": 6,
-                    "Z": 150,
-                    "W": 36
+                    "X": 13,
+                    "Y": 4,
+                    "Z": 90,
+                    "W": 22
                   },
                   "RenderOpacity": 1,
                   "Visibility": 3,
@@ -1261,7 +1261,7 @@
                   "bAutoSize": false,
                   "Text": "ELITE",
                   "FontPath": "Engine/Fonts/Pretendard.json",
-                  "FontSize": 28,
+                  "FontSize": 17,
                   "ColorAndOpacity": {
                     "R": 0.78,
                     "G": 0.78,
@@ -1284,10 +1284,10 @@
                     "W": 0
                   },
                   "Offsets": {
-                    "X": 150,
-                    "Y": 5,
-                    "Z": 64,
-                    "W": 36
+                    "X": 90,
+                    "Y": 3,
+                    "Z": 38,
+                    "W": 22
                   },
                   "RenderOpacity": 1,
                   "Visibility": 3,
@@ -1295,7 +1295,7 @@
                   "bAutoSize": false,
                   "Text": "0",
                   "FontPath": "Engine/Fonts/Pretendard.json",
-                  "FontSize": 30,
+                  "FontSize": 18,
                   "ColorAndOpacity": {
                     "R": 1,
                     "G": 0.66,
@@ -1318,10 +1318,10 @@
                     "W": 0
                   },
                   "Offsets": {
-                    "X": 224,
-                    "Y": 6,
-                    "Z": 110,
-                    "W": 36
+                    "X": 134,
+                    "Y": 4,
+                    "Z": 66,
+                    "W": 22
                   },
                   "RenderOpacity": 1,
                   "Visibility": 3,
@@ -1329,7 +1329,7 @@
                   "bAutoSize": false,
                   "Text": "/ 0",
                   "FontPath": "Engine/Fonts/Pretendard.json",
-                  "FontSize": 28,
+                  "FontSize": 17,
                   "ColorAndOpacity": {
                     "R": 0.78,
                     "G": 0.78,
@@ -1352,10 +1352,10 @@
                     "W": 0
                   },
                   "Offsets": {
-                    "X": 392,
-                    "Y": 12,
-                    "Z": 22,
-                    "W": 22
+                    "X": 235,
+                    "Y": 7,
+                    "Z": 13,
+                    "W": 13
                   },
                   "RenderOpacity": 1,
                   "Visibility": 3,
@@ -1383,10 +1383,10 @@
                     "W": 0
                   },
                   "Offsets": {
-                    "X": 392,
-                    "Y": 12,
-                    "Z": 22,
-                    "W": 22
+                    "X": 235,
+                    "Y": 7,
+                    "Z": 13,
+                    "W": 13
                   },
                   "RenderOpacity": 1,
                   "Visibility": 1,

@@ -68,6 +68,8 @@ public:
     void SetMechaIntent(const FVector& Move, float Yaw);
     bool ApplyMovementTuning(float Speed, float Acceleration, float Braking, float TurnRate);
     bool ApplyCameraTuning(float Distance, float Height, float FOV);
+    bool ApplyBoostViewTuning(float QuickFOV, float LaunchFOV, float CruiseFOV,
+        float QuickBlur, float LaunchBlur, float CruiseBlur, float AttackTime, float ReleaseTime, float SettleTime);
     UMechaMovementComponent* GetMechaMovement() const;
     UMechaSpringArmComponent* GetMechaCameraArm() const { return SpringArmComponent; }
     bool ApplyCameraResponseTuning(float Slow, float Fast, float Forward, float Side, float Back, float Vertical, float Blend);
@@ -96,8 +98,22 @@ private:
 
     void EnsureVisualAssets();
     void UpdateMovementPresentation(float DeltaTime);
+    void UpdateBoostView(float DeltaTime, bool bControlled);
     UMechaSpringArmComponent* SpringArmComponent = nullptr;
     UCameraComponent* CameraComponent = nullptr;
+    float BaseCameraFOV = 75.0f;
+    float BoostFOVOffset = 0.0f;
+    float AssaultViewTime = 0.0f;
+    FVector BoostBlur = FVector::ZeroVector;
+    float QuickBoostFOV = 9.0f;
+    float AssaultLaunchFOV = 11.0f;
+    float AssaultCruiseFOV = 6.0f;
+    float QuickBoostBlur = 0.055f;
+    float AssaultLaunchBlur = 0.045f;
+    float AssaultCruiseBlur = 0.016f;
+    float BoostViewAttack = 0.08f;
+    float BoostViewRelease = 0.25f;
+    float AssaultViewSettle = 0.32f;
     UScriptComponent* ControllerScript = nullptr;
     UScriptComponent* GASScript = nullptr;
     UScriptComponent* HUDScript = nullptr;
