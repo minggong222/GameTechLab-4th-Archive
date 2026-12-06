@@ -23,7 +23,7 @@
 --   Cooldown.GolemAirGrab / Cooldown.GolemEmpRoar / Cooldown.GolemShieldChannel   신규 패턴 개별 쿨다운
 --   Boss.ShieldChannel  배리어 패턴 도중. State.Invulnerable로 몸 피해 차단, 별도 돔 ASC가 HP 소유
 --   State.MechaEmpDisabled  GE_GolemEmpDisruption 동안 EN 0 / 모든 부스트 봉쇄 (MechaGAS가 C++ 동기화)
---   Ability.Mecha.*     메카 어빌리티 (Melee / ChargeSlash / QuickBoost / Assault / Barrier / Landing). Mecha/MechaGAS.lua
+--   Ability.Mecha.*     메카 어빌리티 (Melee / ChargeSlash / QuickBoost / Assault / Barrier / Landing / Skill1·2·3). Mecha/MechaGAS.lua
 --   State.Barrier       메카 배리어가 펼쳐져 있는 동안
 --   Event.Mecha.Landed  메카 착지 게임플레이 이벤트 (MechaLanding 발동)
 
