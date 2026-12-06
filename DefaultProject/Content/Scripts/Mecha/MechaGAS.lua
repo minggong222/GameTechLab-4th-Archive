@@ -104,6 +104,39 @@ local CONFIG = {
     deathCamHeight = 0.18,      -- 물러나는 방향의 위쪽 비율 (높으면 천장 위로 나간다: 천장은 Visibility 레이에 안 걸린다)
     deathCamBlend = 0.6,
     deathCamFollow = 0.18,      -- 잔해를 따라가는 부드러움 (초, 작을수록 바짝 붙는다)
+
+    -- 스킬 (1·2·3번 키, MechaController.lua → SendMessage("ActivateMechaSkill", 번호, 카메라 yaw)).
+    -- 땅에 서 있고 다른 공격·차지·돌진 중이 아닐 때만 쓴다. 도는 동안 State.Attacking + State.SuperArmor(기절 면역),
+    -- 이동·근접·차지·돌진 베기 입력이 막히고 C++ 절차적 동작(PlayMechaSkillPose)이 돈다. 시각(at·hits)은 그 동작에 맞춘 값이다.
+    -- 피해는 raw × 메카 AttackPower(0.1) × 맞는 적의 mechaDamageTaken(잡몹 4, 보스 1)
+    skills = {
+        {   -- 1: 회전 베기 — 칼을 옆으로 뻗고 두 바퀴 돌며 주변을 두 번 벤다
+            name = "MechaSkillWhirl", duration = 1.1, cooldown = 5.0,
+            radius = 8.5, damage = 40, hits = { 0.38, 0.78 }, stun = 0.6, launch = 8.0, up = 0.35,
+            fx = { "Particles/BoostShockwave.particle", "Particles/EnemyWarriorSlash.particle" }, fxScale = 2.6,
+            sound = "Sounds/Enemy/SwingHammer.wav", shake = 0.25,
+        },
+        {   -- 2: 대지 강타 — 칼을 치켜들었다 땅을 내리찍어 넓은 충격파로 적을 날려 보낸다
+            name = "MechaSkillSlam", duration = 1.3, cooldown = 9.0,
+            radius = 12.0, damage = 75, at = 0.52, stun = 1.6, launch = 22.0, up = 0.9, edge = 0.5,
+            fx = { "Particles/MechaDropShockwave.particle", "Particles/BoostShockwave.particle", "Particles/EnemyToiletMechSmash.particle" },
+            fxScale = 2.2, windSound = "Sounds/Enemy/SwingHammer.wav", sound = "Sounds/Enemy/HeavyImpact.wav", shake = 0.7, hitStop = 0.08,
+        },
+        {   -- 3: 검풍 난무 — 사선 내려베기 → 올려베기 → 두 손 내려찍기 → 크게 휘감는 마무리.
+            -- 동작·검 궤적은 C++(UMechaAnimInstance Skill3Keys)이 그린다. hits 시각은 그 베기들의 한가운데에 맞춘다
+            name = "MechaSkillTempest", duration = 1.65, cooldown = 7.0,
+            damage = 32, finalDamage = 55, stun = 0.4, launch = 6.0, finalLaunch = 14.0, up = 0.3,
+            hits = {
+                { at = 0.24, range = 13.0, angle = 130.0 },                -- 사선 내려베기
+                { at = 0.54, range = 13.0, angle = 130.0 },                -- 올려베기
+                { at = 0.84, range = 16.0, angle = 70.0, chop = true },    -- 내려찍기: 좁고 길게, 땅에 충격파
+                { at = 1.22, range = 16.0, angle = 220.0 },                -- 마무리 휘감기: 앞쪽 거의 전부
+            },
+            chopFx = { "Particles/BoostShockwave.particle", "Particles/EnemyToiletMechSmash.particle" }, chopFxScale = 1.4,
+            finalFx = { "Particles/BoostShockwave.particle" }, finalFxScale = 2.0,
+            sound = "Sounds/Enemy/SwingBlade.wav", chopSound = "Sounds/Enemy/HeavyImpact.wav", shake = 0.18,
+        },
+    },
 }
 
 local asc
@@ -335,7 +368,149 @@ local MechaLanding = Ability.Define({
     end,
 })
 
-local ABILITIES = { MechaMelee, MechaChargeSlash, MechaQuickBoost, MechaAssault, MechaBarrier, MechaLanding }
+-- ---------- 스킬 (1·2·3번 키) ----------
+
+local function SkillFx(paths, location, direction, scaleValue, life)
+    for _, path in ipairs(paths or {}) do
+        pcall(function()
+            local rotation = FRotator()
+            if direction then rotation = FRotator(0.0, math.deg((math.atan2 or math.atan)(direction.y, direction.x)), 0.0) end
+            SpawnParticle(path, location, rotation, { lifetime = life or 2.5, scale = scaleValue or 1.0 })
+        end)
+    end
+end
+
+local function SkillSound(path, volume)
+    if path then pcall(function() PlaySoundAtLocation(path, obj.Location, volume or 1.0, 0.95 + 0.1 * math.random()) end) end
+end
+
+-- 적 하나에 스킬 피해 + 경직 + 날려 보내기 (보스는 날리지 않는다). 맞았으면 true
+local function SkillHit(self, enemy, raw, away, stunSeconds, launch, up)
+    if not Combat.ApplyDamage(obj, enemy, raw, away, enemy.Location) then return false end
+    if (stunSeconds or 0) > 0 then
+        self:ApplyEffectToTarget(enemy, Combat.StunEffect, { setByCaller = { Duration = stunSeconds } })
+    end
+    if (launch or 0) > 0 and not enemy:HasTag("Boss") and Combat.IsAlive(enemy) then
+        pcall(function() enemy:Launch((away + FVector(0, 0, up or 0.3)):Normalize(), launch) end)
+    end
+    return true
+end
+
+local function AwayFrom(center, enemy, index)
+    local offset = Horizontal(enemy.Location - center)
+    if offset:Length() > 0.2 then return offset:Normalize() end
+    return FVector(math.cos(index * 2.4), math.sin(index * 2.4), 0.0)
+end
+
+local function SkillShake(amount, hitStopSeconds)
+    if not isPlayer then return end
+    if (amount or 0) > 0 then pcall(function() StartCameraShake(amount) end) end
+    if (hitStopSeconds or 0) > 0 then pcall(function() StartHitStop(hitStopSeconds, 0.05) end) end
+end
+
+local function SkillCanStart()
+    if not isPlayer or GetGameValue("CinematicActive", 0) > 0 then return false end
+    if state.attacking or state.charging or state.chargeSkill or state.assaulting or state.quickBoosting then return false end
+    local ok, ground = pcall(function() return obj:IsOnGround() end)
+    if ok and ground == false then return false end
+    local okPose, posing = pcall(function() return obj:IsMechaSkillPosing() end)
+    return not (okPose and posing)
+end
+
+-- 공통 틀: 카메라 쪽으로 돌아서 C++ 동작을 틀고, duration 뒤 끝낸다. Run(self, facing)이 시각별 피해를 건다
+local function DefineSkill(index, Run)
+    local cfg = CONFIG.skills[index]
+    return Ability.Define({
+        name = cfg.name,
+        tags = { "Ability.Mecha.Skill" .. index },
+        activationBlocked = { "State.Dead", "State.Stunned" },
+        activationOwnedTags = { "State.Attacking", "State.SuperArmor" },
+        cancelOnTags = { "State.Dead" },
+        cooldown = cfg.cooldown,
+        CanActivate = function() return SkillCanStart() end,
+        OnActivate = function(self, yaw)
+            yaw = tonumber(yaw) or obj.Rotation.yaw
+            pcall(function() obj.Rotation = FRotator(0.0, yaw, 0.0) end)
+            local facing = FVector(math.cos(math.rad(yaw)), math.sin(math.rad(yaw)), 0.0)
+            local ok, played = pcall(function() return obj:PlayMechaSkillPose(index, cfg.duration) end)
+            if not ok or not played then self:Cancel() return end
+            print(string.format("[MechaGAS] skill %d %s", index, cfg.name))
+            Run(self, facing, cfg)
+            self:Delay(cfg.duration, function(instance) instance:End() end)
+        end,
+        OnEnd = function(self, cancelled)
+            if cancelled then pcall(function() obj:StopMechaSkillPose() end) end
+        end,
+    })
+end
+
+-- 1: 회전 베기
+local MechaSkillWhirl = DefineSkill(1, function(self, facing, cfg)
+    SkillSound(cfg.sound, 0.9)
+    for _, at in ipairs(cfg.hits) do
+        self:Delay(at, function()
+            local center = obj.Location
+            SkillFx(cfg.fx, center + FVector(0, 0, 0.6), facing, cfg.fxScale, 1.5)
+            SkillSound(cfg.sound, 0.8)
+            local hit = 0
+            for i, enemy in ipairs(EnemiesNear(center, cfg.radius, 4.0)) do
+                if SkillHit(self, enemy, cfg.damage, AwayFrom(center, enemy, i), cfg.stun, cfg.launch, cfg.up) then hit = hit + 1 end
+            end
+            SkillShake(hit > 0 and cfg.shake or cfg.shake * 0.4)
+        end)
+    end
+end)
+
+-- 2: 대지 강타
+local MechaSkillSlam = DefineSkill(2, function(self, facing, cfg)
+    SkillSound(cfg.windSound, 0.8)
+    self:Delay(cfg.at, function()
+        local center = obj.Location + facing * 2.0
+        SkillFx(cfg.fx, center + FVector(0, 0, 0.2), facing, cfg.fxScale, 3.0)
+        SkillSound(cfg.sound, 1.0)
+        SkillShake(cfg.shake, cfg.hitStop)
+        for i, enemy in ipairs(EnemiesNear(center, cfg.radius, 5.0)) do
+            local distance = Horizontal(enemy.Location - center):Length()
+            local falloff = 1.0 - (1.0 - cfg.edge) * math.min(1.0, distance / cfg.radius)
+            SkillHit(self, enemy, cfg.damage * falloff, AwayFrom(center, enemy, i), cfg.stun, cfg.launch * falloff, cfg.up)
+        end
+    end)
+end)
+
+-- 3: 검풍 난무
+local MechaSkillTempest = DefineSkill(3, function(self, facing, cfg)
+    for n, h in ipairs(cfg.hits) do
+        local final = n == #cfg.hits
+        local cosHalf = math.cos(math.rad(math.min(h.angle, 359.0) * 0.5))
+        self:Delay(h.at, function()
+            local center = obj.Location
+            local range = h.range
+            if h.chop then
+                SkillFx(cfg.chopFx, center + facing * (range * 0.55), facing, cfg.chopFxScale, 1.0)
+                SkillSound(cfg.chopSound, 0.8)
+            elseif final then
+                SkillFx(cfg.finalFx, center + FVector(0, 0, 0.6), facing, cfg.finalFxScale, 1.0)
+            end
+            SkillSound(cfg.sound, final and 1.0 or 0.75)
+            local hit = 0
+            for i, enemy in ipairs(EnemiesNear(center, range, 4.0)) do
+                local offset = Horizontal(enemy.Location - center)
+                local distance = offset:Length()
+                if distance < 1.5 or offset:Normalize():Dot(facing) >= cosHalf then
+                    local away = AwayFrom(center, enemy, i)
+                    if SkillHit(self, enemy, final and cfg.finalDamage or cfg.damage, away, cfg.stun,
+                        final and cfg.finalLaunch or cfg.launch, cfg.up) then hit = hit + 1 end
+                end
+            end
+            SkillShake(hit > 0 and (final and cfg.shake * 2.0 or cfg.shake) or 0, final and hit > 0 and 0.05 or 0)
+        end)
+    end
+end)
+
+local SKILL_TAGS = { "Ability.Mecha.Skill1", "Ability.Mecha.Skill2", "Ability.Mecha.Skill3" }
+
+local ABILITIES = { MechaMelee, MechaChargeSlash, MechaQuickBoost, MechaAssault, MechaBarrier, MechaLanding,
+    MechaSkillWhirl, MechaSkillSlam, MechaSkillTempest }
 
 -- C++ 상태에 맞춰 어빌리티를 켠다 (끄는 것은 각 어빌리티의 OnTick이 한다)
 local function Mirror(tag, on)
@@ -629,6 +804,13 @@ end
 Combat.InstallMessages(function() return asc end)
 
 -- MechaController.lua의 배리어 키가 보낸다. ASC가 없으면 nil → 컨트롤러가 C++로 바로 편다
+-- MechaController.lua가 1·2·3번 키를 누르면 부른다: obj:SendMessage("ActivateMechaSkill", 번호, 카메라 yaw)
+function ActivateMechaSkill(index, yaw)
+    local tag = SKILL_TAGS[tonumber(index) or 0]
+    if not asc or not tag then return false end
+    return asc:TryActivate(tag, yaw) ~= nil
+end
+
 function ActivateMechaBarrier()
     if not asc then return nil end
     return asc:TryActivate("Ability.Mecha.Barrier") and true or false

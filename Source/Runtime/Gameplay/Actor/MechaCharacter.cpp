@@ -1,5 +1,6 @@
 #include "EnginePCH.h"
 #include "MechaCharacter.h"
+#include "MechaBoostEffects.h"
 #include "MechaBarrier.h"
 #include "GundamCharacter.h"
 #include "Components/MechaHealthComponent.h"
@@ -80,11 +81,6 @@ AMechaCharacter::AMechaCharacter()
     QuickBoostAudio->SetupAttachment(CapsuleComponent);
     QuickBoostAudio->SoundPath = "Audio/MechaQuickBoost.wav";
     QuickBoostAudio->VolumeMultiplier = 0.4f;
-    Thruster = CreateDefaultSubobject<UParticleSystemComponent>("MechaThruster");
-    Thruster->SetupAttachment(CapsuleComponent);
-    Thruster->SetRelativeLocation(FVector(-0.55f, 0.0f, 0.4f));
-    Thruster->SetRelativeScale3D(FVector(2.0f, 2.0f, 2.0f));
-    Thruster->SetAutoActivate(false);
     EnsureVisualAssets();
 }
 UMechaMovementComponent* AMechaCharacter::GetMechaMovement() const
@@ -117,26 +113,11 @@ void AMechaCharacter::BeginPlay()
     {
         // 강하 충격파·추진기 파티클(BoostShockwave, FootThruster ...)이 건담 머티리얼을 쓴다: 건담이 없는 씬에서도 등록
         AGundamCharacter::EnsureParticleMaterials();
-        if (!UAssetManager::FindLoadedAsset("MechaThrusterGlow"))
-        {
-            if (auto* Texture = UAssetManager::GetAssetByPath<UTexture2D>("Engine/Textures/BeamGlow.png"))
-            {
-                auto* Material = NewObject<UMaterial>();
-                Material->PSOType = EPSOType::Particle_Additive;
-                Material->Shader = FRenderResourceManager::GetShaderProgram("EngineResources/Shaders/ParticleSpriteShader.hlsl");
-                Material->Textures.Add(Texture);
-                Material->BlendState = EBlendState::Additive;
-                Material->DepthStencilState = EDepthStencilState::ReadOnly;
-                Material->SamplerState = ESamplerState::LinearClamp;
-                UAssetManager::Get().RegisterAsset("MechaThrusterGlow", Material);
-            }
-        }
-        if (auto* Effect = UAssetManager::LoadParticleSystem("Particles/MechaThruster.particle"))
-            Thruster->InitializeSystem(Effect);
     }
     if (!SkeletalMeshComponent->GetAnimInstance())
         SkeletalMeshComponent->SetAnimInstance(NewObject<UMechaAnimInstance>(SkeletalMeshComponent));
     Super::BeginPlay();
+    BoostEffects = new FMechaBoostEffects(*this);
     // The mesh is constructed before movement, but both tick in PrePhysics.
     // Append animation after movement so its pose uses this frame's attack time.
     auto& AnimationTick = SkeletalMeshComponent->PrimaryComponentTick;
@@ -268,6 +249,8 @@ void AMechaCharacter::Tick(float DeltaTime)
     if(!Controlled&&HUDWidget)HUDWidget->Destroy();
     UpdateDebugKeys();
     CombatComponent->UpdateBlade(DeltaTime);
+    // PostPhysics: collect wave, blade and dash results before choosing one sound.
+    CombatComponent->UpdateHitFeedback(DeltaTime);
     UpdateMovementPresentation(DeltaTime);
     UpdateBoostView(DeltaTime, Controlled);
 }
@@ -338,30 +321,18 @@ void AMechaCharacter::UpdateMovementPresentation(float DeltaTime)
     SkeletalMeshComponent->SetRelativeRotation(FRotator(0,0,0));
     SkeletalMeshComponent->SetRelativeLocation(MeshRestLocation);
     const bool bBoosting = !IsMechaDestroyed() && (CombatComponent->IsDashTravel() || GetMechaMovement()->IsQuickBoosting() || GetMechaMovement()->IsAssaultBoosting() || GetMechaMovement()->IsAscending());
-    const float Scale = bBoosting ? 3.2f : 2.0f;
-    Thruster->SetRelativeScale3D(FVector(Scale,Scale,Scale));
-    if (bBoosting)
-    {
-        const FVector Dir=CombatComponent->IsDashTravel()?CombatComponent->GetDashDirection():GetMechaMovement()->IsAscending() ? FVector(0,0,1) : GetMechaMovement()->GetDriveDirection();
-        const FQuat Local=GetActorQuat().Inverse();
-        const FVector LocalDir=Local.RotateVector(Dir);
-        FRotator JetRotation;JetRotation.LookDirection(LocalDir);
-        Thruster->SetRelativeRotation(JetRotation);
-    }
-    else Thruster->SetRelativeRotation(FRotator(0,0,0));
     const float Ratio = bBoosting ? 1.0f : std::clamp(GetMechaMovement()->GetPlanarSpeed() / Speed, 0.0f, 1.0f);
     if (Ratio > 0.02f)
     {
         if (!ThrusterAudio->IsPlaying()) ThrusterAudio->Play();
         ThrusterAudio->SetVolumeMultiplier(0.25f * Ratio);
         ThrusterAudio->SetPitchMultiplier(0.8f + Ratio * 0.4f);
-        if (!Thruster->IsActive()) Thruster->Activate();
     }
     else
     {
         if (ThrusterAudio->IsPlaying()) ThrusterAudio->Stop();
-        if (Thruster->IsActive()) Thruster->Deactivate();
     }
+    if (BoostEffects) BoostEffects->Update(DeltaTime);
 }
 
 bool AMechaCharacter::ApplyCameraResponseTuning(float Slow, float Fast, float Forward, float Side, float Back, float Vertical, float Blend)
@@ -488,6 +459,7 @@ void AMechaCharacter::DebugResetMovement()
 }
 void AMechaCharacter::EndPlay()
 {
+    delete BoostEffects; BoostEffects=nullptr;
     CombatComponent->Cancel("종료");
     SetDebugControlsOpen(false);
     if(DebugWidget)DebugWidget->Destroy();
@@ -532,9 +504,13 @@ bool AMechaCharacter::IsBarrierKeyDown() const
     DWORD Process=0;GetWindowThreadProcessId(GetForegroundWindow(),&Process);
     return CanOperate()&&Process==GetCurrentProcessId()&&!GetController()->UsesFreeCursorInput()&&GetController()->IsKeyDown('Q');
 }
+bool AMechaCharacter::CanDeployBarrier() const
+{
+    return CanOperate()&&!CombatComponent->IsDashSkill()&&BarrierCooldown<=0&&!GetActiveBarrier();
+}
 bool AMechaCharacter::TryDeployBarrier()
 {
-    if(!CanOperate()||CombatComponent->IsDashSkill()||BarrierCooldown>0||GetActiveBarrier())return false;
+    if(!CanDeployBarrier())return false;
     const bool bSphere=!GetMechaMovement()->IsMovingOnGround();
     FVector Center=GetActorLocation();
     if(!bSphere)Center.Z-=CapsuleComponent->GetScaledCapsuleHalfHeight();
@@ -551,3 +527,11 @@ void AMechaCharacter::HandleMechaDestroyed()
     SetDebugControlsOpen(false);if(auto* B=GetActiveBarrier())B->Collapse();
     KRS_LOG(Info,"[Mecha] Robot destroyed; gameplay input disabled");
 }
+
+AMechaCharacter::~AMechaCharacter() { delete BoostEffects; }
+int32 AMechaCharacter::GetBoostFXMode() const { return BoostEffects?BoostEffects->Mode:0; }
+int32 AMechaCharacter::GetBoostFXLiveParticles() const { return BoostEffects?BoostEffects->LiveParticles():0; }
+int32 AMechaCharacter::GetBoostFXEmittingNozzles() const { return BoostEffects?BoostEffects->EmittingNozzles():0; }
+int32 AMechaCharacter::GetBoostFXQuickStarts() const { return BoostEffects?BoostEffects->QuickStarts:0; }
+int32 AMechaCharacter::GetBoostFXAssaultStarts() const { return BoostEffects?BoostEffects->AssaultStarts:0; }
+bool AMechaCharacter::IsBoostFXReady() const { return BoostEffects&&BoostEffects->Ready; }

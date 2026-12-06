@@ -3,6 +3,8 @@
 
 #include "Text/Font.h"
 #include "Text/Utf8.h"
+#include <algorithm>
+#include <cmath>
 
 void FUIDrawList::Reset()
 {
@@ -49,6 +51,32 @@ void FUIDrawList::AddQuad(float L, float T, float R, float B, float U0, float V0
 void FUIDrawList::AddRect(const FUIRect& Rect, const FLinearColor& Color)
 {
 	AddQuad(Rect.X, Rect.Y, Rect.X + Rect.W, Rect.Y + Rect.H, 0, 0, 0, 0, Color, EUIDrawMode::Solid, nullptr, 0.0f);
+}
+
+void FUIDrawList::AddLine(const FVector2& Start,const FVector2& End,float Width,const FLinearColor& Color)
+{
+    const float DX=End.X-Start.X,DY=End.Y-Start.Y,Length=std::sqrt(DX*DX+DY*DY);
+    if(!std::isfinite(Length)||!std::isfinite(Width)||Length<.001f||Width<=0||Color.A<=0)return;
+    const float X=-DY/Length*Width*.5f,Y=DX/Length*Width*.5f;
+    const int First=Vertices.Num();
+    AddQuad(0,0,0,0,0,0,0,0,Color,EUIDrawMode::Solid,nullptr,0);
+    Vertices[First+0].Position=FVector2(Start.X+X,Start.Y+Y);
+    Vertices[First+1].Position=FVector2(End.X+X,End.Y+Y);
+    Vertices[First+2].Position=FVector2(End.X-X,End.Y-Y);
+    Vertices[First+3].Position=FVector2(Start.X-X,Start.Y-Y);
+}
+
+void FUIDrawList::AddArc(const FVector2& Center,float Radius,float Start,float End,float Width,const FLinearColor& Color)
+{
+    if(!std::isfinite(Radius)||!std::isfinite(Start)||!std::isfinite(End)||Radius<=0||End<=Start)return;
+    const int Steps=std::clamp(int(std::ceil((End-Start)*Radius/4)),2,256);
+    FVector2 Previous(Center.X+std::cos(Start)*Radius,Center.Y+std::sin(Start)*Radius);
+    for(int I=1;I<=Steps;++I)
+    {
+        const float A=Start+(End-Start)*float(I)/Steps;
+        const FVector2 Next(Center.X+std::cos(A)*Radius,Center.Y+std::sin(A)*Radius);
+        AddLine(Previous,Next,Width,Color);Previous=Next;
+    }
 }
 
 void FUIDrawList::AddImage(const FUIRect& Rect, UTexture2D* Texture, const FLinearColor& Tint)
