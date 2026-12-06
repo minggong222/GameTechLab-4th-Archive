@@ -17,12 +17,12 @@ local INTRO_START_BLACKOUT = 0.2 -- 실제 시퀀스 재생 확인 후에도 처
 local CREDIT_LAYOUT = {
     cabin = {
         text = "KRAFTON JUNGLE\n GAME TECH LAB 4th",
-        x = 110, y = 800, width = 1700, height = 220,
+        x = 110, y = 60, width = 1700, height = 220, -- 왼쪽 위 (아래 대사 자막과 겹치지 않게)
         from = 1.4, to = 3.9,
     },
     hatch = {
         text = "Team2 권성욱 김민곤 이재용 현동윤",
-        x = 110, y = 800, width = 1700, height = 200,
+        x = 110, y = 60, width = 1700, height = 120, -- 왼쪽 위 (아래 대사 자막과 겹치지 않게)
         from = 6.85, to = 9.9,
     },
 }
@@ -214,6 +214,14 @@ function BeginPlay()
         cues = {
             { slot = "Title", text = CREDIT_LAYOUT.cabin.text, from = CREDIT_LAYOUT.cabin.from, to = CREDIT_LAYOUT.cabin.to },
             { slot = "Title", text = CREDIT_LAYOUT.hatch.text, from = CREDIT_LAYOUT.hatch.from, to = CREDIT_LAYOUT.hatch.to },
+            -- 대사 (Docs/Story.md 2장): StoryLines의 cine_intro_* 키. 무전 자막칸에 나온다
+            { radio = "cine_intro_1", from = 0.5 },
+            { radio = "cine_intro_2", from = 3.4 },
+            { radio = "cine_intro_3", from = 5.0 },
+            { radio = "cine_intro_4", from = 6.9 },
+            { radio = "cine_intro_5", from = 8.6 },
+            { radio = "cine_intro_6", from = 10.0 },
+            { radio = "cine_intro_7", from = 14.6 },
         },
         onFinish = function(skipped)
             beginReturnFade(skipped)

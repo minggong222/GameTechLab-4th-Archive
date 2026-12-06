@@ -17,7 +17,7 @@ function BeginPlay()
         duration = 13.0,
         blackoutAtStart = true,
         cues = {
-            { slot = "Title", text = "DROP ZONE", from = 0.8, to = 4.2 },
+            { slot = "Title", text = "PROTOCOL : GTL", from = 0.8, to = 4.2 },
             { slot = "Subtitle", text = "채석장 강하 구역", from = 1.2, to = 4.2 },
         },
     })
