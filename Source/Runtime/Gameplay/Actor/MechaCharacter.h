@@ -87,6 +87,8 @@ private:
     UMechaSpringArmComponent* SpringArmComponent = nullptr;
     UCameraComponent* CameraComponent = nullptr;
     UScriptComponent* ControllerScript = nullptr;
+    UScriptComponent* GASScript = nullptr;
+    UScriptComponent* HUDScript = nullptr;
     UAudioComponent* ThrusterAudio = nullptr;
     UAudioComponent* QuickBoostAudio = nullptr;
     UAudioComponent* LandingAudio = nullptr;

@@ -316,6 +316,11 @@ function Core.Setup(config, callbacks)
 
     obj:AddTag("Enemy")
     obj:RemoveTag("Dead")
+    -- 메카(C++)의 검·검기도 맞도록 받개를 단다. 맞으면 아래 OnMechaHit이 GE_Damage로 바꾼다
+    pcall(function()
+        obj:AddMechaHitReceiver()
+        obj:SetMechaHitReceiverEnabled(true)
+    end)
     Core.SetWalkSpeed(asc:Get("MoveSpeed"))
     Core.Log("ready at " .. tostring(obj.Location))
     WriteHealth()
@@ -331,6 +336,11 @@ function Core.InstallMessages()
     Combat.InstallMessages(Core.GetAbilitySystem)
     function OnHit(other)
         Core.HandleHit(other)
+    end
+    -- 메카(C++) 검·검기에 맞았다 (AddMechaHitReceiver). 피해 = damage × 메카 ASC의 AttackPower (Mecha/MechaGAS.lua)
+    function OnMechaHit(damage, attacker, direction, position)
+        if Core.IsDead() then return false end
+        return Combat.ApplyDamage(attacker, obj, damage, direction, position) == true
     end
     -- 다른 적·총소리가 보낸 경보 (Core.AlertInRadius)
     function OnAlert(instigator, hops)
@@ -396,6 +406,7 @@ Die = function(spec)
     asc:RemoveAllEffects()
     obj:RemoveTag("Enemy")
     obj:AddTag("Dead")
+    pcall(function() obj:SetMechaHitReceiverEnabled(false) end)
     Core.ClearProjectiles()
     pcall(function() obj:StopMovement() end)
     pcall(function() obj:CancelNavigationMove() end)
@@ -505,12 +516,31 @@ end
 
 -- 바닥 원 안(수평 거리 radius, 높이 차 height 이내)의 tag 액터 목록. 바닥 예고 데칼과 판정이 일치한다.
 Core.DEFAULT_HEIGHT = 3.0
+-- 피격 판정은 대상의 몸(캡슐)까지 본다. 기준 몸(FPS 플레이어: 반지름 0.5, 절반 높이 1.0)보다 큰 만큼
+-- 판정이 넓어진다 → 플레이어 판정은 예전과 같고, 메카(0.85 / 2.0)처럼 큰 몸은 몸 가장자리·다리에 닿아도 맞는다.
+local BODY_RADIUS, BODY_HALF_HEIGHT = 0.5, 1.0
+local bodyExtra = {}   -- UUID → { 반지름 추가, 높이 추가 }
+
+local function BodyExtra(actor)
+    local cached = bodyExtra[actor.UUID]
+    if cached then return cached[1], cached[2] end
+    local radius, halfHeight = BODY_RADIUS, BODY_HALF_HEIGHT
+    pcall(function() radius = actor:GetCapsuleRadius() end)
+    pcall(function() halfHeight = actor:GetCapsuleHalfHeight() end)
+    if radius <= 0 then radius = BODY_RADIUS end
+    cached = { math.max(0.0, radius - BODY_RADIUS), math.max(0.0, halfHeight - BODY_HALF_HEIGHT) }
+    bodyExtra[actor.UUID] = cached
+    return cached[1], cached[2]
+end
+Core.BodyExtra = BodyExtra
+
 function Core.FindInCylinder(center, radius, tag, height)
     height = height or Core.DEFAULT_HEIGHT
     local result = {}
-    for _, actor in ipairs(FindActorsInRadius(center, radius + height, tag)) do
+    for _, actor in ipairs(FindActorsInRadius(center, radius + height + 2.0, tag)) do
         local offset = actor.Location - center
-        if Horizontal(offset):Length() <= radius and math.abs(offset.z) <= height then
+        local extraRadius, extraHeight = BodyExtra(actor)
+        if Horizontal(offset):Length() <= radius + extraRadius and math.abs(offset.z) <= height + extraHeight then
             result[#result + 1] = actor
         end
     end

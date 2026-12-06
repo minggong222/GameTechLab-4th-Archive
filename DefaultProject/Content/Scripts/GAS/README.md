@@ -1,7 +1,7 @@
 # Lua GAS (Gameplay Ability System) 가이드
 
 > **AI 에이전트·팀원 필독.** `DefaultProject/Content/Scripts`의 전투 로직(체력, 데미지, 경직, 공격, 스킬, 버프)은 전부 이 Lua GAS 위에서 돈다.
-> 전투 관련 스크립트를 새로 만들거나 고치기 전에 이 문서를 끝까지 읽는다. 언리얼 GAS 구조를 Lua로 옮긴 것이고, C++ 엔진 쪽은 손대지 않았다.
+> 전투 관련 스크립트를 새로 만들거나 고치기 전에 이 문서를 끝까지 읽는다. 언리얼 GAS 구조를 Lua로 옮긴 것이다. C++ 캐릭터 중 메카(AMechaCharacter)만 `Mecha/MechaGAS.lua`로 GAS에 이어져 있다 (4-1).
 
 ---
 
@@ -40,7 +40,9 @@ Scripts/Enemy/BossGolem.lua   보스 골렘, 몽타주 패턴 (Ability.Boss.Intr
 Scripts/Player/PlayerHealth.lua      플레이어 ASC 주인
 Scripts/Player/PlayerMeleeBridge.lua 플레이어 근접 공격 어빌리티
 Scripts/Player/FPSCharacter.lua      FPS 사격. WeaponTrace로 맞은 "Enemy"에 Combat.ApplyDamage
-Scripts/Player/PlayerHUD.lua         체력·탄약 HUD (게임 값만 읽는다)
+Scripts/Player/PlayerHUD.lua         체력·탄약 HUD (게임 값만 읽는다). 메카에 붙으면 점령·보스·포털만 보인다
+Scripts/Mecha/MechaGAS.lua          메카 ASC 주인 (C++ 메카 ↔ GAS 다리, Ability.Mecha.*). C++ 생성자가 붙인다
+Scripts/Mecha/MechaDrop.lua         점령 완료 → 하늘에서 메카 낙하 → E로 탑승 (DropZoneMain 점령 지점에 붙어 있다)
 ```
 
 각 파일 맨 위 주석에 API가 자세히 적혀 있다. 이 문서는 전체 그림과 규칙이다.
@@ -84,6 +86,20 @@ Core.DamageInRadius(center, radius, "Enemy", amount, obj)  -- 맞은 액터 목�
   - 적은 `Core.InstallMessages()`가 위 4개 + `OnHit(other)`(기존 C++ 총알 → 피해)를 등록한다.
 - 게임 값 신호는 이전과 같다: `PlayerHealth/PlayerMaxHealth/PlayerDead`, `EnemyKilled`, `BossActive/BossHealth/BossPhase/BossDead`, GameFlow 태그 액터에 `OnPlayerDead`/`OnBossDead`.
 
+### 4-1. 메카 (C++ AMechaCharacter) 다리
+
+메카의 공격·체력은 C++가 돌리고, `Mecha/MechaGAS.lua`(C++ 생성자가 모든 메카에 붙인다)가 그것을 ASC로 잇는다.
+
+- **메카가 맞을 때**: 적은 평소처럼 `Combat.ApplyDamage(적, 메카, amount)`. 메카 ASC의 어트리뷰트 셋(`Combat.Set`을 Extend)이 `Damage`를 C++ `ApplyMechaPointDamage`로 넘긴다 → 배리어가 먼저 받고, 진짜 체력은 C++ `MechaHealthComponent`에서 깎인다.
+  ASC `Health/MaxHealth`는 C++ 체력을 줄인 거울이다 (`CONFIG.maxHealth` 30 = C++ 1000, GAS 1 ≈ C++ 33). 매 Tick C++ 값으로 다시 맞추고, C++ 체력이 0이면 `State.Dead` + `Died`.
+- **메카가 때릴 때**: C++ 검·검기는 `UMechaDamageReceiverComponent`만 친다. 적은 `Core.Setup`에서 `obj:AddMechaHitReceiver()`로 받개를 달고(캡슐 크기), 맞으면 그 액터 스크립트의 `OnMechaHit(damage, attacker, direction, position, ranged, attackId)`가 불린다 (`Core.InstallMessages`가 등록 → `Combat.ApplyDamage`). 죽으면 `SetMechaHitReceiverEnabled(false)`.
+  피해 = C++ raw 피해(검 25, 3타 ×1.5, 차지 ×1/1.8/3) × 메카 `AttackPower`(기본 0.1). 메카 ASC에 AttackPower 버프를 걸면 모든 메카 공격이 세진다.
+- **어빌리티**: C++ 입력이 공격을 돌리고, MechaGAS가 `GetMechaCombatState()`/`GetMechaChargeState()`를 매 Tick 읽어 `Ability.Mecha.*`를 켜고 끈다 (5장 표). 배리어 키는 `MechaController.lua` → `SendMessage("ActivateMechaBarrier")` → `MechaBarrier` 어빌리티 → `TryDeployMechaBarrier`.
+- **플레이어 여부**: 조종 중인 폰일 때만 `"Player"` 태그와 `PlayerHealth/PlayerMaxHealth/PlayerDead`를 쓴다. 메카 탑승은 `PossessPawn(mecha)` (Lua 전역).
+- 착지 충격파 같은 일회성 스킬은 이벤트로 발동: `mecha:SendMessage("MechaLanded", radius, damage)` → `Event.Mecha.Landed` → `MechaLanding`.
+- 피격 애니메이션은 C++ `UMechaAnimInstance`가 맡는다: 체력 컴포넌트의 `HitCount/LastDamage/LastDirection`을 보고 밀린 방향으로 상체를 젖혔다 돌아온다 (C++ 피해 90 이상이 최대). 파괴되면 주저앉는다. Lua 쪽은 할 일이 없다 (`ApplyMechaPointDamage`를 거치면 저절로 나온다).
+- **피격 판정은 몸 크기를 본다**: `Core.FindInCylinder`(→ `Core.DamageInRadius`, 지면 발사체, 보스 부채꼴·회전)는 대상 캡슐이 기준 몸(반지름 0.5, 절반 높이 1.0)보다 큰 만큼 판정을 넓힌다 (`Core.BodyExtra(actor)`). 플레이어 판정은 그대로이고 메카(0.85 / 2.0)는 몸 가장자리·다리에 닿아도 맞는다. 적 공격 판정을 새로 짤 때도 `Core.FindInCylinder`나 `Core.BodyExtra`를 쓴다.
+
 ---
 
 ## 5. 태그 목록
@@ -109,6 +125,11 @@ Core.DamageInRadius(center, radius, "Enemy", amount, obj)  -- 맞은 액터 목�
 | `Cooldown.Boss.Pattern` | 보스 패턴 사이 간격 (BossRobot `GE_BossPatternCooldown`, BossGolem `GE_GolemPatternCooldown`) |
 | `Boss.Phase2` | 보스 2페이즈 (BossRobot `GE_BossPhase2`, BossGolem `GE_GolemPhase2`) |
 | `Boss.Charging` | 골렘이 멀리 있는 대상에게 뛰어가는 중 (`GE_GolemCharge`, MoveSpeed 배율). 패턴을 시작하면 뗀다 |
+| `Ability.Mecha.Melee` / `.ChargeSlash` | 메카 근접 콤보 / 우클릭 차지 베기 (C++ 상태를 따라 켜지고, 도는 동안 `State.Attacking`) |
+| `Ability.Mecha.QuickBoost` / `.Assault` | 메카 퀵 부스트(시작 0.3초 `State.Invulnerable` 회피) / 돌진 (부딪힌 적에게 들이받기 피해·경직) |
+| `Ability.Mecha.Barrier` / `.Landing` | 메카 배리어 전개 / 낙하 착지 충격파 (`Event.Mecha.Landed`로 발동) |
+| `State.Barrier` | 메카 배리어가 펼쳐져 있는 동안 (`MechaBarrier`) |
+| `Event.Mecha.Landed` | 메카 착지 게임플레이 이벤트 (`asc:SendEvent`, payload `{ radius, damage }`) |
 | `Effect.Damage` / `Effect.Heal` / `Effect.Cooldown` | 이펙트 분류(assetTags) |
 | `Cue.Hit` / `Cue.Heal` | 연출 큐 |
 
@@ -254,7 +275,7 @@ asc:SendEvent("Event.Parry", payload)  -- triggerEvents = { "Event.Parry" } 인 
 4. 이펙트·어빌리티 `name`은 고유하게, 태그는 5장 목록에 맞춰 짓고 새 태그는 문서에 추가한다.
 5. ASC를 만드는 스크립트는 액터당 하나. 그 스크립트가 `Combat.InstallMessages(getAsc)`(적은 `Core.InstallMessages()`)를 부르고 `Tick`에서 `asc:Tick(dt)`(적은 `Core.Tick(dt)`)를 부른다.
 6. 어빌리티는 반드시 `self:End()` 또는 `self:Cancel()`로 끝난다. 안 끝나면 OwnedTag가 남아 그 액터가 계속 바쁜 상태가 된다.
-7. C++ 캐릭터(SwordCharacter, Zombie 등)는 GAS 밖이다. 이들과는 `OnDamage` 메시지 호환으로만 연결된다.
+7. C++ 캐릭터(SwordCharacter, Zombie 등)는 GAS 밖이다. 이들과는 `OnDamage` 메시지 호환으로만 연결된다. 예외는 메카(4-1): `MechaGAS.lua`가 C++ 체력·공격을 ASC에 잇는다.
 
 ---
 

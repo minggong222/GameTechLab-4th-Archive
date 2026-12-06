@@ -4,6 +4,7 @@
 #include "GameFramework/Actor.h"
 #include <algorithm>
 #include <cmath>
+std::function<bool(UMechaDamageReceiverComponent&,const FMechaHit&)> UMechaDamageReceiverComponent::ScriptHitHandler;
 bool UMechaDamageReceiverComponent::ReceiveHit(const FMechaHit& Hit)
 {
     if(Health<=0 || !std::isfinite(Hit.Damage) || Hit.Damage<=0)return false;
@@ -11,6 +12,12 @@ bool UMechaDamageReceiverComponent::ReceiveHit(const FMechaHit& Hit)
     {
         float T;if(auto* Barrier=AMechaBarrier::Trace(GetWorld(),Hit.Origin,Hit.Position,Hit.Attacker,T))
             if(Barrier->Absorb(Hit))return false;
+    }
+    if(bForwardToScript)
+    {
+        if(!ScriptHitHandler||!ScriptHitHandler(*this,Hit))return false;
+        LastDamage=Hit.Damage;LastPosition=Hit.Position;LastDirection=Hit.Direction;Flash=.18f;++HitCount;
+        return true;
     }
     LastDamage=Hit.Damage;LastPosition=Hit.Position;LastDirection=Hit.Direction;Flash=.18f;++HitCount;
     if(!bInvincible)Health=std::max(0.0f,Health-Hit.Damage);

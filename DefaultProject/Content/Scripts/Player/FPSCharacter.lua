@@ -1228,7 +1228,14 @@ end
 
 function EndPlay()
     clearBulletDecals()
-    SetGameValue("PlayerCanInteract", 0)
+    -- 플레이 중 액터를 지울 때(메카 탑승)는 스크립트가 주인 액터를 못 찾아 SetGameValue가 실패한다
+    pcall(function() SetGameValue("PlayerCanInteract", 0) end)
+    if not obj:IsValid() then
+        -- 이미 지워지는 중이면 액터 상태(회전·캡슐·카메라)는 되돌릴 필요도, 방법도 없다
+        ready, hasCamera = false, false
+        weaponMesh, weaponGraph, weaponMachine, cameraComponent, muzzleFlash = nil, nil, nil, nil, nil
+        return
+    end
     state.wallRunLean = 0.0
     local rotation = obj.Rotation
     obj.Rotation = FRotator(rotation.pitch, rotation.yaw, 0.0)

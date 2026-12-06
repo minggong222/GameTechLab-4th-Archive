@@ -70,7 +70,10 @@ function BuildCameraRelativeMove(forward, right, yaw)
 end
 function Tick(dt)
     local barrierDown = obj:IsMechaBarrierKeyDown()
-    if barrierDown and not wasBarrierDown then obj:TryDeployMechaBarrier() end
+    if barrierDown and not wasBarrierDown then
+        -- GAS 어빌리티 MechaBarrier (Mecha/MechaGAS.lua). 그 스크립트가 없으면 C++로 바로 편다
+        if obj:SendMessage("ActivateMechaBarrier") == nil then obj:TryDeployMechaBarrier() end
+    end
     wasBarrierDown = barrierDown
     local forward, right, yaw = ReadMoveInput()
     local move = BuildCameraRelativeMove(forward, right, yaw)

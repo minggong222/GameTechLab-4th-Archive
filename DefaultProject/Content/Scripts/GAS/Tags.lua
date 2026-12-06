@@ -18,6 +18,9 @@
 --   Boss.Phase2         보스 2페이즈
 --   Ability.Golem.*     골렘 보스 패턴 (Light.Combo / .Jab / .Sweep / .Stomp, Heavy.Slam / .Leap / .Spin / .Pound / .DoublePound)
 --   Boss.Charging       골렘이 멀리 있는 대상에게 뛰어가는 중 (GE_GolemCharge)
+--   Ability.Mecha.*     메카 어빌리티 (Melee / ChargeSlash / QuickBoost / Assault / Barrier / Landing). Mecha/MechaGAS.lua
+--   State.Barrier       메카 배리어가 펼쳐져 있는 동안
+--   Event.Mecha.Landed  메카 착지 게임플레이 이벤트 (MechaLanding 발동)
 
 local Tags = {}
 Tags.__index = Tags

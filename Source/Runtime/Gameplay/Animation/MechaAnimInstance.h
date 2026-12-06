@@ -2,6 +2,7 @@
 #include "Animation/AnimInstance.h"
 #include "Containers/Map.h"
 #include "Animation/BonePose.h"
+#include <algorithm>
 class UAnimSequence;
 #include "MechaAnimInstance.generated.h"
 
@@ -27,8 +28,12 @@ public:
     float GetAttackBlendWeight() const { return AttackWeight; }
     // Component-space wrist transform, evaluated from the same pose as the visible mesh.
     bool SampleAttackAttachment(float CombatTime, FTransform& OutPalm) const;
-    void RequestLanding() { LandingTime = 0.3f; }
+    // 착지 굽힘. 높은 곳에서 떨어지면 길고 깊게 (Duration초, 굽힘 배율 Scale)
+    void RequestLanding(float Duration = 0.3f, float Scale = 1.0f) { LandingDuration = LandingTime = std::max(Duration, 0.05f); LandingScale = Scale; }
     float GetLandingAlpha() const { return LandingAlpha; }
+    // 피격 반응 (0~1, 반동 중엔 음수로 살짝 넘어간다) / 파괴되어 주저앉은 정도
+    float GetHitAlpha() const { return HitAlpha; }
+    float GetDownAlpha() const { return DownAlpha; }
 protected:
     virtual void NativeInitializeAnimation() override;
     virtual void NativeUpdateAnimation(float DeltaTime) override;
@@ -51,6 +56,12 @@ private:
     float AttackEnvelope(float CombatTime) const;
     void BlendAttackPose(FCompactPose& Pose, const TArray<FBoneInfo>& Bones, float Time, float Weight, float CombatTime) const;
     void ApplyMovementPose(FCompactPose& Pose, const TArray<FBoneInfo>& Bones) const;
+    void UpdateHitReaction(float DeltaTime);
+    // 피격(맞은 방향으로 상체가 젖혀졌다 스프링처럼 돌아옴)과 파괴(앞으로 고꾸라져 주저앉음)를 마지막에 얹는다
+    void ApplyHitReaction(FCompactPose& Pose, const TArray<FBoneInfo>& Bones) const;
+    int LastHitCount = 0;
+    float HitTime = 10.0f, HitDuration = 0.5f, HitStrength = 0.0f, HitAlpha = 0.0f, DownAlpha = 0.0f;
+    FVector HitDirection = FVector::ZeroVector; // 컴포넌트 공간, 수평, 밀려나는 방향
     UPROPERTY()
     UAnimSequence* AttackSequence = nullptr;
     UPROPERTY()
@@ -65,7 +76,7 @@ private:
     float MoveLean = 6.0f;
     float LandingBend = 14.0f;
     float ResponseRate = 10.0f;
-    float LandingTime = 0.0f;
+    float LandingTime = 0.0f, LandingDuration = 0.3f, LandingScale = 1.0f;
     float LandingAlpha = 0.0f;
     float ForwardLean = 0.0f;
     float SideLean = 0.0f;
