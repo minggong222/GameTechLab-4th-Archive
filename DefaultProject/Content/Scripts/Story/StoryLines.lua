@@ -156,6 +156,14 @@ Lines.List = {
         { "CONTROL", "…그래. 다 같이 돌아오는 거다.", 3.0 },
     } },
 
+    -- 쿠키 (크레딧 뒤 검은 화면, EndingDirector UpdateCookie): 발소리가 다가오고, 아론인 줄 알았는데…
+    { key = "end_cookie", cinematic = true, lines = {
+        { "BRAVO6", "…발소리…", 2.2 },
+        { "BRAVO6", "아론…? 너야?", 2.6 },
+        { "DAVID", "예비 전원 연결.", 2.2 },
+        { "DAVID", "…케른 공정을 재개합니다.", 3.2 },
+    } },
+
     -- 반복 잡담
     { key = "wave_start", once = false, repeatCooldown = 6, bark = true, variants = {
         { "CONTROL", "다음 놈들 온다." },
