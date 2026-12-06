@@ -157,6 +157,7 @@ protected:
 
 	virtual bool SweepGroundCapsule(
 		const FVector& Start, const FVector& Delta, FHitResult& OutHit) const;
+	bool ResolveGeometryPenetration(const FHitResult& InitialHit);
 
 	virtual bool FindGeometryFloor(
 		const FVector& Center, float Distance, FHitResult& OutFloor) const;
