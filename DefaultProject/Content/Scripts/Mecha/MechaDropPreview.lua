@@ -16,6 +16,8 @@
 local EnemyCore = require("Enemy/EnemyCore")
 local AbilitySystem = require("GAS/AbilitySystem")
 local Effect = require("GAS/Effect")
+local DropDialogue = require("Mecha/MechaDropDialogue")
+local dialogue
 
 -- 컷씬 동안 보병 플레이어는 무적 (화면이 가려져 있는 동안 맞지 않게). 컷씬이 끝나면 뗀다
 local CutsceneInvulnerable = Effect.Infinite({
@@ -49,6 +51,9 @@ local CONFIG = {
     shoulderTime = 1.45,             -- 낙하 시간 (가속하며 내리꽂힌다)
     spinDegrees = 18.0,        -- 낙하하며 도는 각도 (착지할 때 플레이어를 본다)
     landOffset = FVector(0, 0, 0), -- 이 액터 기준 착지 지점
+    approachSound = "Cinematics/MechaFallV2/MechaDropApproach.wav",
+    impactSound = "Cinematics/MechaFallV2/MechaDropImpact.wav",
+    impactVolume = 0.8,
     impactRadius = 14.0,        -- 착지 충격파 반경 (적이 날아가는 범위)
     impactDamage = 60,          -- 착지 충격파 raw 피해 (× 메카 AttackPower)
     impactShake = 1.4,
@@ -156,6 +161,7 @@ local function StartFall()
     end
     landing = landing + FVector(0, 0, HalfHeight() + 0.05)
     top = landing + away * CONFIG.approach + FVector(0, 0, CONFIG.height)
+    if dialogue then dialogue:Play("backup") end
     mecha:SetMechaDropBoost(true, (landing - top):Normalize())
     mecha:SetDropPreviewFists(true);
     pcall(function() mecha:SetMechaDropPose(1.0, 0.0) end)
@@ -194,6 +200,10 @@ local function Land()
     assert(previewImpactCount==1,"duplicate landing")
     print("[MechaPreview] IMPACT at="..GetGameValue("MechaPreviewElapsed",0).." yaw="..endYaw)
     phase = "ready"
+    obj:StopAudio()
+    PlaySound2D(CONFIG.impactSound, CONFIG.impactVolume, 1.0, true)
+    print("[MechaDrop] LANDING_AUDIO once volume=" .. CONFIG.impactVolume)
+    if dialogue then dialogue:AfterLanding() end
     mecha:SetMechaDropBoost(false, FVector())
     mecha.Location = landing
     mecha.Rotation = FRotator(0.0, endYaw, 0.0)
@@ -225,6 +235,7 @@ local function Board(player)
         return
     end
     phase = "boarded"
+    if dialogue then dialogue:Shutdown() end
     mecha:SetMechaDropBoost(false, FVector())
     EndInvulnerable()
     SetValue("MechaBoardPrompt", 0)
@@ -284,10 +295,11 @@ StartPreviewCamera=function()
     SetViewTargetWithBlend(camera,0)
     local w=CreateWidget(CONFIG.letterboxWidget)
     if w then cinematic.letterbox=w;w:AddToViewport(100) end
-    obj:PlayAudio()
+    obj:PlayAudio(CONFIG.approachSound)
     print('[MechaPreview] CRISIS, player eye='..tostring(eye))
 end
 FinishPreviewCamera=function()
+    if dialogue then dialogue:Shutdown() end
     if mecha and mecha:IsValid() then mecha:SetMechaDropBoost(false, FVector()) end
     if not cinematic then return end
     if previewImpactCount > 0 then SetGameValue("MechaDropMusicReady", 1) end
@@ -374,6 +386,7 @@ UpdatePreviewCamera=function(dt)
 end
 SkipPreview=function()
     if phase=='wait' or phase=='boarded' or not cinematic then return end
+    if dialogue then dialogue:Shutdown() end
     obj:StopAudio()
     EndCutscene()
     if not landing then landing=previewGround end
@@ -385,6 +398,7 @@ SkipPreview=function()
 end
 
 function BeginPlay()
+    dialogue = DropDialogue.new(obj)
     phase, timer = "wait", 0.0
     mecha, landing, top, cutscene, heroTimer, pending = nil, nil, nil, nil, -1.0, {}
     cinematic, invulnerable = nil, nil
@@ -413,6 +427,7 @@ function Tick(dt)
     if not PreparePreview(dt) then return end
     SetGameValue("MechaPreviewElapsed",previewClock)
     if IsKeyPressed("space") and cinematic then SkipPreview();return end
+    if dialogue then dialogue:Tick(dt) end
     UpdatePending(dt)
     if phase == "wait" then
         if GetGameValue(CONFIG.trigger, 0) >= 1 then
@@ -449,6 +464,7 @@ function Tick(dt)
 end
 
 function EndPlay()
+    if dialogue then dialogue:Shutdown() end
     if mecha and mecha:IsValid() then mecha:SetMechaDropBoost(false, FVector()) end
     EndCutscene()
     if cinematic then EndCinematic() end
