@@ -3,6 +3,8 @@
 --   체력: PlayerHealth.lua가 쓰는 PlayerHealth / PlayerMaxHealth / PlayerDead
 --   탄약: FPSCharacter.lua가 쓰는 PlayerAmmo / PlayerMagazineSize / PlayerReloading / PlayerWeapon (1=M4, 2=Mark23)
 --   점령: DropZoneCapturePoint.lua가 쓰는 CaptureState / CaptureProgress / CaptureEnemies
+--   포털: DropZoneBossPortal.lua가 쓰는 PortalLocked (닫힌 포털 앞에 서 있으면 1)
+--   보스: BossRobot.lua가 쓰는 BossActive / BossHealth / BossPhase
 -- 위젯 배치는 Content/UI/PlayerHUD.widget에서 고친다.
 
 local WIDGET_PATH = "Content/UI/PlayerHUD.widget"
@@ -10,6 +12,7 @@ local WEAPON_NAMES = { [1] = "M4", [2] = "Mark23" }
 local LOW_AMMO_RATIO = 0.25
 local LOW_HEALTH_RATIO = 0.3
 local CAPTURE_DONE_SHOW_TIME = 5.0 -- 점령 완료 문구를 띄워 두는 시간 (초)
+local BOSS_NAME = "FOUNDRY GOLEM"
 
 -- 반동 최대 각도를 화면 간격으로 투영한다. 크기는 엔진 UI 기준인 1080p 단위.
 local CROSSHAIR = {
@@ -29,6 +32,7 @@ local shownHealth -- 체력 바가 부드럽게 따라가도록 표시 중인 �
 local shownGap
 local crosshairLayoutAvailable = false
 local captureDoneTimer = nil -- 점령 완료 문구 남은 시간 (nil이면 아직 완료 전)
+local shownBossHealth -- 보스 체력바가 부드럽게 따라가도록 표시 중인 비율
 
 local function Find(name)
     local ok, widget = pcall(function() return hud:Find(name) end)
@@ -55,7 +59,7 @@ local function Create()
     hud:AddToViewport(10)
     for _, name in ipairs({ "HealthText", "HealthBar", "WeaponText", "AmmoText", "ReloadText", "Crosshair",
         "CrosshairDot", "CrosshairTop", "CrosshairBottom", "CrosshairLeft", "CrosshairRight",
-        "CaptureText", "CaptureBar" }) do
+        "CaptureText", "CaptureBar", "BossName", "BossBar", "BossGroggyBar", "PortalText" }) do
         parts[name] = Find(name)
     end
     local ok, method = pcall(function() return parts.CrosshairTop.SetOffsets end)
@@ -128,6 +132,48 @@ local function UpdateCapture(dt)
     parts.CaptureBar:SetFillColor(r, g, b)
 end
 
+-- 보스 체력바 (BossRobot.lua / BossGolem.lua). 등장(BossActive = 1)부터 죽을 때까지 보인다.
+-- 그 아래 얇은 기절 게이지(BossGroggy, BossGolem만): 차오르다가 기절하면(BossStunned = 1) 남은 시간만큼 줄어든다
+local function UpdateBoss(dt)
+    if not Valid("BossBar") then return end
+    local active = GetGameValue("BossActive", 0) >= 1
+    parts.BossBar.Visible = active
+    if Valid("BossName") then parts.BossName.Visible = active end
+    local stunned = GetGameValue("BossStunned", 0) >= 1
+    if Valid("BossGroggyBar") then
+        parts.BossGroggyBar.Visible = active
+        if active then
+            parts.BossGroggyBar:SetPercent(math.max(0, math.min(1, GetGameValue("BossGroggy", 0))))
+            if stunned then
+                parts.BossGroggyBar:SetFillColor(1.0, 1.0, 1.0)
+            else
+                parts.BossGroggyBar:SetFillColor(1.0, 0.78, 0.15)
+            end
+        end
+    end
+    if not active then
+        shownBossHealth = nil
+        return
+    end
+
+    local ratio = math.max(0, math.min(1, GetGameValue("BossHealth", 1)))
+    shownBossHealth = shownBossHealth or ratio
+    shownBossHealth = shownBossHealth + (ratio - shownBossHealth) * math.min(1, dt * 8)
+    parts.BossBar:SetPercent(shownBossHealth)
+
+    local phase2 = GetGameValue("BossPhase", 1) >= 2
+    if phase2 then
+        parts.BossBar:SetFillColor(1.0, 0.1, 0.35)
+    else
+        parts.BossBar:SetFillColor(0.85, 0.2, 0.12)
+    end
+    if Valid("BossName") then
+        local text = phase2 and BOSS_NAME .. "  -  ENRAGED" or BOSS_NAME
+        if stunned then text = text .. "  -  STUNNED" end
+        parts.BossName:SetText(text)
+    end
+end
+
 function BeginPlay()
     Create()
 end
@@ -140,6 +186,8 @@ function Tick(dt)
     if not hud or not hud:IsValid() then return end
     UpdateCrosshair(dt)
     UpdateCapture(dt)
+    UpdateBoss(dt)
+    if Valid("PortalText") then parts.PortalText.Visible = GetGameValue("PortalLocked", 0) >= 1 end
 
     local health = GetGameValue("PlayerHealth", 0)
     local maxHealth = math.max(1, GetGameValue("PlayerMaxHealth", 1))

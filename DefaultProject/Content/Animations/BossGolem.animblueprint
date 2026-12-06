@@ -2,9 +2,9 @@
   "Format": "KurisuAnimBlueprint",
   "Version": 1,
   "PreviewMeshPath": "FBX/BossGolem/BossGolem.fbx.bin",
-  "RootMotionMode": 0,
+  "RootMotionMode": 2,
   "RootGraphId": 1,
-  "NextId": 76,
+  "NextId": 80,
   "Variables": [
     {
       "Name": "GroundSpeed",
@@ -112,6 +112,41 @@
           }
         },
         {
+          "Id": 76,
+          "Type": 10,
+          "Name": "FullBody Slot",
+          "InputPosePinId": 77,
+          "SecondInputPosePinId": -1,
+          "OutputPosePinId": 78,
+          "TransitionInputPinId": -1,
+          "TransitionOutputPinId": -1,
+          "SequencePath": "",
+          "BlendSpacePath": "",
+          "AimOffsetPath": "",
+          "SlotName": "FullBody",
+          "StartBoneName": "spine_01",
+          "bLooping": true,
+          "bResetOnEntry": true,
+          "bMeshSpaceRotationBlend": true,
+          "bSyncByNormalizedTime": false,
+          "PlayRate": 1.0,
+          "ChildGraphId": -1,
+          "Position": {
+            "X": 260.0,
+            "Y": 120.0
+          },
+          "FloatInput": {
+            "bUseVariable": false,
+            "Variable": "GroundSpeed",
+            "Constant": 0.0
+          },
+          "SecondFloatInput": {
+            "bUseVariable": false,
+            "Variable": "Direction",
+            "Constant": 0.0
+          }
+        },
+        {
           "Id": 5,
           "Type": 0,
           "Name": "Output Pose",
@@ -152,6 +187,13 @@
           "Id": 7,
           "FromNodeId": 3,
           "FromPinId": 4,
+          "ToNodeId": 76,
+          "ToPinId": 77
+        },
+        {
+          "Id": 79,
+          "FromNodeId": 76,
+          "FromPinId": 78,
           "ToNodeId": 5,
           "ToPinId": 6
         }

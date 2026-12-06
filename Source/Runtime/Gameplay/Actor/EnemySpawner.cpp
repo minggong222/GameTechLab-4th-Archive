@@ -269,27 +269,47 @@ void AEnemySpawner::SpawnBatch(int32 Count, bool bRespectMaxAlive)
 		if (!PickSpawnTransform(Location, Rotation))
 			return;
 
-		// 풀에서 쉬는 적이 있으면 먼저 다시 쓴다
-		if (bUsePooling && ReuseFromPool(Location, Rotation))
+		const EEnemySpawnType Type = PickEnemyType();
+
+		// 풀에서 쉬는 같은 종류의 적이 있으면 먼저 다시 쓴다
+		if (bUsePooling && ReuseFromPool(Type, Location, Rotation))
 		{
 			++SpawnedCount;
 			continue;
 		}
 
-		ACharacter* Enemy = SpawnOne(Location, Rotation);
+		ACharacter* Enemy = SpawnOne(Type, Location, Rotation);
 		if (!Enemy)
 			return;
 		FPooledEnemy Entry;
 		Entry.Ref = FLuaActorRef::Make(Enemy);
+		Entry.Type = Type;
 		Entry.State = EPoolState::Active;
 		Enemies.Add(Entry);
 		++SpawnedCount;
 	}
 }
 
-FString AEnemySpawner::GetScriptPath() const
+// 이번에 만들 종류. 섞기를 켜 두면 MixChance 확률로 MixEnemyType
+EEnemySpawnType AEnemySpawner::PickEnemyType()
 {
-	return !ScriptOverride.empty() ? ScriptOverride : FString(GetPreset(EnemyType).Script);
+	if (!bMixEnemyTypes || MixEnemyType == EEnemySpawnType::Custom || MixChance <= 0.0f)
+		return EnemyType;
+	uint32 State = RandomState;
+	State ^= State << 13;
+	State ^= State >> 17;
+	State ^= State << 5;
+	RandomState = State;
+	const float Roll = static_cast<float>(State & 0xFFFFFF) / static_cast<float>(0x1000000);
+	return Roll < MixChance ? MixEnemyType : EnemyType;
+}
+
+// *Override 경로는 기본 종류(EnemyType)에만 쓴다
+FString AEnemySpawner::GetScriptPath(EEnemySpawnType Type) const
+{
+	if (Type == EnemyType && !ScriptOverride.empty())
+		return ScriptOverride;
+	return FString(GetPreset(Type).Script);
 }
 
 // 살아 움직이는 적의 태그. "Hunt"는 Lua EnemyCore가 보고 처음부터 플레이어를 쫓는다
@@ -301,9 +321,11 @@ FString AEnemySpawner::GetActiveTags() const
 	return Tags;
 }
 
-FString AEnemySpawner::GetAnimBlueprintPath() const
+FString AEnemySpawner::GetAnimBlueprintPath(EEnemySpawnType Type) const
 {
-	return !AnimBlueprintOverride.empty() ? AnimBlueprintOverride : FString(GetPreset(EnemyType).AnimBlueprint);
+	if (Type == EnemyType && !AnimBlueprintOverride.empty())
+		return AnimBlueprintOverride;
+	return FString(GetPreset(Type).AnimBlueprint);
 }
 
 bool AEnemySpawner::PickSpawnTransform(FVector& OutLocation, FRotator& OutRotation) const
@@ -442,11 +464,11 @@ void AEnemySpawner::FinishParking(ACharacter* Enemy)
 }
 
 // 다시 쓰기 1단계: 충돌이 꺼진 채로 옮기고, 애님을 처음부터 다시 만들고, 보이게 한다
-bool AEnemySpawner::ReuseFromPool(const FVector& Location, const FRotator& Rotation)
+bool AEnemySpawner::ReuseFromPool(EEnemySpawnType Type, const FVector& Location, const FRotator& Rotation)
 {
 	for (FPooledEnemy& Entry : Enemies)
 	{
-		if (Entry.State != EPoolState::Parked)
+		if (Entry.State != EPoolState::Parked || Entry.Type != Type)
 			continue;
 		ACharacter* Enemy = Cast<ACharacter>(Entry.Ref.Get());
 		if (!Enemy)
@@ -458,7 +480,7 @@ bool AEnemySpawner::ReuseFromPool(const FVector& Location, const FRotator& Rotat
 		if (USkeletalMeshComponent* Mesh = Enemy->GetSkeletalMeshComponent())
 		{
 			// 사망 상태에 멈춘 상태 머신을 새로 만든다
-			const FString AnimPath = GetAnimBlueprintPath();
+			const FString AnimPath = GetAnimBlueprintPath(Entry.Type);
 			if (!AnimPath.empty() && !Mesh->SetAnimBlueprint(AnimPath))
 				KRS_LOG(Warning, "[EnemySpawner] {}: cannot reload anim blueprint {} ({})", GetName(), AnimPath,
 					Mesh->GetAnimBlueprintError());
@@ -498,7 +520,7 @@ void AEnemySpawner::FinishWaking(FPooledEnemy& Entry, ACharacter* Enemy)
 	SetLowDetail(Entry, Enemy, false); // 다음 LOD 갱신 때 거리로 다시 정한다
 	Enemy->SetTags(GetActiveTags());
 	if (UScriptComponent* Script = Cast<UScriptComponent>(Enemy->FindComponentByName(FName("LuaScript"))))
-		Script->SetScriptPath(GetScriptPath());
+		Script->SetScriptPath(GetScriptPath(Entry.Type));
 }
 
 void AEnemySpawner::PrewarmPool()
@@ -513,7 +535,8 @@ void AEnemySpawner::PrewarmPool()
 	for (int32 Index = 0; Index < Count; ++Index)
 	{
 		FPooledEnemy Entry;
-		ACharacter* Enemy = SpawnOne(GetActorLocation(), Rotation, &Entry);
+		Entry.Type = PickEnemyType(); // 섞을 때는 미리 만드는 적도 비율대로 나눈다 (모자라는 종류는 그때 새로 만든다)
+		ACharacter* Enemy = SpawnOne(Entry.Type, GetActorLocation(), Rotation, &Entry);
 		if (!Enemy)
 			return;
 		Entry.Ref = FLuaActorRef::Make(Enemy);
@@ -592,14 +615,14 @@ bool AEnemySpawner::FindSpawnLocation(FVector& OutLocation) const
 }
 
 // ParkedEntry를 주면 풀에 넣을 적을 숨긴 채 만든다 (충돌·스크립트 없이). 꺼 둔 메시 충돌 응답을 거기에 저장한다
-ACharacter* AEnemySpawner::SpawnOne(const FVector& Location, const FRotator& Rotation, FPooledEnemy* ParkedEntry)
+ACharacter* AEnemySpawner::SpawnOne(EEnemySpawnType Type, const FVector& Location, const FRotator& Rotation, FPooledEnemy* ParkedEntry)
 {
 	const bool bParked = ParkedEntry != nullptr;
 	UWorld* World = GetWorld();
-	const FEnemyPreset& Preset = GetPreset(EnemyType);
-	const FString Script = !ScriptOverride.empty() ? ScriptOverride : FString(Preset.Script);
-	const FString MeshPath = !SkeletalMeshOverride.empty() ? SkeletalMeshOverride : FString(Preset.SkeletalMesh);
-	const FString AnimPath = !AnimBlueprintOverride.empty() ? AnimBlueprintOverride : FString(Preset.AnimBlueprint);
+	const FEnemyPreset& Preset = GetPreset(Type);
+	const FString Script = GetScriptPath(Type);
+	const FString MeshPath = (Type == EnemyType && !SkeletalMeshOverride.empty()) ? SkeletalMeshOverride : FString(Preset.SkeletalMesh);
+	const FString AnimPath = GetAnimBlueprintPath(Type);
 	if (Script.empty() || MeshPath.empty())
 	{
 		KRS_LOG(Warning, "[EnemySpawner] {}: script or skeletal mesh is empty (EnemyType Custom needs the override paths).",

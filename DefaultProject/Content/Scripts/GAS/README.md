@@ -36,6 +36,7 @@ Scripts/Enemy/EnemyCore.lua   적 공통: Core.Setup이 ASC를 만든다. 이동
 Scripts/Enemy/MeleeBrain.lua  근접 적 두뇌 (Ability.Attack.Melee)
 Scripts/Enemy/RangedBrain.lua 원거리 적 두뇌 (Ability.Attack.Ranged)
 Scripts/Enemy/BossRobot.lua   보스 (Ability.Boss.*)
+Scripts/Enemy/BossGolem.lua   보스 골렘, 몽타주 패턴 (Ability.Boss.Intro/PhaseShift + Ability.Golem.*)
 Scripts/Player/PlayerHealth.lua      플레이어 ASC 주인
 Scripts/Player/PlayerMeleeBridge.lua 플레이어 근접 공격 어빌리티
 Scripts/Player/FPSCharacter.lua      FPS 사격. WeaponTrace로 맞은 "Enemy"에 Combat.ApplyDamage
@@ -94,15 +95,18 @@ Core.DamageInRadius(center, radius, "Enemy", amount, obj)  -- 맞은 액터 목�
 | `State.Dead` | 죽음. 피해·회복·대부분의 어빌리티를 막음 |
 | `State.Invulnerable` | 무적. 피해를 막음 (플레이어 피격 직후, 보스 등장·전환 연출) |
 | `State.Stunned` | 경직 (`GE_Stun`). 이동·발동을 막고 `cancelOnTags`로 공격을 끊음 |
-| `State.SuperArmor` | 경직 면역 (`GE_Stun`이 안 걸림). 보스 돌진 중 |
+| `State.SuperArmor` | 경직 면역 (`GE_Stun`이 안 걸림). 보스 돌진 중, 골렘 망치 내리치는 순간·도약 강타 |
 | `State.Recovering` | 공격이 끊긴 뒤/패턴 뒤 잠시 멈춤 (`GE_Recover`) |
 | `State.Attacking` | 공격 어빌리티가 도는 동안 (activationOwnedTags) |
+| `State.Groggy` | 보스 기절(그로기) 중 (`GolemGroggy`). 다른 패턴·페이즈 전환을 막음. 함께 `State.SuperArmor`가 붙어 경직이 기절 몽타주를 끊지 않음 |
 | `Ability.Attack.Melee` / `Ability.Attack.Ranged` | 근접/원거리 공격 어빌리티 (플레이어·적 공용 이름) |
 | `Ability.Boss.Intro` / `Ability.Boss.PhaseShift` | 보스 등장 / 2페이즈 전환 |
 | `Ability.Boss.Pattern.Slam` / `.Charge` / `.Barrage` | 보스 패턴 (전환 때 `Ability.Boss.Pattern`으로 한 번에 취소) |
+| `Ability.Boss.Groggy` | 보스 기절 (BossGolem `GolemGroggy`). `Ability.Golem`이 아니라서 패턴 취소에 같이 끊기지 않음 |
+| `Ability.Golem.Light.Combo` / `Ability.Golem.Heavy.Slam` / `.Leap` | 골렘 약공격(3타 콤보) / 강공격(망치 내려찍기, 도약 강타). 전환 때 `Ability.Golem`으로 한 번에 취소 |
 | `Cooldown.<어빌리티 name>` | 어빌리티 쿨다운 (자동 생성. 예: `Cooldown.PlayerMelee`, `Cooldown.EnemyMelee`) |
-| `Cooldown.Boss.Pattern` | 보스 패턴 사이 간격 |
-| `Boss.Phase2` | 보스 2페이즈 (`GE_BossPhase2`) |
+| `Cooldown.Boss.Pattern` | 보스 패턴 사이 간격 (BossRobot `GE_BossPatternCooldown`, BossGolem `GE_GolemPatternCooldown`) |
+| `Boss.Phase2` | 보스 2페이즈 (BossRobot `GE_BossPhase2`, BossGolem `GE_GolemPhase2`) |
 | `Effect.Damage` / `Effect.Heal` / `Effect.Cooldown` | 이펙트 분류(assetTags) |
 | `Cue.Hit` / `Cue.Heal` | 연출 큐 |
 
@@ -162,6 +166,14 @@ asc:TryActivate("Ability.Attack.Spin")        -- 성공하면 인스턴스, 실�
 - 플레이어 어빌리티는 `PlayerMeleeBridge.lua`처럼 별도 스크립트에서 `AbilitySystem.Find(obj)`로 ASC를 찾아 준다.
 - 적 두뇌는 `Core.IsBusy()`(죽음·경직·멈춤·어빌리티 실행 중)가 true면 이동·새 행동을 하지 않는 패턴을 따른다.
   - 설정 `animLock = true`(MeleeBrain·RangedBrain 기본값)이면 애님 블루프린트가 `Attack`·`Hit`·`GetHitF`·`Cast`·`Rage`·`Fire` 상태를 재생(블렌딩 포함)하는 동안도 바쁜 것으로 보고, `Core.Tick`이 남은 이동을 멈춘다 (`Core.IsAnimLocked()`). 클립이 어빌리티보다 길어도 동작 도중에 돌거나 미끄러지지 않는다. 보스(`BossRobot`)는 패턴 중 이동하므로 끈 채로 둔다.
+  - **몽타주 패턴 (BossGolem)**: 공격은 애님 블루프린트 상태가 아니라 몽타주로 돈다 (`obj:GetAnimGraph():PlayMontage`). 블루프린트에 `FullBody` 슬롯 노드가 있어야 재생된다 (`BossGolem.animblueprint`: 상태 머신 → FullBody Slot → Output Pose).
+    - 판정 시간은 몽타주 기준 초를 `AnimRate` 어트리뷰트로 나눠 `self:Delay`로 건다. 2페이즈 이펙트가 `AnimRate`를 올리면 몽타주와 판정이 같이 빨라진다.
+    - 어빌리티가 취소되면(경직·전환·사망) `OnEnd`에서 `graph:StopMontage("FullBody", blend)`로 몽타주를 멈춘다. 안 멈추면 경직 애니메이션 위에 공격 몽타주가 계속 덮인다.
+    - 점프 내려찍기는 반대로 클립에 높이만 있고(루트 모션 없음), 시작할 때 대상까지 거리로 점프 거리를 정해 이륙~착지 동안 `obj:OverrideGroundVelocity`로 캡슐을 옮긴다. 거리가 매번 달라야 해서 고정 거리인 루트 모션 대신 이렇게 한다.
+    - 도약 강타는 시퀀스 루트 모션으로 캡슐이 움직인다 (블루프린트 `RootMotionMode = 2`, 시퀀스 루트 모션 플래그). 도는 동안 이동·회전 입력을 주지 않고 끝나면 `Core.Stop()`. 착지 판정은 시작할 때 예측한 바닥 원 그대로 쓴다 (예고와 판정이 일치).
+    - 패턴 고르기: 거리별 가중치 랜덤 + 같은 패턴 반감 + 약공격 3연속 뒤 강공격 강제 / 강공격 2연속 뒤 약공격 우선 + 강공격 개별 쿨다운 + 랜덤 간격·간보기(옆걸음) + 콤보 끝 내려찍기 연계.
+    - **기절(그로기)**: `onDamaged`에서 받은 피해를 기절 게이지에 쌓고(강공격 중에 맞으면 2배), 가득 차면 `GolemGroggy`(6초 몽타주, 4.6초 무방비)를 건다. 슈퍼아머 중(공중)에 차면 `Tick`이 슈퍼아머가 풀리는 프레임까지 미룬다. 기절 중 체력이 50% 아래로 내려가면 페이즈 전환은 일어난 뒤에 한다. HUD 신호: `BossGroggy`(게이지 0~1), `BossStunned`(기절 중 1). 골렘은 죽을 때 래그돌 없이(`ragdollOnDeath = false`) 블루프린트 Death 상태(Death1)로 쓰러진다.
+    - 골렘 클립은 `Tools/EnemyTest/anim_retarget/make_golem_attacks.py`로 굽는다 (ComboLight = Attack3→Attack2, HammerSlam = 새로 만든 점프 내려찍기, Groggy = 새로 만든 기절(한쪽 무릎 꿇기), Attack4 루트 모션 켬).
   - 죽으면 기본은 래그돌(`obj:StartRagdoll()`)이다. 설정 `ragdollOnDeath = false`면 래그돌 없이 애님 블루프린트 `Death` 상태(`IsDead` 변수)의 클립으로 쓰러진다 (MeleeWarrior). 래그돌이 실패하거나 꺼져 있으면 `deathMontage`가 있을 때 그것도 재생한다. 죽는 순간 `obj:SetBlocksPawns(false)`로 캡슐이 다른 캐릭터(Pawn·스포너 적)를 막지 않게 해서, 쓰러지는 몸이 길을 막지 않는다 (바닥·총알 충돌은 그대로). 래그돌 profile도 캐릭터를 무시한다. 스포너가 풀에서 다시 꺼낼 때 되돌린다.
   - 인지·이동 (`EnemyCore` "인지·이동" 절, MeleeBrain·RangedBrain이 쓴다):
     - `requireSight = true`면 `Core.UpdateTarget`이 벽 너머의 대상은 찾지 않는다 (`closeSenseRadius` 안이거나 맞으면 알아챈다). 놓치면 `memoryTime`초 동안 `Core.LastSeenLocation()`으로 간다. 시야는 `Core.CanSee(actor)` (Visibility 채널 레이, 0.2초 캐시).

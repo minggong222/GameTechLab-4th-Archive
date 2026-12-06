@@ -48,6 +48,14 @@ public:
 	// 만들 적
 	UPROPERTY(EditAnywhere)
 	EEnemySpawnType EnemyType = EEnemySpawnType::MeleeToiletMech;
+	// 켜면 한 마리씩 만들 때마다 MixChance 확률로 EnemyType 대신 MixEnemyType을 만든다 (근접·원거리를 섞어서 내보낼 때).
+	// *Override 경로는 EnemyType으로 만들 때만 쓴다. MixEnemyType이 Custom이면 섞지 않는다
+	UPROPERTY(EditAnywhere)
+	bool bMixEnemyTypes = false;
+	UPROPERTY(EditAnywhere)
+	EEnemySpawnType MixEnemyType = EEnemySpawnType::RangedToiletMech;
+	UPROPERTY(EditAnywhere, meta=(ClampMin=0.0, ClampMax=1.0, Delta=0.05))
+	float MixChance = 0.5f;
 
 	// 생성 주기 (초). 한 번에 SpawnPerInterval마리씩 만든다
 	UPROPERTY(EditAnywhere, meta=(ClampMin=0.1, Delta=0.1))
@@ -163,6 +171,7 @@ private:
 	struct FPooledEnemy
 	{
 		FLuaActorRef Ref;
+		EEnemySpawnType Type = EEnemySpawnType::MeleeToiletMech; // 이 적을 만든 종류 (풀에서 같은 종류끼리만 다시 쓴다)
 		EPoolState State = EPoolState::Active;
 		float Timer = 0.0f;
 		FCollisionResponseContainer MeshResponses;
@@ -174,20 +183,21 @@ private:
 	bool IsGameValueReady() const;
 	void UpdatePassState();
 	void SpawnBatch(int32 Count, bool bRespectMaxAlive);
-	ACharacter* SpawnOne(const FVector& Location, const FRotator& Rotation, FPooledEnemy* ParkedEntry = nullptr);
+	ACharacter* SpawnOne(EEnemySpawnType Type, const FVector& Location, const FRotator& Rotation, FPooledEnemy* ParkedEntry = nullptr);
+	EEnemySpawnType PickEnemyType();
 	void PrewarmPool();
 	void UpdateLOD(FPooledEnemy& Entry, ACharacter* Enemy, const FVector* PlayerLocation);
 	void SetLowDetail(FPooledEnemy& Entry, ACharacter* Enemy, bool bLowDetail);
 	bool PickSpawnTransform(FVector& OutLocation, FRotator& OutRotation) const;
 	bool FindSpawnLocation(FVector& OutLocation) const;
-	bool ReuseFromPool(const FVector& Location, const FRotator& Rotation);
+	bool ReuseFromPool(EEnemySpawnType Type, const FVector& Location, const FRotator& Rotation);
 	void UpdatePool(float DeltaTime);
 	void ParkEnemy(FPooledEnemy& Entry, ACharacter* Enemy);
 	void FinishParking(ACharacter* Enemy);
 	void FinishWaking(FPooledEnemy& Entry, ACharacter* Enemy);
-	FString GetScriptPath() const;
+	FString GetScriptPath(EEnemySpawnType Type) const;
 	FString GetActiveTags() const;
-	FString GetAnimBlueprintPath() const;
+	FString GetAnimBlueprintPath(EEnemySpawnType Type) const;
 
 	USceneComponent* SceneRoot = nullptr;
 	UBillboardComponent* BillboardComponent = nullptr;
