@@ -15,6 +15,7 @@
 #include "Render/RenderResourceManager.h"
 #include "Render/RenderCommand.h"
 #include "Render/SkeletalMesh.h"
+#include "MechaBoostAudio.h"
 #include <array>
 
 class FMechaBoostEffects
@@ -25,7 +26,7 @@ public:
     int QuickStarts = 0, AssaultStarts = 0;
     bool Ready = false;
 
-    explicit FMechaBoostEffects(AMechaCharacter& InOwner) : Owner(InOwner)
+    explicit FMechaBoostEffects(AMechaCharacter& InOwner) : Owner(InOwner), Audio(InOwner)
     {
         RegisterMaterial("AC6BoostGlow", "s10020_a", false, false);
         RegisterMaterial("AC6BoostSpark", "s31411_a", false, false);
@@ -63,9 +64,11 @@ public:
         return Count;
     }
     int EmittingNozzles() const { return Emitting; }
+    const FMechaBoostAudioState& GetAudioState() const { return Audio.GetState(); }
 
     void Stop(bool Clear)
     {
+        Audio.Stop();
         Mode=0;Emitting=0;
         for(auto& N:Nozzles)for(auto* C:{N.Loop,N.Burst,N.Tail})if(C)
         {
@@ -97,6 +100,9 @@ public:
         if(QuickEntry)++QuickStarts;
         if(Enter)KRS_LOG(Info,"[MechaBoostFX] {} -> {} quick={} assault={}",Mode,Next,QuickStarts,AssaultStarts);
         Mode=Next;Emitting=0;
+        const float Launch=std::max(Owner.GetMechaCameraArm()->GetAssaultStartDuration(),.001f);
+        const float LaunchAlpha=std::clamp(AssaultTime/Launch,0.f,1.f);
+        Audio.Update(DT,Mode,QuickEntry,AssaultEntry,LaunchAlpha,Allowed);
         FVector Drive=M->GetDriveDirection();
         if(Owner.GetMechaCombat()->IsDashTravel())Drive=Owner.GetMechaCombat()->GetDashDirection();
         if(Mode==4)Drive=FVector(0,0,1);
@@ -118,8 +124,7 @@ public:
             float Size=N.Scale;
             if(Mode==3)
             {
-                const float Launch=std::max(Owner.GetMechaCameraArm()->GetAssaultStartDuration(),.001f);
-                Size*=.45f+.55f*std::clamp(AssaultTime/Launch,0.f,1.f);
+                Size*=.45f+.55f*LaunchAlpha;
             }
             for(auto* C:{N.Loop,N.Burst,N.Tail})
             {
@@ -168,6 +173,7 @@ private:
     };
     std::array<FNozzle,6> Nozzles;
     AMechaCharacter& Owner;
+    FMechaBoostAudio Audio;
     UParticleSystem *Move=nullptr,*Assault=nullptr,*Rise=nullptr,*Quick=nullptr,*Start=nullptr,*End=nullptr;
     float AssaultTime=0;int Emitting=0;FVector LastDrive=FVector(1,0,0);
 
