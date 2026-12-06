@@ -325,6 +325,16 @@ namespace LuaBindingsDetail
 				APawn* Pawn = Controller ? Controller->GetPawn() : nullptr;
 				return Pawn ? sol::optional<FLuaActorRef>(FLuaActorRef::Make(Pawn)) : sol::nullopt;
 			});
+		// 플레이어 컨트롤러가 이 폰을 조종하게 한다 (메카 탑승 등). 카메라도 그 폰으로 옮긴다
+		Lua.set_function("PossessPawn", [](sol::this_environment Env, const FLuaActorRef& Ref) -> bool
+			{
+				UWorld* World = WorldFromEnv(Env, "PossessPawn");
+				APlayerController* Controller = World->GetPlayerController();
+				APawn* Pawn = Cast<APawn>(Ref.Get());
+				if (!Controller || !Pawn) return false;
+				Controller->Possess(Pawn);
+				return Controller->GetPawn() == Pawn;
+			});
 		Lua.set_function("GetComponentByName", [](sol::this_environment Env, const std::string& Name) -> sol::optional<FLuaComponentRef>
 			{
 				AActor* Owner = OwnerFromEnv(Env);

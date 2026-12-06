@@ -1,5 +1,6 @@
 #pragma once
 #include "ActorComponent.h"
+#include <functional>
 #include "MechaDamageReceiverComponent.generated.h"
 struct FMechaHit
 {
@@ -29,5 +30,10 @@ public:
     int HitCount=0;
     bool bInvincible=false;
     bool bKnockback=false;
+    // true면 자체 Health를 깎지 않고 ScriptHitHandler로 넘긴다 (Lua GAS로 체력을 세는 적: 주인 스크립트의 OnMechaHit).
+    // Health는 표적 여부로만 쓴다: MaxHealth면 맞을 수 있고, 0이면(주인이 죽음) 메카가 겨누지도 맞히지도 않는다.
+    bool bForwardToScript=false;
+    // Lua 바인딩이 등록한다. 피해가 실제로 들어갔으면 true
+    static std::function<bool(UMechaDamageReceiverComponent&,const FMechaHit&)> ScriptHitHandler;
     FVector LastPosition,LastDirection;
 };

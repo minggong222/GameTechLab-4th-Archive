@@ -6,10 +6,12 @@
 #include "Asset/AssetManager.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/MechaMovementComponent.h"
+#include "Components/MechaHealthComponent.h"
 #include "Components/MechaSpringArmComponent.h"
 #include "Gameplay/Actor/MechaCharacter.h"
 #include <algorithm>
 #include <cmath>
+#include <cstring>
 
 namespace
 {
@@ -63,6 +65,7 @@ void UMechaAnimInstance::NativeInitializeAnimation()
     bWasAC6Quick=bWasAC6Assault=false;AC6LastPose.SetNumBones(0);AC6TransitionPose.SetNumBones(0);
     AttackTime = AttackWeight = AttackCombatTime = 0.0f;
     AttackIndex=PreviousIndex=0;LastAttackId=0;
+    LastHitCount=0;HitTime=10.0f;HitStrength=HitAlpha=DownAlpha=0.0f;HitDirection=FVector::ZeroVector;
     MovementPose.SetNumBones(0);
     AttackSequence = UAssetManager::LoadAnimSequence("Animations/Mecha/ARPG_Attack_ComboB1.anim.bin");
     AttackSequence2=UAssetManager::LoadAnimSequence("Animations/Mecha/ARPG_Attack_ComboB2.anim.bin");
@@ -101,6 +104,7 @@ void UMechaAnimInstance::NativeUpdateAnimation(float DeltaTime)
 {
     LastDelta = std::max(DeltaTime, 0.0f);
     UpdateAC6Locomotion(LastDelta);
+    UpdateHitReaction(LastDelta);
     auto* Owner = Cast<AMechaCharacter>(TryGetPawnOwner());
     if (Owner && Owner->GetMechaCombat()->IsAttacking() && Sequence(Owner->GetMechaCombat()->Combo))
     {
@@ -119,7 +123,12 @@ void UMechaAnimInstance::NativeUpdateAnimation(float DeltaTime)
     }
     else AttackWeight = std::max(0.0f, AttackWeight - LastDelta / 0.10f);
     LandingTime = std::max(0.0f, LandingTime - LastDelta);
-    LandingAlpha = std::sin(LandingTime / 0.3f * 3.14159265f);
+    {
+        // 빨리 주저앉고(18%) 천천히 일어선다. 무게가 실려 보이게
+        const float X = 1.0f - LandingTime / std::max(LandingDuration, 0.05f);
+        auto Smooth = [](float V) { V = std::clamp(V, 0.0f, 1.0f); return V * V * (3.0f - 2.0f * V); };
+        LandingAlpha = LandingTime <= 0.0f ? 0.0f : (X < 0.18f ? Smooth(X / 0.18f) : 1.0f - Smooth((X - 0.18f) / 0.82f)) * LandingScale;
+    }
     if (auto* Mecha = Cast<AMechaCharacter>(TryGetPawnOwner()))
     {
         const auto Q = Mecha->GetActorQuat();
@@ -152,7 +161,8 @@ void UMechaAnimInstance::NativeEvaluateAnimation(FPoseContext& Output)
         if (Pair.first == "LG_LeftUpLeg" || Pair.first == "LG_RightUpLeg") Degrees.X -= LandingBend * LandingAlpha;
         if (Pair.first == "LG_LeftLeg" || Pair.first == "LG_RightLeg") Degrees.X += 2 * LandingBend * LandingAlpha;
         if (Pair.first == "LG_LeftFoot" || Pair.first == "LG_RightFoot") Degrees.X -= LandingBend * LandingAlpha;
-        const float Bend = DirectionBend + QuickBoostAlpha * 6.0f;
+        // 피격: 무릎이 살짝 꺾였다 펴진다. 파괴: 크게 꺾여 주저앉는다
+        const float Bend = DirectionBend + QuickBoostAlpha * 6.0f + std::max(HitAlpha, 0.0f) * HitStrength * 14.0f + DownAlpha * 34.0f;
         if (Pair.first == "LG_LeftUpLeg" || Pair.first == "LG_RightUpLeg") Degrees.X -= Bend;
         if (Pair.first == "LG_LeftLeg" || Pair.first == "LG_RightLeg") Degrees.X += 2 * Bend;
         if (Pair.first == "LG_LeftFoot" || Pair.first == "LG_RightFoot") Degrees.X -= Bend;
@@ -205,6 +215,99 @@ void UMechaAnimInstance::NativeEvaluateAnimation(FPoseContext& Output)
     MovementPose = Output.Pose;
     BlendAttackPose(Output.Pose, Bones, AttackTime, AttackWeight, AttackCombatTime);
     if(AC6Weight<=0) ApplyMovementPose(Output.Pose, Bones);
+    ApplyHitReaction(Output.Pose, Bones);
+}
+
+void UMechaAnimInstance::UpdateHitReaction(float DeltaTime)
+{
+    auto* M = Cast<AMechaCharacter>(TryGetPawnOwner());
+    auto* Health = M ? M->GetMechaHealth() : nullptr;
+    if (!Health) return;
+    if (Health->HitCount != LastHitCount)
+    {
+        // HitCount는 리셋 때 0으로 돌아간다: 늘어났을 때만 새 피격으로 본다
+        if (Health->HitCount > LastHitCount && Health->LastDamage > 0.0f)
+        {
+            // C++ 피해 기준: 잡몹 한 대 ~33, 보스 강타 ~100
+            HitStrength = std::clamp(Health->LastDamage / 90.0f, 0.35f, 1.0f);
+            HitDuration = 0.45f + 0.4f * HitStrength;
+            HitTime = 0.0f;
+            FVector Push = GetSkelMeshComponent()->GetWorldRotation().Quaternion().Inverse().RotateVector(Health->LastDirection);
+            Push.Z = 0.0f;
+            // 방향을 모르면 뒤로 젖힌다
+            HitDirection = Push.SizeSquared() > 0.0001f ? Push.GetSafeNormal() : -AC6Forward;
+        }
+        LastHitCount = Health->HitCount;
+    }
+    HitTime += DeltaTime;
+    const float In = 0.07f;
+    if (HitTime < In)
+    {
+        const float X = HitTime / In;
+        HitAlpha = X * X * (3.0f - 2.0f * X);
+    }
+    else if (HitTime < HitDuration)
+    {
+        // 감쇠 스프링: 돌아오면서 반대쪽으로 18%쯤 넘어갔다 멈춘다
+        const float U = (HitTime - In) / std::max(HitDuration - In, 0.01f);
+        // 처음 25%는 젖힌 채 버틴다 (맞은 게 읽히도록)
+        const float Hold = 0.25f;
+        const float V = U < Hold ? 0.0f : (U - Hold) / (1.0f - Hold);
+        HitAlpha = (1.0f - V) * (1.0f - V) * std::cos(V * 3.14159265f * 1.5f);
+    }
+    else HitAlpha = 0.0f;
+    const float DownTarget = M->IsMechaDestroyed() ? 1.0f : 0.0f;
+    // 쓰러질 때는 무겁게 가속하며, 수리되면 천천히 일어선다
+    DownAlpha = DownTarget > DownAlpha ? std::min(1.0f, DownAlpha + DeltaTime * (0.6f + 2.4f * DownAlpha))
+                                       : std::max(0.0f, DownAlpha - DeltaTime * 0.8f);
+}
+
+void UMechaAnimInstance::ApplyHitReaction(FCompactPose& Pose, const TArray<FBoneInfo>& Bones) const
+{
+    const float HitDegrees = HitAlpha * (12.0f + 16.0f * HitStrength);
+    const float DownEase = DownAlpha * DownAlpha * (3.0f - 2.0f * DownAlpha);
+    if (std::abs(HitDegrees) < 0.01f && DownEase <= 0.0f) return;
+    const int Hip = Bone(Bones, "BD_Hips");
+    if (Hip < 0) return;
+    const FVector Up(0, 0, 1);
+    FQuat Body = FQuat::Identity(), Head = FQuat::Identity();
+    if (std::abs(HitDegrees) >= 0.01f && HitDirection.SizeSquared() > 0.5f)
+    {
+        // Up을 (Up × 밀린 방향) 축으로 돌리면 윗몸이 밀린 쪽으로 젖혀진다
+        const FVector Axis = Up.Cross(HitDirection).GetSafeNormal();
+        Body = FQuat::MakeFromAxisAngle(Axis, FMath::DegreesToRadians(HitDegrees));
+        Head = FQuat::MakeFromAxisAngle(Axis, FMath::DegreesToRadians(HitDegrees * 0.7f));
+    }
+    if (DownEase > 0.0f && AC6Forward.SizeSquared() > 0.5f)
+    {
+        const FVector Axis = Up.Cross(AC6Forward).GetSafeNormal();
+        Body = (FQuat::MakeFromAxisAngle(Axis, FMath::DegreesToRadians(24.0f * DownEase)) * Body).Normalized();
+        Head = (FQuat::MakeFromAxisAngle(Axis, FMath::DegreesToRadians(22.0f * DownEase)) * Head).Normalized();
+    }
+    // 몸통·양팔·머리는 따로 떨어진 가지라서 같은 골반 축으로 함께 돌린다 (ApplyMovementPose와 같은 방식)
+    auto World = Components(Pose, Bones);
+    const FVector Pivot = FTransform(World[Hip]).Location;
+    for (const char* Name : {"BD_Hips", "AL_Spine2", "AR_Spine2", "HD_Neck"})
+    {
+        const int Index = Bone(Bones, Name); if (Index < 0) continue;
+        FTransform Target(World[Index]);
+        Target.Location = Pivot + Body.RotateVector(Target.Location - Pivot);
+        Target.Rotation = (Body * Target.Rotation).Normalized();
+        if (std::strcmp(Name, "HD_Neck") == 0) Target.Rotation = (Head * Target.Rotation).Normalized();
+        const int Parent = Bones[Index].ParentIndex;
+        Pose[Index] = Parent >= 0 ? Target.GetRelativeTransform(FTransform(World[Parent])) : Target;
+    }
+    // 피격: 팔이 충격에 살짝 벌어진다. 파괴: 팔이 축 늘어진다
+    const float ArmDegrees = std::max(HitAlpha, 0.0f) * HitStrength * 14.0f - DownEase * 35.0f;
+    if (std::abs(ArmDegrees) > 0.01f)
+    {
+        for (const char* Name : {"AL_LeftArm", "AR_RightArm"})
+        {
+            const int Index = Bone(Bones, Name); if (Index < 0) continue;
+            const float Sign = Name[1] == 'L' ? 1.0f : -1.0f; // 자세 튜닝 기준 왼팔 +Y·오른팔 -Y가 들어 올림
+            Pose[Index].Rotation = (Offset(FVector(0, Sign * ArmDegrees, 0)) * Pose[Index].Rotation).Normalized();
+        }
+    }
 }
 
 void UMechaAnimInstance::ApplyMovementPose(FCompactPose& Pose, const TArray<FBoneInfo>& Bones) const

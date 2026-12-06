@@ -731542,6 +731542,18 @@
                                 "bHiddenInGame": false,
                                 "bVisible": true
                             }
+                        },
+                        {
+                            "Class": "UScriptComponent",
+                            "DefaultSubobjectName": "",
+                            "Name": "MechaDropScript",
+                            "Parent": "",
+                            "Properties": {
+                                "ScriptPath": "Content/Scripts/Mecha/MechaDrop.lua",
+                                "bAutoActivate": true,
+                                "bHiddenInGame": false,
+                                "bVisible": true
+                            }
                         }
                     ],
                     "Name": "Main_CapturePoint",

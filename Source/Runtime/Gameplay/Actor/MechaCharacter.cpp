@@ -59,6 +59,11 @@ AMechaCharacter::AMechaCharacter()
     // Movement ticks this script explicitly before consuming its command.
     ControllerScript->PrimaryComponentTick.bCanEverTick = false;
     ControllerScript->SetScriptPath("Content/Scripts/MechaController.lua");
+    // 전투는 Lua GAS가 센다: ASC(체력·피격·공격/스킬 어빌리티)와 보스·점령 HUD를 메카마다 붙인다.
+    GASScript = CreateDefaultSubobject<UScriptComponent>("MechaGASScript");
+    GASScript->SetScriptPath("Content/Scripts/Mecha/MechaGAS.lua");
+    HUDScript = CreateDefaultSubobject<UScriptComponent>("MechaHUDScript");
+    HUDScript->SetScriptPath("Content/Scripts/Player/PlayerHUD.lua");
     ThrusterAudio = CreateDefaultSubobject<UAudioComponent>("ThrusterAudio");
     ThrusterAudio->SetupAttachment(CapsuleComponent);
     ThrusterAudio->SoundPath = "Audio/MechaThruster.wav";

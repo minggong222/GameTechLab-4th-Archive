@@ -352,6 +352,71 @@ namespace LuaBindingsDetail
         Actor["ApplyMechaPointDamage"]=[MechaOf](const FLuaActorRef& R,const FLuaActorRef& Source,float Amount,const FVector& Origin,const FVector& Impact,uint64 Id){FMechaHit H;H.Attacker=Source.Get();H.Damage=Amount;H.Origin=Origin;H.Position=Impact;H.Direction=(Impact-Origin).GetSafeNormal();H.bHasOrigin=true;H.AttackId=Id;return MechaOf(R).GetMechaHealth()->ReceiveHit(H);};
         Actor["LaunchProjectile"]=[](const FLuaActorRef& R,const FVector& Position,const FVector& Direction){auto* P=Cast<AProjectileActor>(&Deref(R));if(!P||!std::isfinite(Direction.X)||!std::isfinite(Direction.Y)||!std::isfinite(Direction.Z)||Direction.SizeSquared()<.0001f)return false;P->Launch(Position,Direction,true);return P->IsInFlight();};
         Actor["IsProjectileInFlight"]=[](const FLuaActorRef& R){auto* P=Cast<AProjectileActor>(&Deref(R));return P&&P->IsInFlight();};
+        // ---- 메카 → Lua GAS 적 ----
+        // 메카 검·검기는 UMechaDamageReceiverComponent만 친다. Lua 적(EnemyCore)은 이 받개를 달고, 맞으면 주인 스크립트의
+        // OnMechaHit(damage, attacker, direction, position, ranged, attackId)가 불린다. 피해가 들어갔으면 true를 돌려준다.
+        // 판정 원기둥은 캡슐 크기를 따른다 (radius·halfHeight로 덮어쓸 수 있다).
+        UMechaDamageReceiverComponent::ScriptHitHandler=[](UMechaDamageReceiverComponent& Receiver,const FMechaHit& Hit)->bool
+        {
+            AActor* Owner=Receiver.GetOwner();
+            if(!Owner)return false;
+            const TArray<UActorComponent*> Components=Owner->GetComponents();
+            for(UActorComponent* Component:Components)
+            {
+                UScriptComponent* Script=Cast<UScriptComponent>(Component);
+                FLuaScriptInstance* Instance=Script?Script->GetScriptInstance():nullptr;
+                const sol::environment* Env=Instance?Instance->GetEnvironment():nullptr;
+                if(!Env)continue;
+                sol::object Fn=Env->raw_get<sol::object>("OnMechaHit");
+                if(Fn.get_type()!=sol::type::function)continue;
+                sol::protected_function Func=Fn.as<sol::protected_function>();
+                sol::state_view L(Env->lua_state());
+                sol::object Attacker=Hit.Attacker?sol::make_object(L,FLuaActorRef::Make(Hit.Attacker)):sol::make_object(L,sol::lua_nil);
+                sol::protected_function_result Call=Func(Hit.Damage,Attacker,Hit.Direction,Hit.Position,Hit.bRanged,static_cast<double>(Hit.AttackId));
+                if(!Call.valid()){sol::error Err=Call;KRS_LOG(Error,"[Lua] {} : OnMechaHit() Error\n{}",Instance->GetPath(),Err.what());continue;}
+                if(Call.return_count()>0&&Call.get<sol::object>(0).is<bool>()&&Call.get<bool>(0))return true;
+            }
+            return false;
+        };
+        Actor["AddMechaHitReceiver"]=[](const FLuaActorRef& R,sol::optional<float> Radius,sol::optional<float> HalfHeight)
+        {
+            AActor& Owner=Deref(R);
+            UMechaDamageReceiverComponent* Receiver=nullptr;
+            for(UActorComponent* C:Owner.GetComponents())
+                if(auto* Found=Cast<UMechaDamageReceiverComponent>(C);Found&&Found->bForwardToScript){Receiver=Found;break;}
+            if(!Receiver)Receiver=Cast<UMechaDamageReceiverComponent>(Owner.AddComponent(UMechaDamageReceiverComponent::StaticClass(),FName("LuaMechaHitReceiver")));
+            if(!Receiver)return false;
+            Receiver->bForwardToScript=true;
+            Receiver->MaxHealth=1;Receiver->Health=1;
+            if(auto* Character=Cast<ACharacter>(&Owner);Character&&Character->GetCapsuleComponent())
+            {
+                Receiver->HurtRadius=Character->GetCapsuleComponent()->GetScaledCapsuleRadius();
+                Receiver->HurtHalfHeight=Character->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+            }
+            if(Radius)Receiver->HurtRadius=*Radius;
+            if(HalfHeight)Receiver->HurtHalfHeight=*HalfHeight;
+            return true;
+        };
+        Actor["SetMechaHitReceiverEnabled"]=[](const FLuaActorRef& R,bool Enabled)
+        {
+            for(UActorComponent* C:Deref(R).GetComponents())
+                if(auto* Receiver=Cast<UMechaDamageReceiverComponent>(C);Receiver&&Receiver->bForwardToScript)
+                    Receiver->Health=Enabled?Receiver->MaxHealth:0.0f;
+        };
+        // 높은 곳에서 떨어진 착지처럼 다리를 깊게 굽혔다 편다 (스크립트로 옮긴 낙하 연출용)
+        Actor["PlayMechaLanding"]=[MechaOf](const FLuaActorRef& R,sol::optional<float> Duration,sol::optional<float> Scale)
+        {
+            auto* Pose=MechaOf(R).GetMechaAnimInstance();
+            if(!Pose)return false;
+            Pose->RequestLanding(std::clamp(Duration.value_or(.6f),.05f,3.f),std::clamp(Scale.value_or(2.f),0.f,3.f));
+            return true;
+        };
+        // 메카 공격·스킬 상태 (GAS 어빌리티가 따라간다): attacking, combo, chargeSkill, bladeActive, quickBoosting, assaulting, destroyed
+        Actor["GetMechaCombatState"]=[MechaOf](const FLuaActorRef& R)
+        {
+            auto& M=MechaOf(R);auto* C=M.GetMechaCombat();auto* Move=M.GetMechaMovement();
+            return std::make_tuple(C->IsAttacking(),C->Combo,C->IsChargeSkill(),C->IsBladeActive(),Move->IsQuickBoosting(),Move->IsAssaultBoosting(),M.IsMechaDestroyed());
+        };
         Actor["ConfigureMechaProjectile"]=[](const FLuaActorRef& R,const FLuaActorRef& Source,float Amount,bool Hostile){auto* P=Cast<AProjectileActor>(&Deref(R));if(!P)return false;P->SetDamageSource(Source.Get(),Amount,Hostile);return true;};
         Actor["ReadMechaInput"] = [MechaOf](const FLuaActorRef& Ref) { return MechaOf(Ref).ReadMechaInput(); };
         Actor["SetMechaIntent"] = [MechaOf](const FLuaActorRef& Ref, const FVector& Move, float Yaw) { MechaOf(Ref).SetMechaIntent(Move, Yaw); };

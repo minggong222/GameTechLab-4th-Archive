@@ -5,6 +5,9 @@
 --   점령: DropZoneCapturePoint.lua가 쓰는 CaptureState / CaptureProgress / CaptureEnemies
 --   포털: DropZoneBossPortal.lua가 쓰는 PortalLocked (닫힌 포털 앞에 서 있으면 1)
 --   보스: BossRobot.lua가 쓰는 BossActive / BossHealth / BossPhase
+--   메카: 메카(AMechaCharacter)에도 C++ 생성자가 이 스크립트를 붙인다. 메카 모드에서는 조종 중일 때만 위젯을 만들고,
+--         체력·무기·탄약·조준점은 C++ 메카 HUD에 맡겨 숨긴다 (점령·보스·포털만 쓴다).
+--   탑승: Mecha/MechaDrop.lua가 쓰는 MechaBoardPrompt (내려온 메카 옆에 서 있으면 1 → "[E] BOARD MECHA")
 -- 위젯 배치는 Content/UI/PlayerHUD.widget에서 고친다.
 
 local WIDGET_PATH = "Content/UI/PlayerHUD.widget"
@@ -33,6 +36,11 @@ local shownGap
 local crosshairLayoutAvailable = false
 local captureDoneTimer = nil -- 점령 완료 문구 남은 시간 (nil이면 아직 완료 전)
 local shownBossHealth -- 보스 체력바가 부드럽게 따라가도록 표시 중인 비율
+local mechaMode = false -- 메카에 붙어 있으면 true
+local INTERACT_TEXT = "[E]"
+local BOARD_TEXT = "[E] BOARD MECHA"
+local MECHA_HIDDEN = { "HealthText", "HealthBar", "WeaponText", "AmmoText", "ReloadText", "Crosshair",
+    "CrosshairDot", "CrosshairTop", "CrosshairBottom", "CrosshairLeft", "CrosshairRight", "InteractText" }
 
 local function Find(name)
     local ok, widget = pcall(function() return hud:Find(name) end)
@@ -174,23 +182,51 @@ local function UpdateBoss(dt)
     end
 end
 
+local function IsPlayerPawn()
+    local pawn = GetPlayerPawn()
+    return pawn ~= nil and pawn:IsValid() and pawn.UUID == obj.UUID
+end
+
+local function Start()
+    mechaMode = pcall(function() return obj:GetMechaDefenseState() end)
+    if mechaMode then
+        Destroy() -- 조종을 받으면 Tick에서 만든다
+    else
+        Create()
+    end
+end
+
 function BeginPlay()
-    Create()
+    Start()
 end
 
 function OnReload()
-    Create()
+    Start()
 end
 
 function Tick(dt)
-    if not hud or not hud:IsValid() then return end
-    UpdateCrosshair(dt)
-    if Valid("InteractText") then
-        parts.InteractText.Visible = GetGameValue("PlayerCanInteract", 0) >= 1 and GetGameValue("PlayerDead", 0) < 1
+    if mechaMode then
+        local controlled = IsPlayerPawn()
+        if controlled and not hud then Create() end
+        if not controlled and hud then Destroy() end
     end
+    if not hud or not hud:IsValid() then return end
     UpdateCapture(dt)
     UpdateBoss(dt)
     if Valid("PortalText") then parts.PortalText.Visible = GetGameValue("PortalLocked", 0) >= 1 end
+    if mechaMode then
+        for _, name in ipairs(MECHA_HIDDEN) do
+            if Valid(name) then parts[name].Visible = false end
+        end
+        return
+    end
+    UpdateCrosshair(dt)
+    if Valid("InteractText") then
+        local board = GetGameValue("MechaBoardPrompt", 0) >= 1
+        parts.InteractText:SetText(board and BOARD_TEXT or INTERACT_TEXT)
+        parts.InteractText.Visible = (board or GetGameValue("PlayerCanInteract", 0) >= 1)
+            and GetGameValue("PlayerDead", 0) < 1
+    end
 
     local health = GetGameValue("PlayerHealth", 0)
     local maxHealth = math.max(1, GetGameValue("PlayerMaxHealth", 1))

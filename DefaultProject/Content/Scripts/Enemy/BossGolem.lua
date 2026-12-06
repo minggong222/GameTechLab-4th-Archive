@@ -537,13 +537,16 @@ end
 -- 앞쪽 부채꼴(반지름 radius, 반각 halfAngle도) 안의 대상에게 피해. 부채꼴 원점은 몸 중심
 local function SweepHit(hit)
     local forward = Forward()
-    local cosine = math.cos(math.rad(hit.halfAngle))
     local center = obj.Location
     local landed = false
     for _, actor in ipairs(Core.FindInCylinder(center, hit.forward + hit.radius * 0.5, cfg.targetTag)) do
         local offset = Core.Horizontal(actor.Location - center)
         local distance = offset:Length()
-        local inside = distance < 1.0 or offset:Normalize():Dot(forward) >= cosine
+        -- 큰 몸(메카)은 몸 가장자리가 부채꼴에 걸려도 맞는다
+        local extra = Core.BodyExtra(actor)
+        local widen = distance > 0.01 and math.atan(extra, distance) or 0.0
+        local inside = distance < 1.0 + extra
+            or offset:Normalize():Dot(forward) >= math.cos(math.min(math.pi, math.rad(hit.halfAngle) + widen))
         if inside and actor:IsValid() then
             if Combat.ApplyDamage(obj, actor, hit.damage, forward) then
                 Core.Shake(0.15 * hit.damage)
@@ -938,7 +941,7 @@ local Spin = Ability.Define({
         for _, actor in ipairs(Core.FindInCylinder(obj.Location, cfg.spinRadius, cfg.targetTag)) do
             local key = actor.UUID
             if actor:IsValid() and not self.data.hit[key] then
-                local close = Core.Horizontal(actor.Location - obj.Location):Length() < 1.2
+                local close = Core.Horizontal(actor.Location - obj.Location):Length() < 1.2 + Core.BodyExtra(actor)
                 if close or SweptPast(prev, current, AngleTo(actor.Location)) then
                     self.data.hit[key] = true
                     local away = Core.Horizontal(actor.Location - obj.Location):Normalize()
