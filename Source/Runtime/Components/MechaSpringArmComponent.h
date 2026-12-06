@@ -15,8 +15,11 @@ public:
     bool ApplyResponseTuning(float Slow, float Fast, float Forward, float Side, float Back, float Vertical, float Blend);
     bool ApplyMotionTuning(float Roll, float BoostRoll, float Enter, float Exit, float AirFollow, float Rise, float Fall);
     bool ApplyAssaultTuning(float StartFollow, float Follow, float StartTime, float Forward, float Side, float Roll, float Enter, float Exit);
+    bool ApplyAC6Framing(bool Enabled, float HeightOffset, float ExtraDistance);
+    float GetAC6FramingAlpha() const { return AC6FramingAlpha; }
     float GetAssaultAlpha() const { return AssaultAlpha; }
     float GetAssaultStartRemaining() const { return AssaultStartRemaining; }
+    float GetAssaultStartDuration() const { return AssaultStartTime; }
     float GetTargetCameraRoll() const { return TargetCameraRoll; }
     float GetAppliedFollowRate() const { return AppliedFollowRate; }
     float GetCameraRoll() const { return CameraRoll; }
@@ -27,6 +30,8 @@ public:
     float GetResponseAlpha() const { return ResponseAlpha; }
     bool IsCameraBlocked() const { return bCameraBlocked; }
 private:
+    bool bAC6FramingEnabled=false;
+    float AC6HeightOffset=-1.2f, AC6ExtraDistance=.6f, AC6FramingAlpha=0;
     float AssaultStartFollow=1.8f, AssaultFollow=4.5f, AssaultStartTime=0.22f;
     float AssaultForwardLimit=2.0f, AssaultSideLimit=1.5f, AssaultRollLimit=5.0f;
     float AssaultEnter=10.0f, AssaultExit=4.0f;

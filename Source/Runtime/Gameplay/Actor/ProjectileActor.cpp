@@ -210,7 +210,7 @@ void AProjectileActor::HandleProjectileImpact(AActor* OtherActor, const FHitResu
 	if (!bInFlight) return;
     if(auto* Robot=Cast<AMechaCharacter>(OtherActor))if(bHostileToMecha&&Robot!=DamageSource)
     {
-        FMechaHit Damage;Damage.Attacker=DamageSource;Damage.Damage=MechaDamage;
+        FMechaHit Damage;Damage.bRanged=true;Damage.Attacker=DamageSource;Damage.Damage=MechaDamage;
         Damage.Position=Hit.ImpactPoint;Damage.Direction=ProjectileMovementComponent->Velocity.GetSafeNormal();
         Damage.Origin=GetActorLocation()-Damage.Direction*.01f;Damage.bHasOrigin=true;
         Robot->GetMechaHealth()->ReceiveHit(Damage);ReturnToPool();return;
@@ -343,7 +343,7 @@ bool AProjectileActor::InterceptMechaDefense(const FVector& Start,const FVector&
     if(DamageSource&&IsValid(DamageSource))for(auto* C:DamageSource->GetComponents())if(auto* P=Cast<UPrimitiveComponent>(C))Query.AddIgnoredComponent(P);
     if(GetWorld()->RaycastSingle(FRay{Start,D/Length},Wall,Length*Fraction,ECollisionChannel::Weapon,Query))
         if(!Wall.HitComponent||Wall.HitComponent->GetOwner()!=Robot)return false;
-    FMechaHit Hit;Hit.Attacker=DamageSource;Hit.Damage=MechaDamage;Hit.Origin=Start;Hit.bHasOrigin=true;Hit.Position=Start+D*Fraction;Hit.Direction=D/Length;
+    FMechaHit Hit;Hit.bRanged=true;Hit.Attacker=DamageSource;Hit.Damage=MechaDamage;Hit.Origin=Start;Hit.bHasOrigin=true;Hit.Position=Start+D*Fraction;Hit.Direction=D/Length;
     if(Barrier)Barrier->Absorb(Hit);else Robot->GetMechaHealth()->ReceiveHit(Hit);
     ReturnToPool();return true;
 }

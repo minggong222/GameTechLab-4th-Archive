@@ -62,6 +62,9 @@ void UMechaMovementDebugWidget::NativeConstruct()
     Add("판정 굵기 전환",[this]{if(auto* M=Robot()){auto* C=M->GetMechaCombat();C->BladeRadius=C->BladeRadius>.3f?.25f:.45f;}});
     Add("감속 시간 +",[this]{if(auto* M=Robot())M->GetMechaMovement()->AttackGlideDuration=std::min(1.5f,M->GetMechaMovement()->AttackGlideDuration+.1f);});
     Add("감속 시간 -",[this]{if(auto* M=Robot())M->GetMechaMovement()->AttackGlideDuration=std::max(.2f,M->GetMechaMovement()->AttackGlideDuration-.1f);});
+    Add("검기 원거리 피격",[this]{if(auto* M=Robot())M->GetMechaCombat()->DebugChargeHit(true);});
+    Add("검기 근거리 피격",[this]{if(auto* M=Robot())M->GetMechaCombat()->DebugChargeHit(false);});
+    Add("검기 CD 초기화",[this]{if(auto* M=Robot())M->GetMechaCombat()->DebugResetChargeCooldown();});
     Add("검 손잡이 +Z",[this]{if(auto* M=Robot())M->GetMechaCombat()->GripOffset.Z+=.05f;});
     Add("검 손잡이 -Z",[this]{if(auto* M=Robot())M->GetMechaCombat()->GripOffset.Z-=.05f;});
     KRS_LOG(Info,"[MechaDebug] Runtime panel constructed; F3 visibility, F2 controls");
@@ -148,7 +151,7 @@ void UMechaMovementDebugWidget::Paint(FUIDrawList& List,float Opacity) const
 {
     if(!bPanelVisible||!Font)return;
     const float S=CachedScale;const float X=CachedRect.X+20*S,Y=CachedRect.Y+20*S;
-    const float Height=bCombat?(bControlsOpen?720.0f:390.0f):bControlsOpen?(bDetailed?800:520):(bDetailed?640:360);
+    const float Height=bCombat?(bControlsOpen?770.0f:390.0f):bControlsOpen?(bDetailed?800:520):(bDetailed?640:360);
     List.AddRect({X,Y,560*S,Height*S},FLinearColor(.025f,.04f,.06f,.91f*Opacity));
     List.AddText({X+12*S,Y+8*S,536*S,30*S},bCombat?"로봇 전투 디버그 [F3 표시 / F2 조작]":"로봇 이동 디버그 [F3 표시 / F2 조작]",*Font,22*S,FLinearColor(.75f,.9f,1,Opacity),0);
     float Top=Y+48*S;
@@ -162,7 +165,7 @@ void UMechaMovementDebugWidget::Paint(FUIDrawList& List,float Opacity) const
     }
     if(bControlsOpen)
     {
-        const float HelpY=bCombat?680.0f:(bDetailed?584.0f:304.0f);
+        const float HelpY=bCombat?730.0f:(bDetailed?584.0f:304.0f);
         List.AddText({X+12*S,Y+HelpY*S,536*S,24*S},"↑↓ 선택 / Enter 실행 / Tab 이동·전투 / F2 복귀",*Font,16*S,FLinearColor(1,.7f,.2f,Opacity),0);
     }
     Super::Paint(List,Opacity);

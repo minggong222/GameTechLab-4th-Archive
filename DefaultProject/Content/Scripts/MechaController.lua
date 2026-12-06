@@ -3,11 +3,34 @@ local pose = require("MechaPoseTuning")
 local wasQuickBoostDown, wasSpaceDown, wasControlDown = false, false, false
 local wasBarrierDown = false
 local function ApplyTuning()
+    -- Existing editor binaries can keep running the legacy profile until rebuilt.
+    if obj.SetAC6LocomotionEnabled then
+        assert(obj:SetAC6LocomotionEnabled(pose.UseAC6Locomotion == true))
+    else
+        assert(pose.UseAC6Locomotion ~= true,"AC6 locomotion requires a rebuilt engine")
+    end
+    if obj.ApplyAC6CameraFraming then
+        assert(obj:ApplyAC6CameraFraming(tuning.UseAC6CameraFraming == true,tuning.AC6CameraHeightOffset,tuning.AC6CameraExtraDistance))
+    else
+        assert(tuning.UseAC6CameraFraming ~= true,"AC6 camera framing requires a rebuilt engine")
+    end
     assert(obj:ApplyMechaDefenseTuning(tuning.MaxHealth, tuning.BarrierHealth, tuning.BarrierRadius, tuning.BarrierDuration, tuning.BarrierCooldown))
     assert(obj:ApplyMechaFlightTuning(tuning.JumpSpeed,tuning.RiseAcceleration,tuning.MaxRiseSpeed,
         tuning.AirControl,tuning.AssaultSpeed,tuning.AssaultAcceleration,tuning.AssaultTurnRate,tuning.BrakeAcceleration))
-    assert(obj:ApplyMechaEnergyTuning(tuning.MaxEnergy,tuning.QuickBoostEnergy,tuning.RiseEnergyPerSecond,
-        tuning.AssaultEnergyPerSecond,tuning.GroundEnergyRecovery,tuning.AirEnergyRecovery,tuning.EnergyRecoveryDelay))
+    local flight = tuning.IndependentAssaultFlight
+    assert(obj:ApplyMechaEnergyTuning(tuning.MaxEnergy,
+        flight and tuning.NewQuickBoostEnergy or tuning.QuickBoostEnergy,
+        flight and tuning.NewRiseEnergyPerSecond or tuning.RiseEnergyPerSecond,
+        flight and tuning.NewAssaultEnergyPerSecond or tuning.AssaultEnergyPerSecond,
+        tuning.GroundEnergyRecovery,tuning.AirEnergyRecovery,tuning.EnergyRecoveryDelay))
+    if obj.ConfigureAssaultFlight then
+        assert(obj:ConfigureAssaultFlight(flight == true, tuning.AssaultGroundClearance,
+            tuning.AssaultVerticalSpeed, tuning.AssaultVerticalAcceleration))
+        assert(obj:ConfigureMechaBoostCosts(flight and tuning.AssaultStartEnergy or 0,
+            flight and tuning.EmptyEnergyRecoveryDelay or -1))
+    else
+        assert(not flight, "Independent assault flight requires a rebuilt engine")
+    end
     assert(obj:ApplyQuickBoostTuning(tuning.QuickBoostMultiplier,tuning.QuickBoostDuration,tuning.QuickBoostCooldown))
     assert(obj:SetMechaPoseResponse(pose.MoveLean, pose.LandingBend, pose.ResponseRate))
     assert(obj:SetMechaDirectionalPose(pose.SideLean,pose.StanceYaw,pose.BackBend))
@@ -54,11 +77,12 @@ function Tick(dt)
     obj:SetMechaIntent(move, yaw)
     local actions = obj:ReadMechaActionInput()
     local space, control = actions.x > 0, actions.y > 0
-    if space and not wasSpaceDown then
+    if space and not wasSpaceDown and (not tuning.IndependentAssaultFlight or not obj:IsMechaAssaulting()) then
         if obj:IsMechaAssaulting() then obj:StopMechaAssault("상승 추진으로 전환") end
         if obj:IsOnGround() then obj:TryMechaJump() end
     end
     obj:SetMechaAscendHeld(space)
+    if tuning.IndependentAssaultFlight then obj:SetAssaultDescentHeld(IsKeyDown("C")) end
     if control and not wasControlDown then
         if obj:IsMechaAssaulting() then obj:StopMechaAssault("입력으로 돌진 중단")
         else obj:TryMechaAssault() end

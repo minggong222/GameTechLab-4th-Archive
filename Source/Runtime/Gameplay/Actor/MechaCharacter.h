@@ -71,6 +71,7 @@ private:
     AMechaBarrier* ActiveBarrier=nullptr;
     float BarrierCooldown=0,BarrierMaxHealth=600,BarrierRadius=6,BarrierDuration=8,BarrierInterval=12;
     UMechaCombatComponent* CombatComponent=nullptr;
+    bool bChargeInputNeedsRelease=true,bChargeF6=false,bChargeF7=false,bChargeF8=false;
     bool bHadCombatFocus=false,bAttackInputNeedsRelease=true;
     bool CanOperate() const;
     void UpdateDebugKeys();

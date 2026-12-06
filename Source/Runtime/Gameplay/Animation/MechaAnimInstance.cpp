@@ -6,12 +6,16 @@
 #include "Asset/AssetManager.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/MechaMovementComponent.h"
+#include "Components/MechaSpringArmComponent.h"
 #include "Gameplay/Actor/MechaCharacter.h"
 #include <algorithm>
 #include <cmath>
 
 namespace
 {
+    constexpr int AC6Ids[]={20000,20100,22200,20200,20210,20211,20212,20213,
+        22700,22701,22702,22703,22710,22711,22712,22713,
+        26800,26801,26810,26811,26812,26820,26840,26841,26850,26851};
     int32 Bone(const TArray<FBoneInfo>& Bones, const FString& Name)
     {
         for (int32 I = 0; I < Bones.Num(); ++I) if (Bones[I].Name == Name) return I;
@@ -30,10 +34,33 @@ namespace
             FQuat::MakeFromAxisAngle(FVector(0,1,0), FMath::DegreesToRadians(Degrees.Y)) *
             FQuat::MakeFromAxisAngle(FVector(1,0,0), FMath::DegreesToRadians(Degrees.X))).Normalized();
     }
+    // Independent arm/head branches must follow the same final chest attachment.
+    // Local-space interpolation alone follows chords instead of the chest's rotation arc.
+    void AlignUpperBodyAttachments(FCompactPose& Pose, const TArray<FBoneInfo>& Bones)
+    {
+        const int Chest=Bone(Bones,"BD_Spine2");
+        if(Chest<0)return;
+        FCompactPose Rest;Rest.ResetToRefPose(Bones);
+        const auto Reference=Components(Rest,Bones);
+        const auto World=Components(Pose,Bones);
+        const FMatrix InverseRestChest=Reference[Chest].Inverse();
+        for(const char* Name:{"AL_Spine2","AR_Spine2","HD_Neck"})
+        {
+            const int Index=Bone(Bones,Name);if(Index<0)continue;
+            const FVector Socket=InverseRestChest.TransformPosition(FTransform(Reference[Index]).Location);
+            FTransform Target(World[Index]);
+            Target.Location=World[Chest].TransformPosition(Socket);
+            // Keep the authored module rotation (including head look and attack roll).
+            const int Parent=Bones[Index].ParentIndex;
+            Pose[Index]=Parent>=0?Target.GetRelativeTransform(FTransform(World[Parent])):Target;
+        }
+    }
 }
 void UMechaAnimInstance::NativeInitializeAnimation()
 {
     CurrentOffsets.Reset();
+    AC6Sequences.Reset();AC6ClipId=AC6PreviousClip=0;AC6Weight=AC6Time=AC6StateTime=AC6Transition=AC6AssaultTime=AC6ExitTime=0;
+    bWasAC6Quick=bWasAC6Assault=false;AC6LastPose.SetNumBones(0);AC6TransitionPose.SetNumBones(0);
     AttackTime = AttackWeight = AttackCombatTime = 0.0f;
     AttackIndex=PreviousIndex=0;LastAttackId=0;
     MovementPose.SetNumBones(0);
@@ -41,6 +68,11 @@ void UMechaAnimInstance::NativeInitializeAnimation()
     AttackSequence2=UAssetManager::LoadAnimSequence("Animations/Mecha/ARPG_Attack_ComboB2.anim.bin");
     AttackSequence3=UAssetManager::LoadAnimSequence("Animations/Mecha/ARPG_Attack_ComboB3.anim.bin");
     const auto& Bones = GetSkelMeshComponent()->GetBones();
+    // Anatomical directions, rather than assumed FBX axes, select directional clips.
+    FCompactPose Rest;Rest.ResetToRefPose(Bones);const auto World=Components(Rest,Bones);
+    auto Position=[&](const char* Name){const int I=Bone(Bones,Name);return I>=0?FTransform(World[I]).Location:FVector::ZeroVector;};
+    AC6Forward=Position("LG_LeftToeBase")-Position("LG_LeftFoot");AC6Forward.Z=0;AC6Forward=AC6Forward.GetSafeNormal();
+    AC6Right=Position("LG_RightUpLeg")-Position("LG_LeftUpLeg");AC6Right.Z=0;AC6Right=AC6Right.GetSafeNormal();
     UpperBodyMask.SetNum(Bones.Num());
     for (int I = 0; I < Bones.Num(); ++I)
         UpperBodyMask[I] = Bones[I].Name.starts_with("AL_") || Bones[I].Name.starts_with("AR_") ||
@@ -68,6 +100,7 @@ bool UMechaAnimInstance::SetResponse(float Lean, float Bend, float Rate)
 void UMechaAnimInstance::NativeUpdateAnimation(float DeltaTime)
 {
     LastDelta = std::max(DeltaTime, 0.0f);
+    UpdateAC6Locomotion(LastDelta);
     auto* Owner = Cast<AMechaCharacter>(TryGetPawnOwner());
     if (Owner && Owner->GetMechaCombat()->IsAttacking() && Sequence(Owner->GetMechaCombat()->Combo))
     {
@@ -137,9 +170,41 @@ void UMechaAnimInstance::NativeEvaluateAnimation(FPoseContext& Output)
         CurrentOffsets.Add(Pair.first,Current);
         Output.Pose[Index].Rotation = (Current * Output.Pose[Index].Rotation).Normalized();
     }
+    // AC6 replaces the corrected movement base. Attack sampling uses this exact same base.
+    if(AC6Weight>0)
+    {
+        ApplyMovementPose(Output.Pose,Bones);
+        BlendAC6Locomotion(Output.Pose,Bones);
+        if (AC6ClipId == 20000 || (AC6ClipId >= 20210 && AC6ClipId <= 20213))
+        {
+            const int Chest = Bone(Bones, "BD_Spine2");
+            const int Hand = Bone(Bones, "AR_RightHand");
+            if (Chest >= 0 && Hand >= 0 && Bones[Hand].ParentIndex >= 0)
+            {
+                // Rebuild the idle grip using the active pose profile's authored offsets.
+                FCompactPose Idle;
+                Idle.ResetToRefPose(Bones);
+                for (const auto& Pair : Offsets)
+                {
+                    const int Index = Bone(Bones, Pair.first);
+                    if (Index >= 0)
+                        Idle[Index].Rotation = (Offset(Pair.second) * Idle[Index].Rotation).Normalized();
+                }
+                const auto IdleWorld = Components(Idle, Bones);
+                const auto MoveWorld = Components(Output.Pose, Bones);
+                const FQuat IdleInChest = FTransform(IdleWorld[Hand]).GetRelativeTransform(FTransform(IdleWorld[Chest])).Rotation;
+                const FQuat Desired = FTransform(MoveWorld[Chest]).Rotation * IdleInChest;
+                FTransform HandGoal(MoveWorld[Hand]);
+                HandGoal.Rotation = FMath::Slerp(HandGoal.Rotation, Desired.Normalized(), 0.85f * AC6Weight).Normalized();
+                const int Parent = Bones[Hand].ParentIndex;
+                Output.Pose[Hand].Rotation = HandGoal.GetRelativeTransform(FTransform(MoveWorld[Parent])).Rotation;
+            }
+        }
+
+    }
     MovementPose = Output.Pose;
     BlendAttackPose(Output.Pose, Bones, AttackTime, AttackWeight, AttackCombatTime);
-    ApplyMovementPose(Output.Pose, Bones);
+    if(AC6Weight<=0) ApplyMovementPose(Output.Pose, Bones);
 }
 
 void UMechaAnimInstance::ApplyMovementPose(FCompactPose& Pose, const TArray<FBoneInfo>& Bones) const
@@ -232,6 +297,12 @@ void UMechaAnimInstance::BlendAttackPose(FCompactPose& Pose, const TArray<FBoneI
         Pose[I].Rotation = FMath::Slerp(Pose[I].Rotation,Attack[I].Rotation,Weight).Normalized();
         Pose[I].Scale = FMath::Lerp(Pose[I].Scale,Attack[I].Scale,Weight);
     }
+    if(auto* M=Cast<AMechaCharacter>(TryGetPawnOwner()))if(M->GetMechaCombat()->IsCharging())
+    {
+        const auto* C=M->GetMechaCombat();const int Chest=Bone(Bones,"BD_Spine2");
+        if(Chest>=0)Pose[Chest].Rotation=(Offset(FVector(0,C->ChargeSwayDegrees*std::sin(C->GetChargeTime()*3.f),0))*Pose[Chest].Rotation).Normalized();
+    }
+    AlignUpperBodyAttachments(Pose,Bones);
 }
 bool UMechaAnimInstance::SampleAttackAttachment(float CombatTime, FTransform& OutPalm) const
 {
@@ -240,8 +311,120 @@ bool UMechaAnimInstance::SampleAttackAttachment(float CombatTime, FTransform& Ou
     FCompactPose Pose = MovementPose;
     const auto* C=Cast<AMechaCharacter>(TryGetPawnOwner())->GetMechaCombat();
     BlendAttackPose(Pose, Bones, C->MapAnimationTime(AttackIndex,CombatTime), AttackEnvelope(CombatTime),CombatTime);
-    ApplyMovementPose(Pose, Bones);
+    if(AC6Weight<=0) ApplyMovementPose(Pose, Bones);
     const int Hand=Bone(Bones,"AR_RightHand");if(Hand<0)return false;
     const auto World=Components(Pose,Bones);OutPalm=FTransform(World[Hand]);
     return true;
+}
+
+UAnimSequence* UMechaAnimInstance::AC6Sequence(int Id) const
+{
+    for(int I=0;I<AC6Sequences.Num();++I)if(AC6Ids[I]==Id)return AC6Sequences[I];
+    return nullptr;
+}
+bool UMechaAnimInstance::SetAC6LocomotionEnabled(bool Enabled)
+{
+    if(Enabled && AC6Sequences.Num()==0)
+        for(int Id:AC6Ids)AC6Sequences.Add(UAssetManager::LoadAnimSequence(std::format("Animations/Mecha/AC6/a000_{:06}.anim.bin",Id)));
+    if(Enabled)
+    {
+        for(auto* Clip:AC6Sequences)if(!Clip)return false;
+        if(AC6Forward.SizeSquared()<.5f || AC6Right.SizeSquared()<.5f)return false;
+    }
+    bAC6Enabled=Enabled;return true;
+}
+void UMechaAnimInstance::UpdateAC6Locomotion(float DeltaTime)
+{
+    auto* M=Cast<AMechaCharacter>(TryGetPawnOwner());if(!M)return;
+    auto* Move=M->GetMechaMovement();
+    const bool Quick=Move->IsQuickBoosting(),Assault=Move->IsAssaultBoosting();
+    const bool Ground=!M->IsFalling();
+    const FVector Local=GetSkelMeshComponent()->GetWorldRotation().Quaternion().Inverse().RotateVector(Move->GetDriveDirection());
+    const float Forward=Local.Dot(AC6Forward),Side=Local.Dot(AC6Right);
+    const int Direction=std::abs(Forward)>=std::abs(Side)?(Forward>=0?0:1):(Side<0?2:3);
+    int Id=0;float Time=0;
+    if(Quick)
+    {
+        if(!bWasAC6Quick)AC6Direction=Direction;
+        const float Duration=std::max(Move->GetQuickBoostDuration(),.001f);
+        const float Elapsed=Duration-Move->GetQuickBoostRemaining();
+        const float Start=std::min(2.f/30.f,Duration*.3f);
+        Id=(Elapsed<Start?22700:22710)+AC6Direction;
+        if(auto* Clip=AC6Sequence(Id))Time=Clip->GetPlayLength()*std::clamp(Elapsed<Start?Elapsed/Start:(Elapsed-Start)/std::max(Duration-Start,.001f),0.f,1.f);
+        AC6ExitTime=0;
+    }
+    else if(Assault)
+    {
+        AC6AssaultTime=bWasAC6Assault?AC6AssaultTime+DeltaTime:0;
+        // Share the camera launch duration; no second boost notification or FOV impulse.
+        const float Launch=std::max(M->GetMechaCameraArm()->GetAssaultStartDuration(),.001f);
+        if(AC6AssaultTime<Launch)
+        {
+            const float T=AC6AssaultTime/Launch;Id=T<.45f?26800:26801;
+            if(auto* Clip=AC6Sequence(Id))Time=Clip->GetPlayLength()*(T<.45f?T/.45f:(T-.45f)/.55f);
+        }
+        else
+        {
+            // Steering acceleration, rather than keys alone, chooses a banked loop.
+            const float Bank=Move->GetPlanarAcceleration().Dot(M->GetActorQuat().GetRightVector());
+            Id=std::abs(Bank)>5?(Bank<0?26850:26851):26810;
+            Time=AC6StateTime;
+        }
+        AC6ExitTime=0;
+    }
+    else
+    {
+        if(bWasAC6Assault)AC6ExitTime=.22f;
+        if(AC6ExitTime>0 && !Quick)
+        {
+            Id=26820;if(auto* Clip=AC6Sequence(Id))Time=Clip->GetPlayLength()*(1-AC6ExitTime/.22f);
+            AC6ExitTime=std::max(0.f,AC6ExitTime-DeltaTime);
+        }
+        else if(Ground && Move->GetPlanarSpeed()>.15f)
+        {
+            Id=Move->GetPlanarSpeed()<Move->CruiseSpeed*CmToWorld*.45f?20000:20210+Direction;
+            Time=AC6StateTime;
+        }
+    }
+    bWasAC6Quick=Quick;bWasAC6Assault=Assault;
+    if(!bAC6Enabled || !AC6Sequence(Id))Id=0;
+    if(Id!=AC6ClipId)
+    {
+        AC6PreviousClip=AC6ClipId;AC6ClipId=Id;AC6Transition=0;AC6StateTime=0;
+        AC6TransitionPose=AC6LastPose;
+        // Loop clocks start at zero on entry, including steering changes.
+        if(Id==20000 || (Id>=20210 && Id<=20213) || Id==26810 || Id==26850 || Id==26851)Time=0;
+    }
+    else AC6StateTime+=DeltaTime;
+    AC6Transition+=DeltaTime;
+    AC6Time=Time;
+    if(auto* Clip=AC6Sequence(Id))AC6Time=std::fmod(std::max(0.f,Time),std::max(.001f,Clip->GetPlayLength()));
+    // Non-looping clips retain their last frame.
+    if(Id>=22700 && Id<=22713 || Id==26800 || Id==26801 || Id==26820)
+        if(auto* Clip=AC6Sequence(Id))AC6Time=std::clamp(Time,0.f,Clip->GetPlayLength());
+    const float Target=Id?1.f:0.f;
+    const float Step=DeltaTime/.10f;
+    AC6Weight+=std::clamp(Target-AC6Weight,-Step,Step);
+}
+void UMechaAnimInstance::BlendAC6Locomotion(FCompactPose& Pose,const TArray<FBoneInfo>& Bones)
+{
+    FCompactPose Target;
+    if(auto* Clip=AC6Sequence(AC6ClipId))Clip->GetAnimationPose(AC6Time,Target,Bones,false);
+    else Target=AC6LastPose;
+    if(Target.GetNumBones()!=Bones.Num())return;
+    const float Blend=std::clamp(AC6Transition/.10f,0.f,1.f);
+    if(AC6TransitionPose.GetNumBones()==Bones.Num() && AC6ClipId && Blend<1)
+        for(int I=0;I<Bones.Num();++I)
+        {
+            Target[I].Location=FMath::Lerp(AC6TransitionPose[I].Location,Target[I].Location,Blend);
+            Target[I].Rotation=FMath::Slerp(AC6TransitionPose[I].Rotation,Target[I].Rotation,Blend).Normalized();
+            Target[I].Scale=FMath::Lerp(AC6TransitionPose[I].Scale,Target[I].Scale,Blend);
+        }
+    AC6LastPose=Target;
+    for(int I=0;I<Bones.Num();++I)
+    {
+        Pose[I].Location=FMath::Lerp(Pose[I].Location,Target[I].Location,AC6Weight);
+        Pose[I].Rotation=FMath::Slerp(Pose[I].Rotation,Target[I].Rotation,AC6Weight).Normalized();
+        Pose[I].Scale=FMath::Lerp(Pose[I].Scale,Target[I].Scale,AC6Weight);
+    }
 }

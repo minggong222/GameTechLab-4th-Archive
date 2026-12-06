@@ -1,5 +1,6 @@
 #include "EnginePCH.h"
 #include "MechaHealthComponent.h"
+#include "MechaCombatComponent.h"
 #include "Gameplay/Actor/MechaCharacter.h"
 #include <algorithm>
 #include <cmath>
@@ -21,6 +22,7 @@ bool UMechaHealthComponent::Repair(float Amount)
 bool UMechaHealthComponent::ReceiveHit(const FMechaHit& Hit)
 {
     if(!Super::ReceiveHit(Hit))return false;
+    if(auto* M=Cast<AMechaCharacter>(GetOwner()))M->GetMechaCombat()->NotifyChargeHit(Hit.bRanged);
     if(IsDestroyed())
     {
         if(auto* M=Cast<AMechaCharacter>(GetOwner()))M->HandleMechaDestroyed();

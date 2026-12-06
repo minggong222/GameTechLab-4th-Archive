@@ -16,6 +16,8 @@ public:
     bool TryJump();
     void SetAscendHeld(bool Value) { bAscendHeld=Value; if(!Value)bRiseExhausted=false; }
     bool TryAssaultBoost();
+    bool ConfigureAssaultFlight(bool Enabled, float Clearance, float VerticalSpeed, float VerticalAcceleration);
+    void SetAssaultDescentHeld(bool Held) { bAssaultDescentHeld = Held; }
     void StopAssaultBoost(const FString& Reason);
     void BeginAttackGlide();
     bool IsAttackGliding() const { return bAttackGliding; }
@@ -75,6 +77,11 @@ private:
     bool bRiseExhausted=false;
     bool bAscendHeld=false,bAscending=false,bAssaultBoosting=false,bBraking=false,bAssaultBlocked=false;
     float RiseAcceleration=22,MaxRiseSpeed=10,AssaultSpeed=36,AssaultAcceleration=90,AssaultTurnRate=90,BrakeAcceleration=80;
+    bool bIndependentAssaultFlight = false;
+    bool bAssaultDescentHeld = false;
+    float AssaultGroundClearance = 0.8f;
+    float AssaultVerticalSpeed = 5.0f;
+    float AssaultVerticalAcceleration = 16.0f;
     float AssaultCurrentSpeed=0;
     FVector AssaultDirection;
     FString LastMessage="없음", PreviousDriveLabel="일반 이동";

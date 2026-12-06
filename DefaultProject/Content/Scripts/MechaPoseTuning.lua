@@ -1,5 +1,6 @@
 -- Degrees around the parent bone's mathematical X/Y/Z axes, relative to bind pose.
 return {
+    UseAC6Locomotion = true, -- Enable only after reviewing the staged GIF preview.
     MoveLean = 6, LandingBend = 14, ResponseRate = 10,
     SideLean = 1, StanceYaw = 25, BackBend = 5,
     Bones = {

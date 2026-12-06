@@ -1,5 +1,6 @@
 #include "EnginePCH.h"
 #include "MechaHUDWidget.h"
+#include "Components/MechaCombatComponent.h"
 #include "Gameplay/Actor/MechaCharacter.h"
 #include "Gameplay/Actor/MechaBarrier.h"
 #include "Components/MechaHealthComponent.h"
@@ -34,6 +35,14 @@ void UMechaHUDWidget::Paint(FUIDrawList& List,float Opacity) const
     Text(0,65,34,24,"EN",17,Muted);
     const auto ENColor=EN<.18f?FLinearColor(1,.55f,.2f,.5f+.5f*std::abs(std::sin(Clock*8))):FLinearColor(.65f,.85f,.94f,1);
     Rect(40,74,280,5,FLinearColor(.2f,.27f,.3f,.7f));Rect(40,74,280*EN,5,ENColor);
+    const auto* C=M->GetMechaCombat();
+    const FVector RGB=C->GetChargeColor();
+    const FLinearColor ChargeColor(RGB.X,RGB.Y,RGB.Z,1);
+    Text(0,-66,330,25,C->IsCharging()?std::format("검기 {}단계  |  우클릭을 놓아 발사",C->GetChargeStage()):C->GetChargeCooldown()>0?std::format("검기 재사용  {:.1f}s",C->GetChargeCooldown()):"검기 준비  |  우클릭 유지",17,ChargeColor);
+    Rect(0,-33,320,8,FLinearColor(.15f,.2f,.3f,.8f));
+    Rect(0,-33,320*(C->IsCharging()?C->GetChargeProgress():0),8,ChargeColor);
+    const float Mark=std::clamp(C->ChargeStage2Time/std::max(.001f,C->ChargeStage3Time),0.f,1.f);
+    Rect(320*Mark,-36,2,14,White);
     FString Status=H->IsDestroyed()?"SYSTEM DOWN":M->GetBarrierCooldown()>0?std::format("BARRIER  {:.1f}s",M->GetBarrierCooldown()):"BARRIER  READY";
     if(auto* B=M->GetActiveBarrier())Status=std::format("BARRIER  ACTIVE  {:.1f}s",B->GetRemaining());
     Text(0,101,30,24,"Q",18,White);Text(40,101,280,24,Status,17,H->IsDestroyed()?Red:Muted);

@@ -1,5 +1,12 @@
 -- Movement uses cm/s and cm/s^2; camera distances use world metres.
 return {
+    IndependentAssaultFlight = true,
+    -- Preview values in metres, m/s, m/s² and EN points (capacity 100).
+    AssaultGroundClearance = 0.8, AssaultVerticalSpeed = 5, AssaultVerticalAcceleration = 16,
+    AssaultStartEnergy = 5, NewAssaultEnergyPerSecond = 13,
+    NewRiseEnergyPerSecond = 22.5, NewQuickBoostEnergy = 19.5, EmptyEnergyRecoveryDelay = 2.2,
+    UseAC6CameraFraming = true,
+    AC6CameraHeightOffset = -1.2, AC6CameraExtraDistance = 0.6,
     MaxHealth = 1000,
     BarrierHealth = 600,
     BarrierRadius = 6,

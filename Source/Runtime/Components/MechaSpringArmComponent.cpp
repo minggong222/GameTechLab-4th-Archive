@@ -9,6 +9,7 @@
 
 void UMechaSpringArmComponent::ResetCameraLag()
 {
+    AC6FramingAlpha=0;
     AssaultAlpha=AssaultStartRemaining=TargetCameraRoll=AppliedFollowRate=0;
     bWasAssaulting=false;
     CameraRoll = AirAlpha = 0.0f;
@@ -35,11 +36,14 @@ void UMechaSpringArmComponent::TickComponent(float DeltaTime)
     if (!GetWorld() || !std::isfinite(DeltaTime) || DeltaTime < 0.0f) return;
     auto* Mecha = Cast<AMechaCharacter>(GetOwner());
     if (!Mecha) { Super::TickComponent(DeltaTime); return; }
-    const FVector Origin = GetWorldLocation() + TargetOffset;
+    const FVector BaseOrigin = GetWorldLocation() + TargetOffset;
     const FVector Velocity = Mecha->GetVelocity();
     const float Speed = FVector(Velocity.X, Velocity.Y, 0).Size();
     auto* Move=Mecha->GetMechaMovement();
     const bool bAssaulting=Move->IsAssaultBoosting();
+    const float FramingTarget=bAC6FramingEnabled && bAssaulting?1.f:0.f;
+    AC6FramingAlpha+=(FramingTarget-AC6FramingAlpha)*(1-std::exp(-(FramingTarget>AC6FramingAlpha?AssaultEnter:AssaultExit)*DeltaTime));
+    FVector Origin=BaseOrigin+FVector(0,0,AC6HeightOffset*AC6FramingAlpha);
     const FVector Drive=Move->GetDriveDirection();
     const float DriveYaw=FMath::RadiansToDegrees(std::atan2(Drive.Y,Drive.X));
     APlayerController* Controller = Mecha->GetController();
@@ -47,6 +51,7 @@ void UMechaSpringArmComponent::TickComponent(float DeltaTime)
         (Origin - LastOrigin).Size() > std::max(2.0f, Velocity.Size() * DeltaTime * 3.0f + 0.5f);
     if (bReset)
     {
+        AC6FramingAlpha=0;Origin=BaseOrigin;
         AssaultAlpha=AssaultStartRemaining=TargetCameraRoll=0;
         bWasAssaulting=false;LastDriveYaw=DriveYaw;
         CameraRoll = AirAlpha = 0.0f;
@@ -108,7 +113,8 @@ void UMechaSpringArmComponent::TickComponent(float DeltaTime)
     LagOffset = bEnableCameraLag ? Forward * X + Right * Y + FVector(0,0,std::clamp(RawLag.Z,-UpLimit,DownLimit)) : FVector::ZeroVector;
     FollowOrigin = Origin + LagOffset; // Bound internal state as well, avoiding a long recovery after a boost.
     const auto Q = Rotation.Quaternion();
-    const FVector Desired = FollowOrigin - Q.GetForwardVector() * TargetArmLength + Q.RotateVector(SocketOffset);
+    const float FramedLength=TargetArmLength+AC6ExtraDistance*AC6FramingAlpha;
+    const FVector Desired = FollowOrigin - Q.GetForwardVector() * FramedLength + Q.RotateVector(SocketOffset);
     const FVector ToCamera = Desired - Origin;
     const float Length = ToCamera.Size();
     float SafeDistance = Length;
@@ -133,6 +139,12 @@ void UMechaSpringArmComponent::TickComponent(float DeltaTime)
     ViewRotation.Roll += CameraRoll;
     for (USceneComponent* Child : GetAttachChildren())
         if (Child) Child->SetWorldLocationAndRotation(CameraPosition, ViewRotation, false);
+}
+
+bool UMechaSpringArmComponent::ApplyAC6Framing(bool Enabled,float HeightOffset,float ExtraDistance)
+{
+    if(!std::isfinite(HeightOffset)||!std::isfinite(ExtraDistance)||HeightOffset<-2||HeightOffset>1||ExtraDistance<0||ExtraDistance>2)return false;
+    bAC6FramingEnabled=Enabled;AC6HeightOffset=HeightOffset;AC6ExtraDistance=ExtraDistance;return true;
 }
 
 bool UMechaSpringArmComponent::ApplyMotionTuning(float Roll, float BoostRoll, float Enter, float Exit, float AirFollow, float Rise, float Fall)

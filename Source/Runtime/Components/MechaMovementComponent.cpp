@@ -52,6 +52,7 @@ void UMechaMovementComponent::TickComponent(float DeltaTime)
     DiagnosticCooldown = std::max(0.0f, DiagnosticCooldown - DeltaTime);
     const FVector FrameStart = UpdatedComponent ? UpdatedComponent->GetWorldLocation() : FVector::ZeroVector;
     bAscendHeld=false;
+    bAssaultDescentHeld=false;
     MoveIntent = FVector::ZeroVector; // Missing/broken scripts cannot leave a stale movement command.
     if (auto* Mecha = Cast<AMechaCharacter>(GetOwner())) Mecha->UpdateMoveIntent(DeltaTime);
     if(auto* M=Cast<AMechaCharacter>(GetOwner()))if(M->IsMechaDestroyed()){StopMovementImmediately();return;}
@@ -400,13 +401,32 @@ void UMechaMovementComponent::UpdateAttackGlide(float DT)
     if(Speed>1&&Actual<Speed*DT*.25f){bAttackGliding=false;Velocity.X=Moved.X/DT;Velocity.Y=Moved.Y/DT;Record("돌진 베기: 벽 충돌로 감속 종료");}
     else if(T>=1){bAttackGliding=false;Record("돌진 베기 감속 완료");}
 }
+bool UMechaMovementComponent::ConfigureAssaultFlight(bool Enabled, float Clearance, float VerticalSpeed, float VerticalAcceleration)
+{
+    for (float Value : {Clearance, VerticalSpeed, VerticalAcceleration})
+        if (!std::isfinite(Value) || Value <= 0.0f) return false;
+    if (bAssaultBoosting && Enabled != bIndependentAssaultFlight)
+        StopAssaultBoost("비행 설정 변경");
+    bIndependentAssaultFlight = Enabled;
+    AssaultGroundClearance = Clearance;
+    AssaultVerticalSpeed = VerticalSpeed;
+    AssaultVerticalAcceleration = VerticalAcceleration;
+    return true;
+}
+
 bool UMechaMovementComponent::TryAssaultBoost()
 {
     if(bQuickBoosting)return Reject("퀵부스트 실행 중");
     auto* Mecha=Cast<AMechaCharacter>(GetOwner());auto* PC=Mecha?Mecha->GetController():nullptr;
     if(!PC)return Reject("조작권이 없습니다");
-    if(!Energy()||!Energy()->CanConsume(Energy()->AssaultCost*0.05f))return Reject("에너지가 부족합니다");
-    AssaultDirection=PC->ControlRotation.Quaternion().GetForwardVector().GetSafeNormal();
+    if (bAssaultBoosting) return false;
+    auto* Battery = Energy();
+    if (!Battery || !Battery->CanConsume(Battery->AssaultStartCost + Battery->AssaultCost * 0.05f)
+        || !Battery->TryConsume(Battery->AssaultStartCost))
+        return Reject("에너지가 부족합니다");
+    const auto Rotation = PC->ControlRotation;
+    AssaultDirection = (bIndependentAssaultFlight ? FRotator(0, Rotation.Yaw, 0) : Rotation)
+        .Quaternion().GetForwardVector().GetSafeNormal();
     AssaultCurrentSpeed=std::clamp(Velocity.Dot(AssaultDirection),0.0f,AssaultSpeed);
     bAttackGliding=false;bAssaultBoosting=true;bBraking=false;bLaunchActive=false;Record("어설트 부스트 시작");return true;
 }
@@ -420,7 +440,9 @@ void UMechaMovementComponent::UpdateAssault(float DT)
     if(!Energy()||!Energy()->TryConsume(Energy()->AssaultCost*DT)) {if(Energy())Energy()->TryConsume(Energy()->GetCurrent());StopAssaultBoost("에너지 부족으로 돌진 중단");UpdateBraking(DT);return;}
     auto* PC=PawnOwner?PawnOwner->GetController():nullptr;
     if(!PC){StopAssaultBoost("조작권 변경");UpdateBraking(DT);return;}
-    const FVector Target=PC->ControlRotation.Quaternion().GetForwardVector().GetSafeNormal();
+    const auto View = PC->ControlRotation;
+    const FVector Target = (bIndependentAssaultFlight ? FRotator(0, View.Yaw, 0) : View)
+        .Quaternion().GetForwardVector().GetSafeNormal();
     const float Angle=std::acos(std::clamp(AssaultDirection.Dot(Target),-1.0f,1.0f));
     if(Angle>0.0001f)
     {
@@ -431,7 +453,33 @@ void UMechaMovementComponent::UpdateAssault(float DT)
     }
     AssaultCurrentSpeed=std::min(AssaultSpeed,AssaultCurrentSpeed+AssaultAcceleration*DT);
     const FVector Right=FRotator(0,PC->ControlRotation.Yaw,0).Quaternion().GetRightVector();
-    Velocity=(AssaultDirection*AssaultCurrentSpeed+Right*(MoveIntent.Dot(Right)*8.0f)).GetClampedToMaxSize(AssaultSpeed);
+    const FVector DriveVelocity = (AssaultDirection * AssaultCurrentSpeed + Right * (MoveIntent.Dot(Right) * 8.0f))
+        .GetClampedToMaxSize(AssaultSpeed);
+    float NextVerticalSpeed = DriveVelocity.Z;
+    if (bIndependentAssaultFlight)
+    {
+        float DesiredVerticalSpeed = 0.0f;
+        if (bAssaultDescentHeld)
+            DesiredVerticalSpeed = -AssaultVerticalSpeed;
+        else if (bAscendHeld)
+            DesiredVerticalSpeed = AssaultVerticalSpeed;
+        else
+        {
+            // Only assist near walkable terrain. Once clear of a ledge, keep altitude.
+            FHitResult Floor;
+            if (FindGeometryFloor(UpdatedComponent->GetWorldLocation(), AssaultGroundClearance, Floor))
+                DesiredVerticalSpeed = std::clamp((AssaultGroundClearance - Floor.Distance) * 5.0f, 0.0f, AssaultVerticalSpeed);
+        }
+        const float VerticalStep = AssaultVerticalAcceleration * DT;
+        NextVerticalSpeed = Velocity.Z + std::clamp(DesiredVerticalSpeed - Velocity.Z, -VerticalStep, VerticalStep);
+        // Ground movement clears Z until takeoff. Accumulate enough speed to enter air movement.
+        if (IsMovingOnGround() && DesiredVerticalSpeed > 0.0f)
+        {
+            SetMovementMode(ECharacterMovementMode::Falling);
+            bStepSupport = false;
+        }
+    }
+    Velocity = FVector(DriveVelocity.X, DriveVelocity.Y, NextVerticalSpeed);
     if(IsMovingOnGround() && Velocity.Z>0.5f){SetMovementMode(ECharacterMovementMode::Falling);bStepSupport=false;}
     const bool WasAir=IsFalling();
     bAssaultBlocked=false;ConsumeInputVector();
@@ -449,6 +497,7 @@ void UMechaMovementComponent::UpdateBraking(float DT)
     const float NewSpeed=std::max(0.0f,Speed-BrakeAcceleration*DT);
     Horizontal=Speed>SMALL_NUMBER?Horizontal*(NewSpeed/Speed):FVector::ZeroVector;
     Velocity.X=Horizontal.X;Velocity.Y=Horizontal.Y;Acceleration=FVector::ZeroVector;ConsumeInputVector();
+    if (bIndependentAssaultFlight) ApplyRiseThrust(DT);
     const float OldF=GroundFriction,OldB=BrakingDecelerationWalking;
     GroundFriction=BrakingDecelerationWalking=0;PerformMovement(DT,std::nullopt);GroundFriction=OldF;BrakingDecelerationWalking=OldB;
     if(NewSpeed<=CruiseSpeed*CmToWorld*MoveIntent.Size()+0.01f)bBraking=false;

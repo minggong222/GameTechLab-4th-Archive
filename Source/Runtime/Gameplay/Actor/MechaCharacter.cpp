@@ -149,10 +149,13 @@ void AMechaCharacter::UpdateMoveIntent(float DeltaTime)
     if(!InputAllowed)
     {
         if(bHadCombatFocus)CombatComponent->Cancel("조작 중단");
-        bAttackInputNeedsRelease=true;CombatComponent->SetAttackHeld(false);
+        bChargeInputNeedsRelease=true;bAttackInputNeedsRelease=true;CombatComponent->SetAttackHeld(false);CombatComponent->SetChargeHardwareHeld(false);
     }
     else
     {
+        const bool ChargeDown=GetController()->IsKeyDown(VK_RBUTTON);
+        if(!ChargeDown)bChargeInputNeedsRelease=false;
+        CombatComponent->SetChargeHardwareHeld(ChargeDown&&!bChargeInputNeedsRelease);
         const bool Down=GetController()->IsKeyDown(VK_LBUTTON);
         if(!Down)bAttackInputNeedsRelease=false;
         const bool WasHeld=CombatComponent->IsAttackHeld();
@@ -301,7 +304,8 @@ bool AMechaCharacter::TryMechaJump() {return CanOperate() && !CombatComponent->I
 void AMechaCharacter::SetMechaAscendHeld(bool Value) {GetMechaMovement()->SetAscendHeld(CanOperate()&&Value);}
 bool AMechaCharacter::TryMechaAssault()
 {
-    if(!CanOperate()||CombatComponent->IsAttacking()||!GetMechaMovement()->TryAssaultBoost())return false;
+    if(!CanOperate()||(CombatComponent->IsAttacking()&&!CombatComponent->IsCharging())||!GetMechaMovement()->TryAssaultBoost())return false;
+    if(CombatComponent->IsCharging())CombatComponent->Cancel("어썰트 부스트로 충전 취소");
     NotifyCameraBoost(0.25f);QuickBoostAudio->Play();return true;
 }
 void AMechaCharacter::StopMechaAssault(const FString& Reason) {GetMechaMovement()->StopAssaultBoost(Reason);}
@@ -348,6 +352,11 @@ void AMechaCharacter::UpdateDebugKeys()
     }
     DWORD Process=0;GetWindowThreadProcessId(GetForegroundWindow(),&Process);
     if(Process!=GetCurrentProcessId())return;
+    const bool F6=PC->IsKeyDown(VK_F6),F7=PC->IsKeyDown(VK_F7),F8=PC->IsKeyDown(VK_F8);
+    if(F6&&!bChargeF6)CombatComponent->DebugChargeHit(true);
+    if(F7&&!bChargeF7)CombatComponent->DebugChargeHit(false);
+    if(F8&&!bChargeF8)CombatComponent->DebugResetChargeCooldown();
+    bChargeF6=F6;bChargeF7=F7;bChargeF8=F8;
     const bool F2=PC->IsKeyDown(VK_F2),F3=PC->IsKeyDown(VK_F3);
     if(F3&&!bWasF3)
     {

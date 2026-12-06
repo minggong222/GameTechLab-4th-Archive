@@ -19,6 +19,11 @@
 #include <fstream>
 #include "Core/Misc/Paths.h"
 #include "MechaMeleeTiming.h"
+#include "Gameplay/Actor/MechaBarrier.h"
+#include "Components/ParticleSystemComponent.h"
+#include "Particles/ParticleEmitterInstance.h"
+#include "Render/Material.h"
+#include "Render/RenderResourceManager.h"
 namespace
 {
     FQuat BladeBasis(FVector Axis, FVector Edge)
@@ -32,6 +37,31 @@ AMechaCharacter* UMechaCombatComponent::Robot() const {return Cast<AMechaCharact
 void UMechaCombatComponent::BeginPlay()
 {
     auto* M=Robot();if(!M)return;
+    ChargeAudio=Cast<UAudioComponent>(M->AddComponent(UAudioComponent::StaticClass(),"ChargeHum"));
+    ChargeAudio->SoundPath="Audio/MechaChargeHum.wav";ChargeAudio->bLooping=true;ChargeAudio->bAllowSpatialization=false;ChargeAudio->VolumeMultiplier=.15f;
+    ChargeStageAudio=Cast<UAudioComponent>(M->AddComponent(UAudioComponent::StaticClass(),"ChargeStage"));
+    ChargeStageAudio->SoundPath="Audio/MechaChargeStage.wav";ChargeStageAudio->bAllowSpatialization=false;ChargeStageAudio->VolumeMultiplier=.3f;
+    if(!UAssetManager::FindLoadedAsset("MechaChargeEdgeAlpha"))
+    {
+        auto* Material=NewObject<UMaterial>();
+        Material->CopySettingsFrom(*UAssetManager::GetAssetByPath<UMaterial>("ParticleBeamAdditive"));
+        Material->PSOType=EPSOType::Particle_AlphaBlend;Material->BlendState=EBlendState::AlphaBlend;
+        UAssetManager::Get().RegisterAsset("MechaChargeEdgeAlpha",Material);
+    }
+    ChargeGlow=Cast<UParticleSystemComponent>(M->AddComponent(UParticleSystemComponent::StaticClass(),"ChargeBladeGlow"));
+    if(auto* FX=UAssetManager::LoadParticleSystem("Particles/MechaChargeEdge1.particle"))ChargeGlow->InitializeSystem(FX);
+    ChargeGlow->DeactivateSystem();
+    ChargeSparks=Cast<UParticleSystemComponent>(M->AddComponent(UParticleSystemComponent::StaticClass(),"ChargeBladeSparks"));
+    if(auto* FX=UAssetManager::LoadParticleSystem("Particles/MechaChargeSparks1.particle"))ChargeSparks->InitializeSystem(FX);
+    ChargeSparks->DeactivateSystem();
+    ChargeGlow->SetComponentTickEnabled(false);ChargeSparks->SetComponentTickEnabled(false);
+    for(int I=0;I<8;++I)
+    {
+        FChargeWave W;
+        W.Effect=Cast<UParticleSystemComponent>(M->AddComponent(UParticleSystemComponent::StaticClass(),FName(std::format("ChargeWave{}",I))));
+                if(auto* FX=UAssetManager::LoadParticleSystem("Particles/MechaChargeWave.particle"))W.Effect->InitializeSystem(FX);
+        W.Effect->DeactivateSystem();Waves.Add(W);
+    }
     Weapon=Cast<UStaticMeshComponent>(M->AddComponent(UStaticMeshComponent::StaticClass(),"MechaTrainingBlade"));
     Weapon->SetStaticMesh(UAssetManager::GetAssetByPath<UStaticMesh>("FBX/Mech_Sword_1/Mech_Sword_1_Static.fbx.bin"));
     if(!Weapon->GetStaticMesh())Weapon->SetStaticMesh(UAssetManager::GetAssetByPath<UStaticMesh>("Cube"));
@@ -69,6 +99,21 @@ void UMechaCombatComponent::BeginPlay()
             const FVector ToEdge=EdgeVertices.IsEmpty()||MainVertices.IsEmpty()?FVector(0,0,1):
                 EdgeMean/float(EdgeVertices.Num())-MainMean/float(MainVertices.Num());
             WeaponCorrection=BladeBasis(Axis,ToEdge).Inverse();
+            // Cross sections of the imported blade, in weapon local space.
+            // The outline follows both cutting edges, including the broad tip.
+            const FVector Across=(ToEdge-Axis*Axis.Dot(ToEdge)).GetSafeNormal();
+            const float Begin=std::max(Min,0.f),Length=Max-Begin;
+            for(int Side=0;Side<2;++Side)for(int J=0;J<5;++J)
+            {
+                const float Along=Begin+Length*float(J)/4.f;
+                float Nearest=1.e10f;for(const auto& V:Blade)Nearest=std::min(Nearest,std::abs((V-WeaponBase).Dot(Axis)-Along));
+                float Extent=Side==0?1.e10f:-1.e10f;
+                for(const auto& V:Blade)if(std::abs((V-WeaponBase).Dot(Axis)-Along)<=Nearest+Length*.035f)
+                {
+                    const float E=(V-WeaponBase).Dot(Across);Extent=Side==0?std::min(Extent,E):std::max(Extent,E);
+                }
+                BladeOutline.Add(WeaponBase+Axis*Along+Across*Extent);
+            }
             KRS_LOG(Info,"[MechaSword] grip vertices={} blade vertices={} grip=({},{},{}) native reach={} blade start={}",Grip.Num(),Blade.Num(),WeaponBase.X,WeaponBase.Y,WeaponBase.Z,WeaponNativeLength,Min);
         }
         else
@@ -131,6 +176,7 @@ float UMechaCombatComponent::GetTipError() const
 }
 bool UMechaCombatComponent::RequestAttack()
 {
+    if(IsChargeSkill())return false;
     auto* M=Robot();if(!M || M->IsMechaDestroyed() || M->IsDebugControlsOpen() || !M->GetController() || M->GetController()->GetPawn()!=M)return false;
     if(GetWorld()->GetGameMode()&&!GetWorld()->GetGameMode()->AllowsPlayerControllerInput())return false;
     if(IsAttacking())
@@ -176,6 +222,11 @@ bool UMechaCombatComponent::Start(int Index)
 }
 void UMechaCombatComponent::Cancel(const FString& Reason)
 {
+    if(IsChargeSkill())ChargeCooldownLeft=std::max(ChargeCooldownLeft,ChargeEvadeCooldown);
+    bCharging=bChargeSlash=false;bChargeNeedsRelease=true;
+    if(ChargeAudio)ChargeAudio->Stop();
+    if(ChargeGlow){ChargeGlow->DeactivateSystem();ChargeGlow->ResetParticles();}
+    if(ChargeSparks){ChargeSparks->DeactivateSystem();ChargeSparks->ResetParticles();}
     bAttackHeld=false;bRequireRelease=true;
     ClockCarry=0;Combo=0;SetTiming(15.f/60*TimingScale.X,9.f/60*TimingScale.Y,35.f/60*TimingScale.Z);Elapsed=0;FrameStartTime=0;bQueued=false;bHadBlade=false;bWasActive=false;HitActors.Reset();Message=Reason;
 }
@@ -190,12 +241,22 @@ float UMechaCombatComponent::GetSwingAtTime(float Time) const
 }
 void UMechaCombatComponent::Update(float DT)
 {
+    if(!std::isfinite(DT)||DT<=0)return;
+    ChargeCooldownLeft=std::max(0.f,ChargeCooldownLeft-DT);
+    ChargeHitWindowLeft=std::max(0.f,ChargeHitWindowLeft-DT);
+    UpdateWaves(DT);
+    if(bCharging){UpdateCharge(DT);return;}
     if(!IsAttacking()&&bAttackHeld)RequestAttack();
     if(!IsAttacking())return;
     auto* M=Robot();auto* Move=M->GetMechaMovement();
     if(!M->GetController()||M->GetController()->GetPawn()!=M||M->IsDebugControlsOpen()||(GetWorld()->GetGameMode()&&!GetWorld()->GetGameMode()->AllowsPlayerControllerInput())){Cancel("조작 중단");return;}
     const FVector Dir(std::cos(FMath::DegreesToRadians(AttackYaw)),std::sin(FMath::DegreesToRadians(AttackYaw)),0);
     Move->SetFacingIntent(AttackYaw);
+    if(bChargeSlash && !bChargeFired)
+    {
+        const auto Aim=M->GetController()->ControlRotation;
+        AttackYaw=Aim.Yaw;Move->SetFacingIntent(AttackYaw);
+    }
     FVector Input=Move->GetMoveIntent()*.25f;
     if(Elapsed<Windup && ApproachLeft>0 && Move->IsMovingOnGround() && !Move->IsAttackGliding())
     {
@@ -213,6 +274,7 @@ void UMechaCombatComponent::Update(float DT)
     FrameStartTime=Elapsed;
     const float NextTime=Elapsed+DT+ClockCarry;
     Elapsed=std::min(NextTime,Limit);ClockCarry=std::max(0.f,NextTime-Limit);
+    if(bChargeSlash&&!bChargeFired&&Elapsed>=Windup)FireChargeWave();
 }
 void UMechaCombatComponent::UpdateBlade(float DT)
 {
@@ -270,7 +332,7 @@ void UMechaCombatComponent::UpdateBlade(float DT)
             FVector LiveB,LiveT;BladePoints(Palm,BladeRotation(Palm,End),LiveB,LiveT);
             SampledBladeError=std::max((B-LiveB).Size(),(T-LiveT).Size());
         }
-        if(IsAttacking()&&Time>=Windup&&Time<Windup+Active)
+        if(IsAttacking()&&!IsChargeSkill()&&Time>=Windup&&Time<Windup+Active)
         {
             if(Trail.Num()<160)Trail.Add({B,T});
             for(auto* R:AllTargets)
@@ -294,9 +356,27 @@ void UMechaCombatComponent::UpdateBlade(float DT)
     LastBase=WeaponWorld.GetLocalMatrix().TransformPosition(BladeLocalStart);
     LastTip=WeaponWorld.GetLocalMatrix().TransformPosition(BladeLocalTip);
     PreviousHand=Grip;PreviousMeshWorld=MeshWorld;
-    if(IsAttacking()&&End>=(WillContinue()&&Combo<3?GetChainTime():Windup+Active+Recovery))
+    if(ChargeGlow && (bCharging||(bChargeSlash&&!bChargeFired)))
     {
-        const int Next=Combo==3?1:Combo+1;const bool Continue=bAttackHeld||(bQueued&&Combo<3);
+        FRotator Look;Look.LookDirection((LastTip-LastBase).GetSafeNormal());
+        ChargeGlow->SetWorldLocation(LastBase,false);
+        for(int Side=0;Side<2;++Side)for(int J=0;J<4;++J)
+        {
+            const int Segment=Side*4+J;
+            const FVector B=BladeOutline.Num()==10?WeaponWorld.GetLocalMatrix().TransformPosition(BladeOutline[Side*5+J]):FMath::Lerp(LastBase,LastTip,J/4.f);
+            const FVector T=BladeOutline.Num()==10?WeaponWorld.GetLocalMatrix().TransformPosition(BladeOutline[Side*5+J+1]):FMath::Lerp(LastBase,LastTip,(J+1)/4.f);
+            ChargeGlow->SetVectorParameter(std::format("Edge{}Start",Segment),B);
+            ChargeGlow->SetVectorParameter(std::format("Edge{}End",Segment),T);
+        }
+        const float SparkScale=(LastTip-LastBase).Size()/3.f;
+        ChargeSparks->SetWorldTransform(FTransform(Look,LastBase,FVector(SparkScale,SparkScale,SparkScale)).GetLocalMatrix(),false);
+        // Resolve beam endpoints after the animated hand and sword have moved.
+        ChargeGlow->TickComponent(DT);ChargeSparks->TickComponent(DT);
+
+    }
+    if(!bCharging&&IsAttacking()&&End>=(WillContinue()&&Combo<3?GetChainTime():Windup+Active+Recovery))
+    {
+        const int Next=Combo==3?1:Combo+1;const bool Continue=!bChargeSlash&&(bAttackHeld||(bQueued&&Combo<3));
         if(Continue){const float Carry=ClockCarry;if(!Start(Next))Cancel("다음 공격 대기");else ClockCarry=Carry;}
         else Cancel("베기 완료");
     }
@@ -326,9 +406,12 @@ void UMechaCombatComponent::SpawnTargets(int Preset)
 TArray<FString> UMechaCombatComponent::GetDebugRows() const
 {
     TArray<FString> R;
+    R.Add(std::format("우클릭 {}단계 | {} | {:.2f}s / CD {:.1f}s",ChargeStage,bCharging?"충전":bChargeSlash?"발사":"대기",ChargeTime,ChargeCooldownLeft));
+    R.Add(std::format("원거리 피격 {}/2 | 검기 폭 {:.2f}m / 사거리 {:.1f}m",ChargeRangedHits,2*ChargeRadius*ChargeSizeScales[ChargeStage-1],ChargeRange*ChargeRangeScales[ChargeStage-1]));
     R.Add(std::format("공격 {}타 | {} | {:.2f}초",Combo,!IsAttacking()?"대기":Elapsed<Windup?"준비":Elapsed<Windup+Active?"판정":"회복",Elapsed));
     if(auto* A=Robot()->GetMechaAnimInstance())R.Add(std::format("B1/B2/B3 ARPG {} | 블렌드 {:.2f} | 샘플 오차 {:.4f}m",A->HasAttackSequence()?"ON":"없음",A->GetAttackBlendWeight(),SampledBladeError));
-    R.Add(std::format("공격 ID {} | 다음 입력 {}",AttackId,bQueued?"예약됨":"없음"));
+    int GlowLive=0;if(ChargeGlow)for(const auto* E:ChargeGlow->GetEmitterInstances())GlowLive+=E->ActiveParticles;
+    R.Add(std::format("검날 FX {} emitters / {} particles",ChargeGlow?ChargeGlow->GetEmitterInstances().Num():0,GlowLive));
     R.Add(std::format("적중 {}명 | 중복 제외 {}",HitCount,DuplicateCount));
     R.Add(std::format("피해 {:.0f} | 칼 {:.1f}m / 굵기 {:.2f}",Damage,BladeLength,BladeRadius));
     R.Add(std::format("시간 {:.2f} / {:.2f} / {:.2f}",Windup,Active,Recovery));
@@ -337,12 +420,25 @@ TArray<FString> UMechaCombatComponent::GetDebugRows() const
     auto* Move=Robot()->GetMechaMovement();int Dead=0;const auto All=Targets();for(auto* T:All)if(T->Health<=0)++Dead;
     R.Add(std::format("좌클릭 유지 {} | {} | 생존 {} / 사망 {}",bAttackHeld?"ON":"OFF",Move->IsMovingOnGround()?"지상":"공중",int(All.Num())-Dead,Dead));
     R.Add(std::format("돌진 감속 {:.2f}/{:.2f}s | {:.1f}→{:.1f}m/s",Move->GetAttackGlideElapsed(),Move->AttackGlideDuration,Move->GetAttackGlideEntrySpeed(),Move->GetPlanarSpeed()));
-    int Count=0;for(auto* T:Targets())if(Count++<4)R.Add(std::format("{} HP {:.0f} | {}회{}{}",T->GetOwner()->GetName(),T->Health,T->HitCount,T->bInvincible?" 무적":"",T->bKnockback?" 밀림":""));
+    int Count=0;for(auto* T:Targets())if(Count++<2)R.Add(std::format("{} HP {:.0f} | {}회{}{}",T->GetOwner()->GetName(),T->Health,T->HitCount,T->bInvincible?" 무적":"",T->bKnockback?" 밀림":""));
     return R;
 }
 void UMechaCombatComponent::DrawDebug(FLineBatcher& B) const
 {
     if(!bDrawDebug)return;
+    if(bCharging)
+    {
+        const FVector Dir=Robot()->GetController()->ControlRotation.Quaternion().GetForwardVector();
+        const FVector Start=Robot()->GetActorLocation()+FVector(0,0,.5f);
+        const FVector End=Start+Dir*ChargeRange*ChargeRangeScales[ChargeStage-1];
+        const float Radius=ChargeRadius*ChargeSizeScales[ChargeStage-1];
+        const FVector Right=Dir.Cross(FVector(0,0,1)).GetSafeNormal()*Radius;
+        const FVector Up=Dir.Cross(Right).GetSafeNormal()*Radius;
+        const FVector4 C(.2f,.8f,1,1);
+        B.AddLine(Start,End,C);B.AddSphere(Start,Radius,C);B.AddSphere(End,Radius,C);
+        for(const auto& Offset:{Right,-Right,Up,-Up})B.AddLine(Start+Offset,End+Offset,C);
+    }
+    for(const auto& W:Waves)if(W.Remaining>0){B.AddSphere(W.Position,W.Radius,FVector4(1,.4f,.1f,1));B.AddLine(W.Position,W.Position+W.Direction*W.Remaining,FVector4(1,.4f,.1f,1));}
     for(const auto& S:Trail)B.AddLine(S.Base,S.Tip,FVector4(.1f,.6f,1,1));
     B.AddLine(LastBase,LastTip,FVector4(1,1,0,1));B.AddSphere(LastTip,BladeRadius,FVector4(1,1,0,1));
     for(auto* R:Targets())
@@ -363,6 +459,14 @@ void UMechaCombatComponent::SetTiming(float W,float A,float R)
 float UMechaCombatComponent::MapAnimationTime(int Index,float Time) const
 {
     const auto T=MechaMeleeTiming(Index);
+    if(IsChargeSkill())
+    {
+        const float Hold=std::clamp(ChargeHoldTime,0.f,T.StrikeStart-.001f);
+        if(bCharging)return std::min(Time,Hold);
+        if(Time<Windup)return ChargeReleaseStart+(T.StrikeStart-ChargeReleaseStart)*std::clamp((Time-ChargeReleaseStart)/std::max(.001f,Windup-ChargeReleaseStart),0.f,1.f);
+        if(Time<Windup+Active)return T.StrikeStart+(Time-Windup)*(T.StrikeEnd-T.StrikeStart)/Active;
+        return std::min(T.End,T.StrikeEnd+(Time-Windup-Active)*(T.End-T.StrikeEnd)/Recovery);
+    }
     const float W=T.StrikeStart*TimingScale.X,A=(T.StrikeEnd-T.StrikeStart)*TimingScale.Y;
     if(Time<W)return std::clamp(Time/TimingScale.X,0.f,T.StrikeStart);
     if(Time<W+A)return T.StrikeStart+(Time-W)/TimingScale.Y;
@@ -372,4 +476,143 @@ float UMechaCombatComponent::GetChainTime() const
 {
     const auto T=MechaMeleeTiming(Combo);
     return Windup+Active+(T.Chain-T.StrikeEnd)*TimingScale.Z;
+}
+
+float UMechaCombatComponent::GetChargeProgress() const
+{
+    return std::clamp(ChargeTime/std::max(.001f,ChargeStage3Time),0.f,1.f);
+}
+void UMechaCombatComponent::SetChargeHeld(bool Held)
+{
+    const bool Pressed=Held&&!bChargeHeld;bChargeHeld=Held;
+    if(!Held)
+    {
+        bChargeNeedsRelease=false;
+        if(bCharging)
+        {
+            bCharging=false;bChargeSlash=true;bChargeFired=false;
+            const auto T=MechaMeleeTiming(1);
+            ChargeReleaseStart=Elapsed;FrameStartTime=Elapsed;
+            Windup=Elapsed+std::max(.01f,ChargeReleaseWindup);Active=T.StrikeEnd-T.StrikeStart;Recovery=std::max(.01f,ChargeRecovery);
+            ChargeAudio->Stop();
+            Message="검기 발사 준비";
+        }
+        return;
+    }
+    if(!Pressed||bChargeNeedsRelease)return;
+    bChargeNeedsRelease=true;
+    auto* M=Robot();auto* Move=M->GetMechaMovement();
+    if(IsAttacking()||ChargeCooldownLeft>0||M->IsMechaDestroyed()||M->IsDebugControlsOpen()||!M->GetController()||M->GetController()->GetPawn()!=M||
+       (GetWorld()->GetGameMode()&&!GetWorld()->GetGameMode()->AllowsPlayerControllerInput())||Move->IsQuickBoosting()||Move->IsAssaultBoosting())return;
+    bCharging=true;bChargeSlash=false;bChargeFired=false;ChargeTime=0;ChargeStage=1;ChargeRangedHits=0;ChargeHitWindowLeft=0;
+    Combo=1;Elapsed=FrameStartTime=ClockCarry=0;ApproachLeft=0;bQueued=bAttackHeld=false;bRequireRelease=true;
+    const auto T=MechaMeleeTiming(1);Windup=T.StrikeStart;Active=T.StrikeEnd-T.StrikeStart;Recovery=T.End-T.StrikeEnd;
+    HitActors.Reset();Trail.Reset();HitCount=DuplicateCount=0;++AttackId;
+    ChargeAudio->SetPitchMultiplier(.8f);ChargeAudio->Play();ChargeStageAudio->SetPitchMultiplier(.8f);ChargeStageAudio->Play();RefreshChargeEffect();
+    Message="B1 준비 자세 충전";
+}
+void UMechaCombatComponent::UpdateCharge(float DT)
+{
+    auto* M=Robot();auto* Move=M->GetMechaMovement();
+    if(M->IsMechaDestroyed()||M->IsDebugControlsOpen()||!M->GetController()||M->GetController()->GetPawn()!=M||
+       (GetWorld()->GetGameMode()&&!GetWorld()->GetGameMode()->AllowsPlayerControllerInput())){StopCharge("조작 중단",ChargeEvadeCooldown);return;}
+    if(Move->IsQuickBoosting()||Move->IsAssaultBoosting()){StopCharge("부스트로 충전 취소",ChargeEvadeCooldown);return;}
+    ChargeTime+=DT;const int Stage=ChargeTime>=std::max(ChargeStage2Time,ChargeStage3Time)?3:ChargeTime>=ChargeStage2Time?2:1;
+    if(Stage!=ChargeStage){ChargeStage=Stage;RefreshChargeEffect();ChargeStageAudio->SetPitchMultiplier(.8f+.3f*(Stage-1));ChargeStageAudio->Play();}
+    ChargeAudio->SetPitchMultiplier(.8f+.25f*(Stage-1));
+    FrameStartTime=Elapsed;Elapsed=std::min(Elapsed+DT,std::clamp(ChargeHoldTime,0.f,MechaMeleeTiming(1).StrikeStart-.001f));
+    Move->SetMoveIntent(Move->GetMoveIntent()*std::clamp(ChargeMoveScale,0.f,1.f));
+    AttackYaw=M->GetController()->ControlRotation.Yaw;Move->SetFacingIntent(AttackYaw);
+}
+void UMechaCombatComponent::StopCharge(const FString& Reason,float Cooldown)
+{
+    Cancel(Reason);ChargeCooldownLeft=std::max(ChargeCooldownLeft,Cooldown);
+}
+void UMechaCombatComponent::NotifyChargeHit(bool Ranged)
+{
+    if(!IsChargeSkill()||bChargeFired)return;
+    if(Ranged)
+    {
+        if(ChargeHitWindowLeft>0)return;
+        ChargeHitWindowLeft=std::max(0.f,ChargeRangedHitWindow);
+        if(++ChargeRangedHits<2){Message="원거리 1회 피격: 다음 피격 시 취소";return;}
+    }
+    StopCharge(Ranged?"원거리 2회 피격 취소":"근거리 피격 취소",ChargeHitCooldown);
+}
+void UMechaCombatComponent::FireChargeWave()
+{
+    bChargeFired=true;ChargeGlow->DeactivateSystem();ChargeGlow->ResetParticles();ChargeSparks->DeactivateSystem();ChargeSparks->ResetParticles();ChargeCooldownLeft=std::max(0.f,ChargeCooldown);
+    const FVector Dir=Robot()->GetController()->ControlRotation.Quaternion().GetForwardVector().GetSafeNormal();
+    AttackYaw=Robot()->GetController()->ControlRotation.Yaw;
+    for(auto& W:Waves)if(W.Remaining<=0)
+    {
+        W.Position=Robot()->GetActorLocation()+FVector(0,0,.5f);W.Direction=Dir;
+        W.Remaining=std::max(.1f,ChargeRange*ChargeRangeScales[ChargeStage-1]);W.Radius=std::max(.01f,ChargeRadius*ChargeSizeScales[ChargeStage-1]);
+        W.Damage=ChargeDamage*ChargeDamageScales[ChargeStage-1];W.Limit=std::max(1,int(ChargeTargetLimits[ChargeStage-1]));W.Speed=std::max(.1f,ChargeWaveSpeed);W.Id=AttackId;W.Hit.Reset();
+        FRotator Rot;Rot.LookDirection(Dir);W.Effect->SetWorldTransform(FTransform(Rot,W.Position,FVector(W.Radius,W.Radius,W.Radius)).GetLocalMatrix(),false);W.Effect->SetTemplate(UAssetManager::LoadParticleSystem(std::format("Particles/MechaChargeWave{}.particle",ChargeStage)));W.Effect->ActivateSystem(true);
+        break;
+    }
+    Message=std::format("{}단계 검기 발사",ChargeStage);
+}
+void UMechaCombatComponent::UpdateWaves(float DT)
+{
+    bool Live=false;for(const auto& W:Waves)if(W.Remaining>0){Live=true;break;}
+    if(!Live)return;
+    const auto All=Targets();
+    for(auto& W:Waves)
+    {
+        if(W.Remaining<=0)continue;
+        const FVector Start=W.Position;
+        float Step=std::min(W.Remaining,W.Speed*DT);
+        FCollisionQueryParams Query(GetOwner());
+        for(auto* R:All)for(auto* C:R->GetOwner()->GetComponents())if(auto* P=Cast<UPrimitiveComponent>(C))Query.AddIgnoredComponent(P);
+        FHitResult Wall;
+        const bool Blocked=GetWorld()->SweepSingle(FRay{Start,W.Direction},Step,W.Radius,Wall,ECollisionChannel::Weapon,Query);
+        if(Blocked)Step=std::clamp(Wall.Distance,0.f,Step);
+        float BarrierFraction=1;
+        auto* Barrier=AMechaBarrier::Trace(GetWorld(),Start,Start+W.Direction*Step,GetOwner(),BarrierFraction);
+        if(Barrier)Step*=BarrierFraction;
+        const FVector D=W.Direction*Step;
+        struct FCandidate {UMechaDamageReceiverComponent* R;float T;};TArray<FCandidate> Hits;
+        for(auto* R:All)
+        {
+            if(R->Health<=0||W.Hit.Find(R->GetOwner())!=-1)continue;
+            const FVector C=R->GetOwner()->GetActorLocation();const float Half=std::max(0.f,R->HurtHalfHeight-R->HurtRadius);
+            auto Dist=[&](float T){const auto P=Start+D*T;return (P-FVector(C.X,C.Y,std::clamp(P.Z,C.Z-Half,C.Z+Half))).SizeSquared();};
+            float L=0,H=1;
+            for(int I=0;I<28;++I){float A=L+(H-L)/3,B=H-(H-L)/3;if(Dist(A)<Dist(B))H=B;else L=A;}
+            float T=(L+H)*.5f;const float Radius=W.Radius+R->HurtRadius;
+            if(Dist(T)>Radius*Radius)continue;
+            L=0;H=T;for(int I=0;I<24;++I){float Mid=(L+H)*.5f;if(Dist(Mid)<=Radius*Radius)H=Mid;else L=Mid;}
+            Hits.Add({R,H});
+        }
+        std::sort(Hits.begin(),Hits.end(),[](const auto& A,const auto& B){return A.T<B.T;});
+        bool Spent=false;
+        for(const auto& C:Hits)
+        {
+            FMechaHit Hit;Hit.Attacker=GetOwner();Hit.Damage=W.Damage;Hit.Position=Start+D*C.T;Hit.Direction=W.Direction;Hit.AttackId=W.Id;Hit.Origin=Start;Hit.bHasOrigin=true;Hit.bRanged=true;
+            W.Hit.Add(C.R->GetOwner());
+            if(C.R->ReceiveHit(Hit)){++HitCount;if(ImpactAudio)ImpactAudio->Play();}
+            if(W.Hit.Num()>=W.Limit){W.Position=Hit.Position;Spent=true;break;}
+        }
+        if(!Spent)W.Position=Start+D;
+        if(Barrier&&!Spent)
+        {
+            FMechaHit Hit;Hit.Attacker=GetOwner();Hit.AttackId=W.Id;Hit.Damage=W.Damage;Hit.Position=W.Position;Hit.Direction=W.Direction;Hit.bRanged=true;Barrier->Absorb(Hit);
+        }
+        W.Remaining=Blocked||Spent||Barrier?0:std::max(0.f,W.Remaining-Step);
+        W.Effect->SetWorldLocation(W.Position,false);
+        if(W.Remaining<=0)W.Effect->DeactivateSystem();
+    }
+}
+
+FVector UMechaCombatComponent::GetChargeColor() const
+{
+    return ChargeStage==1?FVector(83.f/255,229.f/255,1):ChargeStage==2?FVector(84.f/255,140.f/255,1):FVector(189.f/255,120.f/255,1);
+}
+void UMechaCombatComponent::RefreshChargeEffect()
+{
+    ChargeGlow->SetTemplate(UAssetManager::LoadParticleSystem(std::format("Particles/MechaChargeEdge{}.particle",ChargeStage)));
+    ChargeSparks->SetTemplate(UAssetManager::LoadParticleSystem(std::format("Particles/MechaChargeSparks{}.particle",ChargeStage)));
+    ChargeGlow->ActivateSystem(true);ChargeSparks->ActivateSystem(true);
 }

@@ -10,6 +10,11 @@ class UMechaAnimInstance : public UAnimInstance
 {
     GENERATED_BODY()
 public:
+    // Opt-in until the staged motion preview is approved. Legacy assets remain intact.
+    bool SetAC6LocomotionEnabled(bool Enabled);
+    bool IsAC6LocomotionEnabled() const { return bAC6Enabled; }
+    int GetAC6ClipId() const { return AC6ClipId; }
+    float GetAC6BlendWeight() const { return AC6Weight; }
     bool SetBoneOffset(const FString& Name, const FVector& Degrees);
     bool SetResponse(float Lean, float LandingBend, float Rate);
     bool SetDirectionalPose(float Side, float Yaw, float Back);
@@ -29,6 +34,16 @@ protected:
     virtual void NativeUpdateAnimation(float DeltaTime) override;
     virtual void NativeEvaluateAnimation(FPoseContext& Output) override;
 private:
+    void UpdateAC6Locomotion(float DeltaTime);
+    void BlendAC6Locomotion(FCompactPose& Pose, const TArray<FBoneInfo>& Bones);
+    UAnimSequence* AC6Sequence(int Id) const;
+    UPROPERTY()
+    TArray<UAnimSequence*> AC6Sequences;
+    bool bAC6Enabled=false, bWasAC6Quick=false, bWasAC6Assault=false;
+    int AC6ClipId=0, AC6PreviousClip=0, AC6Direction=0;
+    float AC6Time=0, AC6StateTime=0, AC6Transition=0, AC6Weight=0, AC6AssaultTime=0, AC6ExitTime=0;
+    FVector AC6Forward, AC6Right;
+    FCompactPose AC6LastPose, AC6TransitionPose;
     UAnimSequence* Sequence(int Index) const;
     int AttackIndex=0, PreviousIndex=0;
     uint64 LastAttackId=0;

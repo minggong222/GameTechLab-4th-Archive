@@ -8,6 +8,7 @@ class UMechaEnergyComponent : public UActorComponent
 public:
     bool Configure(float Max, float Quick, float Rise, float Assault, float Ground, float Air, float Delay);
     bool TryConsume(float Amount);
+    bool ConfigureBoostCosts(float StartCost, float EmptyDelay);
     bool CanConsume(float Amount) const { return bInfinite || Current >= Amount; }
     void UpdateEnergy(float DeltaTime, bool bGrounded);
     void Refill() { Current=Maximum; RechargeWait=0; }
@@ -16,9 +17,10 @@ public:
     float GetCurrent() const { return Current; }
     float GetMaximum() const { return Maximum; }
     float GetRechargeWait() const { return RechargeWait; }
-    float QuickCost=18, RiseCost=18, AssaultCost=24;
+    float QuickCost=18, RiseCost=18, AssaultCost=24, AssaultStartCost=0;
 private:
     float Maximum=100, Current=100;
     float GroundRecovery=40, AirRecovery=8, RecoveryDelay=1.0f, RechargeWait=0;
+    float EmptyRecoveryDelay = -1.0f;
     bool bInfinite=false, bSpent=false;
 };

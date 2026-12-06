@@ -9,10 +9,24 @@ bool UMechaEnergyComponent::Configure(float Max,float Quick,float Rise,float Ass
     Maximum=Max;Current=std::min(Current,Maximum);QuickCost=Quick;RiseCost=Rise;AssaultCost=Assault;
     GroundRecovery=Ground;AirRecovery=Air;RecoveryDelay=Delay;return true;
 }
+bool UMechaEnergyComponent::ConfigureBoostCosts(float StartCost, float EmptyDelay)
+{
+    if (!std::isfinite(StartCost) || !std::isfinite(EmptyDelay) || StartCost < 0.0f || StartCost > Maximum || EmptyDelay < -1.0f)
+        return false;
+    AssaultStartCost = StartCost;
+    EmptyRecoveryDelay = EmptyDelay;
+    return true;
+}
+
 bool UMechaEnergyComponent::TryConsume(float Amount)
 {
     if (!std::isfinite(Amount) || Amount<0 || !CanConsume(Amount)) return false;
-    if (Amount>0) { if (!bInfinite) Current=std::max(0.0f,Current-Amount); bSpent=true; RechargeWait=RecoveryDelay; }
+    if (Amount > 0.0f)
+    {
+        if (!bInfinite) Current = std::max(0.0f, Current - Amount);
+        bSpent = true;
+        RechargeWait = Current <= 0.0f && EmptyRecoveryDelay >= 0.0f ? EmptyRecoveryDelay : RecoveryDelay;
+    }
     return true;
 }
 void UMechaEnergyComponent::UpdateEnergy(float DT,bool Ground)

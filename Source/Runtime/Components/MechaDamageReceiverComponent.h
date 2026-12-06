@@ -8,6 +8,7 @@ struct FMechaHit
     FVector Position, Direction;
     FVector Origin;
     bool bHasOrigin=false;
+    bool bRanged=false; // Melee is the default; projectiles explicitly opt in.
     uint64 AttackId=0;
 };
 UCLASS()
