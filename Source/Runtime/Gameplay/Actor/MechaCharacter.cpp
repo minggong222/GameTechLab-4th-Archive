@@ -242,6 +242,7 @@ void AMechaCharacter::Tick(float DeltaTime)
 {
     Super::Tick(DeltaTime);
     BarrierCooldown=std::max(0.0f,BarrierCooldown-DeltaTime);
+    if(CombatComponent&&CombatComponent->IsQuickModePlayer())BarrierCooldown=0; // 퀵모드: 쉴드 재사용 대기시간 없음
     if(StunTime>0)
     {
         StunTime=std::max(0.0f,StunTime-DeltaTime);
@@ -264,10 +265,12 @@ void AMechaCharacter::Tick(float DeltaTime)
 }
 void AMechaCharacter::UpdateBoostView(float DeltaTime, bool bControlled)
 {
+    const bool bHasEffect = BoostFOVOffset > 0.0f || BoostBlur.SizeSquared() > 0.0f;
     if (!bControlled || IsMechaDestroyed())
     {
-        BoostFOVOffset = 0.0f;
         AssaultViewTime = 0.0f;
+        if (!bHasEffect) return;
+        BoostFOVOffset = 0.0f;
         BoostBlur = FVector::ZeroVector;
         CameraComponent->SetFieldOfView(BaseCameraFOV);
         CameraComponent->SetBoostBlur(BoostBlur);
@@ -278,6 +281,8 @@ void AMechaCharacter::UpdateBoostView(float DeltaTime, bool bControlled)
     const auto* Move = GetMechaMovement();
     const bool bQuick = Move->IsQuickBoosting();
     const bool bAssault = Move->IsAssaultBoosting();
+    if (!bAssault) AssaultViewTime = 0.0f;
+    if (!bQuick && !bAssault && !bHasEffect) return;
     const auto SmoothStep = [](float T)
     {
         T = std::clamp(T, 0.0f, 1.0f);
@@ -294,17 +299,13 @@ void AMechaCharacter::UpdateBoostView(float DeltaTime, bool bControlled)
         ReferenceSpeed = Move->GetAssaultSpeed();
         AssaultViewTime = std::min(AssaultViewTime + DeltaTime, AssaultViewSettle);
     }
-    else
-    {
-        AssaultViewTime = 0.0f;
-    }
     if (bQuick)
     {
         const float Remaining = Move->GetQuickBoostRemaining() / Move->GetQuickBoostDuration();
         const float Pulse = SmoothStep(Remaining / 0.60f);
         TargetFOV = std::max(TargetFOV, FMath::Lerp(TargetFOV, QuickBoostFOV, Pulse));
         TargetBlur = std::max(TargetBlur, FMath::Lerp(TargetBlur, QuickBoostBlur, Pulse));
-        ReferenceSpeed = Move->CruiseSpeed * CmToWorld;
+        ReferenceSpeed = Move->GetQuickBoostPeakSpeed();
     }
 
     const FVector Velocity = Move->Velocity;

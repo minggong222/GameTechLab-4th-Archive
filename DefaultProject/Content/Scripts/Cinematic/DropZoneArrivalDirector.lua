@@ -29,7 +29,7 @@ function BeginPlay()
 end
 
 function Tick(dt)
-    if Developer.Tick() then return end
+    if Developer.Tick(dt) then return end
     if cine then cine:Tick(dt) end
 end
 

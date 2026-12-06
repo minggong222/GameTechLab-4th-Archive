@@ -368,7 +368,7 @@ function Tick(dt)
         startDeveloperSection()
         return
     end
-    if Developer.Tick() then return end
+    if Developer.Tick(dt) then return end
     if GetGameValue("CinematicActive", 0) > 0 then
         return -- 컷씬 중에는 웨이브 진행을 멈춘다
     end

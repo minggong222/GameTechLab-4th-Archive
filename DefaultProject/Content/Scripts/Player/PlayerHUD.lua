@@ -49,7 +49,7 @@ local mechaMode = false -- 메카에 붙어 있으면 true
 local INTERACT_TEXT = "[E]"
 local BOARD_TEXT = "[E] BOARD MECHA"
 local MECHA_HIDDEN = { "HealthGroup", "AmmoGroup", "ReloadText", "Crosshair",
-    "CrosshairDot", "CrosshairTop", "CrosshairBottom", "CrosshairLeft", "CrosshairRight", "InteractText", "HitMarker" }
+    "CrosshairDot", "CrosshairTop", "CrosshairBottom", "CrosshairLeft", "CrosshairRight", "InteractText", "HitMarker", "BossBar", "BossName", "BossGroggyBar" }
 
 local function Find(name)
     local ok, widget = pcall(function() return hud:Find(name) end)

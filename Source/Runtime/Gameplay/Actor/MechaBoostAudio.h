@@ -3,6 +3,7 @@
 #include "GameFramework/Actor.h"
 #include <array>
 #include <algorithm>
+#include <cmath>
 
 struct FMechaBoostAudioState
 {
@@ -64,7 +65,8 @@ public:
         }
         if(Mode!=3&&AssaultGain>0)
         {
-            AssaultGain=std::max(0.f,AssaultGain-DT*(.45f/.12f));
+            const float ReleaseTime = Mode == 0 ? 0.34f : 0.12f;
+            AssaultGain=std::max(0.f,AssaultGain-DT*(.45f/ReleaseTime));
             AssaultStart->SetVolumeMultiplier(AssaultGain);
             if(AssaultGain<=0)AssaultStart->Stop();
         }
@@ -82,8 +84,16 @@ public:
         for(int I=0;I<5;++I)
         {
             auto& L=Loop[I];const float T=Target[I];
-            const float Step=DT*(T>L.Gain?4.f:3.f);
-            L.Gain+=std::clamp(T-L.Gain,-Step,Step);
+            if (T == 0.0f && Mode == 0)
+            {
+                L.Gain *= std::exp(-9.0f * DT);
+                if (L.Gain < 0.003f) L.Gain = 0.0f;
+            }
+            else
+            {
+                const float Step=DT*(T>L.Gain?4.f:3.f);
+                L.Gain+=std::clamp(T-L.Gain,-Step,Step);
+            }
             L.Audio->SetVolumeMultiplier(L.Gain);
             if(L.Gain>0)
             {

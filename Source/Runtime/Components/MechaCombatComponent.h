@@ -8,6 +8,7 @@ class UStaticMeshComponent;
 class FLineBatcher;
 class UAudioComponent;
 class UParticleSystemComponent;
+struct FLinearColor;
 struct FMechaBladeSegment { FVector Base,Tip; };
 enum class EMechaFeedback { None,Blocked,Hit,StrongHit,Kill };
 UCLASS()
@@ -130,6 +131,8 @@ public:
     float GetChargeProgress() const;
     FVector GetChargeColor() const;
     void DebugResetChargeCooldown() { ChargeCooldownLeft=0; }
+    // 플레이어가 조종 중이고 퀵모드(DropZoneQuickMode)가 켜져 있으면 true. 스킬 재사용 대기시간을 없앤다.
+    bool IsQuickModePlayer() const;
     void DebugChargeHit(bool Ranged) { NotifyChargeHit(Ranged); }
     bool RequestAttack();
     void SetTiming(float W, float A, float R);
@@ -214,11 +217,15 @@ private:
     void RefreshChargeEffect();
     void UpdateWaves(float DT);
     void FireChargeWave();
+    void AddSwordTrailSample(const FVector& Base, const FVector& Tip, float Age, float Life,
+        const FLinearColor& Color, bool bNewTrail);
     void StopCharge(const FString& Reason,float Cooldown);
     struct FChargeWave
     {
         FVector Position,Direction;
         float Remaining=0,Radius=0,Damage=0,Speed=0;
+        FVector VisualRotation;
+        float AfterimageDistance=0;
         int Limit=0;
         bool bUnlimitedPiercing=false;
         bool bStrongFeedback=false;

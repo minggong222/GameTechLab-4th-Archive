@@ -427,7 +427,8 @@ local function DefineSkill(index, Run)
         activationBlocked = { "State.Dead", "State.Stunned" },
         activationOwnedTags = { "State.Attacking", "State.SuperArmor" },
         cancelOnTags = { "State.Dead" },
-        cooldown = cfg.cooldown,
+        -- 퀵모드(개발자 Shift+0)에서는 재사용 대기시간이 없다
+        cooldown = function() return GetGameValue("DropZoneQuickMode", 0) >= 1 and 0 or cfg.cooldown end,
         CanActivate = function() return SkillCanStart() end,
         OnActivate = function(self, yaw)
             yaw = tonumber(yaw) or obj.Rotation.yaw

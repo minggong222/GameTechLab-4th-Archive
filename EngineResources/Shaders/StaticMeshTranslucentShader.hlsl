@@ -50,6 +50,42 @@ SamplerState g_Sample : register(s0);
 #define ColorSampler g_Sample
 
 #ifdef MATERIAL_GRAPH
+// Crop ranges match the plume quads in Meshes/AC6Boost. The floor glow uses its original material.
+float4 SampleSoftPlasmaPlume(Texture2D Atlas, SamplerState AtlasSampler, float2 UV, float4 Center)
+{
+    const float2 AtlasSize = float2(1774.0f, 887.0f);
+    const float2 P = UV * AtlasSize;
+    float4 Tile = float4(421, 78, 710, 839);
+    if (P.x > 1390.0f) Tile = float4(1391, 170, 1735, 541);
+    else if (P.x > 1000.0f) Tile = float4(1010, 53, 1378, 873);
+    else if (P.x > 730.0f) Tile = float4(739, 98, 982, 734);
+
+    const float2 Local = saturate((P - Tile.xy) / (Tile.zw - Tile.xy));
+    const float Side = smoothstep(0.0f, 0.20f, min(Local.x, 1.0f - Local.x));
+    const float EndBlur = smoothstep(0.42f, 0.93f, Local.y);
+    const float Time = ViewTimeParams.x;
+    const float EdgeMotion = sin(Local.x * 12.0f + Time * 12.0f) * 0.035f
+                           + sin(Local.x * 23.0f - Time * 19.0f) * 0.020f;
+    const float TipEnd = (P.x < 730.0f ? 0.78f : 0.94f) + EdgeMotion;
+    const float Tip = 1.0f - smoothstep(TipEnd - 0.36f, TipEnd, Local.y);
+    const float2 BlurRadius = lerp(float2(31.0f, 21.0f), float2(48.0f, 42.0f), EndBlur);
+    const float3 Weights = float3(0.27f, 0.46f, 0.27f);
+    float4 Energy = float4(Center.rgb * Center.a, Center.a) * (Weights.y * Weights.y);
+    [unroll]
+    for (int Y = -1; Y <= 1; ++Y)
+    {
+        [unroll]
+        for (int X = -1; X <= 1; ++X)
+        {
+            if (X == 0 && Y == 0) continue;
+            float2 Tap = clamp(P + float2(X, Y) * BlurRadius, Tile.xy + 0.5f, Tile.zw - 0.5f);
+            float4 Texel = Atlas.Sample(AtlasSampler, Tap / AtlasSize);
+            Energy += float4(Texel.rgb * Texel.a, Texel.a) * (Weights[X + 1] * Weights[Y + 1]);
+        }
+    }
+    return float4(Energy.rgb / max(Energy.a, 0.0001f), Energy.a * Side * Tip);
+}
+
 #include MATERIAL_GRAPH_INCLUDE
 #endif
 

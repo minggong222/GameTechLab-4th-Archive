@@ -175,7 +175,10 @@ void UGameEngine::DispatchInput(FGameViewportClient& Viewport, float DeltaTime)
 		POINT Cursor{};
 		if (::GetForegroundWindow() == Window && !::IsIconic(Window) &&
 			::GetCursorPos(&Cursor) && ::ScreenToClient(Window, &Cursor))
+		{
 			Viewport.DispatchMenuPointer(static_cast<float>(Cursor.x), static_cast<float>(Cursor.y));
+			Viewport.DispatchMenuKeyboard();
+		}
 		else
 			Viewport.LostFocus();
 		return;

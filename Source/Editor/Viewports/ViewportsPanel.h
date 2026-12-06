@@ -30,7 +30,7 @@ public:
 	// 패널 내용 영역의 좌상단 (ImGui 멀티 뷰포트라 OS 화면 좌표)
 	FVector2 GetContentOrigin() const { return {ContentOrigin.x, ContentOrigin.y}; }
 	FVector2 GetLocalMousePosition() const;
-	bool IsHovered() const;
+	bool IsHovered(bool bForGameMenu = false) const;
 	bool WasRenderedThisFrame() const { return LastRenderedFrame == ImGui::GetFrameCount(); }
 	bool IsFocused() const { return bFocused; }
 

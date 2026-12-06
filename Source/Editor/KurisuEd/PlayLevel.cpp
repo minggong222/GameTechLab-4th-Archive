@@ -168,9 +168,10 @@ void UEditorEngine::TickFreeCursorPIEInput(
 		X >= 0.0f && X < Rect.Width && Y >= 0.0f && Y < Rect.Height;
 	const bool bDragging = PC.IsRightDragLookActive();
 
-	const bool bEditorAllowsMouse = ViewportsPanel && ViewportsPanel->IsHovered() &&
-		!ImGui::GetIO().WantTextInput &&
+	const bool bEditorAllowsMenuInput = !ImGui::GetIO().WantTextInput &&
 		!ImGui::IsPopupOpen(nullptr, ImGuiPopupFlags_AnyPopup);
+	const bool bEditorAllowsMouse = bEditorAllowsMenuInput && ViewportsPanel &&
+		ViewportsPanel->IsHovered(bMenuPointer);
 
 	if (!bSeparateWindow && !bDragging && !bIsSimulatingInEditor &&
 		bInside && bEditorAllowsMouse &&
@@ -187,6 +188,9 @@ void UEditorEngine::TickFreeCursorPIEInput(
 	if (!bFocused)
 	{
 		ClearGameInput();
+		if (bMenuPointer && !bIsSimulatingInEditor && bEditorAllowsMenuInput && ViewportsPanel &&
+			ViewportsPanel->IsFocused() && ViewportsPanel->GetActiveViewIndex() == PIEViewIndex)
+			GameViewport.DispatchMenuKeyboard();
 		return;
 	}
 
@@ -216,7 +220,10 @@ void UEditorEngine::TickFreeCursorPIEInput(
 	}
 
 	if (bMenuPointer)
+	{
 		GameViewport.DispatchMenuPointer(X, Y);
+		GameViewport.DispatchMenuKeyboard();
+	}
 	else
 		GameViewport.DispatchFreeCursorInput(X, Y, DeltaTime);
 }

@@ -16,6 +16,8 @@ public:
     virtual void BeginPlay() override;
     virtual void TickComponent(float DeltaTime) override;
     std::optional<float> GetArenaCeilingHeight(const FVector& Position) const;
+    // 보스 아레나 안쪽(벽 안쪽 면) 박스. Position이 박스 XY 안에 있을 때만 돌려준다. 카메라를 벽 밖으로 못 나가게 할 때 쓴다.
+    std::optional<FBox> GetArenaCameraBounds(const FVector& Position) const;
     void SetMoveIntent(const FVector& Direction);
     bool MoveDash(const FVector& Direction,float Distance,float DT);
     void SetFacingIntent(float Yaw);
@@ -71,6 +73,7 @@ protected:
     virtual bool TryGeometryStepUp(const FVector& Remaining, const FHitResult& OldFloor, const FRotator& Rotation) override;
 private:
     std::optional<FBox> ArenaCeilingBounds;
+    std::optional<FBox> ArenaCameraBounds;
     void EnforceArenaCeiling();
     UMechaEnergyComponent* Energy() const;
     bool bDashMoving=false;

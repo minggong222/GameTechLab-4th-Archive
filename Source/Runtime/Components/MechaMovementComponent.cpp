@@ -31,17 +31,18 @@ void UMechaMovementComponent::BeginPlay()
 {
     Super::BeginPlay();
     ArenaCeilingBounds.reset();
+    ArenaCameraBounds.reset();
     const UWorld* World = GetWorld();
     const ULevel* Level = World ? World->GetPersistentLevel() : nullptr;
     if (!Level) return;
 
     for (AActor* Actor : Level->GetActors())
     {
-        if (!Actor || !Actor->HasTag("BossArenaCeiling")) continue;
-        const auto* Ceiling = Cast<AStaticMeshActor>(Actor);
-        if (!Ceiling || !Ceiling->GetStaticMeshComponent()) continue;
-        ArenaCeilingBounds = Ceiling->GetStaticMeshComponent()->CalcBounds();
-        break;
+        if (!Actor) continue;
+        const auto* Box = Cast<AStaticMeshActor>(Actor);
+        if (!Box || !Box->GetStaticMeshComponent()) continue;
+        if (!ArenaCeilingBounds && Actor->HasTag("BossArenaCeiling")) ArenaCeilingBounds = Box->GetStaticMeshComponent()->CalcBounds();
+        if (!ArenaCameraBounds && Actor->HasTag("BossArenaCameraBounds")) ArenaCameraBounds = Box->GetStaticMeshComponent()->CalcBounds();
     }
 }
 
@@ -52,6 +53,15 @@ std::optional<float> UMechaMovementComponent::GetArenaCeilingHeight(const FVecto
     if (Position.X < Bounds.Min.X || Position.X > Bounds.Max.X ||
         Position.Y < Bounds.Min.Y || Position.Y > Bounds.Max.Y) return std::nullopt;
     return Bounds.Min.Z;
+}
+
+std::optional<FBox> UMechaMovementComponent::GetArenaCameraBounds(const FVector& Position) const
+{
+    if (!ArenaCameraBounds) return std::nullopt;
+    const FBox& Bounds = *ArenaCameraBounds;
+    if (Position.X < Bounds.Min.X || Position.X > Bounds.Max.X ||
+        Position.Y < Bounds.Min.Y || Position.Y > Bounds.Max.Y) return std::nullopt;
+    return Bounds;
 }
 
 void UMechaMovementComponent::EnforceArenaCeiling()

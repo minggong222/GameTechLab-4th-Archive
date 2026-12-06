@@ -59,8 +59,7 @@ function Menu.new(widget, items, options)
     }, Menu)
 
     for _, name in ipairs({ "MenuGroup", "SettingsGroup", "TitleLogo", "RowGlow", "Underline",
-        "SensValue", "SensSlider", "SensFill", "SensThumb", "VolValue", "VolSlider", "VolFill", "VolThumb",
-        "QuickModeToggle", "QuickModeCheck", "SettingsBack" }) do
+        "SensValue", "SensSlider", "SensFill", "SensThumb", "VolValue", "VolSlider", "VolFill", "VolThumb", "SettingsBack" }) do
         self.parts[name] = widget:Find(name)
     end
 
@@ -84,13 +83,6 @@ function Menu.new(widget, items, options)
     -- BindClick은 호출한 함수의 스크립트 환경(_ENV)이 필요하다. 전역을 안 쓰는 지역 함수 안에서 부르면
     -- 환경이 없어 실패하므로 여기(Menu.new 본문)에서 직접 부른다.
     local settingsButtons = {
-        QuickModeToggle = function()
-            local enabled = GetGameValue("DropZoneQuickModeSetting", 0) >= 1
-            local value = enabled and 0 or 1
-            SetGameValue("DropZoneQuickModeSetting", value)
-            SetGameValue("DropZoneQuickMode", value)
-            self:RefreshSettings()
-        end,
         SettingsBack = function() self:CloseSettings() end,
     }
     for name, fn in pairs(settingsButtons) do
@@ -237,10 +229,6 @@ function Menu:RefreshSettings()
     local sens, vol = GetMouseSensitivityScale(), GetMasterVolume()
     drawSlider(self.parts, "Sens", 167, string.format("%.1f", sens), sensitivityFraction(sens))
     drawSlider(self.parts, "Vol", 265, string.format("%d%%", math.floor(vol * 100 + 0.5)), vol)
-    local quick = self.parts.QuickModeCheck
-    if quick then
-        quick.Visibility = GetGameValue("DropZoneQuickModeSetting", 0) >= 1 and 3 or 1
-    end
 end
 
 return Menu

@@ -34013,6 +34013,108 @@
                 "AttachSocketName": "",
                 "Transform": {
                   "Location": {
+                    "X": 43.45,
+                    "Y": 0,
+                    "Z": 13.6
+                  },
+                  "Rotation": {
+                    "W": 1,
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 0
+                  },
+                  "Scale": {
+                    "X": 60.3,
+                    "Y": 91.2,
+                    "Z": 27.3
+                  }
+                },
+                "bAutoActivate": true,
+                "bHiddenInGame": false,
+                "bVisible": true
+              }
+            },
+            {
+              "Class": "UStaticMeshComponent",
+              "DefaultSubobjectName": "UStaticMeshComponent",
+              "Name": "UStaticMeshComponent",
+              "Parent": "DefaultSceneRoot",
+              "Properties": {
+                "AttachSocketName": "",
+                "BodyInstance": {
+                  "AngularDamping": 0.05000000074505806,
+                  "CollisionEnabled": "NoCollision",
+                  "CollisionResponses": {
+                    "Camera": "Block",
+                    "Destructible": "Block",
+                    "Pawn": "Block",
+                    "PhysicsBody": "Block",
+                    "Vehicle": "Block",
+                    "Visibility": "Block",
+                    "Weapon": "Block",
+                    "WorldDynamic": "Block",
+                    "WorldStatic": "Block"
+                  },
+                  "LinearDamping": 0.009999999776482582,
+                  "MassInKgOverride": 0,
+                  "ObjectType": "WorldStatic",
+                  "bEnableGravity": false,
+                  "bSimulatePhysics": false,
+                  "bUseTriangleMesh": false
+                },
+                "StaticMesh": "Cube",
+                "Transform": {
+                  "Location": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 0
+                  },
+                  "Rotation": {
+                    "W": 1,
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 0
+                  },
+                  "Scale": {
+                    "X": 1,
+                    "Y": 1,
+                    "Z": 1
+                  }
+                },
+                "bAutoActivate": true,
+                "bCanEverAffectNavigation": false,
+                "bCastShadow": false,
+                "bGenerateOverlapEvents": false,
+                "bHiddenInGame": true,
+                "bReceiveShadow": false,
+                "bReceivesDecals": false,
+                "bUseComplexAsSimpleCollision": false,
+                "bVisible": false
+              }
+            }
+          ],
+          "Name": "Foundry_CameraBounds",
+          "ParentActor": "",
+          "ParentComponent": "",
+          "Properties": {
+            "Tags": "BossArenaCameraBounds",
+            "ScriptPath": "",
+            "bActorEnableCollision": false
+          },
+          "RootComponentName": "DefaultSceneRoot"
+        },
+        {
+          "Class": "AStaticMeshActor",
+          "Components": [
+            {
+              "Class": "USceneComponent",
+              "DefaultSubobjectName": "DefaultSceneRoot",
+              "Name": "DefaultSceneRoot",
+              "Parent": "",
+              "Properties": {
+                "AttachSocketName": "",
+                "Transform": {
+                  "Location": {
                     "X": 11.055,
                     "Y": 0,
                     "Z": 8.205
@@ -47084,6 +47186,18 @@
               "Parent": "",
               "Properties": {
                 "ScriptPath": "Content/Scripts/Cinematic/DropZoneArrivalDirector.lua",
+                "bAutoActivate": true,
+                "bHiddenInGame": false,
+                "bVisible": true
+              }
+            },
+            {
+              "Class": "UScriptComponent",
+              "DefaultSubobjectName": "",
+              "Name": "PauseMenuScript",
+              "Parent": "",
+              "Properties": {
+                "ScriptPath": "Content/Scripts/UI/PauseMenu.lua",
                 "bAutoActivate": true,
                 "bHiddenInGame": false,
                 "bVisible": true

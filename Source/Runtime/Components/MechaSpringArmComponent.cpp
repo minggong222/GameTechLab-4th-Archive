@@ -43,9 +43,17 @@ void UMechaSpringArmComponent::TickComponent(float DeltaTime)
     if (!Mecha) { Super::TickComponent(DeltaTime); return; }
     auto* Move = Mecha->GetMechaMovement();
     const auto Ceiling = Move->GetArenaCeilingHeight(Mecha->GetActorLocation());
-    const auto KeepBelowCeiling = [Ceiling, this](FVector& Position)
+    // 천장과 같은 방식으로 벽도: 메카가 아레나 안에 있으면 카메라를 벽 안쪽 면 박스 밖으로 내보내지 않는다
+    const auto Walls = Move->GetArenaCameraBounds(Mecha->GetActorLocation());
+    const auto KeepBelowCeiling = [Ceiling, Walls, this](FVector& Position)
     {
         if (Ceiling) Position.Z = std::min(Position.Z, *Ceiling - ProbeSize - 0.05f);
+        if (Walls)
+        {
+            const float Inset = ProbeSize + 0.05f;
+            Position.X = std::clamp(Position.X, Walls->Min.X + Inset, std::max(Walls->Min.X + Inset, Walls->Max.X - Inset));
+            Position.Y = std::clamp(Position.Y, Walls->Min.Y + Inset, std::max(Walls->Min.Y + Inset, Walls->Max.Y - Inset));
+        }
     };
     FVector BaseOrigin = GetWorldLocation() + TargetOffset;
     KeepBelowCeiling(BaseOrigin);

@@ -19,7 +19,7 @@
                   "bEnabled": true,
                   "Lifetime": {
                     "Mode": "Constant",
-                    "Constant": 0.095
+                    "Constant": 0.180
                   }
                 }
               }
@@ -60,7 +60,7 @@
                     "CurveKeys": [
                       {
                         "Time": 0,
-                        "Value": 0.31,
+                        "Value": 0.108,
                         "InterpMode": "Linear",
                         "KeyId": -1,
                         "ArriveTangent": 0,
@@ -68,7 +68,7 @@
                       },
                       {
                         "Time": 0.18,
-                        "Value": 0.31,
+                        "Value": 0.108,
                         "InterpMode": "Linear",
                         "KeyId": -1,
                         "ArriveTangent": 0,
@@ -109,7 +109,7 @@
               "bEnabled": true,
               "Rate": {
                 "Mode": "Constant",
-                "Constant": 42
+                "Constant": 84
               },
               "RateScale": {
                 "Mode": "Constant",
@@ -127,12 +127,10 @@
                 "bOverrideMaterial": true,
                 "bCastShadows": false,
                 "RollPitchYaw": {
-                  "Mode": "Constant",
-                  "Constant": {
-                    "X": 0,
-                    "Y": 0,
-                    "Z": 0
-                  },
+                  "Mode": "Uniform",
+                  "Constant": { "X": 0, "Y": 0, "Z": 0 },
+                  "MinValue": { "X": -180, "Y": 0, "Z": 0 },
+                  "MaxValue": { "X": 180, "Y": 0, "Z": 0 },
                   "bLockAxes": false
                 }
               }
@@ -158,7 +156,7 @@
                   "bEnabled": true,
                   "Lifetime": {
                     "Mode": "Constant",
-                    "Constant": 0.085
+                    "Constant": 0.162
                   }
                 }
               }
@@ -199,7 +197,7 @@
                     "CurveKeys": [
                       {
                         "Time": 0,
-                        "Value": 0.61,
+                        "Value": 0.213,
                         "InterpMode": "Linear",
                         "KeyId": -1,
                         "ArriveTangent": 0,
@@ -207,7 +205,7 @@
                       },
                       {
                         "Time": 0.18,
-                        "Value": 0.61,
+                        "Value": 0.213,
                         "InterpMode": "Linear",
                         "KeyId": -1,
                         "ArriveTangent": 0,
@@ -248,7 +246,7 @@
               "bEnabled": true,
               "Rate": {
                 "Mode": "Constant",
-                "Constant": 46
+                "Constant": 92
               },
               "RateScale": {
                 "Mode": "Constant",
@@ -266,12 +264,10 @@
                 "bOverrideMaterial": true,
                 "bCastShadows": false,
                 "RollPitchYaw": {
-                  "Mode": "Constant",
-                  "Constant": {
-                    "X": 0,
-                    "Y": 0,
-                    "Z": 0
-                  },
+                  "Mode": "Uniform",
+                  "Constant": { "X": 0, "Y": 0, "Z": 0 },
+                  "MinValue": { "X": -180, "Y": 0, "Z": 0 },
+                  "MaxValue": { "X": 180, "Y": 0, "Z": 0 },
                   "bLockAxes": false
                 }
               }
@@ -297,7 +293,7 @@
                   "bEnabled": true,
                   "Lifetime": {
                     "Mode": "Constant",
-                    "Constant": 0.11
+                    "Constant": 0.209
                   }
                 }
               }
@@ -338,7 +334,7 @@
                     "CurveKeys": [
                       {
                         "Time": 0,
-                        "Value": 0.28,
+                        "Value": 0.098,
                         "InterpMode": "Linear",
                         "KeyId": -1,
                         "ArriveTangent": 0,
@@ -346,7 +342,7 @@
                       },
                       {
                         "Time": 0.18,
-                        "Value": 0.28,
+                        "Value": 0.098,
                         "InterpMode": "Linear",
                         "KeyId": -1,
                         "ArriveTangent": 0,
@@ -387,7 +383,7 @@
               "bEnabled": true,
               "Rate": {
                 "Mode": "Constant",
-                "Constant": 24
+                "Constant": 48
               },
               "RateScale": {
                 "Mode": "Constant",
@@ -405,12 +401,10 @@
                 "bOverrideMaterial": true,
                 "bCastShadows": false,
                 "RollPitchYaw": {
-                  "Mode": "Constant",
-                  "Constant": {
-                    "X": 0,
-                    "Y": 0,
-                    "Z": 0
-                  },
+                  "Mode": "Uniform",
+                  "Constant": { "X": 0, "Y": 0, "Z": 0 },
+                  "MinValue": { "X": -180, "Y": 0, "Z": 0 },
+                  "MaxValue": { "X": 180, "Y": 0, "Z": 0 },
                   "bLockAxes": false
                 }
               }
