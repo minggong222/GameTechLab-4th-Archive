@@ -11,6 +11,7 @@
 --   회복     : Combat.Heal(target, amount) 또는 target:SendMessage("Heal", amount)
 --
 -- 데미지 크기 = setByCaller.Damage × 시전자 AttackPower (시전자 ASC가 없으면 1).
+--   시전자가 메카(ASC.isMecha)면 받는 쪽 ASC.mechaDamageTaken(없으면 1)을 더 곱한다.
 -- 받는 쪽은 State.Dead / State.Invulnerable이면 막힌다. 들어가면 Damaged(amount, spec) 이벤트, 체력이 0이면 Died(spec).
 
 local Tags = require("GAS/Tags")
@@ -79,6 +80,8 @@ Combat.DamageEffect = Effect.Instant({
             magnitude = function(spec)
                 local amount = spec.setByCaller.Damage or 1
                 local scale = spec.source and spec.source:Get("AttackPower", 1) or 1
+                -- 메카가 때리면 받는 쪽 ASC의 mechaDamageTaken 배율을 곱한다 (EnemyCore: 잡몹 4, 보스 1)
+                if spec.source and spec.source.isMecha then scale = scale * (spec.target.mechaDamageTaken or 1) end
                 if spec.context.lethal then return spec.target:Get("Health") end
                 return amount * scale
             end,

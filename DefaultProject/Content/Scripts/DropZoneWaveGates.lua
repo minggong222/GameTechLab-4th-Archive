@@ -233,6 +233,18 @@ local function updateWaveStatus(spawners)
     return cleared
 end
 
+-- 스테이지에 들어갈 수 있게 되면(튜토리얼이 끝났을 때·앞 스테이지 문이 열렸을 때) 그 스테이지의 모든 웨이브 스포너를 켠다.
+-- 스포너는 켜지는 순간 TotalSpawnCount만큼 한꺼번에 만든다(ActivationBurstCount): 플레이어가 도착할 때 적이 이미 서 있다.
+-- 웨이브 진행(남은 적 표시·다음 웨이브·문 열기)은 그대로 웨이브 순서대로 센다.
+local function prespawnStage(index)
+    local stage = stages[index]
+    if not stage or stage.prespawned then return end
+    stage.prespawned = true
+    for number in ipairs(stage.spawners) do
+        SetGameValue(waveKey(index, number), 1)
+    end
+end
+
 local function beginWave(stage)
     SetGameValue("DropZoneWaveIntroSeconds", 0)
     SetGameValue(waveKey(stageIndex, waveIndex), 1)
@@ -258,6 +270,7 @@ local function startDeveloperSection()
     SetGameValue("DropZoneDevPendingSection", 0)
 
     local stage = stages[stageIndex]
+    prespawnStage(stageIndex)
     local spawn = stage.developerSpawn
     if spawn then
         player.Location = FVector(spawn[1], spawn[2], spawn[3])
@@ -312,6 +325,7 @@ function Tick(dt)
     if not stage then
         return
     end
+    prespawnStage(stageIndex)
 
     remaining = remaining - dt
     if state == "waiting" then

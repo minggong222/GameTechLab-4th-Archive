@@ -10,16 +10,16 @@ local ANIM_AT = 0.5
 require("Enemy/RangedBrain")({
     maxHealth = 5,
     walkSpeed = 330.0,
-    preferMin = 6.0,
-    preferMax = 12.0,
-    fireRange = 17.0,
+    preferMin = 9.0,
+    preferMax = 18.0,
+    fireRange = 26.0,
     cooldown = 3.0,
     recover = 0.5,
     knockback = 4.0,
 
     boltSpeed = 15.0,
     boltRadius = 0.3,
-    boltLifetime = 1.2,
+    boltLifetime = 1.9,
     boltColor = { 1.0, 0.9, 0.3, 1.0 },
     muzzleFx = "Particles/EnemyToiletMechMuzzle.particle",
     trailFx = "Particles/EnemyToiletMechTracer.particle",
@@ -27,10 +27,10 @@ require("Enemy/RangedBrain")({
     impactFx = "Particles/EnemyToiletMechImpact.particle",
     hitParticle = "Particles/BulletHitToiletMech.particle", -- 맞은 자리에 띄운다 (EnemyCore)
     deathParticle = "Particles/EnemyRobotExplosion.particle",
-    fireSound = "Sounds/Enemy/CannonShot.wav",
-    firePitch = 0.85,        -- 이 값이 있으면 사격음 높이를 일제사격(volley)의 pitch 대신 이것으로 쓴다
-    hitSound = { "Sounds/Enemy/HitMetal1.wav", "Sounds/Enemy/HitMetal2.wav", "Sounds/Enemy/HitMetal3.wav" },
-    deathSound = "Sounds/Enemy/DeathRobot.wav",
+    fireSound = "Sounds/Enemy/RapidShot.wav",
+    firePitch = 1.0,         -- 이 값이 있으면 사격음 높이를 일제사격(volley)의 pitch 대신 이것으로 쓴다
+    hitSound = { "Sounds/Enemy/HitArmorHeavy1.wav", "Sounds/Enemy/HitArmorHeavy2.wav" },
+    deathSound = "Sounds/Enemy/DeathRobotHeavy.wav",
     fireVolume = 0.4,
 
     animAt = ANIM_AT,

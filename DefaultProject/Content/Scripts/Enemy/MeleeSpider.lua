@@ -19,8 +19,9 @@ require("Enemy/MeleeBrain")({
     swingShake = 0.06,
     hitParticle = "Particles/BulletHitSpider.particle", -- 맞은 자리에 띄운다 (EnemyCore)
     deathParticle = "Particles/EnemySpiderDeath.particle",
-    hitSound = "Sounds/Enemy/HitFlesh.wav",
+    -- 사운드: 생물 → 키틴 껍질+체액 피격음, 비명 예고, 다리가 바닥을 찍는 소리(타격 순간)
+    hitSound = { "Sounds/Enemy/HitCreature1.wav", "Sounds/Enemy/HitCreature2.wav" },
     deathSound = "Sounds/Enemy/DeathCreature.wav",
-    windupSound = "Sounds/Enemy/SpiderAttack.wav",
-    swingSound = "Sounds/Enemy/Swing.wav",
+    windupSound = "Sounds/Enemy/SpiderScreech.wav",
+    swingSound = "Sounds/Enemy/SpiderSlam.wav",
 })

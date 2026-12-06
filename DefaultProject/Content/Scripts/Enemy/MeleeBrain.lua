@@ -39,6 +39,8 @@ local DEFAULTS = {
     hitMontage = nil,
     swingSound = nil,       -- 휘두를 때(판정 순간) 사운드 경로 또는 목록 (선택)
     swingVolume = 0.9,
+    swingSoundLead = 0.0,   -- 휘두르는 바람 소리는 가장 큰 순간이 파일 중간에 있으므로 타격보다 이만큼(초) 먼저 튼다.
+                            -- 0이면 타격 순간에 튼다 (바닥 찍는 소리처럼 처음이 가장 큰 소리)
     windupSound = nil,      -- 예고가 시작될 때 사운드 경로 또는 목록 (선택, 기합·울음소리)
     windupVolume = 0.8,
     impactSound = nil,      -- 공격이 대상에 맞았을 때 사운드 (선택)
@@ -92,12 +94,20 @@ return function(config)
                 Core.SpawnFx(cfg.windupParticle, at, direction, cfg.windupLifetime)
             end
 
+            if cfg.swingSound and cfg.swingSoundLead > 0.0 then
+                self:Delay(math.max(0.0, cfg.windup - cfg.swingSoundLead), function()
+                    Core.PlaySound(cfg.swingSound, center, cfg.swingVolume, 0.92 + 0.16 * math.random())
+                end)
+            end
+
             self:Delay(cfg.windup, function()
                 -- 예고했던 자리를 그대로 때린다 (예고 중에 빠져나가면 피할 수 있다)
                 self.data.phase = "recover"
                 self:Commit()
                 local hit = Core.DamageInRadius(center, cfg.attackRadius, cfg.targetTag, cfg.damage, obj)
-                Core.PlaySound(cfg.swingSound, center, cfg.swingVolume, 0.9 + 0.2 * math.random())
+                if cfg.swingSoundLead <= 0.0 then
+                    Core.PlaySound(cfg.swingSound, center, cfg.swingVolume, 0.92 + 0.16 * math.random())
+                end
                 if #hit > 0 then Core.PlaySound(cfg.impactSound, center, 1.0, 0.95 + 0.1 * math.random()) end
                 Core.ActivateFx(cfg.swingFx)
                 local ground = Core.GroundAt(center)
