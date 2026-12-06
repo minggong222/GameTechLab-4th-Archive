@@ -10,7 +10,7 @@
       1
     ],
     "PlaybackStart": 0,
-    "PlaybackEnd": 110400,
+    "PlaybackEnd": 180000,
     "Bindings": [
       {
         "Guid": "E658320A576F4D9B82594BA94B1E6CA1",
@@ -37,7 +37,7 @@
                         "Leave": 0
                       },
                       {
-                        "Time": 52800,
+                        "Time": 117600,
                         "Value": 424,
                         "Interp": 0,
                         "TangentMode": 0,
@@ -57,7 +57,7 @@
                         "Leave": 0
                       },
                       {
-                        "Time": 52800,
+                        "Time": 117600,
                         "Value": 112,
                         "Interp": 0,
                         "TangentMode": 0,
@@ -77,7 +77,7 @@
                         "Leave": 0
                       },
                       {
-                        "Time": 52800,
+                        "Time": 117600,
                         "Value": 14,
                         "Interp": 0,
                         "TangentMode": 0,
@@ -97,7 +97,7 @@
                         "Leave": 0
                       },
                       {
-                        "Time": 52800,
+                        "Time": 117600,
                         "Value": 6.1904,
                         "Interp": 0,
                         "TangentMode": 0,
@@ -117,7 +117,7 @@
                         "Leave": 0
                       },
                       {
-                        "Time": 52800,
+                        "Time": 117600,
                         "Value": 49.3987,
                         "Interp": 0,
                         "TangentMode": 0,
@@ -137,7 +137,7 @@
                         "Leave": 0
                       },
                       {
-                        "Time": 52800,
+                        "Time": 117600,
                         "Value": 0,
                         "Interp": 0,
                         "TangentMode": 0,
@@ -180,7 +180,7 @@
                         "Leave": 0
                       },
                       {
-                        "Time": 52800,
+                        "Time": 117600,
                         "Value": 47,
                         "Interp": 0,
                         "TangentMode": 0,
@@ -212,7 +212,7 @@
                   {
                     "Keys": [
                       {
-                        "Time": 52800,
+                        "Time": 117600,
                         "Value": 426,
                         "Interp": 2,
                         "TangentMode": 0,
@@ -220,7 +220,7 @@
                         "Leave": 0
                       },
                       {
-                        "Time": 93600,
+                        "Time": 165600,
                         "Value": 434.8,
                         "Interp": 2,
                         "TangentMode": 0,
@@ -232,7 +232,7 @@
                   {
                     "Keys": [
                       {
-                        "Time": 52800,
+                        "Time": 117600,
                         "Value": 126,
                         "Interp": 2,
                         "TangentMode": 0,
@@ -240,7 +240,7 @@
                         "Leave": 0
                       },
                       {
-                        "Time": 93600,
+                        "Time": 165600,
                         "Value": 126,
                         "Interp": 2,
                         "TangentMode": 0,
@@ -252,7 +252,7 @@
                   {
                     "Keys": [
                       {
-                        "Time": 52800,
+                        "Time": 117600,
                         "Value": 11.3,
                         "Interp": 2,
                         "TangentMode": 0,
@@ -260,7 +260,7 @@
                         "Leave": 0
                       },
                       {
-                        "Time": 93600,
+                        "Time": 165600,
                         "Value": 12,
                         "Interp": 2,
                         "TangentMode": 0,
@@ -272,7 +272,7 @@
                   {
                     "Keys": [
                       {
-                        "Time": 52800,
+                        "Time": 117600,
                         "Value": -2.8624,
                         "Interp": 2,
                         "TangentMode": 0,
@@ -280,27 +280,7 @@
                         "Leave": 0
                       },
                       {
-                        "Time": 93600,
-                        "Value": -0,
-                        "Interp": 2,
-                        "TangentMode": 0,
-                        "Arrive": 0,
-                        "Leave": 0
-                      }
-                    ]
-                  },
-                  {
-                    "Keys": [
-                      {
-                        "Time": 52800,
-                        "Value": 0,
-                        "Interp": 2,
-                        "TangentMode": 0,
-                        "Arrive": 0,
-                        "Leave": 0
-                      },
-                      {
-                        "Time": 93600,
+                        "Time": 165600,
                         "Value": 0,
                         "Interp": 2,
                         "TangentMode": 0,
@@ -312,7 +292,7 @@
                   {
                     "Keys": [
                       {
-                        "Time": 52800,
+                        "Time": 117600,
                         "Value": 0,
                         "Interp": 2,
                         "TangentMode": 0,
@@ -320,7 +300,27 @@
                         "Leave": 0
                       },
                       {
-                        "Time": 93600,
+                        "Time": 165600,
+                        "Value": 0,
+                        "Interp": 2,
+                        "TangentMode": 0,
+                        "Arrive": 0,
+                        "Leave": 0
+                      }
+                    ]
+                  },
+                  {
+                    "Keys": [
+                      {
+                        "Time": 117600,
+                        "Value": 0,
+                        "Interp": 2,
+                        "TangentMode": 0,
+                        "Arrive": 0,
+                        "Leave": 0
+                      },
+                      {
+                        "Time": 165600,
                         "Value": 0,
                         "Interp": 2,
                         "TangentMode": 0,
@@ -355,7 +355,7 @@
                   {
                     "Keys": [
                       {
-                        "Time": 52800,
+                        "Time": 117600,
                         "Value": 70,
                         "Interp": 2,
                         "TangentMode": 0,
@@ -363,7 +363,7 @@
                         "Leave": 0
                       },
                       {
-                        "Time": 93600,
+                        "Time": 165600,
                         "Value": 105,
                         "Interp": 2,
                         "TangentMode": 0,
@@ -388,13 +388,13 @@
             "Class": "UMovieSceneFadeSection",
             "Active": true,
             "Completion": 0,
-            "Start": 69600,
-            "End": 93600,
+            "Start": 139200,
+            "End": 165600,
             "Channels": [
               {
                 "Keys": [
                   {
-                    "Time": 69600,
+                    "Time": 139200,
                     "Value": 0,
                     "Interp": 2,
                     "TangentMode": 0,
@@ -402,7 +402,7 @@
                     "Leave": 0
                   },
                   {
-                    "Time": 92400,
+                    "Time": 164280,
                     "Value": 1,
                     "Interp": 2,
                     "TangentMode": 0,
@@ -424,13 +424,13 @@
             "Class": "UMovieSceneFadeSection",
             "Active": true,
             "Completion": 0,
-            "Start": 93600,
-            "End": 110400,
+            "Start": 165600,
+            "End": 180000,
             "Channels": [
               {
                 "Keys": [
                   {
-                    "Time": 93600,
+                    "Time": 165600,
                     "Value": 1,
                     "Interp": 2,
                     "TangentMode": 0,
@@ -438,7 +438,7 @@
                     "Leave": 0
                   },
                   {
-                    "Time": 110400,
+                    "Time": 180000,
                     "Value": 1,
                     "Interp": 2,
                     "TangentMode": 0,
@@ -478,7 +478,7 @@
                     "Leave": 0
                   },
                   {
-                    "Time": 10800,
+                    "Time": 24055,
                     "Value": 1,
                     "Interp": 2,
                     "TangentMode": 0,
@@ -498,7 +498,7 @@
                     "Leave": 0
                   },
                   {
-                    "Time": 10800,
+                    "Time": 24055,
                     "Value": 0.5,
                     "Interp": 2,
                     "TangentMode": 0,
@@ -524,7 +524,7 @@
           "Active": true,
           "Completion": 1,
           "Start": 0,
-          "End": 52800,
+          "End": 117600,
           "Channels": [],
           "Camera": "E658320A576F4D9B82594BA94B1E6CA1"
         },
@@ -532,8 +532,8 @@
           "Class": "UMovieSceneCameraCutSection",
           "Active": true,
           "Completion": 1,
-          "Start": 52800,
-          "End": 110400,
+          "Start": 117600,
+          "End": 180000,
           "Channels": [],
           "Camera": "D2419DC9525540BDBBCF9A837591326E"
         }

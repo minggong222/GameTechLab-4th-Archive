@@ -6,6 +6,22 @@
 
 local Lines = require("Story/StoryLines")
 local Radio = require("Story/Radio")
+-- 무전 음성 (영어, Tools/Story/make_voice_lines.py가 만든다). 없는 줄은 자막만 나온다
+-- require는 부른 스크립트의 environment가 필요해서 pcall(require, ...)로 넘기면 안 된다 (함수로 감싼다)
+local okVoice, VoiceLines = pcall(function() return require("Story/VoiceLines") end)
+if not okVoice or type(VoiceLines) ~= "table" then
+    print("[Radio] 음성 목록을 못 읽음: " .. tostring(VoiceLines))
+    VoiceLines = {}
+end
+do
+    local count = 0
+    for _ in pairs(VoiceLines) do count = count + 1 end
+    print("[Radio] 음성 " .. count .. "줄")
+end
+local VOICE_DIR = "Content/Sounds/Voice/"
+local VOICE_VOLUME = 1.0
+local VOICE_DELAY = 0.12         -- 켜짐 "칙" 소리 뒤에 말을 시작한다
+local VOICE_TAIL = 0.35          -- 음성이 끝난 뒤 자막을 더 띄워 두는 시간
 
 local WIDGET_PATH = "Content/UI/Radio.widget"
 local Z_ORDER = 70
@@ -58,6 +74,28 @@ end
 
 local function Play(path, volume)
     pcall(function() PlaySound2D(path, volume or 0.6, 1.0) end)
+end
+
+-- 음성은 액터의 대사 채널(CinematicDialogue)로 튼다: 다른 소리가 말하는 동안 줄어들고(덕킹), 끊을 수 있다
+local voiceChannel
+local function VoiceChannel()
+    if voiceChannel and voiceChannel:IsValid() then return voiceChannel end
+    local ok, comp = pcall(function() return obj:EnsureDialogueAudio() end)
+    voiceChannel = ok and comp or nil
+    return voiceChannel
+end
+
+local function PlayVoice(path)
+    local channel = VoiceChannel()
+    if channel then
+        local ok, length = pcall(function() return channel:PlayDialogueClip(path, VOICE_VOLUME) end)
+        if ok and length and length > 0 then return end
+    end
+    Play(path, VOICE_VOLUME)
+end
+
+local function StopVoice()
+    if voiceChannel and voiceChannel:IsValid() then pcall(function() voiceChannel:StopAudio() end) end
 end
 
 local function EnsureWidget()
@@ -140,8 +178,18 @@ local function Enqueue(index)
         lastVariant[key] = pick
         list = { entry.variants[pick] }
     end
-    for _, line in ipairs(list or {}) do
-        queue[#queue + 1] = { who = line[1], text = line[2], hold = line[3], cinematic = entry.cinematic, timed = entry.timed, at = now }
+    for n, line in ipairs(list or {}) do
+        -- 음성 파일 이름: <키>_<줄 번호>, variants는 <키>_<고른 번호>
+        local voiceId = key .. "_" .. (entry.variants and lastVariant[key] or n)
+        local item = { who = line[1], text = line[2], hold = line[3], cinematic = entry.cinematic, timed = entry.timed, at = now }
+        -- voiceFiles[n] = { 경로, 초 }: 생성 음성 대신 따로 녹음한 파일 (메카 AI)
+        local file = entry.voiceFiles and entry.voiceFiles[n]
+        if file then
+            item.voicePath, item.voiceLength, item.voiceName = file[1], file[2], key .. "_" .. n
+        elseif VoiceLines[voiceId] then
+            item.voicePath, item.voiceLength, item.voiceName = VOICE_DIR .. voiceId .. ".wav", VoiceLines[voiceId], voiceId
+        end
+        queue[#queue + 1] = item
     end
 end
 
@@ -169,12 +217,18 @@ local function StartLine(line)
         speaker = speaker, chars = Chars(line.text), shown = 0, time = 0.0, cinematic = line.cinematic,
         duration = Duration(line.text, line.hold), typing = true, shift = LineShift(), timed = line.timed,
     }
+    if line.voicePath then
+        current.voicePath = line.voicePath
+        current.voiceLength = line.voiceLength
+        -- 말이 자막 시간보다 길면 자막을 늘린다 (컷씬 자막은 다음 줄이 그만큼 늦게 나온다)
+        current.duration = math.max(current.duration, VOICE_DELAY + current.voiceLength + VOICE_TAIL)
+    end
     if parts then
         if parts.Speaker then parts.Speaker:SetText(speaker.label) end
         if parts.Line then parts.Line:SetText("") end
     end
     Play(speaker.chime and SOUND_CHIME or SOUND_OPEN, speaker.chime and 0.55 or 0.5)
-    print(string.format("[Radio] %s: %s", line.who, line.text))
+    print(string.format("[Radio] %s: %s%s", line.who, line.text, line.voiceName and ("  (음성 " .. line.voiceName .. ")") or ""))
 end
 
 local function UpdateLine(dt)
@@ -195,6 +249,10 @@ local function UpdateLine(dt)
     end
     local line = current
     line.time = line.time + dt
+    if line.voicePath and not line.voiceStarted and line.time >= VOICE_DELAY then
+        line.voiceStarted = true
+        PlayVoice(line.voicePath)
+    end
     if cine and not line.cinematic then line.closing = true end
     -- 타자: 글자를 하나씩 늘린다
     local want = math.min(#line.chars, math.floor(line.time * TYPE_SPEED * (line.timed and 2 or 1)))
@@ -205,7 +263,11 @@ local function UpdateLine(dt)
     line.typing = want < #line.chars
     -- timed(컷씬 자막)는 hold가 전체 시간이다. 나머지는 타자 시간을 조금 더 준다
     local total = line.timed and line.duration or (line.duration + #line.chars / TYPE_SPEED * 0.35)
-    if line.closing and not line.outAt then line.outAt = line.time end
+    if line.closing and not line.outAt then
+        line.outAt = line.time
+        -- 지워지거나 컷씬에 밀려 끊긴 줄은 음성도 바로 멈춘다
+        if line.voiceStarted then StopVoice() end
+    end
     if not line.outAt and line.time >= total then line.outAt = line.time end
     local alpha = Clamp(line.time / FADE_IN, 0, 1)
     if line.outAt then
@@ -348,6 +410,8 @@ function BeginPlay()
     clearAt = math.floor(GetGameValue("RadioClearAt", 0))
     for _, name in ipairs(WATCHED) do watch[name] = GetGameValue(name, 0) end
     SetGameValue("RadioBusy", 0)
+    SetGameValue("RadioCinematicBusy", 0)
+    SetGameValue("RadioOnline", 1)      -- 이 씬에 무전 패널이 있다 (Mecha/MechaDropDialogue.lua가 본다)
 end
 
 function Tick(dt)
@@ -359,13 +423,21 @@ function Tick(dt)
     ReadMailbox()
     UpdateLine(dt)
     SetGameValue("RadioBusy", (current or #queue > 0) and 1 or 0)
+    -- 컷신용 줄이 나오거나 기다리는 중 (컷신이 대사를 다 듣고 끝나도록: Mecha/MechaDrop.lua)
+    local cineBusy = current and current.cinematic and not current.outAt
+    for _, item in ipairs(queue) do cineBusy = cineBusy or item.cinematic end
+    SetGameValue("RadioCinematicBusy", cineBusy and 1 or 0)
 end
 
 function EndPlay()
+    StopVoice()
+    voiceChannel = nil
     if widget and widget:IsValid() then
         pcall(function() widget:RemoveFromViewport() end)
         pcall(function() widget:Destroy() end)
     end
     widget, parts, current = nil, nil, nil
     SetGameValue("RadioBusy", 0)
+    SetGameValue("RadioCinematicBusy", 0)
+    SetGameValue("RadioOnline", 0)
 end
