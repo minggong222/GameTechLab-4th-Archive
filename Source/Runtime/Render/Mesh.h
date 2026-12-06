@@ -39,6 +39,10 @@ public:
 
 	const FStaticMeshData& GetMeshData() const { return MeshData; }
 	UMaterialInterface* GetMaterial(uint32 SlotIndex) const;
+	void SetDefaultMaterial(int32 SlotIndex, UMaterialInterface* Material);
+	void ResetDefaultMaterials();
+	bool LoadMaterialDefaults(FString& OutError);
+	bool SaveMaterialDefaults(FString& OutError) const;
 
 public:
 	TArray<FStaticMeshLODResource> AdditionalLODs;
@@ -94,6 +98,8 @@ public:
 
     const uint16 SortID;
 private:
+	TArray<UMaterialInterface*> DefaultMaterialOverrides;
+	void RefreshMaterialDefaults();
     static inline uint16 NextSortID = 0;
     struct FMaterialSlotsHash
     {

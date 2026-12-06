@@ -5,7 +5,7 @@
 -- 위젯 배치는 Content/UI/PlayerHUD.widget에서 고친다.
 
 local WIDGET_PATH = "Content/UI/PlayerHUD.widget"
-local WEAPON_NAMES = { [1] = "M4", [2] = "Mark23" }
+local WEAPON_NAMES = { [1] = "M4", [2] = "Mark23", [3] = "Vector" }
 local LOW_AMMO_RATIO = 0.25
 local LOW_HEALTH_RATIO = 0.3
 
@@ -51,7 +51,7 @@ local function Create()
     end
     hud:AddToViewport(10)
     for _, name in ipairs({ "HealthText", "HealthBar", "WeaponText", "AmmoText", "ReloadText", "Crosshair",
-        "CrosshairDot", "CrosshairTop", "CrosshairBottom", "CrosshairLeft", "CrosshairRight" }) do
+        "CrosshairDot", "CrosshairTop", "CrosshairBottom", "CrosshairLeft", "CrosshairRight", "InteractText" }) do
         parts[name] = Find(name)
     end
     local ok, method = pcall(function() return parts.CrosshairTop.SetOffsets end)
@@ -104,6 +104,9 @@ end
 function Tick(dt)
     if not hud or not hud:IsValid() then return end
     UpdateCrosshair(dt)
+    if Valid("InteractText") then
+        parts.InteractText.Visible = GetGameValue("PlayerCanInteract", 0) >= 1 and GetGameValue("PlayerDead", 0) < 1
+    end
 
     local health = GetGameValue("PlayerHealth", 0)
     local maxHealth = math.max(1, GetGameValue("PlayerMaxHealth", 1))

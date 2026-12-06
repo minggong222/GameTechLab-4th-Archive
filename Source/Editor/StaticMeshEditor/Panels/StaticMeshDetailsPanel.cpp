@@ -4,6 +4,8 @@
 #include "Asset/LOD/StaticMeshLODGenerator.h"
 #include "Asset/AssetManager.h"
 #include "Render/Mesh.h"
+#include "Components/StaticMeshComponent.h"
+#include "Editor/Details/PropertyEditor.h"
 
 FStaticMeshDetailsPanel::FStaticMeshDetailsPanel(FStaticMeshEditor& InEditor)
 	: FStaticMeshEditorPanel(InEditor, "Details")
@@ -18,6 +20,43 @@ void FStaticMeshDetailsPanel::DrawContent()
 		return;
 	}
 
+	if (UStaticMeshComponent* Preview = Editor.GetMeshComponent())
+	{
+		FPropertyEditor::DrawMeshMaterialSlots(Preview);
+		ImGui::TextWrapped("Edit the slots above, then save as mesh defaults.");
+		if (ImGui::Button("Save Material Defaults"))
+		{
+			for (int32 Slot = 0; Slot < Preview->GetNumMaterials(); ++Slot)
+				if (UMaterialInterface* Override = Preview->GetOverrideMaterial(Slot))
+					Mesh->SetDefaultMaterial(Slot, Override);
+			FString Error;
+			if (Mesh->SaveMaterialDefaults(Error))
+			{
+				Preview->ClearOverrideMaterials();
+				MaterialStatus = "Material defaults saved.";
+			}
+			else MaterialStatus = Error;
+		}
+		ImGui::SameLine();
+		if (ImGui::Button("Reload Material Defaults"))
+		{
+			FString Error;
+			if (Mesh->LoadMaterialDefaults(Error))
+			{
+				Preview->ClearOverrideMaterials();
+				MaterialStatus = "Material defaults reloaded.";
+			}
+			else MaterialStatus = Error;
+		}
+		if (ImGui::Button("Reset All To Imported Materials"))
+		{
+			Preview->ClearOverrideMaterials();
+			Mesh->ResetDefaultMaterials();
+			MaterialStatus = "Imported materials restored. Save Material Defaults to keep this change.";
+		}
+		if (!MaterialStatus.empty()) ImGui::TextWrapped("%s", MaterialStatus.c_str());
+		ImGui::Separator();
+	}
 	if (ImGui::CollapsingHeader("LOD Settings", ImGuiTreeNodeFlags_DefaultOpen))
 	{
 		ImGui::Text("LOD Count: %u", Mesh->GetLODCount());
