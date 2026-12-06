@@ -12,9 +12,11 @@
 
 local WIDGET_PATH = "Content/UI/PlayerHUD.widget"
 local hiddenByCinematic = false
+local Objectives = require("Player/DropZoneObjectiveHUD")
 local WEAPON_NAMES = { [1] = "M4", [2] = "Mark23", [3] = "Vector" }
 local LOW_AMMO_RATIO = 0.25
 local LOW_HEALTH_RATIO = 0.3
+local HEALTH_SEGMENTS = 10
 local CAPTURE_DONE_SHOW_TIME = 5.0 -- 점령 완료 문구를 띄워 두는 시간 (초)
 local BOSS_NAME = "FOUNDRY GOLEM"
 
@@ -40,7 +42,7 @@ local shownBossHealth -- 보스 체력바가 부드럽게 따라가도록 표시
 local mechaMode = false -- 메카에 붙어 있으면 true
 local INTERACT_TEXT = "[E]"
 local BOARD_TEXT = "[E] BOARD MECHA"
-local MECHA_HIDDEN = { "HealthText", "HealthBar", "WeaponText", "AmmoText", "ReloadText", "Crosshair",
+local MECHA_HIDDEN = { "HealthGroup", "AmmoGroup", "ReloadText", "Crosshair",
     "CrosshairDot", "CrosshairTop", "CrosshairBottom", "CrosshairLeft", "CrosshairRight", "InteractText" }
 
 local function Find(name)
@@ -50,6 +52,7 @@ local function Find(name)
 end
 
 local function Destroy()
+    Objectives.Destroy()
     if hud and hud:IsValid() then
         pcall(function() hud:RemoveFromViewport() end)
         pcall(function() hud:Destroy() end)
@@ -66,11 +69,13 @@ local function Create()
         return
     end
     hud:AddToViewport(10)
-    for _, name in ipairs({ "HealthText", "HealthBar", "WeaponText", "AmmoText", "ReloadText", "Crosshair",
+    for _, name in ipairs({ "HealthGroup", "HealthText", "AmmoGroup", "WeaponText",
+        "AmmoText", "AmmoReserve", "AmmoInfinity", "ReloadText", "Crosshair",
         "CrosshairDot", "CrosshairTop", "CrosshairBottom", "CrosshairLeft", "CrosshairRight", "InteractText",
         "CaptureText", "CaptureBar", "BossName", "BossBar", "BossGroggyBar", "PortalText" }) do
         parts[name] = Find(name)
     end
+    for index = 1, HEALTH_SEGMENTS do parts["HealthSegment" .. index] = Find("HealthSegment" .. index) end
     local ok, method = pcall(function() return parts.CrosshairTop.SetOffsets end)
     crosshairLayoutAvailable = ok and type(method) == "function"
     if not crosshairLayoutAvailable then
@@ -218,10 +223,14 @@ function Tick(dt)
         hiddenByCinematic = cinematic
         pcall(function() if cinematic then hud:RemoveFromViewport() else hud:AddToViewport(10) end end)
     end
-    if cinematic then return end
+    if cinematic then
+        if IsPlayerPawn() then Objectives.Update() end
+        return
+    end
     UpdateCapture(dt)
     UpdateBoss(dt)
     if Valid("PortalText") then parts.PortalText.Visible = GetGameValue("PortalLocked", 0) >= 1 end
+    if IsPlayerPawn() then Objectives.Update() end
     if mechaMode then
         for _, name in ipairs(MECHA_HIDDEN) do
             if Valid(name) then parts[name].Visible = false end
@@ -241,19 +250,22 @@ function Tick(dt)
     local ratio = math.max(0, math.min(1, health / maxHealth))
     shownHealth = shownHealth or ratio
     shownHealth = shownHealth + (ratio - shownHealth) * math.min(1, dt * 10)
-    if Valid("HealthBar") then
-        parts.HealthBar:SetPercent(shownHealth)
-        if ratio <= LOW_HEALTH_RATIO then
-            parts.HealthBar:SetFillColor(1.0, 0.1, 0.1)
-        else
-            parts.HealthBar:SetFillColor(0.85, 0.18, 0.18)
+    for index = 1, HEALTH_SEGMENTS do
+        local name = "HealthSegment" .. index
+        if Valid(name) then
+            parts[name]:SetPercent(shownHealth * HEALTH_SEGMENTS - (index - 1))
+            if ratio <= LOW_HEALTH_RATIO then
+                parts[name]:SetFillColor(1.0, 0.28, 0.20)
+            else
+                parts[name]:SetFillColor(1.0, 0.66, 0.27)
+            end
         end
     end
     if Valid("HealthText") then
         if GetGameValue("PlayerDead", 0) >= 1 then
             parts.HealthText:SetText("DEAD")
         else
-            parts.HealthText:SetText(string.format("HP %d / %d", math.ceil(health), math.floor(maxHealth)))
+            parts.HealthText:SetText(string.format("%d / %d", math.ceil(health), math.floor(maxHealth)))
         end
     end
 
@@ -262,14 +274,18 @@ function Tick(dt)
     local reserveAmmo = math.floor(GetGameValue("PlayerReserveAmmo", magazine))
     local reloading = GetGameValue("PlayerReloading", 0) >= 1
     if Valid("AmmoText") then
-        parts.AmmoText:SetText(reserveAmmo < 0 and string.format("%d / INF", ammo)
-            or string.format("%d / %d", ammo, reserveAmmo))
+        parts.AmmoText:SetText(tostring(ammo))
         if ammo <= magazine * LOW_AMMO_RATIO then
             parts.AmmoText:SetTextColor(1.0, 0.35, 0.3)
         else
-            parts.AmmoText:SetTextColor(1.0, 1.0, 1.0)
+            parts.AmmoText:SetTextColor(0.98, 0.96, 0.92)
         end
     end
+    if Valid("AmmoReserve") then
+        parts.AmmoReserve.Visible = reserveAmmo >= 0
+        if reserveAmmo >= 0 then parts.AmmoReserve:SetText(tostring(reserveAmmo)) end
+    end
+    if Valid("AmmoInfinity") then parts.AmmoInfinity.Visible = reserveAmmo < 0 end
     if Valid("WeaponText") then
         parts.WeaponText:SetText(WEAPON_NAMES[math.floor(GetGameValue("PlayerWeapon", 1))] or "")
     end

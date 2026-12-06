@@ -46,6 +46,8 @@ public:
 	virtual void MouseMove(FViewport* Viewport, int32 X, int32 Y) override;
 	virtual bool InputKey(FViewport* Viewport, int32 Key, bool bDown) override;
 	virtual bool InputAxis(FViewport* Viewport, int32 ControllerId, EGameInputAxis AxisKey, float Delta, float DeltaTime) override;
+	// 월드의 스크립트 중 OnMenuKey(key)를 가진 첫 액터에 넘긴다. 처리했으면 true.
+	bool OfferMenuKeyToScripts(int32 Key);
 	bool ConsumeExitRequest()
 	{
 		const bool bRequested = bExitRequested;

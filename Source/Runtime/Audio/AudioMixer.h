@@ -30,6 +30,7 @@ public:
 	void StopSource(uint32 SourceId);
 	void StopAllSources();
 	void SetMasterVolume(float Volume) { MasterVolume.store(Volume); }
+	float GetMasterVolume() const { return MasterVolume.load(); }
 	// 오디오 스레드에서 끝난(자연 종료 + 정지 완료) 소스 ID를 꺼내 간다.
 	void PumpFinishedSources(TArray<uint32>& OutIds);
 

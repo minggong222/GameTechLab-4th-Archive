@@ -63,6 +63,7 @@ public:
 	void Tick(float DeltaTime) override;
 	void PreExit() override;
 	bool SetGameMouseCapture(const UWorld* InWorld, bool bEnabled) override;
+	void RequestQuitGame(UWorld* InWorld) override { RequestEndPlayMap(); }
 
 	// Active View의 입력과 Picking 결과만 Gizmo 및 선택 상태에 반영한다.
 	void UpdateGizmoAndPicking();

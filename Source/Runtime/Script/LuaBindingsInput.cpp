@@ -9,6 +9,7 @@
 #include "Engine/GameViewportClient.h"
 #include "Camera/PlayerCameraManager.h"
 #include "GameFramework/PlayerController.h"
+#include "GameFramework/Pawn.h"
 #include "Camera/CameraShakeBase.h"
 #include "PHysics/PhysScene.h"
 #include "Components/PrimitiveComponent.h"
@@ -154,6 +155,46 @@ namespace LuaBindingsDetail
 			}
 		);
 
+		Lua.set_function("ProjectObjectiveToScreen",
+			[](sol::this_environment Env, const FVector& Point)
+			-> std::tuple<sol::optional<float>, float, bool>
+			{
+				UWorld* World = WorldFromEnv(Env, "ProjectObjectiveToScreen");
+				FWorldContext* Context = GEngine && World ? GEngine->GetWorldContextFromWorld(World) : nullptr;
+				APlayerController* Controller = World ? World->GetPlayerController() : nullptr;
+				APlayerCameraManager* Camera = Controller ? Controller->GetCameraManager() : nullptr;
+				if (!Context || !Context->GameViewport || !Camera || !Camera->HasCameraCache())
+					return {};
+
+				const FRect& Rect = Context->GameViewport->GetRect();
+				if (Rect.Width <= 0.0f || Rect.Height <= 0.0f)
+					return {};
+
+				FMinimalViewInfo View = Camera->GetCameraCachePOV();
+				View.AspectRatio = Rect.Width / Rect.Height;
+				const FMatrix ViewProjection = View.CalculateViewMatrix() * View.CalculateProjectionMatrix();
+				const FVector4 Clip = FVector4(Point.X, Point.Y, Point.Z, 1.0f) * ViewProjection;
+				// A positive divisor preserves the bearing when the target is behind the camera.
+				const float Divisor = std::max(std::abs(Clip.W), 0.001f);
+				const float X = Clip.X / Divisor;
+				const float Y = -Clip.Y / Divisor;
+				const FVector Delta = Point - View.Location;
+				const float Depth = Delta.Dot(View.Rotation.Quaternion().GetForwardVector());
+				bool bVisible = Depth >= View.NearClip && Depth <= View.FarClip
+					&& std::abs(X) <= 1.0f && std::abs(Y) <= 1.0f;
+				if (bVisible)
+				{
+					const float Distance = Delta.Size();
+					if (Distance > 0.75f)
+					{
+						FHitResult Hit;
+						const FRay Ray{View.Location, Delta / Distance};
+						bVisible = !World->RaycastSingle(Ray, Hit, Distance - 0.75f,
+							ECollisionChannel::Visibility, FCollisionQueryParams(Controller->GetPawn()));
+					}
+				}
+				return {X, Y, bVisible};
+			});
 		Lua.set_function("ScreenToWorldRay",
 			[](sol::this_environment Env, float X, float Y)
 			-> std::tuple<sol::optional<FVector>, sol::optional<FVector>>

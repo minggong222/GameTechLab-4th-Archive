@@ -1,0 +1,553 @@
+{
+  "Type": "LevelSequence",
+  "MovieScene": {
+    "TickResolution": [
+      24000,
+      1
+    ],
+    "DisplayRate": [
+      30,
+      1
+    ],
+    "PlaybackStart": 0,
+    "PlaybackEnd": 110400,
+    "Bindings": [
+      {
+        "Guid": "E658320A576F4D9B82594BA94B1E6CA1",
+        "Name": "Cine_Depart_Approach",
+        "Class": "ACameraActor",
+        "Tracks": [
+          {
+            "Class": "UMovieScene3DTransformTrack",
+            "EvalDisabled": false,
+            "Sections": [
+              {
+                "Class": "UMovieScene3DTransformSection",
+                "Active": true,
+                "Completion": 1,
+                "Channels": [
+                  {
+                    "Keys": [
+                      {
+                        "Time": 0,
+                        "Value": 419,
+                        "Interp": 0,
+                        "TangentMode": 0,
+                        "Arrive": 0,
+                        "Leave": 0
+                      },
+                      {
+                        "Time": 52800,
+                        "Value": 424,
+                        "Interp": 0,
+                        "TangentMode": 0,
+                        "Arrive": 0,
+                        "Leave": 0
+                      }
+                    ]
+                  },
+                  {
+                    "Keys": [
+                      {
+                        "Time": 0,
+                        "Value": 107,
+                        "Interp": 0,
+                        "TangentMode": 0,
+                        "Arrive": 0,
+                        "Leave": 0
+                      },
+                      {
+                        "Time": 52800,
+                        "Value": 112,
+                        "Interp": 0,
+                        "TangentMode": 0,
+                        "Arrive": 0,
+                        "Leave": 0
+                      }
+                    ]
+                  },
+                  {
+                    "Keys": [
+                      {
+                        "Time": 0,
+                        "Value": 15.5,
+                        "Interp": 0,
+                        "TangentMode": 0,
+                        "Arrive": 0,
+                        "Leave": 0
+                      },
+                      {
+                        "Time": 52800,
+                        "Value": 14,
+                        "Interp": 0,
+                        "TangentMode": 0,
+                        "Arrive": 0,
+                        "Leave": 0
+                      }
+                    ]
+                  },
+                  {
+                    "Keys": [
+                      {
+                        "Time": 0,
+                        "Value": 7.8168,
+                        "Interp": 0,
+                        "TangentMode": 0,
+                        "Arrive": 0,
+                        "Leave": 0
+                      },
+                      {
+                        "Time": 52800,
+                        "Value": 6.1904,
+                        "Interp": 0,
+                        "TangentMode": 0,
+                        "Arrive": 0,
+                        "Leave": 0
+                      }
+                    ]
+                  },
+                  {
+                    "Keys": [
+                      {
+                        "Time": 0,
+                        "Value": 48.1798,
+                        "Interp": 0,
+                        "TangentMode": 0,
+                        "Arrive": 0,
+                        "Leave": 0
+                      },
+                      {
+                        "Time": 52800,
+                        "Value": 49.3987,
+                        "Interp": 0,
+                        "TangentMode": 0,
+                        "Arrive": 0,
+                        "Leave": 0
+                      }
+                    ]
+                  },
+                  {
+                    "Keys": [
+                      {
+                        "Time": 0,
+                        "Value": 0,
+                        "Interp": 0,
+                        "TangentMode": 0,
+                        "Arrive": 0,
+                        "Leave": 0
+                      },
+                      {
+                        "Time": 52800,
+                        "Value": 0,
+                        "Interp": 0,
+                        "TangentMode": 0,
+                        "Arrive": 0,
+                        "Leave": 0
+                      }
+                    ]
+                  },
+                  {
+                    "Keys": []
+                  },
+                  {
+                    "Keys": []
+                  },
+                  {
+                    "Keys": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "Class": "UMovieSceneFloatTrack",
+            "EvalDisabled": false,
+            "PropertyName": "FieldOfView",
+            "Sections": [
+              {
+                "Class": "UMovieSceneFloatSection",
+                "Active": true,
+                "Completion": 1,
+                "Channels": [
+                  {
+                    "Keys": [
+                      {
+                        "Time": 0,
+                        "Value": 50,
+                        "Interp": 0,
+                        "TangentMode": 0,
+                        "Arrive": 0,
+                        "Leave": 0
+                      },
+                      {
+                        "Time": 52800,
+                        "Value": 47,
+                        "Interp": 0,
+                        "TangentMode": 0,
+                        "Arrive": 0,
+                        "Leave": 0
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "Guid": "D2419DC9525540BDBBCF9A837591326E",
+        "Name": "Cine_Depart_Rush",
+        "Class": "ACameraActor",
+        "Tracks": [
+          {
+            "Class": "UMovieScene3DTransformTrack",
+            "EvalDisabled": false,
+            "Sections": [
+              {
+                "Class": "UMovieScene3DTransformSection",
+                "Active": true,
+                "Completion": 1,
+                "Channels": [
+                  {
+                    "Keys": [
+                      {
+                        "Time": 52800,
+                        "Value": 426,
+                        "Interp": 2,
+                        "TangentMode": 0,
+                        "Arrive": 0,
+                        "Leave": 0
+                      },
+                      {
+                        "Time": 93600,
+                        "Value": 434.8,
+                        "Interp": 2,
+                        "TangentMode": 0,
+                        "Arrive": 0,
+                        "Leave": 0
+                      }
+                    ]
+                  },
+                  {
+                    "Keys": [
+                      {
+                        "Time": 52800,
+                        "Value": 126,
+                        "Interp": 2,
+                        "TangentMode": 0,
+                        "Arrive": 0,
+                        "Leave": 0
+                      },
+                      {
+                        "Time": 93600,
+                        "Value": 126,
+                        "Interp": 2,
+                        "TangentMode": 0,
+                        "Arrive": 0,
+                        "Leave": 0
+                      }
+                    ]
+                  },
+                  {
+                    "Keys": [
+                      {
+                        "Time": 52800,
+                        "Value": 11.3,
+                        "Interp": 2,
+                        "TangentMode": 0,
+                        "Arrive": 0,
+                        "Leave": 0
+                      },
+                      {
+                        "Time": 93600,
+                        "Value": 12,
+                        "Interp": 2,
+                        "TangentMode": 0,
+                        "Arrive": 0,
+                        "Leave": 0
+                      }
+                    ]
+                  },
+                  {
+                    "Keys": [
+                      {
+                        "Time": 52800,
+                        "Value": -2.8624,
+                        "Interp": 2,
+                        "TangentMode": 0,
+                        "Arrive": 0,
+                        "Leave": 0
+                      },
+                      {
+                        "Time": 93600,
+                        "Value": -0,
+                        "Interp": 2,
+                        "TangentMode": 0,
+                        "Arrive": 0,
+                        "Leave": 0
+                      }
+                    ]
+                  },
+                  {
+                    "Keys": [
+                      {
+                        "Time": 52800,
+                        "Value": 0,
+                        "Interp": 2,
+                        "TangentMode": 0,
+                        "Arrive": 0,
+                        "Leave": 0
+                      },
+                      {
+                        "Time": 93600,
+                        "Value": 0,
+                        "Interp": 2,
+                        "TangentMode": 0,
+                        "Arrive": 0,
+                        "Leave": 0
+                      }
+                    ]
+                  },
+                  {
+                    "Keys": [
+                      {
+                        "Time": 52800,
+                        "Value": 0,
+                        "Interp": 2,
+                        "TangentMode": 0,
+                        "Arrive": 0,
+                        "Leave": 0
+                      },
+                      {
+                        "Time": 93600,
+                        "Value": 0,
+                        "Interp": 2,
+                        "TangentMode": 0,
+                        "Arrive": 0,
+                        "Leave": 0
+                      }
+                    ]
+                  },
+                  {
+                    "Keys": []
+                  },
+                  {
+                    "Keys": []
+                  },
+                  {
+                    "Keys": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "Class": "UMovieSceneFloatTrack",
+            "EvalDisabled": false,
+            "PropertyName": "FieldOfView",
+            "Sections": [
+              {
+                "Class": "UMovieSceneFloatSection",
+                "Active": true,
+                "Completion": 1,
+                "Channels": [
+                  {
+                    "Keys": [
+                      {
+                        "Time": 52800,
+                        "Value": 70,
+                        "Interp": 2,
+                        "TangentMode": 0,
+                        "Arrive": 0,
+                        "Leave": 0
+                      },
+                      {
+                        "Time": 93600,
+                        "Value": 105,
+                        "Interp": 2,
+                        "TangentMode": 0,
+                        "Arrive": 0,
+                        "Leave": 0
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "Tracks": [
+      {
+        "Class": "UMovieSceneFadeTrack",
+        "EvalDisabled": false,
+        "Sections": [
+          {
+            "Class": "UMovieSceneFadeSection",
+            "Active": true,
+            "Completion": 0,
+            "Start": 69600,
+            "End": 93600,
+            "Channels": [
+              {
+                "Keys": [
+                  {
+                    "Time": 69600,
+                    "Value": 0,
+                    "Interp": 2,
+                    "TangentMode": 0,
+                    "Arrive": 0,
+                    "Leave": 0
+                  },
+                  {
+                    "Time": 92400,
+                    "Value": 1,
+                    "Interp": 2,
+                    "TangentMode": 0,
+                    "Arrive": 0,
+                    "Leave": 0
+                  }
+                ]
+              }
+            ],
+            "FadeColor": [
+              0.55,
+              0.95,
+              1,
+              1
+            ],
+            "FadeAudio": false
+          },
+          {
+            "Class": "UMovieSceneFadeSection",
+            "Active": true,
+            "Completion": 0,
+            "Start": 93600,
+            "End": 110400,
+            "Channels": [
+              {
+                "Keys": [
+                  {
+                    "Time": 93600,
+                    "Value": 1,
+                    "Interp": 2,
+                    "TangentMode": 0,
+                    "Arrive": 0,
+                    "Leave": 0
+                  },
+                  {
+                    "Time": 110400,
+                    "Value": 1,
+                    "Interp": 2,
+                    "TangentMode": 0,
+                    "Arrive": 0,
+                    "Leave": 0
+                  }
+                ]
+              }
+            ],
+            "FadeColor": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "FadeAudio": false
+          }
+        ]
+      },
+      {
+        "Class": "UMovieSceneCameraOverlayTrack",
+        "EvalDisabled": false,
+        "Sections": [
+          {
+            "Class": "UMovieSceneCameraOverlaySection",
+            "Active": true,
+            "Completion": 0,
+            "Channels": [
+              {
+                "Keys": [
+                  {
+                    "Time": 0,
+                    "Value": 0,
+                    "Interp": 2,
+                    "TangentMode": 0,
+                    "Arrive": 0,
+                    "Leave": 0
+                  },
+                  {
+                    "Time": 10800,
+                    "Value": 1,
+                    "Interp": 2,
+                    "TangentMode": 0,
+                    "Arrive": 0,
+                    "Leave": 0
+                  }
+                ]
+              },
+              {
+                "Keys": [
+                  {
+                    "Time": 0,
+                    "Value": 0,
+                    "Interp": 2,
+                    "TangentMode": 0,
+                    "Arrive": 0,
+                    "Leave": 0
+                  },
+                  {
+                    "Time": 10800,
+                    "Value": 0.5,
+                    "Interp": 2,
+                    "TangentMode": 0,
+                    "Arrive": 0,
+                    "Leave": 0
+                  }
+                ]
+              }
+            ],
+            "LetterboxAspect": 2.39
+          }
+        ]
+      }
+    ],
+    "CameraCutTrack": {
+      "Class": "UMovieSceneCameraCutTrack",
+      "EvalDisabled": false,
+      "CanBlend": false,
+      "BlendTime": 0,
+      "Sections": [
+        {
+          "Class": "UMovieSceneCameraCutSection",
+          "Active": true,
+          "Completion": 1,
+          "Start": 0,
+          "End": 52800,
+          "Channels": [],
+          "Camera": "E658320A576F4D9B82594BA94B1E6CA1"
+        },
+        {
+          "Class": "UMovieSceneCameraCutSection",
+          "Active": true,
+          "Completion": 1,
+          "Start": 52800,
+          "End": 110400,
+          "Channels": [],
+          "Camera": "D2419DC9525540BDBBCF9A837591326E"
+        }
+      ]
+    }
+  },
+  "BindingReferences": [
+    {
+      "Guid": "E658320A576F4D9B82594BA94B1E6CA1",
+      "Actor": "Cine_Depart_Approach"
+    },
+    {
+      "Guid": "D2419DC9525540BDBBCF9A837591326E",
+      "Actor": "Cine_Depart_Rush"
+    }
+  ]
+}

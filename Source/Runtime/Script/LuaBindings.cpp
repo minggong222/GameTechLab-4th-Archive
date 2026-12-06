@@ -14,6 +14,9 @@
 #include "UI/Button.h"
 #include "UI/TextBlock.h"
 #include "UI/ProgressBar.h"
+#include "UI/Image.h"
+#include "Engine/Engine.h"
+#include "Audio/AudioDevice.h"
 #include "Asset/AssetManager.h"
 #include "Audio/SoundWave.h"
 #include "GameFramework/PlayerController.h"
@@ -125,6 +128,32 @@ namespace LuaBindingsDetail
 			APlayerController* PlayerController = World ? World->GetPlayerController() : nullptr;
 			return PlayerController ? PlayerController->GetCursorMode() : ECursorMode::Free;
 			});
+		// 일시정지: 월드 Tick(액터·코루틴·물리)이 멈춘다. UI 클릭과 OnMenuKey는 계속 들어온다.
+		Lua.set_function("SetGamePaused", [](sol::this_environment ThisEnv, bool bPaused) {
+			if (UWorld* World = WorldFromEnv(ThisEnv, "SetGamePaused"))
+				World->SetPaused(bPaused);
+			});
+		Lua.set_function("IsGamePaused", [](sol::this_environment ThisEnv) {
+			UWorld* World = WorldFromEnv(ThisEnv, "IsGamePaused");
+			return World && World->IsPaused();
+			});
+		// 게임 종료. PIE에서는 플레이만 끝낸다.
+		Lua.set_function("QuitGame", [](sol::this_environment ThisEnv) {
+			if (GEngine) GEngine->RequestQuitGame(WorldFromEnv(ThisEnv, "QuitGame"));
+			});
+		// 설정 메뉴용. 마우스 감도 배율(1 = 기본)과 전체 볼륨(0~1)은 프로세스 전체에 적용된다.
+		Lua.set_function("SetMouseSensitivityScale", [](float Scale) {
+			APlayerController::LookSensitivityScale = std::clamp(Scale, 0.1f, 5.0f);
+			});
+		Lua.set_function("GetMouseSensitivityScale", []() { return APlayerController::LookSensitivityScale; });
+		Lua.set_function("SetMasterVolume", [](float Volume) {
+			if (FAudioDevice* Device = GEngine ? GEngine->GetMainAudioDevice() : nullptr)
+				Device->SetTransientPrimaryVolume(std::clamp(Volume, 0.0f, 1.0f));
+			});
+		Lua.set_function("GetMasterVolume", []() {
+			FAudioDevice* Device = GEngine ? GEngine->GetMainAudioDevice() : nullptr;
+			return Device ? Device->GetTransientPrimaryVolume() : 1.0f;
+			});
 		Lua.set_function("SetGameValue", [](sol::this_environment ThisEnv, const FString& Key, double Value) {
 			if (UGameInstance* GameInstance = UGameplayStatics::GetGameInstance(WorldFromEnv(ThisEnv, "SetGameValue")))
 				GameInstance->SetValue(Key, Value);
@@ -167,6 +196,41 @@ namespace LuaBindingsDetail
 			"SetPercent", [](const FLuaWidgetRef& R, float Percent) { DerefWidget<UProgressBar>(R).SetPercent(Percent); },
 			"SetFillColor", [](const FLuaWidgetRef& R, float Red, float Green, float Blue, sol::optional<float> Alpha)
 				{ DerefWidget<UProgressBar>(R).SetFillColorAndOpacity(FLinearColor(Red, Green, Blue, Alpha.value_or(1.0f))); },
+			// 0 보임, 1 숨김, 2 접힘, 3 보이지만 클릭 통과
+			"Visibility", sol::property(
+				[](const FLuaWidgetRef& R) { return DerefWidget<UWidget>(R).Visibility; },
+				[](const FLuaWidgetRef& R, int V) { DerefWidget<UWidget>(R).Visibility = std::clamp(V, 0, 3); }),
+			"Opacity", sol::property(
+				[](const FLuaWidgetRef& R) { return DerefWidget<UWidget>(R).RenderOpacity; },
+				[](const FLuaWidgetRef& R, float V) { DerefWidget<UWidget>(R).RenderOpacity = std::clamp(V, 0.0f, 1.0f); }),
+			"SetImageColor", [](const FLuaWidgetRef& R, float Red, float Green, float Blue, sol::optional<float> Alpha)
+				{ DerefWidget<UImage>(R).ColorAndOpacity = FLinearColor(Red, Green, Blue, Alpha.value_or(1.0f)); },
+			// 버튼에 마우스가 올라오고 나갈 때 (메뉴 강조용)
+			"BindHover", [](sol::this_environment Env, const FLuaWidgetRef& R, sol::protected_function Enter, sol::variadic_args Rest)
+			{
+				AActor* Owner = OwnerFromEnv(Env);
+				if (!Owner) throw sol::error("BindHover needs an Actor script context.");
+				UButton& Button = DerefWidget<UButton>(R);
+				const FLuaActorRef OwnerRef = FLuaActorRef::Make(Owner);
+				auto Wrap = [OwnerRef](sol::protected_function Fn) -> std::function<void()>
+				{
+					return [OwnerRef, Fn]
+						{
+							if (!OwnerRef.Get()) return;
+							sol::protected_function_result Result = Fn();
+							if (!Result.valid())
+							{
+								sol::error Err = Result;
+								KRS_LOG(Error, "[Lua] OnHovered: {}", Err.what());
+							}
+						};
+				};
+				Button.OnHovered = Wrap(Enter);
+				// 나가기 콜백은 선택. 빠진 인자를 optional/object로 받으면 엉뚱한 스택 값을 잡아 variadic으로 확인한다.
+				const bool bHasLeave = Rest.size() > 0 && Rest[0].get_type() == sol::type::function;
+				Button.OnUnhovered = bHasLeave ? Wrap(Rest[0].as<sol::protected_function>()) : std::function<void()>();
+				TrackClickBinding(Owner, R);
+			},
 			"BindClick", [](sol::this_environment Env, const FLuaWidgetRef& R, sol::protected_function Fn)
 			{
 				AActor* Owner = OwnerFromEnv(Env);
@@ -281,7 +345,11 @@ namespace FLuaBindings
 		{
 			if (ClickBindings[i].Owner != Owner) continue;
 			if (UButton* B = Cast<UButton>(ClickBindings[i].Button.Get()))
+			{
 				B->OnClicked = nullptr;
+				B->OnHovered = nullptr;
+				B->OnUnhovered = nullptr;
+			}
 			ClickBindings.RemoveAt(i);
 		}
 
