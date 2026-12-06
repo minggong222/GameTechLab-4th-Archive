@@ -1,0 +1,1022 @@
+{
+    "Class": "UPhysicsAsset",
+    "Object": {
+        "Bodies": [
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": 1.4261407852172852,
+                                    "Y": 1.3492708206176758,
+                                    "Z": 5.186190605163574
+                                },
+                                "Length": 10.944086074829102,
+                                "Radius": 15.024924278259277,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": -90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "CC_Base_Hip"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": 1.5125365257263184,
+                                    "Y": 1.301281452178955,
+                                    "Z": 21.355566024780273
+                                },
+                                "Length": 14.222827911376953,
+                                "Radius": 11.038261413574219,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 0.0,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "CC_Base_L_Thigh"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -0.8758573532104492,
+                                    "Y": -18.64221954345703,
+                                    "Z": 0.0379793643951416
+                                },
+                                "Length": 19.791051864624023,
+                                "Radius": 8.167820930480957,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "CC_Base_L_Calf"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -4.600978851318359,
+                                    "Y": 0.2870979309082031,
+                                    "Z": 9.488012313842773
+                                },
+                                "Length": 15.401922225952148,
+                                "Radius": 8.335530281066895,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 0.0,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "CC_Base_L_Foot"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": 2.1352643966674805,
+                                    "Y": -1.3361988067626953,
+                                    "Z": 20.990062713623047
+                                },
+                                "Length": 13.699716567993164,
+                                "Radius": 10.940478324890137,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 0.0,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "CC_Base_R_Thigh"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -1.6215620040893555,
+                                    "Y": -17.1544246673584,
+                                    "Z": 0.37436723709106445
+                                },
+                                "Length": 22.461734771728516,
+                                "Radius": 9.336715698242188,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "CC_Base_R_Calf"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -3.919309616088867,
+                                    "Y": -0.43329763412475586,
+                                    "Z": 9.435147285461426
+                                },
+                                "Length": 14.548393249511719,
+                                "Radius": 9.013832092285156,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 0.0,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "CC_Base_R_Foot"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": 1.0176200866699219,
+                                    "Y": 0.2767038345336914,
+                                    "Z": 0.4021909236907959
+                                },
+                                "Length": 11.82301139831543,
+                                "Radius": 13.21226978302002,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": -90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "CC_Base_Waist"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": 4.7411065101623535,
+                                    "Y": 0.2404308319091797,
+                                    "Z": 5.352272033691406
+                                },
+                                "Length": 20.238136291503906,
+                                "Radius": 17.866636276245117,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": -90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "CC_Base_Spine01"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -1.0813841819763184,
+                                    "Y": -0.28191566467285156,
+                                    "Z": 15.417098999023438
+                                },
+                                "Length": 5.1872711181640625,
+                                "Radius": 17.669239044189453,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": -90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "CC_Base_Spine02"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": 5.96482515335083,
+                                    "Y": -0.03961515426635742,
+                                    "Z": -9.753753662109375
+                                },
+                                "Length": 0.0,
+                                "Radius": 11.316497802734375,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 0.0,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "CC_Base_Head"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": 0.10361003875732422,
+                                    "Y": -14.20773696899414,
+                                    "Z": 0.322052001953125
+                                },
+                                "Length": 3.445568084716797,
+                                "Radius": 7.535821914672852,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 90.00001525878906,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "CC_Base_L_Upperarm"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -0.028879642486572266,
+                                    "Y": -0.6778011322021484,
+                                    "Z": 9.136348724365234
+                                },
+                                "Length": 9.402698516845703,
+                                "Radius": 5.876562118530273,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 0.0,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "CC_Base_L_Forearm"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": 2.9367659091949463,
+                                    "Y": 0.09815788269042969,
+                                    "Z": 10.192360877990723
+                                },
+                                "Length": 7.68685245513916,
+                                "Radius": 6.586447238922119,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 0.0,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "CC_Base_L_Hand"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -0.5030603408813477,
+                                    "Y": -3.6386165618896484,
+                                    "Z": 11.01440143585205
+                                },
+                                "Length": 0.2231311798095703,
+                                "Radius": 6.6758270263671875,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 0.0,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "CC_Base_R_Upperarm"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -0.12043190002441406,
+                                    "Y": 0.6992454528808594,
+                                    "Z": 8.255475997924805
+                                },
+                                "Length": 10.905960083007813,
+                                "Radius": 6.005870819091797,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 0.0,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "CC_Base_R_Forearm"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": 2.9693169593811035,
+                                    "Y": -0.03022003173828125,
+                                    "Z": 10.228851318359375
+                                },
+                                "Length": 7.56513786315918,
+                                "Radius": 6.5944414138793945,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 0.0,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "CC_Base_R_Hand"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -0.3289213180541992,
+                                    "Y": 0.799872875213623,
+                                    "Z": 2.489992618560791
+                                },
+                                "Length": 0.0,
+                                "Radius": 7.105700969696045,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 0.0,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "Pouch1.001"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -0.4366636276245117,
+                                    "Y": -0.05841064453125,
+                                    "Z": 3.8930721282958984
+                                },
+                                "Length": 0.0,
+                                "Radius": 4.025470733642578,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 0.0,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "Pouch1.002"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": 1.46274995803833,
+                                    "Y": -1.8240375518798828,
+                                    "Z": -1.1682567596435547
+                                },
+                                "Length": 0.8890113830566406,
+                                "Radius": 6.796113967895508,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 0.0,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "Pouch2.001"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": 0.510772705078125,
+                                    "Y": -1.5713789463043213,
+                                    "Z": 2.325350046157837
+                                },
+                                "Length": 0.0,
+                                "Radius": 3.965207815170288,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 0.0,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "Pouch2.002"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": 1.578892707824707,
+                                    "Y": -2.5252676010131836,
+                                    "Z": 0.2862544059753418
+                                },
+                                "Length": 0.0,
+                                "Radius": 5.89988374710083,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 0.0,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "Pouch3.001"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -0.17987823486328125,
+                                    "Y": -0.03650379180908203,
+                                    "Z": 3.213531970977783
+                                },
+                                "Length": 0.0,
+                                "Radius": 3.3069615364074707,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 0.0,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "Pouch3.002"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -0.2740297317504883,
+                                    "Y": 0.04610633850097656,
+                                    "Z": 3.0214245319366455
+                                },
+                                "Length": 0.0,
+                                "Radius": 7.585227966308594,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 0.0,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "Pouch4.001"
+                }
+            },
+            {
+                "Properties": {
+                    "AggGeom": {
+                        "BoxElems": [],
+                        "CapsuleElems": [
+                            {
+                                "Center": {
+                                    "X": -0.5068583488464355,
+                                    "Y": 0.28857994079589844,
+                                    "Z": 3.1042983531951904
+                                },
+                                "Length": 0.0,
+                                "Radius": 7.130816459655762,
+                                "Rotation": {
+                                    "Pitch": 0.0,
+                                    "Roll": 0.0,
+                                    "Yaw": 0.0
+                                }
+                            }
+                        ],
+                        "SphereElems": []
+                    },
+                    "BoneName": "Pouch4.002"
+                }
+            }
+        ],
+        "PreviewMeshPath": "",
+        "Properties": {
+            "Constraints": [
+                {
+                    "ChildBone": "CC_Base_L_Thigh",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "CC_Base_Hip",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 35.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 25.0,
+                    "TwistMinDeg": -25.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "CC_Base_L_Calf",
+                    "FrameOffset": {
+                        "Pitch": 89.95824432373047,
+                        "Roll": 0.0,
+                        "Yaw": 0.0835605338215828
+                    },
+                    "ParentBone": "CC_Base_L_Thigh",
+                    "Swing1LimitDeg": 0.0,
+                    "Swing1Motion": "Locked",
+                    "Swing2LimitDeg": 0.0,
+                    "Swing2Motion": "Locked",
+                    "TwistMaxDeg": 115.0,
+                    "TwistMinDeg": -5.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "CC_Base_L_Foot",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "CC_Base_L_Calf",
+                    "Swing1LimitDeg": 25.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 15.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 15.0,
+                    "TwistMinDeg": -15.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "CC_Base_R_Thigh",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "CC_Base_Hip",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 35.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 25.0,
+                    "TwistMinDeg": -25.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "CC_Base_R_Calf",
+                    "FrameOffset": {
+                        "Pitch": -89.32284545898438,
+                        "Roll": -89.3232650756836,
+                        "Yaw": 90.00059509277344
+                    },
+                    "ParentBone": "CC_Base_R_Thigh",
+                    "Swing1LimitDeg": 0.0,
+                    "Swing1Motion": "Locked",
+                    "Swing2LimitDeg": 0.0,
+                    "Swing2Motion": "Locked",
+                    "TwistMaxDeg": 115.0,
+                    "TwistMinDeg": -5.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "CC_Base_R_Foot",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "CC_Base_R_Calf",
+                    "Swing1LimitDeg": 25.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 15.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 15.0,
+                    "TwistMinDeg": -15.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "CC_Base_Waist",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "CC_Base_Hip",
+                    "Swing1LimitDeg": 20.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 20.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 15.0,
+                    "TwistMinDeg": -15.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "CC_Base_Spine01",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "CC_Base_Waist",
+                    "Swing1LimitDeg": 20.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 20.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 15.0,
+                    "TwistMinDeg": -15.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "CC_Base_Spine02",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "CC_Base_Spine01",
+                    "Swing1LimitDeg": 20.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 20.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 15.0,
+                    "TwistMinDeg": -15.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "CC_Base_Head",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "CC_Base_Spine02",
+                    "Swing1LimitDeg": 30.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 25.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 30.0,
+                    "TwistMinDeg": -30.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "CC_Base_L_Upperarm",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "CC_Base_Spine02",
+                    "Swing1LimitDeg": 60.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 50.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 40.0,
+                    "TwistMinDeg": -40.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "CC_Base_L_Forearm",
+                    "FrameOffset": {
+                        "Pitch": -3.2429354190826416,
+                        "Roll": -3.2429354190826416,
+                        "Yaw": 90.00000762939453
+                    },
+                    "ParentBone": "CC_Base_L_Upperarm",
+                    "Swing1LimitDeg": 0.0,
+                    "Swing1Motion": "Locked",
+                    "Swing2LimitDeg": 0.0,
+                    "Swing2Motion": "Locked",
+                    "TwistMaxDeg": 120.0,
+                    "TwistMinDeg": -5.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "CC_Base_L_Hand",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "CC_Base_L_Forearm",
+                    "Swing1LimitDeg": 35.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 25.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 20.0,
+                    "TwistMinDeg": -20.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "CC_Base_R_Upperarm",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "CC_Base_Spine02",
+                    "Swing1LimitDeg": 60.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 50.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 40.0,
+                    "TwistMinDeg": -40.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "CC_Base_R_Forearm",
+                    "FrameOffset": {
+                        "Pitch": 2.8122398853302,
+                        "Roll": 2.8122403621673584,
+                        "Yaw": 90.0000228881836
+                    },
+                    "ParentBone": "CC_Base_R_Upperarm",
+                    "Swing1LimitDeg": 0.0,
+                    "Swing1Motion": "Locked",
+                    "Swing2LimitDeg": 0.0,
+                    "Swing2Motion": "Locked",
+                    "TwistMaxDeg": 120.0,
+                    "TwistMinDeg": -5.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "CC_Base_R_Hand",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "CC_Base_R_Forearm",
+                    "Swing1LimitDeg": 35.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 25.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 20.0,
+                    "TwistMinDeg": -20.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "Pouch1.001",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "CC_Base_Waist",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "Pouch1.002",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "Pouch1.001",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "Pouch2.001",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "CC_Base_Waist",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "Pouch2.002",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "Pouch2.001",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "Pouch3.001",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "CC_Base_Waist",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "Pouch3.002",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "Pouch3.001",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "Pouch4.001",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "CC_Base_Waist",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                },
+                {
+                    "ChildBone": "Pouch4.002",
+                    "FrameOffset": {
+                        "Pitch": 0.0,
+                        "Roll": 0.0,
+                        "Yaw": 0.0
+                    },
+                    "ParentBone": "Pouch4.001",
+                    "Swing1LimitDeg": 45.0,
+                    "Swing1Motion": "Limited",
+                    "Swing2LimitDeg": 45.0,
+                    "Swing2Motion": "Limited",
+                    "TwistMaxDeg": 45.0,
+                    "TwistMinDeg": -45.0,
+                    "TwistMotion": "Limited"
+                }
+            ]
+        }
+    },
+    "Version": 1
+}
