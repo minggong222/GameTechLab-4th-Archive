@@ -36,6 +36,8 @@ public:
 	void PossessedBy(APlayerController* NewController) { Controller = NewController; }
 	void UnPossessed() { Controller = nullptr; }
 	APlayerController* GetController() const { return Controller; }
+	void SetGameplayInputEnabled(bool bEnabled);
+	bool IsGameplayInputEnabled() const { return bGameplayInputEnabled; }
 
 	virtual FVector GetVelocity() const { return FVector::ZeroVector; }
 
@@ -49,4 +51,5 @@ protected:
 	FVector LastControlInputVector;
 private:
 	APlayerController* Controller = nullptr;
+	bool bGameplayInputEnabled = true;
 };

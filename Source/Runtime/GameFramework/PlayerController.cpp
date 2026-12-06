@@ -12,6 +12,8 @@
 #include "Engine/World.h"               
 #include "Camera/CameraShakeBase.h"
 #include <cstring>
+#include <algorithm>
+#include <cmath>
 #include "GameFramework/DefaultPawn.h"
 #include "GameFramework/Actor/WheeledVehiclePawn.h"
 #include "Components/PathFollowingComponent.h"
@@ -30,10 +32,22 @@ void APlayerController::Tick(float DeltaTime)
 		ProcessPlayerInput(DeltaTime);
 }
 
+float APlayerController::SetMouseSensitivityScale(float Scale)
+{
+	if (std::isfinite(Scale))
+		MouseSensitivityScale = std::clamp(Scale, MinMouseSensitivityScale, MaxMouseSensitivityScale);
+	return MouseSensitivityScale;
+}
+
 void APlayerController::ProcessPlayerInput(float DeltaTime)
 {
 	if (IsCinematicInputBlocked()) { ClearInputState(); return; }
 	if (!PossessedPawn) return;
+	if (!PossessedPawn->IsGameplayInputEnabled())
+	{
+		MouseAxisX = MouseAxisY = 0.0f;
+		return;
+	}
 	if (GetWorld() && GetWorld()->GetGameMode() && !GetWorld()->GetGameMode()->AllowsPlayerControllerInput())
 	{
 		MouseAxisX = MouseAxisY = 0.0f;
@@ -64,13 +78,14 @@ void APlayerController::ProcessPlayerInput(float DeltaTime)
 
 
 	
-	PossessedPawn->AddControllerYawInput(MouseAxisX * LookSensitivity * LookSensitivityScale);
-	PossessedPawn->AddControllerPitchInput(MouseAxisY * LookSensitivity * LookSensitivityScale);
+	const float MouseSensitivity = LookSensitivity * GetMouseSensitivityScale();
+	PossessedPawn->AddControllerYawInput(MouseAxisX * MouseSensitivity);
+	PossessedPawn->AddControllerPitchInput(MouseAxisY * MouseSensitivity);
 
 	// ControlRotation 업데이트
-	ControlRotation.Yaw += MouseAxisX * LookSensitivity * LookSensitivityScale;
+	ControlRotation.Yaw += MouseAxisX * MouseSensitivity;
 	ControlRotation.Pitch = FMath::Clamp(
-		ControlRotation.Pitch + MouseAxisY * LookSensitivity * LookSensitivityScale,
+		ControlRotation.Pitch + MouseAxisY * MouseSensitivity,
 		-89.9f, 89.9f);
 
 	MouseAxisX = MouseAxisY = 0.0f;
@@ -114,7 +129,9 @@ void APlayerController::InputKey(int32 Key, bool bDown)
 	const bool bJustPressed = bDown && !bKeyDown[Key];
 	bKeyDown[Key] = bDown;
 	ACharacter* Character = Cast<ACharacter>(PossessedPawn);
-	const bool bInputAllowed = !IsCinematicInputBlocked() && GetWorld() && !GetWorld()->IsPaused() &&
+	const bool bInputAllowed = !IsCinematicInputBlocked() &&
+		(!PossessedPawn || PossessedPawn->IsGameplayInputEnabled()) &&
+		GetWorld() && !GetWorld()->IsPaused() &&
 		(!GetWorld()->GetGameMode() || GetWorld()->GetGameMode()->AllowsPlayerControllerInput());
 	if (bJustPressed && (Key == static_cast<int32>(EKeyCode::K) || Key == static_cast<int32>(EKeyCode::L)))
 		KRS_LOG(Info, "[RagdollInput] key={}, allowed={}, pawn={}, testCharacter={}", Key,
@@ -226,6 +243,7 @@ void APlayerController::InputKey(int32 Key, bool bDown)
 
 void APlayerController::InputAxis(EGameInputAxis Axis, float Delta)
 {
+	if (PossessedPawn && !PossessedPawn->IsGameplayInputEnabled()) return;
 	if (UsesFreeCursorInput() && !bRightDragLookActive) return;
 	if (Axis == EGameInputAxis::MouseX) MouseAxisX += Delta;
 	else if (Axis == EGameInputAxis::MouseY) MouseAxisY += Delta;

@@ -645,6 +645,12 @@ namespace LuaBindingsDetail
 		};
 		Actor["GetMaxWalkSpeed"] = [](const FLuaActorRef& Ref) { return MovementOf(Ref, "GetMaxWalkSpeed").MaxWalkSpeed; };
 		Actor["StopMovement"] = [](const FLuaActorRef& Ref) { MovementOf(Ref, "StopMovement").StopMovementImmediately(); };
+		Actor["SetGameplayInputEnabled"] = [](const FLuaActorRef& Ref, bool Enabled)
+		{
+			APawn* Pawn = Cast<APawn>(&Deref(Ref));
+			if (!Pawn) throw sol::error("SetGameplayInputEnabled: actor is not a Pawn.");
+			Pawn->SetGameplayInputEnabled(Enabled);
+		};
 		// World m/s, consumed by the next movement update. Does not bypass sweeps or gravity.
 		Actor["OverrideGroundVelocity"] = [](const FLuaActorRef& Ref, const FVector& Velocity)
 		{
