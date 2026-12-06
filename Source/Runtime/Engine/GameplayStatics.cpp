@@ -32,7 +32,7 @@ UGameInstance* UGameplayStatics::GetGameInstance(const UWorld* World)
 
 
 void UGameplayStatics::PlaySound2D(const UWorld* World, USoundBase* Sound, float VolumeMultiplier,
-	float PitchMultiplier, float StartTime, bool bIsUISound)
+	float PitchMultiplier, float StartTime, bool bIsUISound, bool bIgnoreDialogueDucking)
 {
 	FAudioDevice* AudioDevice = GEngine ? GEngine->GetMainAudioDevice() : nullptr;
 	if (!AudioDevice || !Sound) return;
@@ -44,6 +44,7 @@ void UGameplayStatics::PlaySound2D(const UWorld* World, USoundBase* Sound, float
 	NewActiveSound.PitchMultiplier = PitchMultiplier;
 	NewActiveSound.RequestedStartTime = StartTime;
 	NewActiveSound.bIsUISound = bIsUISound;
+	NewActiveSound.bIgnoreDialogueDucking = bIgnoreDialogueDucking;
 	AudioDevice->AddNewActiveSound(NewActiveSound);
 }
 

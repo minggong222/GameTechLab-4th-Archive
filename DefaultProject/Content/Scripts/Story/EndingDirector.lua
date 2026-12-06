@@ -7,7 +7,9 @@
 --   16.5  작전 지도: Bravo 분대 신호 8개 (전부 붉게 꺼져 있다), 스캔
 --   22.4  Bravo 6 신호가 다시 초록으로 켜진다 → Bravo 6 무전 → 아론 "데리러 간다."
 --   38.5  지도가 사라지고 PROTOCOL : GTL 타이틀
---   47.5  크레딧이 올라간다 (Space를 누르고 있으면 빠르게). 끝나면 타이틀 화면으로
+--   47.5  크레딧이 올라간다 (Space를 누르고 있으면 빠르게)
+--   크레딧이 끝나고 화면이 완전히 검어지면 쿠키: 어둠 속 발소리 → Bravo 6 "아론…? 너야?" → 데이비드 "공정을 재개합니다."
+--         대사가 끝나고 COOKIE.tail초 뒤 타이틀 화면으로
 -- 위젯: Content/UI/Ending.widget (Tools/Story/make_story_assets.py). MAP 좌표는 그 스크립트와 같다.
 
 local Radio = require("Story/Radio")
@@ -37,6 +39,16 @@ local MAP = {
 local SCROLL_SPEED = 64.0       -- px/s (1080 기준)
 local FAST = 5.0
 local FINAL_HOLD = 6.0
+-- 쿠키 장면 (화면이 완전히 검어진 순간부터 초). 발소리는 플레이어 발소리 녹음을 낮은 피치로 다시 쓴다
+local COOKIE = {
+    start = 1.2,                                 -- 검은 화면에서 잠깐 쉰 뒤
+    steps = { 0.0, 0.62, 1.22, 1.8, 2.36, 2.9 }, -- start 기준 발소리 시각 (점점 가까워진다)
+    line = 3.6,                                  -- start 기준 무전 시각
+    minLength = 9.0,                             -- 무전이 늦게 붙어도 이만큼은 기다린다
+    maxLength = 20.0,                            -- 무전이 안 끝나도 이만큼 지나면 나간다
+    tail = 2.2,                                  -- 마지막 대사가 사라진 뒤 정적
+}
+local FOOTSTEPS = { "Content/Sounds/footstep1.mp3", "Content/Sounds/footstep2.mp3", "Content/Sounds/footstep3.mp3" }
 
 local CYAN = { 0.42, 0.88, 1.0 }
 local RED = { 1.0, 0.24, 0.18 }
@@ -58,23 +70,15 @@ local CREDITS = {
     { "Name", "현동윤" },
     { "Name", "김민곤" },
     { gap = 110 },
-    { "Head", "엔진" },
-    { "Name", "크리스 1.0" },
-    { "Small", "자체 제작 C++20 · DirectX 11 엔진" },
-    { gap = 110 },
     { "Head", "등장인물" },
     { "Small", "아론  —  마지막 강하 요원" },
     { "Small", "CONTROL  —  작전관" },
     { "Small", "데이비드  —  케른 용광로 관리 AI" },
     { "Small", "Bravo 6  —  생존자" },
     { gap = 110 },
-    { "Head", "효과음 재료" },
-    { "Name", "Kenney" },
-    { "Small", "Impact Sounds · Sci-fi Sounds  (CC0)" },
-    { gap = 110 },
     { "Head", "특별히 감사한 분들" },
     { "Name", "크래프톤 정글" },
-    { "Small", "그리고 함께 밤을 새운 모든 정글러들" },
+    { "Small", "그리고 함께 밤을 새운 게임테크랩 교육생분들" },
     { gap = 170 },
     { "Small", "Bravo 6  ·  구조 완료" },
     { "Small", "케른 채석장  ·  작전 종료" },
@@ -92,6 +96,7 @@ local camera, cameraYaw
 local fired = {}
 local scroll, creditItems, creditEnd, finalAt = 0.0, nil, 0.0, nil
 local leaving = false
+local cookieAt, cookieQuietAt = nil, nil
 
 local function Clamp(x, lo, hi) return math.max(lo, math.min(hi, x)) end
 local function Ramp(t, a, b) return Clamp((t - a) / (b - a), 0, 1) end
@@ -313,6 +318,7 @@ local function UpdateScreen()
     return fade
 end
 
+-- 크레딧 뒤 쿠키 장면. 화면은 검은 채로 소리와 무전만 나온다 (무전 위젯이 엔딩 위젯보다 위에 있다)
 local function Leave()
     if leaving then return end
     leaving = true
@@ -320,6 +326,32 @@ local function Leave()
     print("[Ending] done → Title")
     OpenLevel("Title")
 end
+
+local function UpdateCookie()
+    if not cookieAt then
+        cookieAt = time
+        print("[Ending] 쿠키 장면")
+    end
+    local base = cookieAt + COOKIE.start
+    for i, at in ipairs(COOKIE.steps) do
+        Once("cookieStep" .. i, base + at, function()
+            local path = FOOTSTEPS[(i - 1) % #FOOTSTEPS + 1]
+            local volume = 0.18 + 0.07 * i
+            pcall(function() PlaySound2D(path, volume, 0.82) end)
+        end)
+    end
+    Once("cookieLine", base + COOKIE.line, function() Radio.Say("end_cookie") end)
+    local elapsed = time - cookieAt
+    if elapsed >= COOKIE.maxLength then Leave() return end
+    if elapsed < COOKIE.minLength then return end
+    if Radio.Busy() then
+        cookieQuietAt = nil
+    else
+        cookieQuietAt = cookieQuietAt or time
+        if time - cookieQuietAt >= COOKIE.tail then Leave() end
+    end
+end
+
 
 function OnBossDead(actor)
     Start(actor)
@@ -366,7 +398,7 @@ function Tick(dt)
     UpdateMap()
     UpdateTitle()
     UpdateCredits(dt)
-    if UpdateScreen() >= 1.0 then Leave() end
+    if UpdateScreen() >= 1.0 then UpdateCookie() end
 end
 
 function EndPlay()

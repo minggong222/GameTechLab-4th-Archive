@@ -22,24 +22,25 @@ Lines.Speakers = {
     DAVID = { label = "데이비드  ·  KERN FACILITY", color = { 1.0, 0.56, 0.2 }, chime = true },
     AARON = { label = "아론", color = { 0.78, 1.0, 0.62 } },
     BRAVO6 = { label = "BRAVO 6", color = { 0.42, 1.0, 0.55 }, static = true },
+    MECHA = { label = "기체 AI", color = { 0.88, 0.94, 1.0 } },
 }
 
 Lines.List = {
     -- 컷씬 자막 (CinematicPlayer의 cues { radio = 키, from = 초 }가 그 시각에 보낸다). 무전 자막칸에 나온다
     -- 인트로 (Cinematic/DropZoneDropDirector.lua)
-    { key = "cine_intro_1", cinematic = true, timed = true, lines = { { "CONTROL", "아론, 들리나. 케른 채석장 상공이다.", 2.48 } } },
-    { key = "cine_intro_2", cinematic = true, timed = true, lines = { { "CONTROL", "Bravo 분대 신호 확인 중…", 1.18 } } },
-    { key = "cine_intro_3", cinematic = true, timed = true, lines = { { "CONTROL", "…Bravo 4, 5… 응답 없음. 전원 신호 소실.", 1.48 } } },
-    { key = "cine_intro_4", cinematic = true, timed = true, lines = { { "CONTROL", "남은 건 너 하나다. 강하 패드부터 되찾는다.", 1.28 } } },
-    { key = "cine_intro_5", cinematic = true, timed = true, lines = { { "CONTROL", "패드를 잡으면 메카를 내려 주겠다. 해치 개방.", 0.98 } } },
-    { key = "cine_intro_6", cinematic = true, timed = true, lines = { { "AARON", "강하한다.", 2.3 } } },
-    { key = "cine_intro_7", cinematic = true, timed = true, lines = { { "CONTROL", "착지 확인. 행운을 빈다, 아론.", 2.2 } } },
+    { key = "cine_intro_1", cinematic = true, timed = true, lines = { { "CONTROL", "아론, 들리나. 케른 채석장 상공이다.", 3.05 } } },
+    { key = "cine_intro_2", cinematic = true, timed = true, lines = { { "CONTROL", "Bravo 분대 신호 확인 중…", 2.25 } } },
+    { key = "cine_intro_3", cinematic = true, timed = true, lines = { { "CONTROL", "…Bravo 4, 5… 응답 없음. 전원 신호 소실.", 4.4 } } },
+    { key = "cine_intro_4", cinematic = true, timed = true, lines = { { "CONTROL", "남은 건 너 하나다. 강하 패드부터 되찾는다.", 2.9 } } },
+    { key = "cine_intro_5", cinematic = true, timed = true, lines = { { "CONTROL", "패드를 잡으면 메카를 내려 주겠다. 해치 개방.", 3.35 } } },
+    { key = "cine_intro_6", cinematic = true, timed = true, lines = { { "AARON", "강하한다.", 1.05 } } },
+    { key = "cine_intro_7", cinematic = true, timed = true, lines = { { "CONTROL", "착지 확인. 행운을 빈다, 아론.", 2.65 } } },
     -- 전송 게이트 출발 (DropZoneBossPortal.lua)
-    { key = "cine_depart_1", cinematic = true, timed = true, lines = { { "CONTROL", "반대편은 우리도 모른다. 끊기면 네 판단대로 해.", 1.98 } } },
-    { key = "cine_depart_2", cinematic = true, timed = true, lines = { { "AARON", "늘 그랬잖아.", 1.7 } } },
+    { key = "cine_depart_1", cinematic = true, timed = true, lines = { { "CONTROL", "반대편은 우리도 모른다. 끊기면 네 판단대로 해.", 4.26 } } },
+    { key = "cine_depart_2", cinematic = true, timed = true, lines = { { "AARON", "늘 그랬잖아.", 1.4 } } },
     -- 용광로 도착 (Cinematic/DropZoneArrivalDirector.lua)
-    { key = "cine_arrive_1", cinematic = true, timed = true, lines = { { "CONTROL", "(잡음) …아론… 신호가…", 2.1 } } },
-    { key = "cine_arrive_2", cinematic = true, timed = true, lines = { { "DAVID", "용광로에 오신 것을 환영합니다. 마지막 검수를 시작합니다.", 2.5 } } },
+    { key = "cine_arrive_1", cinematic = true, timed = true, lines = { { "CONTROL", "(잡음) …아론… 신호가…", 2.86 } } },
+    { key = "cine_arrive_2", cinematic = true, timed = true, lines = { { "DAVID", "용광로에 오신 것을 환영합니다. 마지막 검수를 시작합니다.", 5.0 } } },
 
     -- 튜토리얼 (DropZoneTutorial.lua 카드가 바뀔 때)
     { key = "tut_Card_Move", lines = { { "CONTROL", "장비 점검. 천천히 앞으로." } } },
@@ -89,15 +90,20 @@ Lines.List = {
     { key = "cap_half", lines = { { "CONTROL", "절반이다. 버텨!" } } },
     { key = "cap_leave", once = false, repeatCooldown = 12, lines = { { "CONTROL", "패드에서 벗어났다! 신호가 끊긴다, 돌아가!" } } },
     { key = "cap_almost", lines = { { "CONTROL", "거의 다 됐다. 조금만!" } } },
-    { key = "cap_done", lines = {
+    -- 점령 완료 → 메카 강하 컷신(Mecha/MechaDrop.lua)까지 이어지는 줄은 cinematic: 컷신이 켜져도 끊기지 않는다
+    { key = "cap_done", cinematic = true, lines = {
         { "CONTROL", "신호 고정! 메카 강하 승인!" },
         { "DAVID", "전 개체, 회수 우선순위 최상." },
-        { "CONTROL", "…뭐가 이렇게 많아. 메카 올 때까지 살아 있어!" },
     } },
 
-    -- 메카 강하 (Mecha/MechaDrop.lua)
-    { key = "drop_warn", lines = { { "CONTROL", "궤도 투하! 고리 안의 놈들은 다 깔린다!" } } },
-    { key = "drop_landed", lines = { { "CONTROL", "착지 확인. 해치 열렸다. 타, 아론!" } } },
+    -- 메카 강하 (Mecha/MechaDrop.lua). 순서: drop_warn → mecha_ai_backup(낙하) → drop_landed → mecha_ai_controls
+    { key = "drop_warn", cinematic = true, lines = { { "CONTROL", "궤도 투하! 고리 밖으로 물러나!" } } },
+    { key = "drop_landed", cinematic = true, lines = { { "CONTROL", "착지 확인. 네 기체다, 아론." } } },
+    -- 메카에 탑재된 AI (Mecha/MechaDropDialogue.lua). 음성은 따로 녹음한 파일: voiceFiles[줄] = { 경로, 초 }
+    { key = "mecha_ai_backup", cinematic = true, voiceFiles = { { "Audio/MechaDialogue/PilotBackup.wav", 2.17 } },
+        lines = { { "MECHA", "파일럿, 지원하러 왔습니다." } } },
+    { key = "mecha_ai_controls", cinematic = true, voiceFiles = { { "Audio/MechaDialogue/PilotControls.wav", 2.12 } },
+        lines = { { "MECHA", "파일럿, 조종을 맡으십시오." } } },
     { key = "drop_boarded", lines = {
         { "AARON", "탑승 완료. 이제 내 차례야." },
         { "CONTROL", "쓸어버려. 1·2·3번에 광역 무장이 있다." },
@@ -154,6 +160,14 @@ Lines.List = {
     { key = "end_aaron", cinematic = true, lines = {
         { "AARON", "데리러 간다.", 2.6 },
         { "CONTROL", "…그래. 다 같이 돌아오는 거다.", 3.0 },
+    } },
+
+    -- 쿠키 (크레딧 뒤 검은 화면, EndingDirector UpdateCookie): 발소리가 다가오고, 아론인 줄 알았는데…
+    { key = "end_cookie", cinematic = true, lines = {
+        { "BRAVO6", "…발소리…", 2.2 },
+        { "BRAVO6", "아론…? 너야?", 2.6 },
+        { "DAVID", "예비 전원 연결.", 2.2 },
+        { "DAVID", "…케른 공정을 재개합니다.", 3.2 },
     } },
 
     -- 반복 잡담
