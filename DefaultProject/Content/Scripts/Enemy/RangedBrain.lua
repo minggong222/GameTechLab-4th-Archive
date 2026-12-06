@@ -141,11 +141,12 @@ return function(config)
         end
     end
 
-    local function FireVolley(aimDirection, volley)
+    local function FireVolley(aimDirection, volley, aimPoint)
         for _, shot in ipairs(Shots(aimDirection, volley)) do
             Core.FireGroundProjectile({
                 from = shot.from,
                 direction = shot.direction,
+                aimPoint = aimPoint,
                 speed = volley.speed or cfg.boltSpeed,
                 radius = volley.radius or cfg.boltRadius,
                 damage = volley.damage or cfg.boltDamage,
@@ -181,6 +182,9 @@ return function(config)
             ShowTelegraphs(aim)
             Core.PlayMontage(cfg.aimMontage)
             self.data.aim = aim
+            if targetActor:HasTag("MechaBarrier") then
+                self.data.aimPoint = targetActor:GetMechaBarrierContact(obj, 0.15)
+            end
             self.data.next = 1
             self.data.phase = "attack"
         end,
@@ -200,7 +204,7 @@ return function(config)
             end
             local volleys = Volleys()
             while d.next <= #volleys and t >= volleys[d.next].t do
-                FireVolley(d.aim, volleys[d.next])
+                FireVolley(d.aim, volleys[d.next], d.aimPoint)
                 d.next = d.next + 1
             end
             if d.next > #volleys then

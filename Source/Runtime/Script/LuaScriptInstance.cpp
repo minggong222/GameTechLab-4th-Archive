@@ -21,6 +21,23 @@ namespace
 {
 	constexpr float HotReloadInterval = 0.5f;
 
+	// Nested cleanup callbacks must restore the caller's context, including when
+	// a protected Lua call reports an error. No world pointer escapes this scope.
+	struct FScopedEndPlayContext
+	{
+		FScopedEndPlayContext(const sol::environment& InEnv, UWorld* InWorld)
+			: Env(InEnv), World(InWorld), Previous(Current) { Current = this; }
+		~FScopedEndPlayContext() { Current = Previous; }
+		FScopedEndPlayContext(const FScopedEndPlayContext&) = delete;
+		FScopedEndPlayContext& operator=(const FScopedEndPlayContext&) = delete;
+
+		const sol::environment& Env;
+		UWorld* World;
+		const FScopedEndPlayContext* Previous;
+		static thread_local const FScopedEndPlayContext* Current;
+	};
+	thread_local const FScopedEndPlayContext* FScopedEndPlayContext::Current = nullptr;
+
 	bool ReadTextFile(const FString& Path, FString& OutText)
 	{
 		std::ifstream File(FLuaScriptManager::ToPath(Path), std::ios::binary);
@@ -147,6 +164,21 @@ const sol::environment* FLuaScriptInstance::GetEnvironment() const
 void FLuaScriptInstance::Call(const char* Name)
 {
 	CallLua(Impl->Env, Path, Name);
+}
+
+void FLuaScriptInstance::CallEndPlay()
+{
+	FScopedEndPlayContext Context(Impl->Env, Owner ? Owner->GetWorld() : nullptr);
+	CallLua(Impl->Env, Path, "EndPlay");
+}
+
+UWorld* FLuaScriptInstance::GetEndPlayWorld(const sol::environment& Env)
+{
+	if (!Env.valid()) return nullptr;
+	for (auto* Context = FScopedEndPlayContext::Current; Context; Context = Context->Previous)
+		if (Context->Env.valid() && Context->Env == Env)
+			return Context->World;
+	return nullptr;
 }
 
 void FLuaScriptInstance::Call(const char* Name, float Value)

@@ -348,6 +348,14 @@ namespace LuaBindingsDetail
         Actor["ApplyMechaDefenseTuning"]=[MechaOf](const FLuaActorRef& R,float HP,float ShieldHP,float Radius,float Duration,float Cooldown){return MechaOf(R).ApplyDefenseTuning(HP,ShieldHP,Radius,Duration,Cooldown);};
         Actor["IsMechaBarrierKeyDown"]=[MechaOf](const FLuaActorRef& R){return MechaOf(R).IsBarrierKeyDown();};
         Actor["TryDeployMechaBarrier"]=[MechaOf](const FLuaActorRef& R){return MechaOf(R).TryDeployBarrier();};
+        Actor["GetProtectingMechaBarrier"]=[](const FLuaActorRef& R,const FLuaActorRef& Target){return FLuaActorRef::Make(AMechaBarrier::FindProtecting(Target.Get(),R.Get()));};
+        Actor["GetMechaBarrierOwner"]=[](const FLuaActorRef& R){auto* B=Cast<AMechaBarrier>(R.Get());return FLuaActorRef::Make(B?B->GetDeployer():nullptr);};
+        Actor["GetMechaBarrierGeometry"]=[](const FLuaActorRef& R){auto* B=Cast<AMechaBarrier>(&Deref(R));if(!B)throw sol::error("Not a mecha barrier");return std::make_tuple(B->IsSphere(),B->GetRadius(),B->GetHealth(),B->GetRemaining());};
+        Actor["GetMechaBarrierContact"]=[](const FLuaActorRef& R,const FLuaActorRef& Enemy,float Clearance){auto* B=Cast<AMechaBarrier>(&Deref(R));if(!B)throw sol::error("Not a mecha barrier");auto& E=Deref(Enemy);return std::make_tuple(B->SurfacePoint(E.GetActorLocation()),B->DistanceToBody(&E),B->ApproachPoint(&E,Clearance));};
+        Actor["OverlapsMechaBarrierAttack"]=[](const FLuaActorRef& R,const FVector& Center,float Radius,float Height){auto* B=Cast<AMechaBarrier>(R.Get());return B&&B->IsDeployed()&&B->OverlapsAttack(Center,Radius,Height);};
+        Actor["AbsorbMechaBarrierDamage"]=[](const FLuaActorRef& R,const FLuaActorRef& Source,float Amount,uint64 Id,const FVector& Position){auto* B=Cast<AMechaBarrier>(R.Get());if(!B)return false;FMechaHit H;H.Attacker=Source.Get();H.Damage=Amount;H.AttackId=Id;H.Position=Position;return B->Absorb(H);};
+        Actor["TraceMechaBarrier"]=[](const FLuaActorRef& R,const FVector& Start,const FVector& End){float T;auto* B=AMechaBarrier::Trace(Deref(R).GetWorld(),Start,End,R.Get(),T);return std::make_tuple(FLuaActorRef::Make(B),Start+(End-Start)*T);};
+        Actor["DisruptMechaBarriersInRadius"]=[](const FLuaActorRef& R,const FVector& Center,float Radius){return AMechaBarrier::DisruptInRadius(Deref(R).GetWorld(),Center,Radius);};
         Actor["GetMechaDefenseState"]=[MechaOf](const FLuaActorRef& R){auto& M=MechaOf(R);auto* H=M.GetMechaHealth();auto* B=M.GetActiveBarrier();return std::make_tuple(H->Health,H->MaxHealth,H->IsDestroyed(),M.GetBarrierCooldown(),B?B->GetHealth():0.0f,B?B->GetRemaining():0.0f,B?B->GetActorLocation():FVector::ZeroVector);};
         Actor["RepairMecha"]=[MechaOf](const FLuaActorRef& R,float Amount){return MechaOf(R).GetMechaHealth()->Repair(Amount);};
         // The origin is mandatory: scripted melee/hitscan attacks use the same barrier routing.

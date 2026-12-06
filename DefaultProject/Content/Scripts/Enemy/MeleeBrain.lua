@@ -390,6 +390,19 @@ return function(config)
             Core.Stop()
             return
         end
+        if targetActor:HasTag("MechaBarrier") then
+            local surface, _, approach = targetActor:GetMechaBarrierContact(obj, 0.15)
+            local height = math.abs(surface.z - obj.Location.z)
+            if Core.DistanceTo(targetActor) <= cfg.attackRange and height <= Core.DEFAULT_HEIGHT
+                and Core.CanSee(targetActor) then
+                Core.FaceLocation(surface)
+                Core.Stop()
+                Core.GetAbilitySystem():TryActivate("Ability.Attack.Melee", targetActor)
+            else
+                Core.ChaseTo(approach, dt, false)
+            end
+            return
+        end
         if yieldTimer > 0.0 then
             DoYield(targetActor, dt) -- 비켜 주는 중 (쿨다운이 끝나도 끝까지 비킨다)
             return

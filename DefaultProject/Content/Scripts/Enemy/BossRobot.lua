@@ -423,6 +423,7 @@ local function OnBossDeath()
 end
 
 local function Reset()
+    obj:AddTag("Boss")
     cfg = Core.Setup(CONFIG, {
         onDamaged = function()
             if not IsPhase2() and not Core.IsDead() and Core.GetHealthRatio() <= cfg.phase2Ratio then

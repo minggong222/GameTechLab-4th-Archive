@@ -6,6 +6,7 @@
 #include "Engine/World.h"
 #include "Math/EngineMath.h"
 #include "Physics/PhysScene.h"
+#include "Gameplay/Actor/MechaBarrier.h"
 #include "UObject/Casts.h"
 
 #include <algorithm>
@@ -102,11 +103,15 @@ bool UCharacterMovementComponent::SweepGroundCapsule(
     const FVector& Start, const FVector& Delta, FHitResult& OutHit) const
 {
     const auto* Capsule = Cast<UCapsuleComponent>(UpdatedComponent);
-    return GetWorld()->GetPhysicsScene()->SweepCharacterCapsule(
+    bool Blocked=GetWorld()->GetPhysicsScene()->SweepCharacterCapsule(
         Start, Delta,
         Capsule->GetScaledCapsuleRadius() - SweepInset,
         Capsule->GetScaledCapsuleHalfHeight() - SweepInset,
         GetOwner(), OutHit, Capsule, true);
+    FHitResult BarrierHit;
+    if(AMechaBarrier::SweepEnemy(GetOwner(),Start,Start+Delta,BarrierHit)&&(!Blocked||BarrierHit.Time<OutHit.Time))
+    {OutHit=BarrierHit;Blocked=true;}
+    return Blocked;
 }
 
 bool UCharacterMovementComponent::ResolveGeometryPenetration(const FHitResult& InitialHit)

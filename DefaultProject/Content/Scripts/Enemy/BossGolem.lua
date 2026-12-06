@@ -1502,6 +1502,7 @@ local EmpRoar = Ability.Define({
         PlayMontage(cfg.empMontage)
         Core.PlaySound(cfg.impactSound, obj.Location, 0.7, 0.45)
         self:Delay(At(cfg.empRelease), function()
+            obj:DisruptMechaBarriersInRadius(obj.Location, cfg.empRadius)
             for _, actor in ipairs(FindActorsInRadius(obj.Location, cfg.empRadius + 3, cfg.targetTag)) do
                 local targetAsc = MechaAsc(actor)
                 if targetAsc and (actor.Location - obj.Location):Length() <= cfg.empRadius + actor:GetCapsuleRadius() then
@@ -2128,6 +2129,7 @@ local function FitCapsule(k)
 end
 
 local function Reset()
+    obj:AddTag("Boss")
     ClearFlightVisuals()
     if mesh and meshBase then SetLift(0.0) end
     mesh = GetComponentByName(CONFIG.meshName)
