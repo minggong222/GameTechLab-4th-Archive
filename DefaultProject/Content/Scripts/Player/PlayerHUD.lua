@@ -8,7 +8,7 @@
 -- 위젯 배치는 Content/UI/PlayerHUD.widget에서 고친다.
 
 local WIDGET_PATH = "Content/UI/PlayerHUD.widget"
-local WEAPON_NAMES = { [1] = "M4", [2] = "Mark23" }
+local WEAPON_NAMES = { [1] = "M4", [2] = "Mark23", [3] = "Vector" }
 local LOW_AMMO_RATIO = 0.25
 local LOW_HEALTH_RATIO = 0.3
 local CAPTURE_DONE_SHOW_TIME = 5.0 -- 점령 완료 문구를 띄워 두는 시간 (초)
@@ -58,7 +58,7 @@ local function Create()
     end
     hud:AddToViewport(10)
     for _, name in ipairs({ "HealthText", "HealthBar", "WeaponText", "AmmoText", "ReloadText", "Crosshair",
-        "CrosshairDot", "CrosshairTop", "CrosshairBottom", "CrosshairLeft", "CrosshairRight",
+        "CrosshairDot", "CrosshairTop", "CrosshairBottom", "CrosshairLeft", "CrosshairRight", "InteractText",
         "CaptureText", "CaptureBar", "BossName", "BossBar", "BossGroggyBar", "PortalText" }) do
         parts[name] = Find(name)
     end
@@ -185,6 +185,9 @@ end
 function Tick(dt)
     if not hud or not hud:IsValid() then return end
     UpdateCrosshair(dt)
+    if Valid("InteractText") then
+        parts.InteractText.Visible = GetGameValue("PlayerCanInteract", 0) >= 1 and GetGameValue("PlayerDead", 0) < 1
+    end
     UpdateCapture(dt)
     UpdateBoss(dt)
     if Valid("PortalText") then parts.PortalText.Visible = GetGameValue("PortalLocked", 0) >= 1 end

@@ -58,7 +58,7 @@ namespace
 			Character = static_cast<char>(std::tolower(static_cast<unsigned char>(Character)));
 		}
 		return Lower.ends_with(".physics.json") || Lower.ends_with(".fbx.bin.sockets.json")
-			|| Lower.ends_with(".fbx.bin.physicsasset.json") || Lower.ends_with(".fbx.bin.materials.json");
+			|| Lower.ends_with(".fbx.bin.physicsasset.json") || Lower.ends_with(".materials.json");
 	}
 
 	EAssetType GetAssetTypeFromPath(const FString& Path) {
@@ -692,6 +692,9 @@ UStaticMesh* UAssetManager::LoadObjStaticMesh(const FString& Path)
 	}
 
 	Get().RegisterAsset(Key, Mesh);
+	FString MaterialError;
+	if (!Mesh->LoadMaterialDefaults(MaterialError))
+		KRS_LOG(Warning, "[StaticMaterials] {}", MaterialError);
 	return Mesh;
 }
 
@@ -717,6 +720,12 @@ URenderAsset* UAssetManager::LoadFbxMesh(const FString& Path, FString& OutError)
 	}
 	if (!Asset) { OutError = "FBX binary: mesh resource creation failed: " + Path; return nullptr; }
 	Get().RegisterAsset(Key, Asset);
+	if (UStaticMesh* StaticMesh = Cast<UStaticMesh>(Asset))
+	{
+		FString MaterialError;
+		if (!StaticMesh->LoadMaterialDefaults(MaterialError))
+			KRS_LOG(Warning, "[StaticMaterials] {}", MaterialError);
+	}
 	if (USkeletalMesh* SkelMesh = Cast<USkeletalMesh>(Asset))
 	{
 		const FString ResolvedFile = FAssetUtils::ResolveAssetFilePath(Key);

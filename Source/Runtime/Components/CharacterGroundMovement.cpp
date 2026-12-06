@@ -60,7 +60,12 @@ bool UCharacterMovementComponent::IsWalkable(const FHitResult& Hit) const
 
 bool UCharacterMovementComponent::UsesPhysXGroundMovement() const
 {
-    if (!bUsePhysXGroundMovement || !CanUseFloor())
+    return bUsePhysXGroundMovement && CanUseCapsuleGeometry();
+}
+
+bool UCharacterMovementComponent::CanUseCapsuleGeometry() const
+{
+    if (!CanUseFloor())
         return false;
 
     const auto* Capsule = Cast<UCapsuleComponent>(UpdatedComponent);
@@ -97,6 +102,27 @@ bool UCharacterMovementComponent::FindGeometryFloor(
         && IsWalkable(OutFloor);
 }
 
+std::optional<FVector> UCharacterMovementComponent::ProbeCapsuleWall(
+    const FVector& Direction, float Distance) const
+{
+    if (!CanUseCapsuleGeometry() || !std::isfinite(Distance) || Distance <= 0.0f)
+        return std::nullopt;
+    const FVector Horizontal = FVector(Direction.X, Direction.Y, 0.0f).GetSafeNormal();
+    if (Horizontal.SizeSquared() <= SMALL_NUMBER) return std::nullopt;
+    FHitResult Hit;
+    // Start slightly outside the contact surface so numerical touching is not
+    // mistaken for penetration. Keep the same capsule and collision filter as movement.
+    constexpr float ContactBackoff = 0.02f;
+    const FVector Start = UpdatedComponent->GetWorldLocation() - Horizontal * ContactBackoff;
+    if (!SweepGroundCapsule(Start, Horizontal * (Distance + ContactBackoff), Hit)
+        || Hit.bStartPenetrating || !Hit.bBlockingHit)
+        return std::nullopt;
+    const FVector Normal = Hit.ImpactNormal.GetSafeNormal();
+    if (Normal.SizeSquared() <= SMALL_NUMBER || std::abs(Normal.Z) > 0.3f)
+        return std::nullopt;
+    return Normal;
+}
+
 bool UCharacterMovementComponent::MoveWithGeometrySweep(
     const FVector& Delta, const FRotator& Rotation, FHitResult& OutHit)
 {
@@ -126,6 +152,7 @@ bool UCharacterMovementComponent::MoveWithGeometrySweep(
         }
     }
 
+    RecordAirWallHit(OutHit, Delta);
     return false;
 }
 

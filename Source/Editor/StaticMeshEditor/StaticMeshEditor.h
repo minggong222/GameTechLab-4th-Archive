@@ -4,6 +4,8 @@
 #include "Editor/Viewports/EditorViewportClient.h"
 #include "Camera/ViewportCameraMovement.h"
 
+class UStaticMeshComponent;
+
 class FStaticMeshEditor : public FAssetEditor
 {
 public:
@@ -42,6 +44,7 @@ public:
 
 	const char* GetEditorTypeName() const override { return "StaticMesh"; }
 	UStaticMesh* GetMesh() const { return Mesh; }
+	UStaticMeshComponent* GetMeshComponent() const { return MeshComponent; }
 
 protected:
 	// 이 에디터에 연결된 탭을 생성합니다.

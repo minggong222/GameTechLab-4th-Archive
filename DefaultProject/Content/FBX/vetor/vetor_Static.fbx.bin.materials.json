@@ -1,0 +1,3225 @@
+{
+    "Slots": [
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/vetor/Textures/vector_sketch_blinn1_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "blinn1"
+        }
+    ],
+    "Version": 1
+}
