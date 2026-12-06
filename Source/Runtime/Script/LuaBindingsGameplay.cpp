@@ -1,4 +1,6 @@
 #include "EnginePCH.h"
+#include "GameFramework/Actor/ExponentialHeightFogActor.h"
+#include "Components/ExponentialHeightFogComponent.h"
 #include "Gameplay/Actor/MechaFallCutscene.h"
 #include "Gameplay/Actor/MechaCharacter.h"
 #include "Components/MechaCombatComponent.h"
@@ -414,6 +416,13 @@ namespace LuaBindingsDetail
             Pose->RequestLanding(std::clamp(Duration.value_or(.6f),.05f,3.f),std::clamp(Scale.value_or(2.f),0.f,3.f));
             return true;
         };
+
+        Actor["SetDropPreviewFists"]=[MechaOf](const FLuaActorRef& R,bool Enabled){auto* P=MechaOf(R).GetMechaAnimInstance();if(!P)return false;P->SetDropFistsEnabled(Enabled);return true;};
+        Actor["GetDropPreviewAnchors"]=[MechaOf](const FLuaActorRef& R){auto* M=MechaOf(R).GetSkeletalMeshComponent();int H=M->FindBoneIndex("HD_Head"),C=M->FindBoneIndex("BD_Spine2");if(H<0||C<0)throw sol::error("Drop preview head/chest bone missing");return std::make_tuple(FTransform(M->GetBoneWorldMatrix(H)).Location,FTransform(M->GetBoneWorldMatrix(C)).Location);};
+        Actor["GetDropPreviewEye"]=[](const FLuaActorRef& R){FMinimalViewInfo V;Deref(R).CalcCamera(0,V);return std::make_tuple(V.Location,V.Rotation);};
+        Actor["SetDropPreviewFOV"]=[](const FLuaActorRef& R,float FOV){for(auto* C:Deref(R).GetComponents())if(auto* Camera=Cast<UCameraComponent>(C)){Camera->SetFieldOfView(std::clamp(FOV,45.0f,110.0f));return true;}return false;};
+        Actor["SetDropPreviewFog"]=[](const FLuaActorRef& R,float Density,float Opacity){auto* A=Cast<AExponentialHeightFogActor>(R.Get());if(!A)return false;auto* F=A->GetExponentialHeightFogComponent();F->SetFogDensity(std::clamp(Density,0.0f,.2f));F->SetFogHeightFalloff(.00001f);F->SetStartDistance(1.0f);F->SetFogMaxOpacity(std::clamp(Opacity,0.0f,.97f));F->SetFogColor(FVector4(.76f,.80f,.84f,1));F->SetVisibility(Density>0);return true;};
+
         // 하늘 강하 자세 (MechaDrop.lua): fall 0~1 낙하 웅크림, hero 0~1 착지 웅크림
         Actor["SetMechaDropPose"]=[MechaOf](const FLuaActorRef& R,float Fall,float Hero)
         {

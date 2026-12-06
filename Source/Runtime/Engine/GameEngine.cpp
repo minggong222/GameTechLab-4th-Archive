@@ -17,6 +17,7 @@
 #include "Render/Swapchain.h"
 #include "Render/Texture2D.h"
 #include "Audio/AudioDevice.h"
+#include "Render/MechaPreviewCapture.h"
 namespace
 {
 	constexpr const char* GameConfigPath = "Config/DefaultGame.ini";
@@ -71,6 +72,7 @@ bool UGameEngine::Start()
 // 한 프레임의 순서: 맵 전환, 뷰포트 영역, 입력, 월드, 오디오, UI, 렌더.
 void UGameEngine::Tick(float DeltaTime)
 {
+    if(!MechaCaptureDirectory().empty())DeltaTime=1.0f/30.0f;
 	FWorldContext* Context = GetWorldContextFromType(EWorldType::Game);
 	if (!Context) return;
 
@@ -236,6 +238,7 @@ void UGameEngine::RedrawViewports(FGameViewportClient& Viewport)
 		Backbuffer->GetWidth() != SceneColor->GetWidth() || Backbuffer->GetHeight() != SceneColor->GetHeight())
 		return;
 	FRenderDevice::Get()->GetContext()->CopyResource(Backbuffer->GetRawPtr(), SceneColor->GetRawPtr());
+    CaptureMechaViewport(SceneColor);
 }
 
 void UGameEngine::DrawLoadingScreen()

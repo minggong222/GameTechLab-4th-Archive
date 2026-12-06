@@ -229,6 +229,7 @@ void UMechaAnimInstance::NativeEvaluateAnimation(FPoseContext& Output)
     ApplyHitReaction(Output.Pose, Bones);
     ApplyStunPose(Output.Pose, Bones);
     ApplyDropPose(Output.Pose, Bones);
+    if(bDropFistsEnabled)ApplyDropFists(Output.Pose,Bones);
 }
 
 uint32 UMechaAnimInstance::NextRandom()
@@ -553,6 +554,17 @@ void UMechaAnimInstance::ApplyDropPose(FCompactPose& Pose, const TArray<FBoneInf
         Rig.Aim(LUp, LKnee, Dir(0.8f, -0.12f, -0.6f), Fall);
         Rig.Aim(LKnee, LFoot, Dir(-0.15f, 0.0f, -1.0f), Fall);
     }
+    if(bDropFistsEnabled && Fall>0.001f)
+    {
+        Rig.Aim(LArm,LFore,Dir(.20f,-.45f,-.88f),Fall);
+        Rig.Aim(LFore,LHand,Dir(.80f,-.15f,.20f),Fall);
+        Rig.Aim(RArm,RFore,Dir(.15f,.55f,-.82f),Fall);
+        Rig.Aim(RFore,RHand,Dir(.65f,.22f,-.15f),Fall);
+        const auto W=Rig.World();FTransform Wrist(W[RHand]);
+        const FVector Axis=(Wrist.Location-FPoseRig::Loc(W[RFore])).GetSafeNormal();
+        Wrist.Rotation=(AxisAngle(Axis,160.0f*Fall)*Wrist.Rotation).Normalized();
+        Rig.SetWorld(RHand,Wrist,W);
+    }
     if (Hero <= 0.001f) return;
 
     // 착지 (레퍼런스: 타이탄 낙하): 오른발을 넓게 내딛고 왼무릎을 땅에 꿇은 깊은 자세, 상체를 숙여 왼주먹으로 몸 앞 땅을 짚고,
@@ -597,6 +609,38 @@ void UMechaAnimInstance::ApplyDropPose(FCompactPose& Pose, const TArray<FBoneInf
         const FVector Axis = (Target.Location - Loc(World[RFore])).GetSafeNormal();
         Target.Rotation = (AxisAngle(Axis, 160.0f * Hero) * Target.Rotation).Normalized();
         Rig.SetWorld(RHand, Target, World);
+    }
+}
+
+
+void UMechaAnimInstance::ApplyDropFists(FCompactPose& Pose,const TArray<FBoneInfo>& Bones) const
+{
+    FPoseRig Rig(Pose,Bones);if(!Rig.IsValid())return;
+    for(const auto& Side:{std::pair<const char*,const char*>{"AL_","Left"},{"AR_","Right"}})
+    {
+        const FString Base=FString(Side.first)+Side.second+"Hand";
+        const int Hand=Bone(Bones,Base),Index=Bone(Bones,Base+"Index1"),Pinky=Bone(Bones,Base+"Pinky1");
+        if(Hand<0||Index<0||Pinky<0)continue;
+        const auto W=Rig.World();
+        const FQuat Rest=FTransform(Rig.Reference[Hand]).Rotation,Now=FTransform(W[Hand]).Rotation;
+        const int I2=Bone(Bones,Base+"Index2");if(I2<0)continue;
+        const FVector Out=(Rig.RefLoc(I2)-Rig.RefLoc(Index)).GetSafeNormal();
+        const FVector Across=(Rig.RefLoc(Pinky)-Rig.RefLoc(Index)).GetSafeNormal();
+        const FVector Palm=Out.Cross(Across).GetSafeNormal()*(Side.second==FString("Left")?-1.0f:1.0f);
+        auto Current=[&](const FVector& V){return Now.RotateVector(Rest.Inverse().RotateVector(V));};
+        for(const char* Finger:{"Index","Middle","Ring","Pinky"})
+        {
+            const FString N=Base+Finger;
+            const int A=Bone(Bones,N+"1"),B=Bone(Bones,N+"2"),C=Bone(Bones,N+"3"),D=Bone(Bones,N+"3_end");
+            if(A<0||B<0||C<0||D<0)continue;
+            Rig.Aim(A,B,Current(Out*.05f+Palm*.998f),1);
+            Rig.Aim(B,C,Current(Out*-.998f+Palm*.05f),1);
+            const FQuat JointRest=FTransform(Rig.Reference[C]).Rotation;
+            const FVector Axis=JointRest.Inverse().RotateVector((Rig.RefLoc(C)-Rig.RefLoc(B)).GetSafeNormal());
+            Rig.AimAxis(C,Axis,Current(Out*-.50f-Palm*.866f),1);
+        }
+        const int A=Bone(Bones,Base+"Thumb1"),B=Bone(Bones,Base+"Thumb2"),C=Bone(Bones,Base+"Thumb3"),D=Bone(Bones,Base+"Thumb3_end");
+        if(A>=0&&B>=0&&C>=0&&D>=0){Rig.Aim(A,B,Current(Out*.3f+Across*.65f+Palm*.4f),1);Rig.Aim(B,C,Current(Across*.9f+Palm*.2f),1);const FVector Axis=FTransform(Rig.Reference[C]).Rotation.Inverse().RotateVector((Rig.RefLoc(C)-Rig.RefLoc(B)).GetSafeNormal());Rig.AimAxis(C,Axis,Current(Across*.8f-Palm*.1f),1);}
     }
 }
 
