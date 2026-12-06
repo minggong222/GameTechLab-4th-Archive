@@ -93,6 +93,36 @@ local CLIPS = {
         { t = 1.40, fx = "Particles/EnemyToiletMechSmash.particle", ground = 4.3, height = 0.1, life = 2.0 },
         { t = 1.40, fx = "Particles/EnemySpiderSlam.particle", ground = 4.3, height = 0.1, life = 2.0 },
     } },
+    -- 약공격 휘두르기 (GolemSweep = Attack1): 0.97초 큰 가로 휘두르기
+    ["BossGolem.root_Attack1"] = { events = {
+        { t = 0.97, fx = "Particles/EnemyWarriorImpact.particle", ground = 2.2, height = 1.6, life = 1.5 },
+    } },
+    -- 약공격 빠른 2연타 (GolemQuickJab = Attack3): 0.30 / 0.93초
+    ["BossGolem.root_Attack3"] = { events = {
+        { t = 0.30, fx = "Particles/EnemyWarriorImpact.particle", ground = 1.4, height = 1.0, life = 1.5 },
+        { t = 0.93, fx = "Particles/EnemyWarriorImpact.particle", ground = 1.6, height = 1.0, life = 1.5 },
+    } },
+    -- 약공격 발 구르기: 0.68초 왼발이 바닥을 찍는다 (실제 보스는 주변 3.4m를 밀어낸다)
+    ["BossGolem.root_Stomp"] = { events = {
+        { t = 0.68, fx = "Particles/EnemySpiderSlam.particle", ground = 0.5, height = 0.1, life = 2.0 },
+    } },
+    -- 강공격 지면 충격파: 1.02초 제자리 내려찍기 (실제 보스는 여기서 충격파 줄을 보낸다)
+    ["BossGolem.root_HammerPound"] = { events = {
+        { t = 1.02, fx = "Particles/EnemyToiletMechSmash.particle", ground = 2.35, height = 0.1, life = 2.0 },
+        { t = 1.02, fx = "Particles/EnemySpiderSlam.particle", ground = 2.35, height = 0.1, life = 2.0 },
+    } },
+    -- 강공격 2연속 내려찍기: 0.72초 앞 오른쪽, 1.52초 정면 멀리
+    ["BossGolem.root_DoublePound"] = { events = {
+        { t = 0.72, fx = "Particles/EnemySpiderSlam.particle", ground = 2.2, height = 0.1, life = 2.0 },
+        { t = 1.52, fx = "Particles/EnemyToiletMechSmash.particle", ground = 2.6, height = 0.1, life = 2.0 },
+        { t = 1.52, fx = "Particles/EnemySpiderSlam.particle", ground = 2.6, height = 0.1, life = 2.0 },
+    } },
+    -- 강공격 회전 후려치기: 0.60~1.10초 한 바퀴 (망치가 오른쪽 → 앞 → 왼쪽 → 뒤)
+    ["BossGolem.root_Spin"] = { events = {
+        { t = 0.75, fx = "Particles/EnemyWarriorImpact.particle", at = { 2.2, 0.0, 0.0 }, life = 1.0 },
+        { t = 0.88, fx = "Particles/EnemyWarriorImpact.particle", at = { 0.0, -2.2, 0.0 }, life = 1.0 },
+        { t = 1.00, fx = "Particles/EnemyWarriorImpact.particle", at = { -2.2, 0.0, 0.0 }, life = 1.0 },
+    } },
 }
 
 -- 기본 경로(FBX/모델/모델_클립.anim.bin)와 다른 모델. 이름의 "_"는 파일 이름의 공백으로 바꾼다

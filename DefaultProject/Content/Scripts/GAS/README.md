@@ -95,7 +95,7 @@ Core.DamageInRadius(center, radius, "Enemy", amount, obj)  -- 맞은 액터 목�
 | `State.Dead` | 죽음. 피해·회복·대부분의 어빌리티를 막음 |
 | `State.Invulnerable` | 무적. 피해를 막음 (플레이어 피격 직후, 보스 등장·전환 연출) |
 | `State.Stunned` | 경직 (`GE_Stun`). 이동·발동을 막고 `cancelOnTags`로 공격을 끊음 |
-| `State.SuperArmor` | 경직 면역 (`GE_Stun`이 안 걸림). 보스 돌진 중, 골렘 망치 내리치는 순간·도약 강타 |
+| `State.SuperArmor` | 경직 면역 (`GE_Stun`이 안 걸림). 보스 돌진 중, 골렘 망치 내리치는 순간·도약 강타·회전 중·발 구르기 직전 |
 | `State.Recovering` | 공격이 끊긴 뒤/패턴 뒤 잠시 멈춤 (`GE_Recover`) |
 | `State.Attacking` | 공격 어빌리티가 도는 동안 (activationOwnedTags) |
 | `State.Groggy` | 보스 기절(그로기) 중 (`GolemGroggy`). 다른 패턴·페이즈 전환을 막음. 함께 `State.SuperArmor`가 붙어 경직이 기절 몽타주를 끊지 않음 |
@@ -103,10 +103,12 @@ Core.DamageInRadius(center, radius, "Enemy", amount, obj)  -- 맞은 액터 목�
 | `Ability.Boss.Intro` / `Ability.Boss.PhaseShift` | 보스 등장 / 2페이즈 전환 |
 | `Ability.Boss.Pattern.Slam` / `.Charge` / `.Barrage` | 보스 패턴 (전환 때 `Ability.Boss.Pattern`으로 한 번에 취소) |
 | `Ability.Boss.Groggy` | 보스 기절 (BossGolem `GolemGroggy`). `Ability.Golem`이 아니라서 패턴 취소에 같이 끊기지 않음 |
-| `Ability.Golem.Light.Combo` / `Ability.Golem.Heavy.Slam` / `.Leap` | 골렘 약공격(3타 콤보) / 강공격(망치 내려찍기, 도약 강타). 전환 때 `Ability.Golem`으로 한 번에 취소 |
+| `Ability.Golem.Light.Combo` / `.Jab` / `.Sweep` / `.Stomp` | 골렘 약공격 (3타 콤보 / 빠른 2연타 / 돌아서며 가로 휘두르기 / 발 구르기). 전환 때 `Ability.Golem`으로 한 번에 취소 |
+| `Ability.Golem.Heavy.Slam` / `.Leap` / `.Spin` / `.Pound` / `.DoublePound` | 골렘 강공격 (점프 내려찍기 / 도약 강타 / 회전 후려치기 / 지면 충격파 / 2연속 내려찍기). 기절 게이지 2배는 `Ability.Golem.Heavy`로 판단 |
 | `Cooldown.<어빌리티 name>` | 어빌리티 쿨다운 (자동 생성. 예: `Cooldown.PlayerMelee`, `Cooldown.EnemyMelee`) |
 | `Cooldown.Boss.Pattern` | 보스 패턴 사이 간격 (BossRobot `GE_BossPatternCooldown`, BossGolem `GE_GolemPatternCooldown`) |
 | `Boss.Phase2` | 보스 2페이즈 (BossRobot `GE_BossPhase2`, BossGolem `GE_GolemPhase2`) |
+| `Boss.Charging` | 골렘이 멀리 있는 대상에게 뛰어가는 중 (`GE_GolemCharge`, MoveSpeed 배율). 패턴을 시작하면 뗀다 |
 | `Effect.Damage` / `Effect.Heal` / `Effect.Cooldown` | 이펙트 분류(assetTags) |
 | `Cue.Hit` / `Cue.Heal` | 연출 큐 |
 
@@ -171,9 +173,15 @@ asc:TryActivate("Ability.Attack.Spin")        -- 성공하면 인스턴스, 실�
     - 어빌리티가 취소되면(경직·전환·사망) `OnEnd`에서 `graph:StopMontage("FullBody", blend)`로 몽타주를 멈춘다. 안 멈추면 경직 애니메이션 위에 공격 몽타주가 계속 덮인다.
     - 점프 내려찍기는 반대로 클립에 높이만 있고(루트 모션 없음), 시작할 때 대상까지 거리로 점프 거리를 정해 이륙~착지 동안 `obj:OverrideGroundVelocity`로 캡슐을 옮긴다. 거리가 매번 달라야 해서 고정 거리인 루트 모션 대신 이렇게 한다.
     - 도약 강타는 시퀀스 루트 모션으로 캡슐이 움직인다 (블루프린트 `RootMotionMode = 2`, 시퀀스 루트 모션 플래그). 도는 동안 이동·회전 입력을 주지 않고 끝나면 `Core.Stop()`. 착지 판정은 시작할 때 예측한 바닥 원 그대로 쓴다 (예고와 판정이 일치).
-    - 패턴 고르기: 거리별 가중치 랜덤 + 같은 패턴 반감 + 약공격 3연속 뒤 강공격 강제 / 강공격 2연속 뒤 약공격 우선 + 강공격 개별 쿨다운 + 랜덤 간격·간보기(옆걸음) + 콤보 끝 내려찍기 연계.
+    - 회전 후려치기는 액터를 돌리지 않고 클립 안에서 골반을 한 바퀴 돌린다. 판정은 망치 각도(`spinHammerAngle` + 회전각, 클립의 `SPIN_*`와 같은 값)가 지나간 방향의 대상을 한 번씩 친다.
+    - 지면 충격파는 겨누는 순간(`poundAimAt`) 방향을 정해 줄 예고를 띄우고, 찍을 때 `Core.FireGroundProjectile`로 바닥을 타고 가는 충격파를 보낸다.
+    - **두뇌**: 매 프레임 대상을 읽는다(`brain.read`: 속도·평균 거리·각도·뒤/붙은 시간·다가오는 속도·강공격 회피율·최근 받은 피해·못 맞힌 시간·대상 체력).
+      - 패턴 고르기: 거리·각도(`front` 패턴은 앞쪽 `frontAngle` 안)·쿨다운으로 후보를 거른 뒤 상황 배율을 곱해 랜덤 (`Weights`). 약공격 3연속 뒤 강공격 강제 / 강공격 2연속 뒤 약공격 우선, 같은 패턴·ABAB 반복 감소.
+      - 이어 치기: 패턴마다 `ChainAt`으로 끝 무렵 `PickFollowUp`을 불러 상황에 맞는 다음 패턴으로 바로 잇는다 (`FOLLOW_UPS` 표, 1페이즈 1번 / 2페이즈 2번까지).
+      - 내다보기: 점프·도약·충격파는 `Predict`로 대상이 갈 곳을 겨눈다. 회피율이 높을수록 정확해진다. 공격성(`Aggression`)이 패턴 간격·간보기·이어 치기·강공격 비중을 바꾼다.
+      - 간보기는 대상이 옆으로 가는 쪽으로 따라 돌고, 멀면 뛰어서 다가간다(`GE_GolemCharge`).
     - **기절(그로기)**: `onDamaged`에서 받은 피해를 기절 게이지에 쌓고(강공격 중에 맞으면 2배), 가득 차면 `GolemGroggy`(6초 몽타주, 4.6초 무방비)를 건다. 슈퍼아머 중(공중)에 차면 `Tick`이 슈퍼아머가 풀리는 프레임까지 미룬다. 기절 중 체력이 50% 아래로 내려가면 페이즈 전환은 일어난 뒤에 한다. HUD 신호: `BossGroggy`(게이지 0~1), `BossStunned`(기절 중 1). 골렘은 죽을 때 래그돌 없이(`ragdollOnDeath = false`) 블루프린트 Death 상태(Death1)로 쓰러진다.
-    - 골렘 클립은 `Tools/EnemyTest/anim_retarget/make_golem_attacks.py`로 굽는다 (ComboLight = Attack3→Attack2, HammerSlam = 새로 만든 점프 내려찍기, Groggy = 새로 만든 기절(한쪽 무릎 꿇기), Attack4 루트 모션 켬).
+    - 골렘 클립은 `Tools/EnemyTest/anim_retarget/make_golem_attacks.py`로 굽는다 (ComboLight = Attack3→Attack2, HammerSlam = 새로 만든 점프 내려찍기, HammerPound = 같은 동작 제자리, DoublePound / Stomp / Spin = 새로 만든 2연속 내려찍기·발 구르기·회전 후려치기, Groggy = 새로 만든 기절(한쪽 무릎 꿇기), Attack4 루트 모션 켬). Sweep·QuickJab 몽타주는 원본 Attack1·Attack3를 그대로 쓴다.
   - 죽으면 기본은 래그돌(`obj:StartRagdoll()`)이다. 설정 `ragdollOnDeath = false`면 래그돌 없이 애님 블루프린트 `Death` 상태(`IsDead` 변수)의 클립으로 쓰러진다 (MeleeWarrior). 래그돌이 실패하거나 꺼져 있으면 `deathMontage`가 있을 때 그것도 재생한다. 죽는 순간 `obj:SetBlocksPawns(false)`로 캡슐이 다른 캐릭터(Pawn·스포너 적)를 막지 않게 해서, 쓰러지는 몸이 길을 막지 않는다 (바닥·총알 충돌은 그대로). 래그돌 profile도 캐릭터를 무시한다. 스포너가 풀에서 다시 꺼낼 때 되돌린다.
   - 인지·이동 (`EnemyCore` "인지·이동" 절, MeleeBrain·RangedBrain이 쓴다):
     - `requireSight = true`면 `Core.UpdateTarget`이 벽 너머의 대상은 찾지 않는다 (`closeSenseRadius` 안이거나 맞으면 알아챈다). 놓치면 `memoryTime`초 동안 `Core.LastSeenLocation()`으로 간다. 시야는 `Core.CanSee(actor)` (Visibility 채널 레이, 0.2초 캐시).

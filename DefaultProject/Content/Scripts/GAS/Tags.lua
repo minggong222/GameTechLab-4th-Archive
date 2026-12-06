@@ -16,7 +16,8 @@
 --   Effect.*            효과 자체의 분류 (예: Effect.Damage)
 --   Cue.*               연출 이름 (예: Cue.Hit)
 --   Boss.Phase2         보스 2페이즈
---   Ability.Golem.*     골렘 보스 패턴 (Light.Combo / Heavy.Slam / Heavy.Leap)
+--   Ability.Golem.*     골렘 보스 패턴 (Light.Combo / .Jab / .Sweep / .Stomp, Heavy.Slam / .Leap / .Spin / .Pound / .DoublePound)
+--   Boss.Charging       골렘이 멀리 있는 대상에게 뛰어가는 중 (GE_GolemCharge)
 
 local Tags = {}
 Tags.__index = Tags
