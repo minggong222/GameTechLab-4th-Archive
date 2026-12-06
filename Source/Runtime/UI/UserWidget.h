@@ -35,6 +35,8 @@ public:
 	void Destroy();
 	// Destroy 직전에 불린다. 위젯 포인터를 들고 있는 쪽이 nullptr로 비우는 데 쓴다.
 	std::function<void()> OnDestroyed;
+	// Viewport UI ticks continue while the game world is paused.
+	std::function<void(float)> OnTick;
 
 	void SetOwningWorld(UWorld* InWorld) { OwningWorld = InWorld; }
 	UWorld* GetOwningWorld() const { return OwningWorld; }

@@ -75,10 +75,11 @@ function CinematicPlayer:Start()
         return
     end
     self.sequence = result
-    print("[Cinematic] 재생 시작: " .. self.def.sequence)
-    self.state = "playing"
+    -- PlaySequence는 액터를 생성하고, 실제 재생은 다음 프레임 BeginPlay에서 시작한다.
+    -- 카메라 컷이 적용되기 전에 암전을 해제하지 않는다.
+    self.state = "starting"
+    self.startWait = 0.0
     self.time = 0.0
-    if self.parts and self.parts.Blackout then self.parts.Blackout.Visible = false end
 end
 
 function CinematicPlayer:UpdateCues()
@@ -105,9 +106,24 @@ function CinematicPlayer:Tick(dt)
         self:Start()
         return
     end
+    if self.state == "starting" then
+        self.startWait = self.startWait + math.max(0.0, dt or 0.0)
+        if IsSequencePlaying(self.sequence) then
+            print("[Cinematic] 재생 시작: " .. self.def.sequence)
+            self.state = "playing"
+            self.time = 0.0
+        elseif self.startWait >= 5.0 then
+            print("[Cinematic] 재생 시작 시간 초과: " .. self.def.sequence)
+            self:Finish(true)
+        end
+        return
+    end
     if self.state ~= "playing" then return end
 
     self.time = self.time + (dt or 0.0)
+    if self.parts and self.parts.Blackout and self.time >= (self.def.startBlackoutHold or 0.0) then
+        self.parts.Blackout.Visible = false
+    end
     self:UpdateCues()
 
     local skipped = self.def.skippable ~= false and (IsKeyPressed("space") or IsKeyPressed("enter"))
