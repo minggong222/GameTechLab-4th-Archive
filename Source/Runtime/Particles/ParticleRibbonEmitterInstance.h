@@ -9,9 +9,11 @@ struct FParticleRibbonEmitterInstance : public FParticleEmitterInstance
 	void Init(UParticleEmitter* InEmitter, UParticleSystemComponent* InComponent) override;
 	void UpdateDynamicData(TUniquePtr<FDynamicEmitterDataBase>& InOutData) const override;
 	FRibbonPayloadData& GetRibbonPayload(FBaseParticle& Particle) const;
+	bool AddBladeSample(const FVector& Base, const FVector& Tip, float Age, float Lifetime,
+		const FLinearColor& Color, bool bNewTrail);
 
 protected:
-	int32 GetInstancePayloadSize() const override { return static_cast<int32>(sizeof(FRibbonPayloadData)); }
+	int32 GetInstancePayloadSize() const override;
 	void Spawn(float DeltaTime) override;
 	void SpawnParticles(int32 Count, float StartTime, float Increment) override;
 	void UpdateBoundingBox(float DeltaTime) override;

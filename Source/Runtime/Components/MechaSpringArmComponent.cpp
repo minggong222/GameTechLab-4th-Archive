@@ -2,6 +2,9 @@
 #include "MechaSpringArmComponent.h"
 #include "Gameplay/Actor/MechaCharacter.h"
 #include "Components/MechaMovementComponent.h"
+#include "Components/MechaCombatComponent.h"
+#include "Components/MechaLockOnComponent.h"
+#include "Components/MechaDamageReceiverComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/World.h"
 #include "Collision/HitResult.h"
@@ -10,6 +13,7 @@
 
 void UMechaSpringArmComponent::ResetCameraLag()
 {
+    LockFraming=0;
     AC6FramingAlpha=0;
     AssaultAlpha=AssaultStartRemaining=TargetCameraRoll=AppliedFollowRate=0;
     bWasAssaulting=false;
@@ -114,7 +118,11 @@ void UMechaSpringArmComponent::TickComponent(float DeltaTime)
     LagOffset = bEnableCameraLag ? Forward * X + Right * Y + FVector(0,0,std::clamp(RawLag.Z,-UpLimit,DownLimit)) : FVector::ZeroVector;
     FollowOrigin = Origin + LagOffset; // Bound internal state as well, avoiding a long recovery after a boost.
     const auto Q = Rotation.Quaternion();
-    const float FramedLength=TargetArmLength+AC6ExtraDistance*AC6FramingAlpha;
+    float LockExtra=0;
+    if(auto* R=Mecha->GetMechaLockOn()->GetReceiver())
+    {const float Distance=(R->GetOwner()->GetActorLocation()-Mecha->GetActorLocation()).Size();LockExtra=std::clamp(R->HurtRadius*1.5f-Distance*.08f,0.f,3.f);}
+    LockFraming+=(LockExtra-LockFraming)*(1-std::exp(-5*DeltaTime));
+    const float FramedLength=TargetArmLength+AC6ExtraDistance*AC6FramingAlpha+LockFraming;
     const FVector Desired = FollowOrigin - Q.GetForwardVector() * FramedLength + Q.RotateVector(SocketOffset);
     const FVector ToCamera = Desired - Origin;
     const float Length = ToCamera.Size();

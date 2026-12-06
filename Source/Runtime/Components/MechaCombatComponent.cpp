@@ -3,6 +3,8 @@
 #include "Gameplay/Animation/MechaAnimInstance.h"
 #include "Components/AudioComponent.h"
 #include "MechaDamageReceiverComponent.h"
+#include "MechaLockOnComponent.h"
+#include "Components/CapsuleComponent.h"
 #include "MechaMovementComponent.h"
 #include "Gameplay/Actor/MechaCharacter.h"
 #include "Gameplay/Actor/MechaTrainingDummy.h"
@@ -22,10 +24,22 @@
 #include "Gameplay/Actor/MechaBarrier.h"
 #include "Components/ParticleSystemComponent.h"
 #include "Particles/ParticleEmitterInstance.h"
+#include "Particles/ParticleRibbonEmitterInstance.h"
+#include "Particles/ParticleHelper.h"
 #include "Render/Material.h"
 #include "Render/RenderResourceManager.h"
 namespace
 {
+    void RandomizeDashSparkRotation(FParticleEmitterInstance& E,int First)
+    {
+        int Index=0;
+        ParticleHelper::ForEachParticle(E,[&](FBaseParticle& P,uint8*)
+        {
+            if(Index++<First)return;
+            P.Rotation=E.RandomStream.GetFraction()*2*PI;
+            P.BaseRotationRate=P.RotationRate=(E.RandomStream.GetFraction()-.5f)*8;
+        });
+    }
     FQuat BladeBasis(FVector Axis, FVector Edge)
     {
         Axis=Axis.GetSafeNormal(); Edge=(Edge-Axis*Axis.Dot(Edge)).GetSafeNormal();
@@ -55,6 +69,9 @@ void UMechaCombatComponent::BeginPlay()
     if(auto* FX=UAssetManager::LoadParticleSystem("Particles/MechaChargeSparks1.particle"))ChargeSparks->InitializeSystem(FX);
     ChargeSparks->DeactivateSystem();
     ChargeGlow->SetComponentTickEnabled(false);ChargeSparks->SetComponentTickEnabled(false);
+    SwordTrail=Cast<UParticleSystemComponent>(M->AddComponent(UParticleSystemComponent::StaticClass(),"SwordSwingTrail"));
+    if(auto* FX=UAssetManager::LoadParticleSystem("Particles/MechaSwordSwing.particle"))SwordTrail->InitializeSystem(FX);
+    SwordTrail->SetComponentTickEnabled(false);SwordTrail->DeactivateSystem();
     for(int I=0;I<8;++I)
     {
         FChargeWave W;
@@ -176,7 +193,7 @@ float UMechaCombatComponent::GetTipError() const
 }
 bool UMechaCombatComponent::RequestAttack()
 {
-    if(IsChargeSkill())return false;
+    if(IsDashSkill()||IsChargeSkill())return false;
     auto* M=Robot();if(!M || M->IsMechaDestroyed() || M->IsDebugControlsOpen() || !M->GetController() || M->GetController()->GetPawn()!=M)return false;
     if(GetWorld()->GetGameMode()&&!GetWorld()->GetGameMode()->AllowsPlayerControllerInput())return false;
     if(IsAttacking())
@@ -207,8 +224,11 @@ bool UMechaCombatComponent::Start(int Index)
     float Best=6.0f;
     const auto* Anim=M->GetMechaAnimInstance();
     const float StopDistance=Anim&&Anim->HasAttackSequence()?1.8f:2.5f;
+    const auto* Locked=M->GetMechaLockOn()->GetTarget();
+    if(Locked){const auto D=M->GetMechaLockOn()->GetAimPoint()-M->GetActorLocation();AttackYaw=FMath::RadiansToDegrees(std::atan2(D.Y,D.X));}
     for(auto* R:Targets())
     {
+        if(Locked&&R->GetOwner()!=Locked)continue;
         const FVector D=R->GetOwner()->GetActorLocation()-M->GetActorLocation();
         const float Distance=FVector(D.X,D.Y,0).Size();
         if(R->Health<=0||Distance<.01f||Distance>=Best||std::abs(D.Z)>2||!Visible(R->GetOwner(),R->GetOwner()->GetActorLocation()))continue;
@@ -220,9 +240,21 @@ bool UMechaCombatComponent::Start(int Index)
     else {Move->Velocity.X*=.3f;Move->Velocity.Y*=.3f;}
     Message=std::format("{}타 시작",Combo);return true;
 }
-void UMechaCombatComponent::Cancel(const FString& Reason)
+void UMechaCombatComponent::Cancel(const FString& Reason,bool bClearSwordTrail)
 {
+    if(SwordTrail)
+    {
+        SwordTrail->DeactivateSystem();
+        if(bClearSwordTrail)SwordTrail->ResetParticles();
+    }
+    SwordTrailAttackId=0;
     if(IsChargeSkill())ChargeCooldownLeft=std::max(ChargeCooldownLeft,ChargeEvadeCooldown);
+    if(DashPhase==1)DashCooldownLeft=std::max(DashCooldownLeft,.5f);
+    if(DashPhase){DashPhase=0;Robot()->GetMechaMovement()->Velocity=FVector::ZeroVector;Robot()->GetMechaLockOn()->HoldCamera(.1f);}
+    if(DashRibbon)DashRibbon->DeactivateSystem();
+    if(DashBladeRibbon)DashBladeRibbon->DeactivateSystem();
+    if(DashSparks)DashSparks->DeactivateSystem();
+    if(DashEndSparks)DashEndSparks->DeactivateSystem();
     bCharging=bChargeSlash=false;bChargeNeedsRelease=true;
     if(ChargeAudio)ChargeAudio->Stop();
     if(ChargeGlow){ChargeGlow->DeactivateSystem();ChargeGlow->ResetParticles();}
@@ -242,9 +274,11 @@ float UMechaCombatComponent::GetSwingAtTime(float Time) const
 void UMechaCombatComponent::Update(float DT)
 {
     if(!std::isfinite(DT)||DT<=0)return;
+    DashCooldownLeft=std::max(0.f,DashCooldownLeft-DT);
     ChargeCooldownLeft=std::max(0.f,ChargeCooldownLeft-DT);
     ChargeHitWindowLeft=std::max(0.f,ChargeHitWindowLeft-DT);
     UpdateWaves(DT);
+    if(IsDashSkill())return;
     if(bCharging){UpdateCharge(DT);return;}
     if(!IsAttacking()&&bAttackHeld)RequestAttack();
     if(!IsAttacking())return;
@@ -254,8 +288,8 @@ void UMechaCombatComponent::Update(float DT)
     Move->SetFacingIntent(AttackYaw);
     if(bChargeSlash && !bChargeFired)
     {
-        const auto Aim=M->GetController()->ControlRotation;
-        AttackYaw=Aim.Yaw;Move->SetFacingIntent(AttackYaw);
+        const auto Aim=GetChargeAimDirection();
+        AttackYaw=FMath::RadiansToDegrees(std::atan2(Aim.Y,Aim.X));Move->SetFacingIntent(AttackYaw);
     }
     FVector Input=Move->GetMoveIntent()*.25f;
     if(Elapsed<Windup && ApproachLeft>0 && Move->IsMovingOnGround() && !Move->IsAttackGliding())
@@ -279,11 +313,15 @@ void UMechaCombatComponent::Update(float DT)
 void UMechaCombatComponent::UpdateBlade(float DT)
 {
     auto* M=Robot();if(!M||!Weapon||!std::isfinite(DT)||DT<=0)return;
+    // Own the tick so new samples use the final animated blade pose this frame.
+    if(SwordTrail)SwordTrail->TickComponent(DT);
     auto* Mesh=M->GetSkeletalMeshComponent();auto* Anim=M->GetMechaAnimInstance();
     const int H=Mesh->FindBoneIndex("AR_RightHand");if(H<0)return;
     const FTransform Palm(Mesh->GetBoneWorldMatrix(H));
     const FVector Offset=M->GetActorQuat().RotateVector(GripOffset);
     const FTransform MeshWorld(Mesh->GetWorldMatrix());
+    const bool Teleported=bHasHand&&(MeshWorld.Location-PreviousMeshWorld.Location).Size()>6.f;
+    if(Teleported&&SwordTrail){SwordTrail->ResetParticles();SwordTrailAttackId=0;}
     if(!bHasHand){PreviousHand=Palm.GetLocalMatrix().TransformPosition(GripPoint)+Offset;PreviousMeshWorld=MeshWorld;bHasHand=true;}
     const bool Animated=IsAttacking()&&Anim&&Anim->HasAttackSequence();
     const bool HandDriven=Anim&&Anim->HasAttackSequence();
@@ -327,12 +365,32 @@ void UMechaCombatComponent::UpdateBlade(float DT)
         else Hand=Palm;
         const FQuat Q=BladeRotation(Hand,Time);
         FVector B,T;BladePoints(Hand,Q,B,T);
+        const bool Swing=IsAttacking()&&!IsDashSkill()&&!bCharging&&Time>=Windup&&Time<Windup+Active;
+        if(Swing&&!Teleported&&SwordTrail)
+        {
+            const bool NewTrail=SwordTrailAttackId!=AttackId;
+            if(NewTrail)
+            {
+                SwordTrail->ActivateSystem();SwordTrailAttackId=AttackId;
+                SwordTrailLastTime=-1;SwordTrailSamples=0;
+                SwordTrailColor=bChargeSlash?GetChargeColor():FVector(.55f,.85f,1);
+            }
+            if(Time>SwordTrailLastTime+1e-6f)
+            {
+                const float Life=std::max(.01f,bChargeSlash&&ChargeStage==3?FullChargeTrailLifetime:SwordTrailLifetime);
+                const float Brightness=bChargeSlash&&ChargeStage==3?1.15f:1.f;
+                const FLinearColor Color(SwordTrailColor.X*Brightness,SwordTrailColor.Y*Brightness,SwordTrailColor.Z*Brightness,.8f);
+                for(auto* E:SwordTrail->GetEmitterInstances())
+                    if(static_cast<FParticleRibbonEmitterInstance*>(E)->AddBladeSample(B,T,DT*(1-Alpha),Life,Color,NewTrail))++SwordTrailSamples;
+                SwordTrailLastTime=Time;
+            }
+        }
         if(Animated&&Step==Steps)
         {
             FVector LiveB,LiveT;BladePoints(Palm,BladeRotation(Palm,End),LiveB,LiveT);
             SampledBladeError=std::max((B-LiveB).Size(),(T-LiveT).Size());
         }
-        if(IsAttacking()&&!IsChargeSkill()&&Time>=Windup&&Time<Windup+Active)
+        if(IsAttacking()&&!IsDashSkill()&&!IsChargeSkill()&&Time>=Windup&&Time<Windup+Active)
         {
             if(Trail.Num()<160)Trail.Add({B,T});
             for(auto* R:AllTargets)
@@ -356,6 +414,7 @@ void UMechaCombatComponent::UpdateBlade(float DT)
     LastBase=WeaponWorld.GetLocalMatrix().TransformPosition(BladeLocalStart);
     LastTip=WeaponWorld.GetLocalMatrix().TransformPosition(BladeLocalTip);
     PreviousHand=Grip;PreviousMeshWorld=MeshWorld;
+    if(SwordTrail)SwordTrail->RefreshParticleRenderData();
     if(ChargeGlow && (bCharging||(bChargeSlash&&!bChargeFired)))
     {
         FRotator Look;Look.LookDirection((LastTip-LastBase).GetSafeNormal());
@@ -374,11 +433,12 @@ void UMechaCombatComponent::UpdateBlade(float DT)
         ChargeGlow->TickComponent(DT);ChargeSparks->TickComponent(DT);
 
     }
-    if(!bCharging&&IsAttacking()&&End>=(WillContinue()&&Combo<3?GetChainTime():Windup+Active+Recovery))
+    if(DashBladeRibbon&&IsDashTravel())DashBladeRibbon->SetWorldLocation(LastTip,false);
+    if(!IsDashSkill()&&!bCharging&&IsAttacking()&&End>=(WillContinue()&&Combo<3?GetChainTime():Windup+Active+Recovery))
     {
         const int Next=Combo==3?1:Combo+1;const bool Continue=!bChargeSlash&&(bAttackHeld||(bQueued&&Combo<3));
         if(Continue){const float Carry=ClockCarry;if(!Start(Next))Cancel("다음 공격 대기");else ClockCarry=Carry;}
-        else Cancel("베기 완료");
+        else Cancel("베기 완료",false);
     }
 }
 void UMechaCombatComponent::ResetTargets()
@@ -406,8 +466,13 @@ void UMechaCombatComponent::SpawnTargets(int Preset)
 TArray<FString> UMechaCombatComponent::GetDebugRows() const
 {
     TArray<FString> R;
+    R.Add(std::format("E 돌진 단계 {} | CD {:.1f}s | 리본 {}점",DashPhase,DashCooldownLeft,GetDashRibbonParticles()));
+    const auto SparkStats=GetDashSparkStats();
+    R.Add(std::format("돌진 스파크 {:.0f}개 | 경로 {:.0f}점 | 종료 {:.0f}개",SparkStats.X,SparkStats.Y,SparkStats.Z));
+    R.Add(Robot()->GetMechaLockOn()->GetTarget()?"락온 ON | 휠 클릭 해제, 휠 스크롤 전환":"락온 OFF | 휠 클릭");
     R.Add(std::format("우클릭 {}단계 | {} | {:.2f}s / CD {:.1f}s",ChargeStage,bCharging?"충전":bChargeSlash?"발사":"대기",ChargeTime,ChargeCooldownLeft));
     R.Add(std::format("원거리 피격 {}/2 | 검기 폭 {:.2f}m / 사거리 {:.1f}m",ChargeRangedHits,2*ChargeRadius*ChargeSizeScales[ChargeStage-1],ChargeRange*ChargeRangeScales[ChargeStage-1]));
+    R.Add(std::format("검 궤적 {}점 | 관통 {}",GetSwordTrailParticles(),ChargeStage==3?FString("무제한"):std::to_string(std::max(1,int(ChargeTargetLimits[ChargeStage-1])))));
     R.Add(std::format("공격 {}타 | {} | {:.2f}초",Combo,!IsAttacking()?"대기":Elapsed<Windup?"준비":Elapsed<Windup+Active?"판정":"회복",Elapsed));
     if(auto* A=Robot()->GetMechaAnimInstance())R.Add(std::format("B1/B2/B3 ARPG {} | 블렌드 {:.2f} | 샘플 오차 {:.4f}m",A->HasAttackSequence()?"ON":"없음",A->GetAttackBlendWeight(),SampledBladeError));
     int GlowLive=0;if(ChargeGlow)for(const auto* E:ChargeGlow->GetEmitterInstances())GlowLive+=E->ActiveParticles;
@@ -428,7 +493,7 @@ void UMechaCombatComponent::DrawDebug(FLineBatcher& B) const
     if(!bDrawDebug)return;
     if(bCharging)
     {
-        const FVector Dir=Robot()->GetController()->ControlRotation.Quaternion().GetForwardVector();
+        const FVector Dir=GetChargeAimDirection();
         const FVector Start=Robot()->GetActorLocation()+FVector(0,0,.5f);
         const FVector End=Start+Dir*ChargeRange*ChargeRangeScales[ChargeStage-1];
         const float Radius=ChargeRadius*ChargeSizeScales[ChargeStage-1];
@@ -459,6 +524,12 @@ void UMechaCombatComponent::SetTiming(float W,float A,float R)
 float UMechaCombatComponent::MapAnimationTime(int Index,float Time) const
 {
     const auto T=MechaMeleeTiming(Index);
+    if(IsDashSkill())
+    {
+        if(Time<DashWindup)return .2f*std::clamp(Time/std::max(.01f,DashWindup),0.f,1.f);
+        if(Time<DashWindup+DashDuration)return .2f+(T.StrikeEnd-.2f)*std::clamp((Time-DashWindup)/std::max(.01f,DashDuration),0.f,1.f);
+        return T.StrikeEnd+(T.End-T.StrikeEnd)*std::clamp((Time-DashWindup-DashDuration)/std::max(.01f,DashRecovery),0.f,1.f);
+    }
     if(IsChargeSkill())
     {
         const float Hold=std::clamp(ChargeHoldTime,0.f,T.StrikeStart-.001f);
@@ -522,7 +593,7 @@ void UMechaCombatComponent::UpdateCharge(float DT)
     ChargeAudio->SetPitchMultiplier(.8f+.25f*(Stage-1));
     FrameStartTime=Elapsed;Elapsed=std::min(Elapsed+DT,std::clamp(ChargeHoldTime,0.f,MechaMeleeTiming(1).StrikeStart-.001f));
     Move->SetMoveIntent(Move->GetMoveIntent()*std::clamp(ChargeMoveScale,0.f,1.f));
-    AttackYaw=M->GetController()->ControlRotation.Yaw;Move->SetFacingIntent(AttackYaw);
+    const auto Aim=GetChargeAimDirection();AttackYaw=FMath::RadiansToDegrees(std::atan2(Aim.Y,Aim.X));Move->SetFacingIntent(AttackYaw);
 }
 void UMechaCombatComponent::StopCharge(const FString& Reason,float Cooldown)
 {
@@ -542,13 +613,14 @@ void UMechaCombatComponent::NotifyChargeHit(bool Ranged)
 void UMechaCombatComponent::FireChargeWave()
 {
     bChargeFired=true;ChargeGlow->DeactivateSystem();ChargeGlow->ResetParticles();ChargeSparks->DeactivateSystem();ChargeSparks->ResetParticles();ChargeCooldownLeft=std::max(0.f,ChargeCooldown);
-    const FVector Dir=Robot()->GetController()->ControlRotation.Quaternion().GetForwardVector().GetSafeNormal();
-    AttackYaw=Robot()->GetController()->ControlRotation.Yaw;
+    const FVector Dir=GetChargeAimDirection();
+    LastWaveDirection=Dir;
+    AttackYaw=FMath::RadiansToDegrees(std::atan2(Dir.Y,Dir.X));
     for(auto& W:Waves)if(W.Remaining<=0)
     {
         W.Position=Robot()->GetActorLocation()+FVector(0,0,.5f);W.Direction=Dir;
         W.Remaining=std::max(.1f,ChargeRange*ChargeRangeScales[ChargeStage-1]);W.Radius=std::max(.01f,ChargeRadius*ChargeSizeScales[ChargeStage-1]);
-        W.Damage=ChargeDamage*ChargeDamageScales[ChargeStage-1];W.Limit=std::max(1,int(ChargeTargetLimits[ChargeStage-1]));W.Speed=std::max(.1f,ChargeWaveSpeed);W.Id=AttackId;W.Hit.Reset();
+        W.Damage=ChargeDamage*ChargeDamageScales[ChargeStage-1];W.bUnlimitedPiercing=ChargeStage==3;W.Limit=std::max(1,int(ChargeTargetLimits[ChargeStage-1]));W.Speed=std::max(.1f,ChargeWaveSpeed);W.Id=AttackId;W.Hit.Reset();
         FRotator Rot;Rot.LookDirection(Dir);W.Effect->SetWorldTransform(FTransform(Rot,W.Position,FVector(W.Radius,W.Radius,W.Radius)).GetLocalMatrix(),false);W.Effect->SetTemplate(UAssetManager::LoadParticleSystem(std::format("Particles/MechaChargeWave{}.particle",ChargeStage)));W.Effect->ActivateSystem(true);
         break;
     }
@@ -590,10 +662,11 @@ void UMechaCombatComponent::UpdateWaves(float DT)
         bool Spent=false;
         for(const auto& C:Hits)
         {
+            if(W.Hit.Contains(C.R->GetOwner()))continue;
             FMechaHit Hit;Hit.Attacker=GetOwner();Hit.Damage=W.Damage;Hit.Position=Start+D*C.T;Hit.Direction=W.Direction;Hit.AttackId=W.Id;Hit.Origin=Start;Hit.bHasOrigin=true;Hit.bRanged=true;
             W.Hit.Add(C.R->GetOwner());
             if(C.R->ReceiveHit(Hit)){++HitCount;if(ImpactAudio)ImpactAudio->Play();}
-            if(W.Hit.Num()>=W.Limit){W.Position=Hit.Position;Spent=true;break;}
+            if(!W.bUnlimitedPiercing&&W.Hit.Num()>=W.Limit){W.Position=Hit.Position;Spent=true;break;}
         }
         if(!Spent)W.Position=Start+D;
         if(Barrier&&!Spent)
@@ -606,6 +679,10 @@ void UMechaCombatComponent::UpdateWaves(float DT)
     }
 }
 
+int UMechaCombatComponent::GetSwordTrailParticles() const
+{
+    int Count=0;if(SwordTrail)for(auto* E:SwordTrail->GetEmitterInstances())Count+=E->ActiveParticles;return Count;
+}
 FVector UMechaCombatComponent::GetChargeColor() const
 {
     return ChargeStage==1?FVector(83.f/255,229.f/255,1):ChargeStage==2?FVector(84.f/255,140.f/255,1):FVector(189.f/255,120.f/255,1);
@@ -615,4 +692,206 @@ void UMechaCombatComponent::RefreshChargeEffect()
     ChargeGlow->SetTemplate(UAssetManager::LoadParticleSystem(std::format("Particles/MechaChargeEdge{}.particle",ChargeStage)));
     ChargeSparks->SetTemplate(UAssetManager::LoadParticleSystem(std::format("Particles/MechaChargeSparks{}.particle",ChargeStage)));
     ChargeGlow->ActivateSystem(true);ChargeSparks->ActivateSystem(true);
+}
+
+FVector UMechaCombatComponent::GetChargeAimDirection() const
+{
+    auto* M=Robot();const FVector Start=M->GetActorLocation()+FVector(0,0,.5f);
+    return M->GetMechaLockOn()->AimFrom(Start,M->GetController()?M->GetController()->ControlRotation.Quaternion().GetForwardVector():M->GetActorQuat().GetForwardVector());
+}
+FVector UMechaCombatComponent::GetLastWavePosition() const
+{
+    for(int I=Waves.Num()-1;I>=0;--I)if(Waves[I].Id==AttackId)return Waves[I].Position;
+    return FVector::ZeroVector;
+}
+bool UMechaCombatComponent::RequestDashSlash()
+{
+    auto* M=Robot();auto* V=M->GetMechaMovement();
+    if(IsAttacking()||DashCooldownLeft>0||!V->IsMovingOnGround()||V->IsQuickBoosting()||V->IsAssaultBoosting()||V->IsAttackGliding()||
+        M->IsMechaDestroyed()||M->IsMechaStunned()||M->IsDebugControlsOpen()||!M->GetController()||M->GetController()->GetPawn()!=M||
+        (GetWorld()->GetGameMode()&&!GetWorld()->GetGameMode()->AllowsPlayerControllerInput()))return false;
+    if(!std::isfinite(DashWindup)||!std::isfinite(DashDuration)||!std::isfinite(DashRecovery)||!std::isfinite(DashDistance)||
+        !std::isfinite(DashWidth)||!std::isfinite(DashCooldown)||!std::isfinite(DashDamageScale)||
+        DashWindup<=0||DashDuration<=0||DashRecovery<=0||DashDistance<=0||DashWidth<=0||DashCooldown<0||DashDamageScale<=0)return false;
+    if(!DashRibbon)
+    {
+        auto Create=[&](const char* Name,const char* Asset)
+        {
+            auto* P=Cast<UParticleSystemComponent>(M->AddComponent(UParticleSystemComponent::StaticClass(),Name));
+            P->SetTemplate(UAssetManager::LoadParticleSystem(Asset));P->DeactivateSystem();
+            return P;
+        };
+        DashRibbon=Create("DashPathRibbon","Particles/MechaDashPath.particle");
+        DashBladeRibbon=Create("DashBladeRibbon","Particles/MechaDashBlade.particle");
+        DashSparks=Create("DashPathSparks","Particles/MechaDashSparks.particle");
+        DashEndSparks=Create("DashEndSparks","Particles/MechaDashEndSparks.particle");
+        DashAudio=Cast<UAudioComponent>(M->AddComponent(UAudioComponent::StaticClass(),"DashSlashAudio"));
+        DashAudio->SoundPath="Audio/MechaQuickBoost.wav";DashAudio->VolumeMultiplier=.45f;
+    }
+    V->StopMovementImmediately();
+    DashSparkCarry=DashSparkMaxGap=0;DashSparkSamples=DashEndSparksSpawned=0;
+    DashPhase=1;DashPhaseTime=0;Combo=1;Elapsed=FrameStartTime=ClockCarry=0;Windup=DashWindup;Active=DashDuration;Recovery=DashRecovery;
+    ++AttackId;HitActors.Reset();HitCount=DuplicateCount=0;bAttackHeld=bQueued=false;bRequireRelease=true;bHadBlade=bWasActive=false;
+    if(ChargeStageAudio)ChargeStageAudio->Play();
+    Message="돌진 베기 준비";return true;
+}
+void UMechaCombatComponent::NotifyDashHit()
+{
+    if(DashPhase==1){Cancel("피격으로 돌진 준비 취소");DashCooldownLeft=std::max(DashCooldownLeft,1.f);}
+}
+void UMechaCombatComponent::EndDashTravel()
+{
+    DashPhase=3;DashPhaseTime=0;Elapsed=DashWindup+DashDuration;
+    Robot()->GetMechaMovement()->Velocity=FVector::ZeroVector;
+    // Sample the final endpoint before stopping emission. Existing world-space points keep aging.
+    if(DashRibbon){DashRibbon->TickComponent(.00001f);DashRibbon->DeactivateSystem();}
+    if(DashBladeRibbon){DashBladeRibbon->TickComponent(.00001f);DashBladeRibbon->DeactivateSystem();}
+    if(DashSparks)DashSparks->DeactivateSystem();
+    if(DashEndSparks)
+    {
+        FRotator Facing;Facing.LookDirection(DashDirection);
+        const FVector Position=Robot()->GetActorLocation()-DashDirection*.6f;
+        DashEndSparks->SetWorldLocationAndRotation(Position,Facing,false);
+        DashEndSparks->ActivateSystem(true);
+        for(auto* E:DashEndSparks->GetEmitterInstances())
+        {
+            const int Before=E->ActiveParticles;
+            E->ForceSpawn(std::clamp(DashEndSparkCount,0,32),Position,FVector::ZeroVector);
+            RandomizeDashSparkRotation(*E,Before);
+            DashEndSparksSpawned+=E->ActiveParticles-Before;
+        }
+        DashEndSparks->DeactivateSystem();
+    }
+    Robot()->GetMechaLockOn()->HoldCamera(.1f);
+    if(ImpactAudio)ImpactAudio->Play();Message="돌진 베기 회복";
+}
+void UMechaCombatComponent::AdvanceDash(float DT)
+{
+    auto* M=Robot();auto* V=M->GetMechaMovement();
+    if(M->IsMechaDestroyed()||M->IsMechaStunned()||M->IsDebugControlsOpen()||!M->GetController()||M->GetController()->GetPawn()!=M||
+       (GetWorld()->GetGameMode()&&!GetWorld()->GetGameMode()->AllowsPlayerControllerInput())){Cancel("돌진 조작 중단");return;}
+    float Left=DT;
+    while(Left>1e-6f&&IsDashSkill())
+    {
+        const float Duration=DashPhase==1?DashWindup:DashPhase==2?DashDuration:DashRecovery;
+        const float Step=std::min(Left,std::max(0.f,Duration-DashPhaseTime));
+        Left-=Step;FrameStartTime=Elapsed;
+        V->SetMoveIntent(FVector::ZeroVector);V->Velocity=FVector::ZeroVector;
+        if(DashPhase==1)
+        {
+            if(!V->IsMovingOnGround()){Cancel("발판 소실로 준비 취소");return;}
+            FVector D=M->GetMechaLockOn()->AimFrom(M->GetActorLocation(),M->GetController()->ControlRotation.Quaternion().GetForwardVector());D.Z=0;
+            DashDirection=D.SizeSquared()>.001f?D.GetSafeNormal():M->GetActorQuat().GetForwardVector();
+            AttackYaw=FMath::RadiansToDegrees(std::atan2(DashDirection.Y,DashDirection.X));
+        }
+        // Preparation turns with the normal motor; travel and recovery retain the committed heading.
+        const float Delta=std::remainder(AttackYaw-M->GetActorRotation().Yaw,360.f);
+        M->GetRootComponent()->SetWorldRotation(FRotator(0,M->GetActorRotation().Yaw+std::clamp(Delta,-V->FacingRate*Step,V->FacingRate*Step),0),false);
+        bool Blocked=false;
+        if(DashPhase==2)
+        {
+            const FVector Start=M->GetActorLocation();float Distance=DashDistance*Step/DashDuration;
+            const float BodyRadius=M->GetCapsuleComponent()->GetScaledCapsuleRadius();
+            // Bosses stop the charge even if a scene's Pawn collision response is Ignore.
+            for(auto* R:Targets())if(R->Health>0&&R->GetOwner()->HasTag("Boss"))
+            {
+                FVector D=R->GetOwner()->GetActorLocation()-Start;
+                if(std::abs(D.Z)>R->HurtHalfHeight+2)continue;
+                D.Z=0;const float Along=D.Dot(DashDirection),Radius=R->HurtRadius+BodyRadius+.03f;
+                const float Side2=std::max(0.f,D.SizeSquared()-Along*Along);
+                if(Along>=0&&Side2<Radius*Radius)
+                {
+                    const float Allowed=std::max(0.f,Along-std::sqrt(Radius*Radius-Side2));
+                    if(Allowed<=Distance){Distance=Allowed;Blocked=true;}
+                }
+            }
+            if(Distance>0&&!V->MoveDash(DashDirection,Distance,Step))Blocked=true;
+            HitDashSegment(Start,M->GetActorLocation());
+            if(IsDashTravel())EmitDashSparks(Start-DashDirection*.6f,M->GetActorLocation()-DashDirection*.6f);
+            DashRibbon->SetWorldLocation(M->GetActorLocation()-DashDirection*.6f,false);
+        }
+        DashPhaseTime+=Step;
+        Elapsed=(DashPhase==1?0:DashPhase==2?DashWindup:DashWindup+DashDuration)+DashPhaseTime;
+        if(DashPhase==2&&Blocked){EndDashTravel();continue;}
+        if(DashPhaseTime+1e-6f>=Duration)
+        {
+            if(DashPhase==1)
+            {
+                DashPhase=2;DashPhaseTime=0;DashCooldownLeft=DashCooldown;
+                M->GetRootComponent()->SetWorldRotation(FRotator(0,AttackYaw,0),false);
+                DashRibbon->SetWorldLocation(M->GetActorLocation()-DashDirection*.6f,false);DashRibbon->ActivateSystem(true);DashRibbon->TickComponent(.00001f);
+                DashBladeRibbon->SetWorldLocation(LastTip,false);DashBladeRibbon->ActivateSystem(true);DashBladeRibbon->TickComponent(.00001f);
+                FRotator Facing;Facing.LookDirection(DashDirection);
+                const FVector SparkStart=M->GetActorLocation()-DashDirection*.6f;
+                DashSparks->SetWorldLocationAndRotation(SparkStart,Facing,false);
+                DashSparks->ActivateSystem(true);
+                SpawnDashSparksAt(SparkStart);
+                if(DashAudio)DashAudio->Play();if(SlashAudio)SlashAudio->Play();M->NotifyCameraBoost(DashDuration);Message="돌진 베기";
+            }
+            else if(DashPhase==2)EndDashTravel();
+            else {Cancel("돌진 베기 완료");return;}
+        }
+    }
+}
+void UMechaCombatComponent::HitDashSegment(const FVector& Start,const FVector& End)
+{
+    const FVector D=End-Start;
+    for(auto* R:Targets())
+    {
+        if(R->Health<=0||HitActors.Contains(R->GetOwner()))continue;
+        const FVector Center=R->GetOwner()->GetActorLocation();
+        const float T=std::clamp((Center-Start).Dot(D)/std::max(.000001f,D.SizeSquared()),0.f,1.f);
+        const FVector P=Start+D*T;
+        const float Half=std::max(0.f,R->HurtHalfHeight-R->HurtRadius);
+        const FVector Closest(Center.X,Center.Y,std::clamp(P.Z,Center.Z-Half,Center.Z+Half));
+        if((Closest-P).Size()>DashWidth*.5f+R->HurtRadius)continue;
+        FHitResult Wall;const FVector ToTarget=Closest-P;
+        if(ToTarget.Size()>.01f&&GetWorld()->RaycastSingle(FRay{P,ToTarget.GetSafeNormal()},Wall,ToTarget.Size(),ECollisionChannel::Weapon,FCollisionQueryParams(GetOwner()))&&
+           (!Wall.HitComponent||Wall.HitComponent->GetOwner()!=R->GetOwner()))continue;
+        FMechaHit H;H.Attacker=GetOwner();H.Damage=Damage*DashDamageScale;H.Position=Closest;H.Direction=DashDirection;H.Origin=P;H.bHasOrigin=true;H.AttackId=AttackId;
+        HitActors.Add(R->GetOwner());if(R->ReceiveHit(H)){++HitCount;if(ImpactAudio)ImpactAudio->Play();}
+    }
+}
+
+int UMechaCombatComponent::GetDashRibbonParticles() const
+{
+    int Count=0;if(DashRibbon)for(auto* E:DashRibbon->GetEmitterInstances())Count+=E->ActiveParticles;return Count;
+}
+
+void UMechaCombatComponent::SpawnDashSparksAt(const FVector& Position)
+{
+    if(!DashSparks)return;
+    DashSparks->SetWorldLocation(Position,false);
+    for(auto* E:DashSparks->GetEmitterInstances())
+    {
+        const int Before=E->ActiveParticles;
+        E->ForceSpawn(std::clamp(DashSparksPerSample,0,4),Position,FVector::ZeroVector);
+        RandomizeDashSparkRotation(*E,Before);
+    }
+    if(DashSparkSamples>0)DashSparkMaxGap=std::max(DashSparkMaxGap,(Position-DashLastSparkPosition).Size());
+    DashLastSparkPosition=Position;++DashSparkSamples;
+}
+void UMechaCombatComponent::EmitDashSparks(const FVector& Start,const FVector& End)
+{
+    const FVector Delta=End-Start;
+    const float Length=Delta.Size();
+    if(Length<=.000001f||!std::isfinite(Length))return;
+    const float Spacing=std::isfinite(DashSparkSpacing)?std::clamp(DashSparkSpacing,.05f,2.f):.2f;
+    const float Total=DashSparkCarry+Length;
+    const int Count=static_cast<int>(std::floor((Total+.000001f)/Spacing));
+    // Sample the actual swept movement, including its fractional distance from the previous substep.
+    // The work cap also prevents a teleported actor from producing an unbounded burst.
+    const int Limit=std::min(Count,192);
+    for(int I=0;I<Limit;++I)
+    {
+        const float Distance=std::clamp(Spacing-DashSparkCarry+I*Spacing,0.f,Length);
+        SpawnDashSparksAt(Start+Delta*(Distance/Length));
+    }
+    DashSparkCarry=std::clamp(Total-Count*Spacing,0.f,Spacing);
+}
+FVector UMechaCombatComponent::GetDashSparkStats() const
+{
+    int Live=0;
+    for(auto* P:{DashSparks,DashEndSparks})if(P)for(auto* E:P->GetEmitterInstances())Live+=E->ActiveParticles;
+    return FVector(float(Live),float(DashSparkSamples),float(DashEndSparksSpawned));
 }

@@ -100,6 +100,7 @@ struct FDynamicBeamEmitterReplayData : FDynamicEmitterReplayDataBase
 struct FDynamicRibbonEmitterReplayData : FDynamicEmitterReplayDataBase
 {
 	int32 RibbonPayloadOffset = 0;   // 파티클 메모리에서 FRibbonPayloadData 위치
+	bool bUseBladeEdges = false;
 	int32 Sheets = 1;
 	bool  bTiling = false;           // TilingDistance > 0
 	float TessellationStepSize = 0.0f;

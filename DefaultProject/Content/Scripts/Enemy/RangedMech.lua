@@ -6,30 +6,36 @@
 local FRAME = 1.0 / 30.0
 
 require("Enemy/RangedBrain")({
-    maxHealth = 4,
-    walkSpeed = 300.0,
-    preferMin = 5.0,
-    preferMax = 9.0,
-    fireRange = 11.0,
-    cooldown = 2.6,
-    recover = 0.5,
+    -- 샷건이라 거리를 벌리지 않고 파고든다: 가까이 붙어 빠르게 옆걸음하며, 움직이는 쪽을 앞질러 쏜다
+    maxHealth = 6,
+    walkSpeed = 460.0,
+    preferMin = 3.5,
+    preferMax = 8.0,
+    minFireDistance = 0.0,  -- 바로 앞에 붙어도 쏜다 (물러나지 않고)
+    fireRange = 26.0,
+    cooldown = 1.5,
+    recover = 0.3,
+    strafeScale = 0.9,
+    strafeTime = { 0.6, 1.4 },
+    leadTarget = 0.85,
+    trackDuringAttack = true,
 
-    boltSpeed = 11.0,
+    boltSpeed = 18.0,
     boltRadius = 0.35,
-    boltLifetime = 1.0,
+    boltLifetime = 1.5,
     boltColor = { 1.0, 0.55, 0.15, 1.0 },
-    shots = 3,
-    spreadDegrees = 12.0,
+    shots = 4,
+    spreadDegrees = 9.0,
     muzzleFx = "Particles/EnemyMechShotgunBlast.particle",
     trailFx = "Particles/EnemyMechPelletTrail.particle",
     trailHeight = 1.2,
     impactFx = "Particles/EnemyMechImpact.particle",
     hitParticle = "Particles/BulletHitMech.particle", -- 맞은 자리에 띄운다 (EnemyCore)
     deathParticle = "Particles/EnemyRobotExplosion.particle",
-    fireSound = "Sounds/Enemy/CannonShot.wav",
+    fireSound = "Sounds/Enemy/ShotgunBlast.wav",
     firePitch = 1.0,        -- 이 값이 있으면 사격음 높이를 일제사격(volley)의 pitch 대신 이것으로 쓴다
     fireVolume = 0.8,
-    hitSound = { "Sounds/Enemy/HitMetal1.wav", "Sounds/Enemy/HitMetal2.wav", "Sounds/Enemy/HitMetal3.wav" },
+    hitSound = { "Sounds/Enemy/HitArmor1.wav", "Sounds/Enemy/HitArmor2.wav", "Sounds/Enemy/HitArmor3.wav" },
     deathSound = "Sounds/Enemy/DeathRobot.wav",
 
     animAt = 0.0,

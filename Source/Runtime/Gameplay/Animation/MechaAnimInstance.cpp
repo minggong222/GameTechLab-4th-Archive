@@ -277,7 +277,7 @@ void UMechaAnimInstance::UpdateHitReaction(float DeltaTime)
     if (Health->HitCount != LastHitCount)
     {
         // HitCount는 리셋 때 0으로 돌아간다: 늘어났을 때만 새 피격으로 본다
-        if (Health->HitCount > LastHitCount && Health->LastDamage > 0.0f)
+        if (Health->HitCount > LastHitCount && Health->LastDamage > 0.0f && !M->GetMechaCombat()->IsDashTravel())
         {
             // C++ 피해 기준: 잡몹 한 대 ~33, 보스 강타 ~150
             HitStrength = std::clamp(Health->LastDamage / 90.0f, 0.35f, 1.0f);
@@ -310,8 +310,8 @@ void UMechaAnimInstance::UpdateHitReaction(float DeltaTime)
         LastHitCount = Health->HitCount;
     }
     HitTime += DeltaTime;
-    HitAlpha = HitCurve(HitTime);
-    HeadHitAlpha = HitCurve(HitTime - (HitVariant == HitStagger ? 0.09f : 0.05f));
+    HitAlpha = M->GetMechaCombat()->IsDashTravel()?0:HitCurve(HitTime);
+    HeadHitAlpha = M->GetMechaCombat()->IsDashTravel()?0:HitCurve(HitTime - (HitVariant == HitStagger ? 0.09f : 0.05f));
     const float DownTarget = M->IsMechaDestroyed() ? 1.0f : 0.0f;
     // 쓰러질 때는 무겁게 가속하며, 수리되면 천천히 일어선다
     DownAlpha = DownTarget > DownAlpha ? std::min(1.0f, DownAlpha + DeltaTime * (0.6f + 2.4f * DownAlpha))
@@ -891,17 +891,18 @@ void UMechaAnimInstance::UpdateAC6Locomotion(float DeltaTime)
 {
     auto* M=Cast<AMechaCharacter>(TryGetPawnOwner());if(!M)return;
     auto* Move=M->GetMechaMovement();
-    const bool Quick=Move->IsQuickBoosting(),Assault=Move->IsAssaultBoosting();
+    const bool Dash=M->GetMechaCombat()->IsDashTravel();
+    const bool Quick=Move->IsQuickBoosting()||Dash,Assault=Move->IsAssaultBoosting();
     const bool Ground=!M->IsFalling();
-    const FVector Local=GetSkelMeshComponent()->GetWorldRotation().Quaternion().Inverse().RotateVector(Move->GetDriveDirection());
+    const FVector Local=GetSkelMeshComponent()->GetWorldRotation().Quaternion().Inverse().RotateVector(Dash?M->GetMechaCombat()->GetDashDirection():Move->GetDriveDirection());
     const float Forward=Local.Dot(AC6Forward),Side=Local.Dot(AC6Right);
     const int Direction=std::abs(Forward)>=std::abs(Side)?(Forward>=0?0:1):(Side<0?2:3);
     int Id=0;float Time=0;
     if(Quick)
     {
         if(!bWasAC6Quick)AC6Direction=Direction;
-        const float Duration=std::max(Move->GetQuickBoostDuration(),.001f);
-        const float Elapsed=Duration-Move->GetQuickBoostRemaining();
+        const float Duration=std::max(Dash?M->GetMechaCombat()->DashDuration:Move->GetQuickBoostDuration(),.001f);
+        const float Elapsed=Dash?M->GetMechaCombat()->Elapsed-M->GetMechaCombat()->DashWindup:Duration-Move->GetQuickBoostRemaining();
         const float Start=std::min(2.f/30.f,Duration*.3f);
         Id=(Elapsed<Start?22700:22710)+AC6Direction;
         if(auto* Clip=AC6Sequence(Id))Time=Clip->GetPlayLength()*std::clamp(Elapsed<Start?Elapsed/Start:(Elapsed-Start)/std::max(Duration-Start,.001f),0.f,1.f);

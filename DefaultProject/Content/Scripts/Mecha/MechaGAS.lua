@@ -9,6 +9,7 @@
 -- ===== 피해 주기 =====
 --   메카 검·검기(C++)는 Lua 적이 단 받개(EnemyCore: AddMechaHitReceiver)를 친다 → 적의 OnMechaHit → Combat.ApplyDamage(메카, 적, raw).
 --   GE_Damage가 raw × 메카 AttackPower(CONFIG.attackPower)로 바꾼다. 기본 0.1: 검 한 번 25 → 2.5, 3단 차지 75 → 7.5.
+--   맞는 적 ASC의 mechaDamageTaken(EnemyCore 설정, 잡몹 기본 4, 보스 1)을 더 곱한다: 검 한 번이 잡몹에겐 10이라 한 방에 쓸린다.
 --   AttackPower를 올리는 버프 이펙트를 메카 ASC에 걸면 메카의 모든 공격이 세진다.
 --
 -- ===== 어빌리티 (이름은 프로젝트 전체에서 고유) =====
@@ -316,9 +317,18 @@ local MechaLanding = Ability.Define({
             count = count + 1
         end
         self:Delay(CONFIG.landingDamageDelay, function()
+            local kills = 0
             for _, v in ipairs(victims) do
-                if v.enemy:IsValid() then Combat.ApplyDamage(obj, v.enemy, damage * v.falloff, v.away, v.enemy.Location) end
+                if v.enemy:IsValid() and Combat.IsAlive(v.enemy) then
+                    Combat.ApplyDamage(obj, v.enemy, damage * v.falloff, v.away, v.enemy.Location)
+                    if not Combat.IsAlive(v.enemy) then kills = kills + 1 end
+                end
             end
+            -- 웨이브 진행(DropZoneWaveGates)이 읽는다: 강하로 죽은 적은 처치 수에서 빼고, 착지가 끝나면 남은 적을 한 번에 내보낸다
+            pcall(function()
+                SetGameValue("MechaLandingKills", GetGameValue("MechaLandingKills", 0) + kills)
+                SetGameValue("MechaLandingCount", GetGameValue("MechaLandingCount", 0) + 1)
+            end)
             self:End()
         end)
         print(string.format("[MechaGAS] landing impact r=%.1f launched %d", radius, count))
@@ -556,6 +566,8 @@ end
 
 -- 강공격에 맞으면 때린 쪽 반대로 밀려난다 (피격 애니메이션의 크게 휘청이는 변형과 같이 보인다)
 local function Knockback(amount, spec)
+    -- E travel has ordinary knockback resistance; damage and explicit boss stuns still apply.
+    if obj.GetMechaDashState then local phase = obj:GetMechaDashState(); if phase == 2 then return end end
     local away
     local instigator = spec and spec.instigator
     if instigator and instigator:IsValid() then
@@ -583,6 +595,7 @@ local function Reset()
         values = { MaxHealth = CONFIG.maxHealth, Health = CONFIG.maxHealth, AttackPower = CONFIG.attackPower },
         abilities = ABILITIES,
     })
+    asc.isMecha = true              -- GE_Damage가 맞는 쪽의 mechaDamageTaken 배율을 곱한다 (잡몹은 크게, 보스는 1)
     asc.mechaStaggerable = true     -- Core.StunMecha(보스 강공격)가 이 ASC에만 기절을 건다
     asc:On("TagAdded", function(tag)
         if tag == "State.Stunned" then StartStun() end

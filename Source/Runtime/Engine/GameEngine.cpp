@@ -1,4 +1,5 @@
 #include "EnginePCH.h"
+#include "Gameplay/Actor/MechaCharacter.h"
 #include "GameEngine.h"
 
 #include "Launch/LaunchEngineLoop.h"
@@ -212,11 +213,14 @@ void UGameEngine::DispatchInput(FGameViewportClient& Viewport, float DeltaTime)
 
 	Viewport.MouseMove(nullptr, FInputSystem::GetMouseX(), FInputSystem::GetMouseY());
 
-	constexpr EMouseButton MouseButtons[] = { EMouseButton::Left, EMouseButton::Right };
+	if(auto* PC=Viewport.GetWorld()->GetPlayerController())
+        if(Cast<AMechaCharacter>(PC->GetPawn()))
+            Viewport.InputAxis(nullptr,0,EGameInputAxis::MouseWheel,float(FInputSystem::GetWheelDelta()),DeltaTime);
+	constexpr EMouseButton MouseButtons[] = { EMouseButton::Left, EMouseButton::Right, EMouseButton::Middle };
 	for (EMouseButton Button : MouseButtons)
 	{
 		const int32 Key = Button == EMouseButton::Left
-			? static_cast<int32>(EKeyCode::LButton) : static_cast<int32>(EKeyCode::RButton);
+			? static_cast<int32>(EKeyCode::LButton) : Button == EMouseButton::Right ? static_cast<int32>(EKeyCode::RButton) : static_cast<int32>(EKeyCode::MButton);
 		if (FInputSystem::IsMousePressed(Button))  Viewport.InputKey(nullptr, Key, true);
 		if (FInputSystem::IsMouseReleased(Button)) Viewport.InputKey(nullptr, Key, false);
 	}

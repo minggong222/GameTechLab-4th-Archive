@@ -1,0 +1,7 @@
+Enemy sound effects
+
+Impact / explosion layers are processed from Kenney "Impact Sounds" and "Sci-fi Sounds"
+(www.kenney.nl), licensed Creative Commons Zero (CC0):
+http://creativecommons.org/publicdomain/zero/1.0/
+Gunshot layers are processed from Sounds/Weapons_Rifle_Noise-Exterior-Close_01.WAV (already in this project).
+Swing, roar, screech and spark layers are synthesized by Tools/EnemyTest/make_enemy_sounds.py.

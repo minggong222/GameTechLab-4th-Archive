@@ -156,7 +156,7 @@ local aimConfig = {
     minMuzzleDistance = 0.25, -- 완전 조준 시 카메라보다 최소 25cm 앞에 총구를 둔다.
     Vector = {
         autoAlignMuzzle = false, muzzleForward = FVector(1.0, 0.0, 0.0),
-        fov = 25.0, offset = FVector(0.0, -0.12, 0.09), rotation = FRotator(0.85, 0.0, 0.1),
+        fov = 25.0, offset = FVector(0.0, -0.12, 0.1), rotation = FRotator(0.8, 0.0, 0.1),
     },
     M4 = {
         autoAlignMuzzle = false,
@@ -243,7 +243,7 @@ local recoilConfig = {
 
 local weapons = {
     Vector = {
-        name = "Vector", meshAsset = "FBX/Vector/Vector.fbx.bin", magazineSize = 25,
+        name = "Vector", meshAsset = "FBX/Vector/Vector.fbx.bin", magazineSize = 20,
         weaponForwardOffset = 0.45, weaponVerticalOffset = -1.6, -- Vector 평상시 팔 위치(m).
         animationFolder = "Content/FBX/Vector/", reloadDuration = 1.5, fireInterval = 0.06,
         automatic = true, damage = 1, hudId = 3,
@@ -917,9 +917,15 @@ local function spawnBulletDecal(hit)
     state.bulletDecals = live
 end
 
+local function canFireWhileMoving()
+    -- 슬라이딩은 달리기 자세가 복귀하는 중에도 즉시 사격할 수 있다.
+    return not state.sprinting and (state.sliding
+        or (state.sprintAlpha or 0.0) <= sprintConfig.fireReadyThreshold)
+end
+
 local function fire()
     -- 단발/연사 모두 탄약 차감·레이·피해·머즐 플래시보다 먼저 차단한다.
-    if state.sprinting or state.sliding or (state.sprintAlpha or 0.0) > sprintConfig.fireReadyThreshold then return end
+    if not canFireWhileMoving() then return end
     if not canUseWeapon() or state.fireCooldown > 0.0 then return end
     if state.ammo <= 0 then startReload(); return end
 
@@ -976,8 +982,7 @@ local function updateWeapon(dt)
     if IsKeyPressed("2") then requestWeapon("Mark23") end
     local animated = graphAvailable()
     local held = config.automatic and IsLeftMouseButtonDown()
-    local firing = held and canUseWeapon() and not state.sprinting and not state.sliding
-        and (state.sprintAlpha or 0.0) <= sprintConfig.fireReadyThreshold
+    local firing = held and canUseWeapon() and canFireWhileMoving()
     -- 계속 연사 중일 때만 초과 시간을 보존한다. 대기/장전/새 클릭은 발사를 적립하지 않는다.
     if firing and state.triggerHeld then
         state.fireCooldown = state.fireCooldown - dt
@@ -1134,6 +1139,10 @@ local function initialize()
     print("[FPS] 우클릭 유지: 조준 / 해제: 평상시 시야")
 end
 
+function IsFPSPlayer()
+    return true
+end
+
 function BeginPlay()
     SetGameValue("PlayerHitSequence", 0)
     state.weaponReserveAmmo = { M4 = ammoConfig.maxReserve, Vector = ammoConfig.maxReserve }
@@ -1222,7 +1231,7 @@ local function updateMovement(dt)
         state.slideSprintSpeed = horizontalSpeed
     end
     if state.sliding or state.crouching or obj:IsFalling() then state.slideSprintGrace = 0.0 end
-    local target = (state.sprinting or state.sliding) and 1.0 or 0.0
+    local target = state.sprinting and 1.0 or 0.0
     local blend = sprintConfig.blendSpeed <= 0.0 and 1.0 or (1.0 - math.exp(-sprintConfig.blendSpeed * dt))
     state.sprintAlpha = (state.sprintAlpha or 0.0) + (target - (state.sprintAlpha or 0.0)) * blend
     if math.abs(target - state.sprintAlpha) < 0.001 then state.sprintAlpha = target end

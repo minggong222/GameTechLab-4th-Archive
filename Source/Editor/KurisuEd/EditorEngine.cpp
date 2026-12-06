@@ -1002,7 +1002,8 @@ void UEditorEngine::Tick(const float DeltaTime)
 			ViewportsPanel->SetActiveViewIndex(HoveredViewIndex);
 		}
 
-		int32 WheelDelta = FInputSystem::GetWheelDelta();
+		const bool bWheelForGame=PlayWorld&&!bIsSimulatingInEditor&&bGameMouseCaptured;
+        int32 WheelDelta = bWheelForGame?0:FInputSystem::GetWheelDelta();
 		// 우클릭 캡처 중 휠은 카메라 속도. 게임 화면 View는 캡처할 수 없으므로 PIE/SIE 중에도 그대로 허용한다.
 		if (CapturedViewportIndex != -1 && WheelDelta != 0)
 		{

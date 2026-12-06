@@ -29,6 +29,7 @@ Core.ALLOW_SHAKE = true -- 일반 몹은 화면을 흔들지 않는다. 보스�
 
 local CONFIG = {
     maxHealth = 40,
+    mechaDamageTaken = 1.0,     -- 메카 피해 배율 (잡몹 기본 4에서 보스는 그대로)
     walkSpeed = 300.0,
     detectionRadius = 30.0,     -- 이 안에 플레이어가 들어오면 등장 연출을 시작한다
     loseRadius = 80.0,
@@ -50,7 +51,7 @@ local CONFIG = {
     hitHitStop = 0.045,
     hitHitStopCooldown = 0.18,
     hitHitStopBigDamage = 1.5,
-    hitSound = "Sounds/Enemy/HitHeavyMetal.wav",
+    hitSound = { "Sounds/Enemy/HitArmorHeavy1.wav", "Sounds/Enemy/HitArmorHeavy2.wav" },
     hitVolume = 0.9,
     deathSound = "Sounds/Enemy/DeathBoss.wav",
     deathParticle = "Particles/EnemyRobotExplosion.particle",
@@ -106,7 +107,7 @@ local CONFIG = {
     roarMontage = nil,
     impactSound = "Sounds/Enemy/HeavyImpact.wav",
     roarSound = "Sounds/Enemy/BossRoar.wav",           -- 등장·페이즈 전환
-    chargeSound = "Sounds/Enemy/SwingServo.wav",       -- 돌진 시작
+    chargeSound = "Sounds/Enemy/SwingMechArm.wav",     -- 돌진 시작
     waveFx = "Particles/EnemySpiderSlam.particle",   -- 바닥을 타고 가는 충격파가 지나가는 자리 (데칼 대신)
     waveFxInterval = 0.08,
     impactFx = nil,             -- 내려찍기·포격 착탄 때 켤 파티클 컴포넌트 이름
@@ -312,7 +313,7 @@ local Charge = Ability.Define({
         local windup = Windup(cfg.chargeWindup)
         Core.ShowLineTelegraph(obj.Location, direction, length, cfg.chargeHitRadius * 2.0, windup, Core.COLOR_DANGER)
         Core.PlayMontage(cfg.chargeMontage)
-        Core.PlaySound(cfg.chargeSound, obj.Location, 1.0, 0.75)
+        Core.PlaySound(cfg.chargeSound, obj.Location, 1.0, 0.9)
         lastPattern = "charge"
         self.data.direction = direction
         self.data.phase = "windup"

@@ -244,6 +244,16 @@ int32 AEnemySpawner::GetAliveCount() const
 	return Count;
 }
 
+int32 AEnemySpawner::SpawnRemainingNow(int32 Count)
+{
+	Count = std::max(0, Count);
+	TotalSpawnCount = SpawnedCount + Count;
+	bActivated = true; // 활성화 순간의 ActivationBurstCount를 따로 또 만들지 않게
+	const int32 Before = SpawnedCount;
+	SpawnBatch(Count, false);
+	return SpawnedCount - Before;
+}
+
 int32 AEnemySpawner::GetPooledCount() const
 {
 	int32 Count = 0;

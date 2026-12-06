@@ -8,8 +8,8 @@
 local CONFIG = {
     maxHealth = 5,
     walkSpeed = 400.0,
-    detectionRadius = 35.0,
-    loseRadius = 45.0,
+    detectionRadius = 50.0,
+    loseRadius = 65.0,
 
     attackRange = 1.6,      -- 대상이 이 거리 안이면 공격을 시작한다
     attackReach = 1.0,      -- 몸 앞 이 거리 지점을 중심으로
@@ -22,7 +22,8 @@ local CONFIG = {
     attackMontage = nil,    -- 공격 몽타주 경로 (선택). 예고가 시작될 때 재생한다
     hitMontage = nil,
     swingSound = "Sounds/Enemy/SwingServo.wav", -- 휘두를 때 사운드 경로 (선택)
-    hitSound = { "Sounds/Enemy/HitMetal1.wav", "Sounds/Enemy/HitMetal2.wav", "Sounds/Enemy/HitMetal3.wav" },
+    swingSoundLead = 0.2,
+    hitSound = { "Sounds/Enemy/HitArmor1.wav", "Sounds/Enemy/HitArmor2.wav", "Sounds/Enemy/HitArmor3.wav" },
     deathSound = "Sounds/Enemy/DeathRobot.wav",
     swingFx = nil,          -- 휘두를 때 켤 파티클 컴포넌트 이름 (선택)
     hitShake = 0.0,

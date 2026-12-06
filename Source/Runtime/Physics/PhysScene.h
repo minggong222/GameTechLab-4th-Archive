@@ -152,7 +152,8 @@ public:
 		const AActor* IgnoreActor,
 		FHitResult& OutHit,
 		const UPrimitiveComponent* Mover = nullptr,
-		bool bComputeMTD = false);
+		bool bComputeMTD = false,
+        const FCollisionQueryParams* ExtraParams = nullptr);
 
 	bool RaycastGround(
 		const FVector& Origin, const FVector& Direction,

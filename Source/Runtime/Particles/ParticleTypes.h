@@ -98,3 +98,13 @@ struct FRibbonPayloadData
 	float Pad[2];
 };
 static_assert(sizeof(FRibbonPayloadData) == 16, "FRibbonPayloadData 크기 오류, 16이어야 합니다.");
+
+// Optional world-space blade edges. Ordinary ribbons keep their 16-byte payload.
+struct FBladeRibbonPayloadData : FRibbonPayloadData
+{
+	FVector Base;
+	float PadBase;
+	FVector Tip;
+	float PadTip;
+};
+static_assert(sizeof(FBladeRibbonPayloadData) == 48);
