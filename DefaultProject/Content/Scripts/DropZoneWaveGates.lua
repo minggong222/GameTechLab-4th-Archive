@@ -5,7 +5,7 @@ local stages = {
     {
         name = "Maze",
         entry = { 15, 58, 49, 105, 6 },
-        startDelay = 3.0,
+        -- startDelay를 주면 들어온 뒤 그만큼 "웨이브 01 시작" 카운트다운을 띄운다 (지금은 바로 시작)
         waves = {{
             "Spawner_FPS_Maze_EastHall", "Spawner_FPS_Maze_NorthTurn",
             "Spawner_FPS_Maze_WestHall", "Spawner_FPS_Maze_NorthBend",
