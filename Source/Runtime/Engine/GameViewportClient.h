@@ -122,6 +122,8 @@ public:
 
 	bool UpdateLocalPointer(float X, float Y);
 	void DispatchFreeCursorInput(float LocalX, float LocalY, float DeltaTime);
+	bool UsesMenuPointer() const;
+	void DispatchMenuPointer(float LocalX, float LocalY);
 protected:
 	virtual bool HandleUIKey(int32 Key, bool bDown);
 	virtual bool HandleUIAxis(EGameInputAxis AxisKey, float Delta);
@@ -129,6 +131,7 @@ protected:
 
 private:
 	UCameraComponent* FindPlayerCamera() const;
+	void ArrangeViewportWidgets();
 	UWidget* HitTestUI(float X, float Y) const;
 
 	TArray<UUserWidget*> ViewportWidgets;   // ZOrder 오름차순

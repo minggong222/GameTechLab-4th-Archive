@@ -1,7 +1,7 @@
 -- 시작화면 / 일시정지 메뉴 공용 모듈 (TitleMenu.widget, PauseMenu.widget 구조를 가정).
 -- 사용:
 --   local Menu = require("UI/MenuCommon")
---   local menu = Menu.new(widget, { { action = fn, enabled = true }, ... }, { hint = "..." })
+--   local menu = Menu.new(widget, { { action = fn, enabled = true }, ... })
 --   menu:Move(1) / menu:Activate() / menu:Back()
 -- 항목 위젯: Item{i}(버튼) 안에 Num{i}, Label{i}. 강조: RowGlow, Underline. 설정: SettingsGroup.
 
@@ -17,6 +17,7 @@ local DISABLED = { 0.34, 0.34, 0.35 }
 local SENS_MIN, SENS_MAX, SENS_STEP = 0.2, 3.0, 0.1
 local VOL_STEP = 0.1
 local SLIDER_X, SLIDER_WIDTH = 456, 348
+local SLIDER_HIT_MARGIN = 18
 local SLIDER_THUMB_W, SLIDER_THUMB_H = 28.5, 40.5
 local PANEL_WIDTH = 1000
 
@@ -57,7 +58,7 @@ function Menu.new(widget, items, options)
         parts = {},
     }, Menu)
 
-    for _, name in ipairs({ "MenuGroup", "SettingsGroup", "RowGlow", "Underline", "Hint",
+    for _, name in ipairs({ "MenuGroup", "SettingsGroup", "TitleLogo", "RowGlow", "Underline",
         "SensValue", "SensSlider", "SensFill", "SensThumb", "VolValue", "VolSlider", "VolFill", "VolThumb",
         "QuickModeToggle", "QuickModeCheck", "SettingsBack" }) do
         self.parts[name] = widget:Find(name)
@@ -68,6 +69,8 @@ function Menu.new(widget, items, options)
         item.button = button
         item.num = widget:Find("Num" .. i)
         item.label = widget:Find("Label" .. i)
+        item.inactiveLabel = widget:Find("InactiveLabel" .. i)
+        item.selectedLabel = widget:Find("SelectedLabel" .. i)
         if button then
             button:BindHover(function()
                 if not self.settingsOpen and isEnabled(item) then self:Select(i) end
@@ -109,9 +112,11 @@ function Menu.new(widget, items, options)
             self:RefreshSettings()
         end
         if button and button.BindSliderDrag then
-            button:BindSliderDrag(change)
+            button:BindSliderDrag(function(fraction)
+                local hitWidth = SLIDER_WIDTH + 2 * SLIDER_HIT_MARGIN
+                change((hitWidth * fraction - SLIDER_HIT_MARGIN) / SLIDER_WIDTH)
+            end)
         elseif button then
-            -- 기존 실행 파일에서도 트랙을 클릭하면 해당 위치로 이동한다.
             button:BindClick(function()
                 local x = GetMousePosition()
                 local width, height = GetViewportSize()
@@ -179,10 +184,19 @@ function Menu:Refresh()
         local selected = enabled and i == self.selected
         setColor(item.num, selected and ORANGE or (enabled and GRAY or DISABLED))
         setColor(item.label, selected and WHITE or (enabled and GRAY or DISABLED))
+        if item.inactiveLabel then item.inactiveLabel.Visibility = selected and 1 or 3 end
+        if item.selectedLabel then item.selectedLabel.Visibility = selected and 3 or 1 end
     end
     local y = ROW_TOP + (self.selected - 1) * ROW_STEP
     local glow, underline = self.parts.RowGlow, self.parts.Underline
-    if glow then glow:SetOffsets(ROW_X, y, ROW_W + 80, ROW_H) end
+    local layout = self.options.rowLayout
+    if glow then
+        if layout then
+            glow:SetOffsets(layout.x, layout.y + (self.selected - 1) * layout.step, layout.width, layout.height)
+        else
+            glow:SetOffsets(ROW_X, y, ROW_W + 80, ROW_H)
+        end
+    end
     if underline then underline:SetOffsets(ROW_X + 172, y + 82, 620, 4) end
 end
 
@@ -190,10 +204,7 @@ function Menu:ShowGroups()
     local menuGroup, settingsGroup = self.parts.MenuGroup, self.parts.SettingsGroup
     if menuGroup then menuGroup.Visibility = self.settingsOpen and 2 or 0 end
     if settingsGroup then settingsGroup.Visibility = self.settingsOpen and 0 or 2 end
-    local hint = self.parts.Hint
-    if hint then
-        hint:SetText(self.settingsOpen and (self.options.settingsHint or "ESC  뒤로") or (self.options.hint or ""))
-    end
+    if self.parts.TitleLogo then self.parts.TitleLogo.Visibility = self.settingsOpen and 1 or 3 end
 end
 
 function Menu:OpenSettings()

@@ -40,6 +40,13 @@ public:
     // 기절 (보스 강공격, MechaGAS.lua → AMechaCharacter::SetMechaStunned): Seconds초 동안 휘청인다.
     // 이미 기절 중이면 길이만 늘리고 다시 움찔한다. 0 이하면 남은 시간을 털고 일어나는 마무리로 줄인다
     void StartStun(float Seconds);
+    // 스킬 동작 (Mecha/MechaGAS.lua 1·2·3번 키): 1 회전 베기, 2 대지 강타, 3 검풍 난무. Duration초 동안 절차적 자세를 돈다.
+    // 도는 동안은 이동·근접·차지·돌진 베기 입력이 막힌다 (MechaController.lua, UMechaCombatComponent). 기절하면 끊긴다
+    void PlaySkill(int Skill, float Duration) { SkillId = Skill; SkillTime = 0.0f; SkillDuration = std::max(Duration, 0.05f); ++SkillPlayCount; }
+    // 스킬 동작이 지금 베는 중이면 그 한 번의 베기를 가리키는 0 아닌 값 (베기마다 바뀐다), 아니면 0. 검 궤적이 이걸로 새 줄을 시작한다
+    uint32 GetSkillTrailKey() const;
+    void StopSkill() { SkillId = 0; }
+    bool IsSkillPlaying() const { return SkillId > 0 && SkillTime < SkillDuration; }
     bool IsStunPlaying() const { return StunTime < StunDuration; }
     float GetStunAlpha() const;
 protected:
@@ -66,8 +73,19 @@ private:
     void ApplyMovementPose(FCompactPose& Pose, const TArray<FBoneInfo>& Bones) const;
     // 하늘 강하 자세 (DropFall: V자 팔·한 무릎 든 낙하 / DropHero: 넓게 딛고 주먹으로 땅 짚은 착지). 다른 자세를 다 얹은 뒤 마지막에 덮는다
     void ApplyDropPose(FCompactPose& Pose, const TArray<FBoneInfo>& Bones) const;
+    // 손가락을 말아 주먹을 쥔다. 모든 자세(이동·공격·피격·기절·강하)를 얹은 뒤 맨 마지막에 늘 적용한다
     void ApplyDropFists(FCompactPose& Pose, const TArray<FBoneInfo>& Bones) const;
-    bool bDropFistsEnabled=false;
+    bool bDropFistsEnabled=false; // 예전 강하 연출용 스위치. 지금은 주먹을 늘 쥐므로 값과 상관없다
+    // Idle: 땅에 서서 멈춰 있으면 숨쉬기(상체·무릎이 오르내림)·좌우 무게 옮기기·고개 둘러보기를 얹는다
+    void ApplyIdleLook(FCompactPose& Pose, const TArray<FBoneInfo>& Bones) const;
+    float IdleTime = 0.0f, IdleAlpha = 0.0f;
+    // 공중(점프·낙하, 부스트·강하 연출 제외): 다리를 벌리고 한쪽 무릎을 조금 앞으로 들어 균형 잡는 자세
+    void ApplyAirPose(FCompactPose& Pose, const TArray<FBoneInfo>& Bones) const;
+    float AirAlpha = 0.0f;
+    void ApplySkillPose(FCompactPose& Pose, const TArray<FBoneInfo>& Bones) const;
+    int SkillId = 0;
+    float SkillTime = 0.0f, SkillDuration = 1.0f;
+    uint32 SkillPlayCount = 0;
     // 기절: 맞은 순간 젖혀졌다가 무릎이 꺾여 주저앉듯 숙이고, 골반이 좌우로 흔들리며 고개가 돌고 팔은 축 늘어진다.
     // 끝에서 고개를 털며 일어선다. 발은 IK로 땅에 붙인다. 피격 반응 뒤, 강하 자세 앞에 얹는다
     void ApplyStunPose(FCompactPose& Pose, const TArray<FBoneInfo>& Bones) const;

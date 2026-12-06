@@ -64,13 +64,13 @@ public:
     UPROPERTY(EditAnywhere)
     float DashWindup=.35f;
     UPROPERTY(EditAnywhere)
-    float DashDuration=.25f;
+    float DashDuration=.32f;
     UPROPERTY(EditAnywhere)
     float DashRecovery=.35f;
     UPROPERTY(EditAnywhere)
-    float DashDistance=12;
+    float DashDistance=24;
     UPROPERTY(EditAnywhere)
-    float DashWidth=3;
+    float DashWidth=7;
     UPROPERTY(EditAnywhere)
     float DashDamageScale=2;
     UPROPERTY(EditAnywhere)
@@ -108,6 +108,12 @@ public:
     int GetDashRibbonParticles() const;
     int GetSwordTrailParticles() const;
     int GetSwordTrailSamples() const { return SwordTrailSamples; }
+    // 손(AR_RightHand) 로컬 공간에서 칼날이 뻗는 방향 (손잡이 → 칼끝). 스킬 동작이 칼 방향을 잡을 때 쓴다. 칼이 없으면 0
+    FVector GetBladeAxisInHand() const;
+    // 손 로컬 공간에서 칼날 폭 방향 (날이 서 있는 쪽). 이 방향으로 휘둘러야 옆면이 아니라 날로 벤다. 칼이 없으면 0
+    FVector GetBladeEdgeInHand() const;
+    // 스킬 동작이 베는 동안 칼을 따라 그리는 검 궤적의 수명 (초)
+    float SkillTrailLifetime=.22f;
     FVector GetSwordTrailColor() const { return SwordTrailColor; }
     FVector GetDashSparkStats() const;
     float GetDashSparkMaxGap() const { return DashSparkMaxGap; }
@@ -170,6 +176,10 @@ public:
     float BladeRadius=.25f;
     UPROPERTY(EditAnywhere)
     float BladeLength=3;
+    // 근접 공격이 닿는 거리 배율. 칼 메시는 BladeLength 그대로 두고, 판정과 검기(궤적 이펙트)만 칼날 길이의 이 배율까지 칼끝 너머로 늘린다
+    // (보이는 검기 = 맞는 범위). 1이면 칼날만큼
+    UPROPERTY(EditAnywhere, meta=(ClampMin=1.0, ClampMax=3.0, Delta=0.05))
+    float SlashReachScale=2.1f;
     UPROPERTY(EditAnywhere)
     FVector GripOffset=FVector::ZeroVector;
     bool bDrawDebug=true;

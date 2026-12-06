@@ -491,6 +491,10 @@ namespace LuaBindingsDetail
             return true;
         };
 
+        // 스킬 동작 (Mecha/MechaGAS.lua): 1 회전 베기, 2 대지 강타, 3 검풍 난무
+        Actor["PlayMechaSkillPose"]=[MechaOf](const FLuaActorRef& R,int Skill,float Duration){auto* P=MechaOf(R).GetMechaAnimInstance();if(!P||Skill<1||Skill>3||!std::isfinite(Duration))return false;P->PlaySkill(Skill,Duration);return true;};
+        Actor["StopMechaSkillPose"]=[MechaOf](const FLuaActorRef& R){auto* P=MechaOf(R).GetMechaAnimInstance();if(P)P->StopSkill();};
+        Actor["IsMechaSkillPosing"]=[MechaOf](const FLuaActorRef& R){auto* P=MechaOf(R).GetMechaAnimInstance();return P&&P->IsSkillPlaying();};
         Actor["SetDropPreviewFists"]=[MechaOf](const FLuaActorRef& R,bool Enabled){auto* P=MechaOf(R).GetMechaAnimInstance();if(!P)return false;P->SetDropFistsEnabled(Enabled);return true;};
         Actor["GetDropPreviewAnchors"]=[MechaOf](const FLuaActorRef& R){auto* M=MechaOf(R).GetSkeletalMeshComponent();int H=M->FindBoneIndex("HD_Head"),C=M->FindBoneIndex("BD_Spine2");if(H<0||C<0)throw sol::error("Drop preview head/chest bone missing");return std::make_tuple(FTransform(M->GetBoneWorldMatrix(H)).Location,FTransform(M->GetBoneWorldMatrix(C)).Location);};
         Actor["GetDropPreviewEye"]=[](const FLuaActorRef& R){FMinimalViewInfo V;Deref(R).CalcCamera(0,V);return std::make_tuple(V.Location,V.Rotation);};
@@ -1188,6 +1192,11 @@ namespace LuaBindingsDetail
 					return sol::nullopt;
 				UParticleSystemComponent* Particles = Spawned->GetParticleSystemComponent();
 				Particles->SetTemplate(System);
+				// options.scale: 이펙트 크기 배율 (숫자 하나)
+				if (Options)
+					if (sol::optional<float> Scale = (*Options)["scale"]; Scale && *Scale > 0.0f && std::isfinite(*Scale))
+						if (USceneComponent* RootComp = Spawned->GetRootComponent())
+							RootComp->SetRelativeScale3D(FVector(*Scale, *Scale, *Scale));
 				World->FinishSpawningActor(Spawned);
 				Particles->Activate(true);
 

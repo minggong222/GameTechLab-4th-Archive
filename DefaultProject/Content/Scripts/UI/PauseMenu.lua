@@ -14,6 +14,7 @@ local previousCursor = nil
 local function close()
     if not open then return end
     open = false
+    SetGameValue("MenuCursorActive", 0)
     if widget and widget:IsValid() then widget:RemoveFromViewport() end
     SetGamePaused(false)
     SetCursorMode(previousCursor or CursorMode.Locked)
@@ -22,6 +23,8 @@ end
 local function leave(action)
     -- 월드를 풀어야 맵 전환·종료가 정상 진행된다.
     open = false
+    SetGameValue("MenuCursorActive", 0)
+    if widget and widget:IsValid() then widget:RemoveFromViewport() end
     SetGamePaused(false)
     action()
 end
@@ -38,7 +41,7 @@ local function ensureWidget()
         { action = function() menu:OpenSettings() end },
         { action = function() leave(function() OpenLevel(TITLE_LEVEL) end) end },
         { action = function() leave(QuitGame) end },
-    }, { hint = "ESC / F10  계속하기", settingsHint = "ESC / F10  뒤로" })
+    })
     return true
 end
 
@@ -48,6 +51,7 @@ local function openMenu()
     previousCursor = GetCursorMode()
     menu:Reset()
     widget:AddToViewport(80)
+    SetGameValue("MenuCursorActive", 1)
     SetCursorMode(CursorMode.Free)
     SetGamePaused(true)
 end
@@ -61,7 +65,10 @@ function OnMenuKey(key)
 end
 
 function EndPlay()
-    if open then SetGamePaused(false) end
+    if open then
+        SetGameValue("MenuCursorActive", 0)
+        SetGamePaused(false)
+    end
     open = false
     if widget and widget:IsValid() then
         widget:RemoveFromViewport()

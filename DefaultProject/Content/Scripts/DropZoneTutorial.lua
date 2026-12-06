@@ -4,7 +4,6 @@ Tutorial.__index = Tutorial
 
 local WIDGET_PATH = "Content/UI/DropZoneTutorial.widget"
 local SPAWNER_NAME = "Spawner_Tutorial_Target"
-local MAIN_START = FVector(12.0, -39.0, 1.05)
 local SKIP_KEY = "Y"
 -- 카드는 다음 카드가 올 때까지 남고, 오래 머물러도 이 시간은 보여준 뒤 사라진다
 local DISPLAY_SECONDS = 14.0
@@ -29,19 +28,17 @@ local AMBER = { 1.0, 0.66, 0.27 }
 local GUN_YELLOW = { 1.0, 0.86, 0.1 }
 
 local prompts = {
-    -- width: 카드 배경 길이 (그라데이션이 글자 뒤까지 덮도록)
-    -- 시작 직선(y -39~36): 앞쪽 절반은 이동·점프·슬라이딩, 뒤쪽 절반은 벽 타기
-    { y = -45, art = "Card_Move", width = 652, height = 188 },
-    { y = -2, art = "Card_WallRun", width = 760 },
+    { y = -45, art = "Card_Move" },
+    { y = -22, art = "Card_Sprint" },
+    { y = -2, art = "Card_WallRun", nativeBackground = true },
     -- 직선 끝(꺾이기 직전)부터는 조건이 풀릴 때까지 카드를 붙잡아 둔다
-    { y = 33, art = "Card_Combat", width = 640, target = true, holdUntil = "killed" },
-    { after = "killed", art = "Card_Pickup", width = 560, gun = true, holdUntil = "pickedUp" },
-    { after = "pickedUp", art = "Card_Weapon", width = 880 },
+    { y = 33, art = "Card_Combat", target = true, holdUntil = "killed" },
+    { after = "killed", art = "Card_Pickup", holdUntil = "pickedUp" },
+    { after = "pickedUp", art = "Card_Weapon" },
 }
 
 local PART_NAMES = {
-    "TutorialPanel", "TutorialBackground", "PromptFallback", "PromptSingle", "PromptSingleKey", "PromptChord",
-    "PromptChordKey", "PromptChordAlt", "PromptTitle", "PromptText",
+    "TutorialPanel", "TutorialBackground", "SkipHint",
     "TargetMarker", "TargetLabel", "TargetDistance", "TargetBrackets",
     "EdgeRight", "EdgeRightText", "EdgeRightChevron",
     "EdgeLeft", "EdgeLeftText", "EdgeLeftChevron",
@@ -73,7 +70,6 @@ function Tutorial.new()
         remaining = 0,
         shownTime = 0,
         spawner = GetActorByName(SPAWNER_NAME),
-        mainStart = GetActorByName("DropZoneMain_PlayerStart"),
         blocker = GetActorByName(BLOCKER_NAME),
         gun = GetActorByName(GUN_NAME),
     }, Tutorial)
@@ -106,19 +102,18 @@ function Tutorial:UpdateTargetState()
         self.lastTargetLocation = enemy.Location
     elseif self.targetSeen then
         self.killed = true
-        self:OnTargetKilled()
+        self:ShowGun(self.lastTargetLocation or self.gunHome)
+        StartCameraShake(0.25)
     end
 end
 
-function Tutorial:OnTargetKilled()
+function Tutorial:ShowGun(at)
     self:RemoveBarrier()
     if self.gun and self.gun:IsValid() then
-        local at = self.lastTargetLocation or self.gunHome
         self.gunAnchor = FVector(at.x, at.y, GUN_HOVER_HEIGHT)
         self.gun.Location = self.gunAnchor
         self.gun:SetVisible(true)
     end
-    StartCameraShake(0.25)
 end
 
 function Tutorial:IsDone()
@@ -148,28 +143,12 @@ function Tutorial:ShowPrompt(prompt)
     local p = self.parts
     p.TutorialPanel.Visible = prompt ~= nil
     if not prompt or self.shown == prompt then return end
-    if self.shown and self.shown.art then p[self.shown.art].Visible = false end
+    if self.shown then p[self.shown.art].Visible = false end
     self.shown = prompt
-    p.PromptFallback.Visible = prompt.art == nil
-    local width = prompt.width or 486
-    local height = prompt.height or (prompt.art and 112 or 100)
-    p.TutorialPanel:SetOffsets(38, -56, width, height)
-    p.TutorialBackground:SetOffsets(0, 0, width, height)
-    if prompt.art then
-        p[prompt.art].Visible = true
-        return
-    end
-    p.PromptSingle.Visible = prompt.key ~= nil and prompt.alt == nil
-    p.PromptChord.Visible = prompt.alt ~= nil
-    if prompt.alt then
-        p.PromptChordKey:SetText(prompt.key)
-        p.PromptChordAlt:SetText(prompt.alt)
-    elseif prompt.key then
-        p.PromptSingleKey:SetText(prompt.key)
-    end
-    p.PromptTitle:SetOffsets(188, prompt.text and 15 or 30, 360, 42)
-    p.PromptTitle:SetText(prompt.title)
-    p.PromptText:SetText(prompt.text or "")
+    p.TutorialPanel:SetOffsets(32, 0, 620, 104)
+    p.TutorialBackground:SetOffsets(0, 0, 440, 96)
+    p.TutorialBackground.Visibility = prompt.nativeBackground and 3 or 1
+    p[prompt.art].Visible = true
 end
 
 function Tutorial:HideMarkers()
@@ -295,18 +274,36 @@ function Tutorial:LatestPrompt(position)
     return 1
 end
 
-function Tutorial:Finish(player, skipped)
-    if skipped then
-        player:StopJumping()
-        player.Location = self.mainStart and self.mainStart.Location or MAIN_START
-        player.Velocity = FVector(0, 0, 0)
-    end
+function Tutorial:RemoveTarget()
+    SetGameValue("DropZoneTutorialEnemy", 0)
     if self.spawner then
         local enemy = self:FindEnemy()
         if enemy then enemy:Destroy() end
-        local spawned = self.spawner:GetEnemySpawnerWaveStatus()
-        if spawned == 0 then self.spawner:Destroy() end
+        if self.spawner:IsValid() then self.spawner:Destroy() end
+        self.spawner = nil
     end
+    self.enemy = nil
+end
+
+function Tutorial:SkipToPickup(player)
+    self:RemoveTarget()
+    self.targetActivated, self.killed = true, true
+    if not self.gun or not self.gun:IsValid() then
+        self:Finish()
+        return
+    end
+    self:ShowGun(self.gunHome)
+    player:StopJumping()
+    player.Location = FVector(self.gunAnchor.x - 1.65, self.gunAnchor.y, 1.05)
+    player.Velocity = FVector(0, 0, 0)
+    player.Rotation = FRotator(0.0, 0.0, 0.0)
+    player:SendMessage("OnTutorialPickupSkip")
+    self.index = self:LatestPrompt(player.Location)
+    self.shownTime, self.remaining = FADE_IN, DISPLAY_SECONDS
+end
+
+function Tutorial:Finish()
+    self:RemoveTarget()
     self:RemoveBarrier()
     -- 줍지 않고 끝났으면(건너뛰기 등) 총을 원래 자리에 다시 놓는다
     if self.gun and self.gun:IsValid() and not hasPrimaryWeapon() and not self.gunAnchor and self.gunHome then
@@ -314,7 +311,6 @@ function Tutorial:Finish(player, skipped)
         self.gun:SetVisible(true)
     end
     self.done = true
-    SetGameValue("DropZoneTutorialEnemy", 0)
     SetGameValue("DropZoneTutorialDone", 1)
     SetGameValue("DropZoneTutorialPlayed", 1)
     self:Destroy()
@@ -324,14 +320,15 @@ function Tutorial:Tick(dt)
     if self.done then return end
     local player = GetPlayerPawn()
     if not player then return end
-    if IsKeyPressed(SKIP_KEY) then
-        self:Finish(player, true)
-        return
-    end
     if GetGameValue("PlayerDead", 0) >= 1 then
         self:ShowPrompt()
+        if self.parts then self.parts.SkipHint.Visible = false end
         self:HideMarkers()
         return
+    end
+    if not self.killed and IsKeyPressed(SKIP_KEY) then
+        self:SkipToPickup(player)
+        if self.done then return end
     end
 
     -- 표적은 착지 직후 미리 세워 둔다. 사격장 안쪽 멀리 서 있다가 통로를 돌면 바로 보인다
@@ -346,7 +343,7 @@ function Tutorial:Tick(dt)
         self.weaponTime = (self.weaponTime or 0) + dt
     end
     if (self.weaponTime or 0) >= WEAPON_CARD_SECONDS or position.y >= EXIT_Y then
-        self:Finish(player, false)
+        self:Finish()
         return
     end
 
@@ -374,6 +371,7 @@ function Tutorial:Tick(dt)
     end
     self:HideMarkers()
     if self.parts then
+        self.parts.SkipHint.Visible = not self.killed
         if prompt.target and not self.killed then self:UpdateTargetMarker() end
         if self.killed then self:UpdateGunMarker() end
     end

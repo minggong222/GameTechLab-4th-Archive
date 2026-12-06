@@ -6,7 +6,8 @@ local Menu = require("UI/MenuCommon")
 local WIDGET_PATH = "Content/UI/TitleMenu.widget"
 local FADE_IN, FADE_OUT = 0.9, 0.45
 
-local widget, menu, fade
+local widget, menu, fade, background
+local viewportWidth, viewportHeight
 local time, leaving, leaveTime, leaveTarget = 0.0, false, 0.0, nil
 
 local function leave(target)
@@ -16,7 +17,6 @@ end
 
 function BeginPlay()
     SetGameValue("CinematicActive", 0)
-    SetCursorMode(CursorMode.Free)
 
     widget = CreateWidget(WIDGET_PATH)
     if not widget then
@@ -25,6 +25,9 @@ function BeginPlay()
     end
     widget:AddToViewport(10)
     fade = widget:Find("Fade")
+    background = widget:Find("Background")
+    SetGameValue("MenuCursorActive", 1)
+    SetCursorMode(CursorMode.Free)
 
     menu = Menu.new(widget, {
         { action = function()
@@ -35,7 +38,9 @@ function BeginPlay()
         end },
         { action = function() menu:OpenSettings() end },
         { action = function() leave("quit") end },
-    }, { hint = "W / S  이동        ENTER  선택" })
+    }, {
+        rowLayout = { x = 104, y = -127, step = 94, width = 495, height = 90 },
+    })
 end
 
 -- ESC: 설정 화면을 닫는다. 시작화면에서는 ESC로 꺼지지 않게 항상 소비한다.
@@ -52,6 +57,13 @@ end
 
 function Tick(dt)
     if not menu then return end
+    local width, height = GetViewportSize()
+    if background and width > 0 and height > 0 and (width ~= viewportWidth or height ~= viewportHeight) then
+        viewportWidth, viewportHeight = width, height
+        local aspect = 1672 / 941
+        local coverHeight = math.max(1080, 1080 * width / height / aspect)
+        background:SetOffsets(0, 0, coverHeight * aspect, coverHeight)
+    end
     dt = dt or 0.0
     time = time + dt
 
@@ -76,6 +88,7 @@ function Tick(dt)
 end
 
 function EndPlay()
+    SetGameValue("MenuCursorActive", 0)
     if widget and widget:IsValid() then
         widget:RemoveFromViewport()
         widget:Destroy()

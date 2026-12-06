@@ -236,9 +236,11 @@ float UMechaCombatComponent::GetTipError() const
 {
     return Weapon?(Weapon->GetWorldMatrix().TransformPosition(BladeLocalTip)-LastTip).Size():1000.0f;
 }
+namespace { bool MechaSkillPlaying(AMechaCharacter* M){ auto* A=M?M->GetMechaAnimInstance():nullptr; return A&&A->IsSkillPlaying(); } }
 bool UMechaCombatComponent::RequestAttack()
 {
     if(IsDashSkill()||IsChargeSkill())return false;
+    if(MechaSkillPlaying(Robot()))return false; // 1·2·3번 스킬 동작 중
     auto* M=Robot();if(!M || M->IsMechaDestroyed() || M->IsDebugControlsOpen() || !M->GetController() || M->GetController()->GetPawn()!=M)return false;
     if(GetWorld()->GetGameMode()&&!GetWorld()->GetGameMode()->AllowsPlayerControllerInput())return false;
     if(IsAttacking())
@@ -410,6 +412,8 @@ void UMechaCombatComponent::UpdateBlade(float DT)
         else Hand=Palm;
         const FQuat Q=BladeRotation(Hand,Time);
         FVector B,T;BladePoints(Hand,Q,B,T);
+        // 검기·판정용 칼끝: 칼날을 SlashReachScale배로 칼끝 너머까지 늘린다 (칼 메시는 그대로)
+        const FVector ReachT=B+(T-B)*std::max(1.0f,SlashReachScale);
         const bool Swing=IsAttacking()&&!IsDashSkill()&&!bCharging&&Time>=Windup&&Time<Windup+Active;
         if(Swing&&!Teleported&&SwordTrail)
         {
@@ -426,7 +430,7 @@ void UMechaCombatComponent::UpdateBlade(float DT)
                 const float Brightness=bChargeSlash&&ChargeStage==3?1.15f:1.f;
                 const FLinearColor Color(SwordTrailColor.X*Brightness,SwordTrailColor.Y*Brightness,SwordTrailColor.Z*Brightness,.8f);
                 for(auto* E:SwordTrail->GetEmitterInstances())
-                    if(static_cast<FParticleRibbonEmitterInstance*>(E)->AddBladeSample(B,T,DT*(1-Alpha),Life,Color,NewTrail))++SwordTrailSamples;
+                    if(static_cast<FParticleRibbonEmitterInstance*>(E)->AddBladeSample(B,ReachT,DT*(1-Alpha),Life,Color,NewTrail))++SwordTrailSamples;
                 SwordTrailLastTime=Time;
             }
         }
@@ -437,11 +441,11 @@ void UMechaCombatComponent::UpdateBlade(float DT)
         }
         if(IsAttacking()&&!IsDashSkill()&&!IsChargeSkill()&&Time>=Windup&&Time<Windup+Active)
         {
-            if(Trail.Num()<160)Trail.Add({B,T});
+            if(Trail.Num()<160)Trail.Add({B,ReachT});
             for(auto* R:AllTargets)
             {
                 if(R->Health<=0)continue;
-                const FVector Center=R->GetOwner()->GetActorLocation(),Delta=T-B;
+                const FVector Center=R->GetOwner()->GetActorLocation(),Delta=ReachT-B;
                 const float Along=std::clamp((Center-B).Dot(Delta)/std::max(Delta.SizeSquared(),.001f),0.0f,1.0f);
                 const FVector P=B+Delta*Along;
                 const FVector C(Center.X,Center.Y,std::clamp(P.Z,Center.Z-R->HurtHalfHeight+R->HurtRadius,Center.Z+R->HurtHalfHeight-R->HurtRadius));
@@ -451,6 +455,18 @@ void UMechaCombatComponent::UpdateBlade(float DT)
                 HitActors.Add(R->GetOwner());if(R->ReceiveHit(Hit))++HitCount;
             }
         }
+    }
+    // 스킬 동작(1·2·3번 키)이 베는 동안: 지금 칼을 따라 검 궤적을 그린다 (공격 판정과 같은 SlashReachScale 길이)
+    if(const uint32 SkillKey=Anim?Anim->GetSkillTrailKey():0; SkillKey&&!IsAttacking()&&!Teleported&&SwordTrail)
+    {
+        const uint64 TrailId=0x8000000000000000ull|SkillKey;
+        const bool NewTrail=SwordTrailAttackId!=TrailId;
+        if(NewTrail){SwordTrail->ActivateSystem();SwordTrailAttackId=TrailId;SwordTrailSamples=0;SwordTrailColor=FVector(.75f,.92f,1);}
+        FVector B,T;BladePoints(Palm,BladeRotation(Palm,End),B,T);
+        const FVector ReachT=B+(T-B)*std::max(1.0f,SlashReachScale);
+        const FLinearColor Color(SwordTrailColor.X,SwordTrailColor.Y,SwordTrailColor.Z,.85f);
+        for(auto* E:SwordTrail->GetEmitterInstances())
+            if(static_cast<FParticleRibbonEmitterInstance*>(E)->AddBladeSample(B,ReachT,0.0f,SkillTrailLifetime,Color,NewTrail))++SwordTrailSamples;
     }
     const FQuat Q=BladeRotation(Palm,End);
     const FVector Grip=Palm.GetLocalMatrix().TransformPosition(GripPoint)+Offset;
@@ -600,6 +616,7 @@ float UMechaCombatComponent::GetChargeProgress() const
 }
 void UMechaCombatComponent::SetChargeHeld(bool Held)
 {
+    if(Held&&!bChargeHeld&&!bCharging&&MechaSkillPlaying(Robot())){bChargeHeld=true;bChargeNeedsRelease=true;return;} // 스킬 중 누른 차지는 무시 (떼었다 다시 눌러야)
     const bool Pressed=Held&&!bChargeHeld;bChargeHeld=Held;
     if(!Held)
     {
@@ -724,6 +741,19 @@ void UMechaCombatComponent::UpdateWaves(float DT)
     }
 }
 
+FVector UMechaCombatComponent::GetBladeAxisInHand() const
+{
+    if(!Weapon)return FVector::ZeroVector;
+    return (HandToBlade*WeaponCorrection).RotateVector(BladeLocalTip-BladeLocalStart).GetSafeNormal();
+}
+
+FVector UMechaCombatComponent::GetBladeEdgeInHand() const
+{
+    // WeaponCorrection은 칼 메시의 날 쪽을 Z로 보낸다 → HandToBlade가 그 Z를 손 로컬 날 방향으로 옮긴다
+    if(!Weapon)return FVector::ZeroVector;
+    return HandToBlade.RotateVector(FVector(0,0,1)).GetSafeNormal();
+}
+
 int UMechaCombatComponent::GetSwordTrailParticles() const
 {
     int Count=0;if(SwordTrail)for(auto* E:SwordTrail->GetEmitterInstances())Count+=E->ActiveParticles;return Count;
@@ -786,6 +816,7 @@ FVector UMechaCombatComponent::GetLastWavePosition() const
 bool UMechaCombatComponent::CanStartDashSlash() const
 {
     auto* M=Robot();auto* V=M->GetMechaMovement();
+    if(MechaSkillPlaying(M))return false;
     if(IsAttacking()||DashCooldownLeft>0||!V->IsMovingOnGround()||V->IsQuickBoosting()||V->IsAssaultBoosting()||V->IsAttackGliding()||
         M->IsMechaDestroyed()||M->IsMechaStunned()||M->IsDebugControlsOpen()||!M->GetController()||M->GetController()->GetPawn()!=M||
         (GetWorld()->GetGameMode()&&!GetWorld()->GetGameMode()->AllowsPlayerControllerInput()))return false;

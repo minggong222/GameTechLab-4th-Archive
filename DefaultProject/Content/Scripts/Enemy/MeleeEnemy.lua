@@ -8,8 +8,8 @@
 local CONFIG = {
     maxHealth = 5,
     walkSpeed = 400.0,
-    detectionRadius = 35.0,
-    loseRadius = 45.0,
+    detectionRadius = 50.0,
+    loseRadius = 65.0,
 
     attackRange = 1.6,      -- 대상이 이 거리 안이면 공격을 시작한다
     attackReach = 1.0,      -- 몸 앞 이 거리 지점을 중심으로

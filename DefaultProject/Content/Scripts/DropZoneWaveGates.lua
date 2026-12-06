@@ -5,7 +5,7 @@ local stages = {
     {
         name = "Maze",
         entry = { 15, 58, 49, 105, 6 },
-        startDelay = 3.0,
+        -- startDelay를 주면 들어온 뒤 그만큼 "웨이브 01 시작" 카운트다운을 띄운다 (지금은 바로 시작)
         waves = {{
             "Spawner_FPS_Maze_EastHall", "Spawner_FPS_Maze_NorthTurn",
             "Spawner_FPS_Maze_WestHall", "Spawner_FPS_Maze_NorthBend",
@@ -252,7 +252,26 @@ local function refillAfterLanding(spawners)
         spawners.excluded, alive, spawned, need, remaining))
 end
 
+-- 웨이브가 시작되면 그 웨이브 스포너 주변의 적 전원에게 플레이어를 알린다.
+-- 받은 적은 대상을 잡고 EnemyCore chaseForever(기본)로 죽을 때까지 쫓는다.
+-- 스포너는 켜진 다음 프레임에 적을 만들므로 시작 뒤 huntWindow초 동안 폴링마다 알린다 (늦게 나온 적도 받는다).
+local huntWindow = 3.0
+local huntRadius = 25.0
+local function huntWave(spawners)
+    if GetTime() > (spawners.huntUntil or 0) then return end
+    local player = GetPlayerPawn()
+    if not player then return end
+    for _, spawner in ipairs(spawners) do
+        if spawner.actor:IsValid() then
+            for _, enemy in ipairs(FindActorsInRadius(spawner.actor.Location, huntRadius, "Enemy")) do
+                pcall(function() enemy:SendMessage("OnAlert", player, 0) end)
+            end
+        end
+    end
+end
+
 local function updateWaveStatus(spawners)
+    huntWave(spawners)
     if spawners.refill and not spawners.refilled
         and GetGameValue("MechaLandingCount", 0) > (spawners.landingCountBase or 0) then
         spawners.refilled = true
@@ -298,6 +317,7 @@ local function beginWave(stage)
     local spawners = stage.spawners[waveIndex]
     spawners.landingKillBase = GetGameValue("MechaLandingKills", 0)
     spawners.landingCountBase = GetGameValue("MechaLandingCount", 0)
+    spawners.huntUntil = GetTime() + huntWindow
     SetGameValue("DropZoneWaveIntroSeconds", 0)
     SetGameValue(waveKey(stageIndex, waveIndex), 1)
     waveNumber = waveNumber + 1

@@ -141,6 +141,7 @@ bool FWindow::Create(HINSTANCE hInstance, int InWidth, int InHeight, const wchar
 	wc.lpfnWndProc = WndProc;
 	wc.hInstance = hInstance;
 	wc.lpszClassName = CLASS_NAME;
+	wc.hCursor = ::LoadCursor(nullptr, IDC_ARROW);
 	wc.hIcon = BigIcon ? BigIcon : LoadIcon(hInstance, MAKEINTRESOURCE(IDI_ICON2));
 	RegisterClassW(&wc);
 

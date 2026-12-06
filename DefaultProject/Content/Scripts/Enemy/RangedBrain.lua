@@ -41,24 +41,27 @@ local DEFAULTS = {
     strafeTime = { 1.2, 2.5 },  -- 옆걸음 방향을 바꾸는 간격 (초, 최소·최대)
     maxHealth = 3,
     walkSpeed = 350.0,
-    detectionRadius = 45.0,     -- 보이면 이 거리에서 알아챈다 (맞거나 경보를 받으면 더 멀리서도: EnemyCore aggro)
-    loseRadius = 55.0,
+    detectionRadius = 60.0,     -- 보이면 이 거리에서 알아챈다 (맞거나 경보를 받으면 더 멀리서도: EnemyCore aggro)
+    loseRadius = 75.0,
     knockback = 7.0,
 
     preferMin = 8.0,        -- 대상이 이보다 가까우면 물러난다
-    preferMax = 18.0,       -- 대상이 이보다 멀면 다가간다
-    fireRange = 25.0,       -- 이 거리 안이면 쏠 수 있다
+    preferMax = 21.0,       -- 대상이 이보다 멀면 다가간다
+    fireRange = 30.0,       -- 이 거리 안이면 쏠 수 있다
     aimTime = 0.8,          -- volleys가 없을 때: 조준 예고 뒤 한 번 쏜다
     animAt = 0.0,
     volleys = nil,
     recover = 0.4,
     cooldown = 2.0,
     retreatScale = 0.7,     -- 뒷걸음질 속도 비율
+    minFireDistance = nil,  -- 이보다 가까우면 쏘지 않고 물러난다 (nil이면 preferMin의 절반)
+    leadTarget = 0.0,       -- 대상이 움직이는 쪽으로 미리 겨누는 정도 (0 = 지금 위치, 1 = 탄이 닿을 때 있을 자리)
+    trackDuringAttack = false, -- 켜면 일제사격(volley)마다 대상을 다시 겨눈다 (끄면 공격 시작 때 방향 그대로)
 
     boltSpeed = 9.0,
     boltRadius = 0.5,
     boltDamage = 1,
-    boltLifetime = 3.0,
+    boltLifetime = 3.4,
     boltColor = nil,
     shots = 1,
     spreadDegrees = 15.0,
@@ -115,6 +118,32 @@ return function(config)
             end
         end
         return list
+    end
+
+    -- 대상 속도: 엔진 Velocity 단위에 기대지 않고 위치 변화로 잰다 (부드럽게)
+    local tracked, trackedPos, trackedVel = nil, nil, FVector(0, 0, 0)
+    local function TrackTarget(targetActor, dt)
+        if not targetActor or not targetActor:IsValid() or dt <= 0 then return end
+        local pos = targetActor.Location
+        if tracked == targetActor and trackedPos then
+            local v = (pos - trackedPos) * (1.0 / dt)
+            v = FVector(v.x, v.y, 0.0)
+            if v:Length() > 40.0 then v = FVector(0, 0, 0) end -- 순간이동(리스폰 등)은 무시
+            local k = math.min(1.0, dt * 8.0)
+            trackedVel = trackedVel + (v - trackedVel) * k
+        else
+            trackedVel = FVector(0, 0, 0)
+        end
+        tracked, trackedPos = targetActor, pos
+    end
+
+    -- 조준 방향 (수평). leadTarget만큼 탄이 닿을 때 대상이 있을 자리를 겨눈다
+    local function AimAt(targetActor, speed)
+        local lead = cfg.leadTarget or 0.0
+        if lead <= 0.0 or tracked ~= targetActor then return Core.DirectionTo(targetActor.Location) end
+        local distance = Core.DistanceTo(targetActor)
+        local time = math.min(1.2, distance / math.max(1.0, speed or cfg.boltSpeed))
+        return Core.DirectionTo(targetActor.Location + trackedVel * (time * lead))
     end
 
     local function ShowTelegraphs(aimDirection)
@@ -179,7 +208,8 @@ return function(config)
 
         OnActivate = function(self, targetActor)
             Core.Stop()
-            local aim = Core.DirectionTo(targetActor.Location)
+            local aim = AimAt(targetActor, (Volleys()[1] or {}).speed)
+            self.data.target = targetActor
             Core.FaceDirection(aim, true)
             ShowTelegraphs(aim)
             Core.PlayMontage(cfg.aimMontage)
@@ -206,6 +236,10 @@ return function(config)
             end
             local volleys = Volleys()
             while d.next <= #volleys and t >= volleys[d.next].t do
+                if cfg.trackDuringAttack and not d.aimPoint and d.target and d.target:IsValid() then
+                    d.aim = AimAt(d.target, volleys[d.next].speed)
+                    Core.FaceDirection(d.aim, true)
+                end
                 FireVolley(d.aim, volleys[d.next], d.aimPoint)
                 d.next = d.next + 1
             end
@@ -266,6 +300,7 @@ return function(config)
 
     function Tick(dt)
         Core.Tick(dt) -- 쏜 탄은 죽은 뒤에도 정리될 때까지 움직인다
+        if (cfg.leadTarget or 0) > 0 then TrackTarget(Core.GetTarget(), dt) end -- 공격 중에도 대상 움직임을 잰다
         if Core.IsBusy() then return end -- 죽음·경직·멈춤·공격 중
 
         local targetActor = Core.UpdateTarget(dt)
@@ -282,7 +317,7 @@ return function(config)
             Core.ChaseTo(Core.ChaseGoal(targetActor), dt, false)
             return
         end
-        if distance <= cfg.fireRange and distance >= cfg.preferMin * 0.5
+        if distance <= cfg.fireRange and distance >= (cfg.minFireDistance or cfg.preferMin * 0.5)
             and Core.GetAbilitySystem():TryActivate("Ability.Attack.Ranged", targetActor) then
             return
         end

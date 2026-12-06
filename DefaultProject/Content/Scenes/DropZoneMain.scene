@@ -664745,7 +664745,7 @@
                         "TotalSpawnCount": 8,
                         "bActorEnableCollision": false,
                         "bFacePlayerOnSpawn": true,
-                        "bHuntPlayer": false,
+                        "bHuntPlayer": true,
                         "bMixEnemyTypes": true,
                         "bPauseWhenPlayerAway": false,
                         "bStopWhenPlayerPasses": false,
@@ -665247,7 +665247,7 @@
                         "TotalSpawnCount": 8,
                         "bActorEnableCollision": false,
                         "bFacePlayerOnSpawn": true,
-                        "bHuntPlayer": false,
+                        "bHuntPlayer": true,
                         "bMixEnemyTypes": true,
                         "bPauseWhenPlayerAway": false,
                         "bStopWhenPlayerPasses": false,
@@ -665749,7 +665749,7 @@
                         "TotalSpawnCount": 8,
                         "bActorEnableCollision": false,
                         "bFacePlayerOnSpawn": true,
-                        "bHuntPlayer": false,
+                        "bHuntPlayer": true,
                         "bMixEnemyTypes": true,
                         "bPauseWhenPlayerAway": false,
                         "bStopWhenPlayerPasses": false,
@@ -670251,7 +670251,7 @@
                         "LODAnimRate": 4,
                         "LODDistance": 45.0,
                         "LODScriptInterval": 0.25,
-                        "MaxAlive": 12,
+                        "MaxAlive": 15,
                         "MixChance": 0.12,
                         "MixEnemyType": "MeleeBull",
                         "PassDistance": 2.0,
@@ -670742,7 +670742,7 @@
                     "ParentActor": "",
                     "ParentComponent": "",
                     "Properties": {
-                        "ActivationBurstCount": 12,
+                        "ActivationBurstCount": 13,
                         "ActivationGameValue": "DropZoneCaptured",
                         "ActivationRadius": 0.0,
                         "AnimBlueprintOverride": "",
@@ -670753,7 +670753,7 @@
                         "LODAnimRate": 4,
                         "LODDistance": 45.0,
                         "LODScriptInterval": 0.25,
-                        "MaxAlive": 10,
+                        "MaxAlive": 13,
                         "MixChance": 0.12,
                         "MixEnemyType": "MeleeBull",
                         "PassDistance": 2.0,
@@ -671244,7 +671244,7 @@
                     "ParentActor": "",
                     "ParentComponent": "",
                     "Properties": {
-                        "ActivationBurstCount": 10,
+                        "ActivationBurstCount": 12,
                         "ActivationGameValue": "DropZoneCaptured",
                         "ActivationRadius": 0.0,
                         "AnimBlueprintOverride": "",
@@ -671255,7 +671255,7 @@
                         "LODAnimRate": 4,
                         "LODDistance": 45.0,
                         "LODScriptInterval": 0.25,
-                        "MaxAlive": 10,
+                        "MaxAlive": 12,
                         "MixChance": 0.5,
                         "MixEnemyType": "RangedToiletMech",
                         "PassDistance": 2.0,
@@ -671746,7 +671746,7 @@
                     "ParentActor": "",
                     "ParentComponent": "",
                     "Properties": {
-                        "ActivationBurstCount": 5,
+                        "ActivationBurstCount": 7,
                         "ActivationGameValue": "DropZoneCaptured",
                         "ActivationRadius": 0.0,
                         "AnimBlueprintOverride": "",
@@ -671757,7 +671757,7 @@
                         "LODAnimRate": 4,
                         "LODDistance": 45.0,
                         "LODScriptInterval": 0.25,
-                        "MaxAlive": 5,
+                        "MaxAlive": 7,
                         "MixChance": 0.2,
                         "MixEnemyType": "MeleeBull",
                         "PassDistance": 2.0,
@@ -700750,7 +700750,7 @@
                             }
                         }
                     ],
-                    "Name": "Cine_Drop_Spiders",
+                    "Name": "Cine_Drop_ParachuteCamera",
                     "ParentActor": "",
                     "ParentComponent": "",
                     "Properties": {
@@ -702647,6 +702647,2743 @@
                         "bActorEnableCollision": true
                     },
                     "RootComponentName": "UBoxComponent_0"
+                },
+                {
+                    "Class": "AActor",
+                    "Components": [
+                        {
+                            "Class": "USceneComponent",
+                            "DefaultSubobjectName": "DefaultSceneRoot",
+                            "Name": "DefaultSceneRoot",
+                            "Parent": "",
+                            "Properties": {
+                                "Transform": {
+                                    "Location": {
+                                        "X": 0,
+                                        "Y": 0,
+                                        "Z": 0
+                                    },
+                                    "Rotation": {
+                                        "W": 1,
+                                        "X": 0,
+                                        "Y": 0,
+                                        "Z": 0
+                                    },
+                                    "Scale": {
+                                        "X": 1,
+                                        "Y": 1,
+                                        "Z": 1
+                                    }
+                                },
+                                "bAutoActivate": true,
+                                "bHiddenInGame": false,
+                                "bVisible": true
+                            }
+                        },
+                        {
+                            "Class": "UAudioComponent",
+                            "DefaultSubobjectName": "",
+                            "Name": "HackingMusic",
+                            "Parent": "DefaultSceneRoot",
+                            "Properties": {
+                                "SoundPath": "Sounds/hacking.mp3",
+                                "VolumeMultiplier": 0.45,
+                                "PitchMultiplier": 1,
+                                "bLooping": true,
+                                "bIsUISound": false,
+                                "bAllowSpatialization": false,
+                                "Transform": {
+                                    "Location": {
+                                        "X": 0,
+                                        "Y": 0,
+                                        "Z": 0
+                                    },
+                                    "Rotation": {
+                                        "W": 1,
+                                        "X": 0,
+                                        "Y": 0,
+                                        "Z": 0
+                                    },
+                                    "Scale": {
+                                        "X": 1,
+                                        "Y": 1,
+                                        "Z": 1
+                                    }
+                                },
+                                "bAutoActivate": false,
+                                "bHiddenInGame": false,
+                                "bVisible": true
+                            }
+                        },
+                        {
+                            "Class": "UAudioComponent",
+                            "DefaultSubobjectName": "",
+                            "Name": "SkynetMusic",
+                            "Parent": "DefaultSceneRoot",
+                            "Properties": {
+                                "SoundPath": "Sounds/skynet.mp3",
+                                "VolumeMultiplier": 0.45,
+                                "PitchMultiplier": 1,
+                                "bLooping": true,
+                                "bIsUISound": false,
+                                "bAllowSpatialization": false,
+                                "Transform": {
+                                    "Location": {
+                                        "X": 0,
+                                        "Y": 0,
+                                        "Z": 0
+                                    },
+                                    "Rotation": {
+                                        "W": 1,
+                                        "X": 0,
+                                        "Y": 0,
+                                        "Z": 0
+                                    },
+                                    "Scale": {
+                                        "X": 1,
+                                        "Y": 1,
+                                        "Z": 1
+                                    }
+                                },
+                                "bAutoActivate": false,
+                                "bHiddenInGame": false,
+                                "bVisible": true
+                            }
+                        },
+                        {
+                            "Class": "UScriptComponent",
+                            "DefaultSubobjectName": "",
+                            "Name": "BackgroundMusicScript",
+                            "Parent": "",
+                            "Properties": {
+                                "ScriptPath": "Content/Scripts/Player/BackgroundMusic.lua",
+                                "bAutoActivate": true,
+                                "bHiddenInGame": false,
+                                "bVisible": true
+                            }
+                        }
+                    ],
+                    "Name": "FPSBackgroundMusic",
+                    "ParentActor": "",
+                    "ParentComponent": "",
+                    "Properties": {
+                        "ScriptPath": "",
+                        "Tags": "BackgroundMusic",
+                        "bActorEnableCollision": false
+                    },
+                    "RootComponentName": "DefaultSceneRoot"
+                },
+                {
+                    "Class": "ASkeletalMeshActor",
+                    "Components": [
+                        {
+                            "Class": "USceneComponent",
+                            "DefaultSubobjectName": "DefaultSceneRoot",
+                            "Name": "DefaultSceneRoot",
+                            "Parent": "",
+                            "Properties": {
+                                "AttachSocketName": "",
+                                "Transform": {
+                                    "Location": {
+                                        "X": 12,
+                                        "Y": -95.8,
+                                        "Z": 69.5
+                                    },
+                                    "Rotation": {
+                                        "W": 0.7071067811865476,
+                                        "X": 0,
+                                        "Y": 0,
+                                        "Z": 0.7071067811865475
+                                    },
+                                    "Scale": {
+                                        "X": 0.009999999776482582,
+                                        "Y": 0.009999999776482582,
+                                        "Z": 0.009999999776482582
+                                    }
+                                },
+                                "bAutoActivate": true,
+                                "bHiddenInGame": false,
+                                "bVisible": false
+                            }
+                        },
+                        {
+                            "BonePose": [
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": 0,
+                                            "Y": 0,
+                                            "Z": 0
+                                        },
+                                        "Rotation": {
+                                            "W": 0.7071070075035095,
+                                            "X": 0,
+                                            "Y": -0.7071065306663513,
+                                            "Z": 0
+                                        },
+                                        "Scale": {
+                                            "X": 1,
+                                            "Y": 1,
+                                            "Z": 1
+                                        }
+                                    },
+                                    "Name": "Armature.001"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": 0,
+                                            "Y": 0,
+                                            "Z": 0
+                                        },
+                                        "Rotation": {
+                                            "W": 0.70710688829422,
+                                            "X": 0,
+                                            "Y": 0.7071065902709961,
+                                            "Z": 0
+                                        },
+                                        "Scale": {
+                                            "X": 1,
+                                            "Y": 1,
+                                            "Z": 1
+                                        }
+                                    },
+                                    "Name": "RL_BoneRoot"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": -2.9535372257232666,
+                                            "Y": 1.2266566753387451,
+                                            "Z": 93.54181671142578
+                                        },
+                                        "Rotation": {
+                                            "W": 0.9942781329154968,
+                                            "X": -0.008583789691329002,
+                                            "Y": -0.10482406616210938,
+                                            "Z": -0.018685106188058853
+                                        },
+                                        "Scale": {
+                                            "X": 1,
+                                            "Y": 1,
+                                            "Z": 1
+                                        }
+                                    },
+                                    "Name": "CC_Base_Hip"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": -0.0000063925981521606445,
+                                            "Y": 2.384185791015625e-7,
+                                            "Z": -0.000015029683709144592
+                                        },
+                                        "Rotation": {
+                                            "W": 0.7038309574127197,
+                                            "X": -0.7038315534591675,
+                                            "Y": 0.06798131763935089,
+                                            "Z": 0.06798139214515686
+                                        },
+                                        "Scale": {
+                                            "X": 0.9999999403953552,
+                                            "Y": 0.9999999403953552,
+                                            "Z": 1
+                                        }
+                                    },
+                                    "Name": "CC_Base_Pelvis"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": 0.04582107067108154,
+                                            "Y": 2.6505849361419678,
+                                            "Z": -9.480531692504883
+                                        },
+                                        "Rotation": {
+                                            "W": 0.661669135093689,
+                                            "X": -0.7408787608146667,
+                                            "Y": 0.10219641029834747,
+                                            "Z": 0.053369976580142975
+                                        },
+                                        "Scale": {
+                                            "X": 0.999998927116394,
+                                            "Y": 1.0000008344650269,
+                                            "Z": 0.9999999403953552
+                                        }
+                                    },
+                                    "Name": "CC_Base_L_Thigh"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": -0.0008850991725921631,
+                                            "Y": -0.0014650523662567139,
+                                            "Z": 40.441917419433594
+                                        },
+                                        "Rotation": {
+                                            "W": 0.7004468441009521,
+                                            "X": -0.7070642709732056,
+                                            "Y": -0.06755051016807556,
+                                            "Z": -0.06979387998580933
+                                        },
+                                        "Scale": {
+                                            "X": 0.9999998807907104,
+                                            "Y": 1.0000001192092896,
+                                            "Z": 0.9999999403953552
+                                        }
+                                    },
+                                    "Name": "CC_Base_L_Calf"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": -0.005529999732971191,
+                                            "Y": -38.341102600097656,
+                                            "Z": 0.0008958578109741211
+                                        },
+                                        "Rotation": {
+                                            "W": 0.5382699370384216,
+                                            "X": 0.620172381401062,
+                                            "Y": 0.37657496333122253,
+                                            "Z": 0.4287690222263336
+                                        },
+                                        "Scale": {
+                                            "X": 0.9999998211860657,
+                                            "Y": 0.9999781250953674,
+                                            "Z": 0.999998927116394
+                                        }
+                                    },
+                                    "Name": "CC_Base_L_Foot"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": -0.00884556770324707,
+                                            "Y": 0.000042766332626342773,
+                                            "Z": 18.75316047668457
+                                        },
+                                        "Rotation": {
+                                            "W": 0.9837949275970459,
+                                            "X": 0.019681302830576897,
+                                            "Y": 0.1763819009065628,
+                                            "Z": -0.025485912337899208
+                                        },
+                                        "Scale": {
+                                            "X": 0.9999998211860657,
+                                            "Y": 1,
+                                            "Z": 1
+                                        }
+                                    },
+                                    "Name": "CC_Base_L_ToeBaseShareBone"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": -0.00863790512084961,
+                                            "Y": 0.0007175281643867493,
+                                            "Z": 18.753143310546875
+                                        },
+                                        "Rotation": {
+                                            "W": 0.982016384601593,
+                                            "X": 0.019596494734287262,
+                                            "Y": 0.18604117631912231,
+                                            "Z": -0.025464117527008057
+                                        },
+                                        "Scale": {
+                                            "X": 0.9999998211860657,
+                                            "Y": 0.9999997019767761,
+                                            "Z": 0.9999997019767761
+                                        }
+                                    },
+                                    "Name": "CC_Base_L_ToeBase"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": -0.4857100248336792,
+                                            "Y": 2.6382832527160645,
+                                            "Z": 0.3041336238384247
+                                        },
+                                        "Rotation": {
+                                            "W": 0.941885232925415,
+                                            "X": -0.03868360444903374,
+                                            "Y": -0.3220280408859253,
+                                            "Z": -0.08748527616262436
+                                        },
+                                        "Scale": {
+                                            "X": 1.0000001192092896,
+                                            "Y": 1,
+                                            "Z": 1.0000001192092896
+                                        }
+                                    },
+                                    "Name": "CC_Base_L_PinkyToe1"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": -0.1013357937335968,
+                                            "Y": 1.3478257656097412,
+                                            "Z": 1.2361156940460205
+                                        },
+                                        "Rotation": {
+                                            "W": 0.9234833121299744,
+                                            "X": -0.061971064656972885,
+                                            "Y": -0.3643968105316162,
+                                            "Z": -0.10272780060768127
+                                        },
+                                        "Scale": {
+                                            "X": 1,
+                                            "Y": 0.9999998807907104,
+                                            "Z": 1
+                                        }
+                                    },
+                                    "Name": "CC_Base_L_RingToe1"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": 0.00003863871097564697,
+                                            "Y": 0.00003059208393096924,
+                                            "Z": 2.114798069000244
+                                        },
+                                        "Rotation": {
+                                            "W": 0.9463490843772888,
+                                            "X": -0.07315337657928467,
+                                            "Y": -0.29936152696609497,
+                                            "Z": -0.09723347425460815
+                                        },
+                                        "Scale": {
+                                            "X": 1.0000001192092896,
+                                            "Y": 0.9999999403953552,
+                                            "Z": 0.9999998807907104
+                                        }
+                                    },
+                                    "Name": "CC_Base_L_MidToe1"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": 0.2766817808151245,
+                                            "Y": -1.5183240175247192,
+                                            "Z": 2.215172290802002
+                                        },
+                                        "Rotation": {
+                                            "W": 0.9404511451721191,
+                                            "X": -0.08486858010292053,
+                                            "Y": -0.3123713731765747,
+                                            "Z": -0.10379315912723541
+                                        },
+                                        "Scale": {
+                                            "X": 1,
+                                            "Y": 1,
+                                            "Z": 1
+                                        }
+                                    },
+                                    "Name": "CC_Base_L_IndexToe1"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": 0.016960173845291138,
+                                            "Y": -3.517819404602051,
+                                            "Z": 1.9816787242889404
+                                        },
+                                        "Rotation": {
+                                            "W": 0.9830380082130432,
+                                            "X": -0.07929079979658127,
+                                            "Y": -0.14895564317703247,
+                                            "Z": -0.07184116542339325
+                                        },
+                                        "Scale": {
+                                            "X": 1.000000238418579,
+                                            "Y": 1,
+                                            "Z": 1
+                                        }
+                                    },
+                                    "Name": "CC_Base_L_BigToe1"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": 6.556510925292969e-7,
+                                            "Y": 0.000004474073648452759,
+                                            "Z": -0.000002898275852203369
+                                        },
+                                        "Rotation": {
+                                            "W": 0.7069682478904724,
+                                            "X": 0.7069688439369202,
+                                            "Y": 0.013979905284941196,
+                                            "Z": -0.01397802121937275
+                                        },
+                                        "Scale": {
+                                            "X": 0.9999982714653015,
+                                            "Y": 0.9999788403511047,
+                                            "Z": 0.9999998211860657
+                                        }
+                                    },
+                                    "Name": "CC_Base_L_CalfTwist01"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": -0.0028302669525146484,
+                                            "Y": 0.0003870725631713867,
+                                            "Z": 19.170536041259766
+                                        },
+                                        "Rotation": {
+                                            "W": 0.9999522566795349,
+                                            "X": -4.6661486408083874e-7,
+                                            "Y": -0.0000034115969356207643,
+                                            "Z": 0.00976779218763113
+                                        },
+                                        "Scale": {
+                                            "X": 1,
+                                            "Y": 0.9999998807907104,
+                                            "Z": 0.9999998211860657
+                                        }
+                                    },
+                                    "Name": "CC_Base_L_CalfTwist02"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": -4.76837158203125e-7,
+                                            "Y": 0.000008296221494674683,
+                                            "Z": -0.0000031366944313049316
+                                        },
+                                        "Rotation": {
+                                            "W": 0.7054939270019531,
+                                            "X": 0.7086902260780334,
+                                            "Y": 0.0036701203789561987,
+                                            "Z": 0.004789324477314949
+                                        },
+                                        "Scale": {
+                                            "X": 1.0000001192092896,
+                                            "Y": 1,
+                                            "Z": 1
+                                        }
+                                    },
+                                    "Name": "CC_Base_L_KneeShareBone"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": 0.0000040531158447265625,
+                                            "Y": -0.000005066394805908203,
+                                            "Z": 0.000026345252990722656
+                                        },
+                                        "Rotation": {
+                                            "W": 0.9999999403953552,
+                                            "X": 0.00006292452599154785,
+                                            "Y": -0.000008930454896471929,
+                                            "Z": -9.816246802074602e-7
+                                        },
+                                        "Scale": {
+                                            "X": 0.9999986290931702,
+                                            "Y": 0.9999787211418152,
+                                            "Z": 1.000000238418579
+                                        }
+                                    },
+                                    "Name": "CC_Base_L_ThighTwist01"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": -0.00021457672119140625,
+                                            "Y": 0.0018240511417388916,
+                                            "Z": 20.222253799438477
+                                        },
+                                        "Rotation": {
+                                            "W": 0.9999999403953552,
+                                            "X": -0.00005467096343636513,
+                                            "Y": -0.0000062780463849776424,
+                                            "Z": 0.0001906889519887045
+                                        },
+                                        "Scale": {
+                                            "X": 0.9999998211860657,
+                                            "Y": 0.9999998807907104,
+                                            "Z": 0.9999995231628418
+                                        }
+                                    },
+                                    "Name": "CC_Base_L_ThighTwist02"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": 0.0458793044090271,
+                                            "Y": 2.666827917098999,
+                                            "Z": 9.480530738830566
+                                        },
+                                        "Rotation": {
+                                            "W": 0.7386321425437927,
+                                            "X": -0.651803731918335,
+                                            "Y": -0.08001524955034256,
+                                            "Z": -0.15222308039665222
+                                        },
+                                        "Scale": {
+                                            "X": 0.9999980926513672,
+                                            "Y": 1.0000017881393433,
+                                            "Z": 0.9999999403953552
+                                        }
+                                    },
+                                    "Name": "CC_Base_R_Thigh"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": 0.000003814697265625,
+                                            "Y": 0.000004827976226806641,
+                                            "Z": 0.000018090009689331055
+                                        },
+                                        "Rotation": {
+                                            "W": 0.9999999403953552,
+                                            "X": -0.000008067659109656233,
+                                            "Y": -0.000015201987480395474,
+                                            "Z": 0.00000222052904064185
+                                        },
+                                        "Scale": {
+                                            "X": 0.9999984502792358,
+                                            "Y": 0.9999802112579346,
+                                            "Z": 1
+                                        }
+                                    },
+                                    "Name": "CC_Base_R_ThighTwist01"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": 0.000038743019104003906,
+                                            "Y": 0.00039936602115631104,
+                                            "Z": 19.697607040405273
+                                        },
+                                        "Rotation": {
+                                            "W": 0.9999999403953552,
+                                            "X": 2.807935857163102e-7,
+                                            "Y": -2.71946078100882e-7,
+                                            "Z": -0.00009040390432346612
+                                        },
+                                        "Scale": {
+                                            "X": 1.0000001192092896,
+                                            "Y": 1.0000003576278687,
+                                            "Z": 1.0000001192092896
+                                        }
+                                    },
+                                    "Name": "CC_Base_R_ThighTwist02"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": -0.0013720989227294922,
+                                            "Y": 0.0014540553092956543,
+                                            "Z": 39.39808654785156
+                                        },
+                                        "Rotation": {
+                                            "W": 0.10409881919622421,
+                                            "X": 0.10152371227741241,
+                                            "Y": 0.7007186412811279,
+                                            "Z": -0.6984623670578003
+                                        },
+                                        "Scale": {
+                                            "X": 1,
+                                            "Y": 1.000000238418579,
+                                            "Z": 0.9999999403953552
+                                        }
+                                    },
+                                    "Name": "CC_Base_R_Calf"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": 0.006149768829345703,
+                                            "Y": -39.37051773071289,
+                                            "Z": 0.0009077787399291992
+                                        },
+                                        "Rotation": {
+                                            "W": 0.44200482964515686,
+                                            "X": -0.4071981608867645,
+                                            "Y": -0.5942301154136658,
+                                            "Z": 0.5345202684402466
+                                        },
+                                        "Scale": {
+                                            "X": 0.9999998211860657,
+                                            "Y": 0.9999797344207764,
+                                            "Z": 0.9999985694885254
+                                        }
+                                    },
+                                    "Name": "CC_Base_R_Foot"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": 0.000020503997802734375,
+                                            "Y": -0.00007727369666099548,
+                                            "Z": 19.06924819946289
+                                        },
+                                        "Rotation": {
+                                            "W": 0.9822795391082764,
+                                            "X": -0.019570834934711456,
+                                            "Y": 0.18465156853199005,
+                                            "Z": 0.025445090606808662
+                                        },
+                                        "Scale": {
+                                            "X": 1.0000001192092896,
+                                            "Y": 0.9999994039535522,
+                                            "Z": 1.000000238418579
+                                        }
+                                    },
+                                    "Name": "CC_Base_R_ToeBase"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": -0.4817430377006531,
+                                            "Y": -2.616497278213501,
+                                            "Z": 0.30159851908683777
+                                        },
+                                        "Rotation": {
+                                            "W": 0.9368624687194824,
+                                            "X": 0.039757996797561646,
+                                            "Y": -0.33713841438293457,
+                                            "Z": 0.08393829315900803
+                                        },
+                                        "Scale": {
+                                            "X": 0.9999999403953552,
+                                            "Y": 0.9999999403953552,
+                                            "Z": 1
+                                        }
+                                    },
+                                    "Name": "CC_Base_R_PinkyToe1"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": 0.016776472330093384,
+                                            "Y": 3.4887938499450684,
+                                            "Z": 1.9653103351593018
+                                        },
+                                        "Rotation": {
+                                            "W": 0.9805172085762024,
+                                            "X": 0.08130064606666565,
+                                            "Y": -0.16478678584098816,
+                                            "Z": 0.06943634152412415
+                                        },
+                                        "Scale": {
+                                            "X": 0.9999999403953552,
+                                            "Y": 0.9999999403953552,
+                                            "Z": 1
+                                        }
+                                    },
+                                    "Name": "CC_Base_R_BigToe1"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": 0.2743240296840668,
+                                            "Y": 1.5058176517486572,
+                                            "Z": 2.196833610534668
+                                        },
+                                        "Rotation": {
+                                            "W": 0.9354643821716309,
+                                            "X": 0.08570851385593414,
+                                            "Y": -0.32765594124794006,
+                                            "Z": 0.1010047122836113
+                                        },
+                                        "Scale": {
+                                            "X": 1,
+                                            "Y": 1,
+                                            "Z": 1
+                                        }
+                                    },
+                                    "Name": "CC_Base_R_IndexToe1"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": -0.00004965066909790039,
+                                            "Y": -0.0000073015689849853516,
+                                            "Z": 2.097287654876709
+                                        },
+                                        "Rotation": {
+                                            "W": 0.9415096640586853,
+                                            "X": 0.07419788092374802,
+                                            "Y": -0.3149018883705139,
+                                            "Z": 0.09429215639829636
+                                        },
+                                        "Scale": {
+                                            "X": 1,
+                                            "Y": 1,
+                                            "Z": 0.9999999403953552
+                                        }
+                                    },
+                                    "Name": "CC_Base_R_MidToe1"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": -0.10056588053703308,
+                                            "Y": -1.3366786241531372,
+                                            "Z": 1.2258644104003906
+                                        },
+                                        "Rotation": {
+                                            "W": 0.9177709817886353,
+                                            "X": 0.06260217726230621,
+                                            "Y": -0.379325807094574,
+                                            "Z": 0.09944432228803635
+                                        },
+                                        "Scale": {
+                                            "X": 0.9999998807907104,
+                                            "Y": 0.9999998807907104,
+                                            "Z": 0.9999999403953552
+                                        }
+                                    },
+                                    "Name": "CC_Base_R_RingToe1"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": 0.0002429485321044922,
+                                            "Y": 0.00016520917415618896,
+                                            "Z": 19.069271087646484
+                                        },
+                                        "Rotation": {
+                                            "W": 0.9837565422058105,
+                                            "X": -0.019672712311148643,
+                                            "Y": 0.17659692466259003,
+                                            "Z": 0.025485793128609657
+                                        },
+                                        "Scale": {
+                                            "X": 0.9999999403953552,
+                                            "Y": 0.9999999403953552,
+                                            "Z": 0.9999999403953552
+                                        }
+                                    },
+                                    "Name": "CC_Base_R_ToeBaseShareBone"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": -0.0000010728836059570312,
+                                            "Y": -0.000011831521987915039,
+                                            "Z": -6.556510925292969e-7
+                                        },
+                                        "Rotation": {
+                                            "W": 0.0059948936104774475,
+                                            "X": -0.00469491071999073,
+                                            "Y": -0.7075565457344055,
+                                            "Z": 0.7066155672073364
+                                        },
+                                        "Scale": {
+                                            "X": 0.9999998807907104,
+                                            "Y": 0.9999998807907104,
+                                            "Z": 0.9999997019767761
+                                        }
+                                    },
+                                    "Name": "CC_Base_R_KneeShareBone"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": -0.0000013113021850585938,
+                                            "Y": -0.000008106231689453125,
+                                            "Z": 3.5762786865234375e-7
+                                        },
+                                        "Rotation": {
+                                            "W": 0.017261523753404617,
+                                            "X": 0.01716317981481552,
+                                            "Y": 0.7068876028060913,
+                                            "Z": -0.7069068551063538
+                                        },
+                                        "Scale": {
+                                            "X": 0.9999980926513672,
+                                            "Y": 0.9999803900718689,
+                                            "Z": 0.9999998211860657
+                                        }
+                                    },
+                                    "Name": "CC_Base_R_CalfTwist01"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": -0.00011920928955078125,
+                                            "Y": 0.00011590123176574707,
+                                            "Z": 19.685277938842773
+                                        },
+                                        "Rotation": {
+                                            "W": 0.9999257326126099,
+                                            "X": -0.000012454564966901671,
+                                            "Y": 0.0000667854183120653,
+                                            "Z": -0.012181730009615421
+                                        },
+                                        "Scale": {
+                                            "X": 1.0000001192092896,
+                                            "Y": 0.9999998807907104,
+                                            "Z": 1.0000001192092896
+                                        }
+                                    },
+                                    "Name": "CC_Base_R_CalfTwist02"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": 2.1465189456939697,
+                                            "Y": 0.01490803062915802,
+                                            "Z": 10.431913375854492
+                                        },
+                                        "Rotation": {
+                                            "W": 0.9970375299453735,
+                                            "X": -0.0027457703836262226,
+                                            "Y": 0.07686538249254227,
+                                            "Z": 0.0005596415721811354
+                                        },
+                                        "Scale": {
+                                            "X": 0.9999998807907104,
+                                            "Y": 0.9999999403953552,
+                                            "Z": 0.9999999403953552
+                                        }
+                                    },
+                                    "Name": "CC_Base_Waist"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": 0.17599689960479736,
+                                            "Y": 0.009563729166984558,
+                                            "Z": 5.307247638702393
+                                        },
+                                        "Rotation": {
+                                            "W": 0.9994215965270996,
+                                            "X": -0.0017923596315085888,
+                                            "Y": 0.03395850583910942,
+                                            "Z": -0.00007590628956677392
+                                        },
+                                        "Scale": {
+                                            "X": 0.9999997019767761,
+                                            "Y": 0.9999998807907104,
+                                            "Z": 0.9999997615814209
+                                        }
+                                    },
+                                    "Name": "CC_Base_Spine01"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": 0.2687131464481354,
+                                            "Y": -0.04175969958305359,
+                                            "Z": 13.266644477844238
+                                        },
+                                        "Rotation": {
+                                            "W": 0.9997926354408264,
+                                            "X": 0.007814512588083744,
+                                            "Y": -0.018777960911393166,
+                                            "Z": -0.000947884691413492
+                                        },
+                                        "Scale": {
+                                            "X": 0.9999998211860657,
+                                            "Y": 0.9999998807907104,
+                                            "Z": 0.9999998807907104
+                                        }
+                                    },
+                                    "Name": "CC_Base_Spine02"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": 0.08649086952209473,
+                                            "Y": -0.020681187510490417,
+                                            "Z": 27.562978744506836
+                                        },
+                                        "Rotation": {
+                                            "W": 0.9638701677322388,
+                                            "X": -0.01480901800096035,
+                                            "Y": 0.26524168252944946,
+                                            "Z": 0.019540593028068542
+                                        },
+                                        "Scale": {
+                                            "X": 1.000000238418579,
+                                            "Y": 1,
+                                            "Z": 1.0000001192092896
+                                        }
+                                    },
+                                    "Name": "CC_Base_NeckTwist01"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": -0.00002851337194442749,
+                                            "Y": -1.73225998878479e-7,
+                                            "Z": 5.233618259429932
+                                        },
+                                        "Rotation": {
+                                            "W": 0.9999999403953552,
+                                            "X": 5.328327006282052e-7,
+                                            "Y": 0.000008552589861210436,
+                                            "Z": 0.000014248243132897187
+                                        },
+                                        "Scale": {
+                                            "X": 0.9999998807907104,
+                                            "Y": 0.9999999403953552,
+                                            "Z": 1
+                                        }
+                                    },
+                                    "Name": "CC_Base_NeckTwist02"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": -0.00018253736197948456,
+                                            "Y": 0.000005688518285751343,
+                                            "Z": 5.233614444732666
+                                        },
+                                        "Rotation": {
+                                            "W": -0.03398440405726433,
+                                            "X": 0.014923437498509884,
+                                            "Y": 0.9991661906242371,
+                                            "Z": 0.017005199566483498
+                                        },
+                                        "Scale": {
+                                            "X": 0.9999963641166687,
+                                            "Y": 1,
+                                            "Z": 0.9999997019767761
+                                        }
+                                    },
+                                    "Name": "CC_Base_Head"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": -0.000001952052116394043,
+                                            "Y": 2.682209014892578e-7,
+                                            "Z": 0.00007644481956958771
+                                        },
+                                        "Rotation": {
+                                            "W": 0.39906322956085205,
+                                            "X": 0.583728551864624,
+                                            "Y": -0.5837334990501404,
+                                            "Z": -0.39907965064048767
+                                        },
+                                        "Scale": {
+                                            "X": 1.0000001192092896,
+                                            "Y": 1.000000238418579,
+                                            "Z": 1.0000001192092896
+                                        }
+                                    },
+                                    "Name": "CC_Base_FacialBone"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": 0.00003674626350402832,
+                                            "Y": -1.2566702365875244,
+                                            "Z": 2.2347867488861084
+                                        },
+                                        "Rotation": {
+                                            "W": 0.00007195868238341063,
+                                            "X": -3.610098247008864e-7,
+                                            "Y": 0.00002138619493052829,
+                                            "Z": -0.9999999403953552
+                                        },
+                                        "Scale": {
+                                            "X": 1,
+                                            "Y": 1,
+                                            "Z": 1
+                                        }
+                                    },
+                                    "Name": "CC_Base_JawRoot"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": -0.0001696944236755371,
+                                            "Y": -0.9081287980079651,
+                                            "Z": 2.9297006130218506
+                                        },
+                                        "Rotation": {
+                                            "W": 0.9985683560371399,
+                                            "X": 0.053490255028009415,
+                                            "Y": -0.000014438939615502022,
+                                            "Z": -6.519424573525612e-7
+                                        },
+                                        "Scale": {
+                                            "X": 0.9999999403953552,
+                                            "Y": 1,
+                                            "Z": 0.9999998211860657
+                                        }
+                                    },
+                                    "Name": "CC_Base_Tongue01"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": -3.5762786865234375e-7,
+                                            "Y": 0.00002627278445288539,
+                                            "Z": 1.0310527086257935
+                                        },
+                                        "Rotation": {
+                                            "W": 0.9969951510429382,
+                                            "X": 0.07746346294879913,
+                                            "Y": -0.00001022567903419258,
+                                            "Z": -6.713690936521743e-7
+                                        },
+                                        "Scale": {
+                                            "X": 0.9999998807907104,
+                                            "Y": 0.9999999403953552,
+                                            "Z": 0.9999999403953552
+                                        }
+                                    },
+                                    "Name": "CC_Base_Tongue02"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": -2.9802322387695312e-8,
+                                            "Y": -0.00008939579129219055,
+                                            "Z": 1.4416519403457642
+                                        },
+                                        "Rotation": {
+                                            "W": 0.0000017646689229877666,
+                                            "X": -3.653195790320751e-7,
+                                            "Y": 0.7071923613548279,
+                                            "Z": -0.7070210576057434
+                                        },
+                                        "Scale": {
+                                            "X": 0.9999999403953552,
+                                            "Y": 0.9999999403953552,
+                                            "Z": 0.9999995231628418
+                                        }
+                                    },
+                                    "Name": "CC_Base_Tongue03"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": -0.0006330609321594238,
+                                            "Y": -0.8634791374206543,
+                                            "Z": 2.955832004547119
+                                        },
+                                        "Rotation": {
+                                            "W": 0.7071015238761902,
+                                            "X": -0.7071118950843811,
+                                            "Y": 0.000044043412344763055,
+                                            "Z": -0.0001816181029425934
+                                        },
+                                        "Scale": {
+                                            "X": 0.9999999403953552,
+                                            "Y": 0.9999997615814209,
+                                            "Z": 0.9999999403953552
+                                        }
+                                    },
+                                    "Name": "CC_Base_Teeth02"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": -2.965442657470703,
+                                            "Y": -6.558939456939697,
+                                            "Z": 6.937801837921143
+                                        },
+                                        "Rotation": {
+                                            "W": -0.0000034501770187489456,
+                                            "X": 0.7071014642715454,
+                                            "Y": -0.7071119546890259,
+                                            "Z": -0.00000389406704925932
+                                        },
+                                        "Scale": {
+                                            "X": 1,
+                                            "Y": 1,
+                                            "Z": 1
+                                        }
+                                    },
+                                    "Name": "CC_Base_R_Eye"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": 2.966496706008911,
+                                            "Y": -6.558843612670898,
+                                            "Z": 6.937678337097168
+                                        },
+                                        "Rotation": {
+                                            "W": -4.3712719843824743e-7,
+                                            "X": -0.707105815410614,
+                                            "Y": 0.7071076035499573,
+                                            "Z": -8.810704912320944e-7
+                                        },
+                                        "Scale": {
+                                            "X": 1,
+                                            "Y": 0.9999999403953552,
+                                            "Z": 0.9999998211860657
+                                        }
+                                    },
+                                    "Name": "CC_Base_L_Eye"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": 0.00008556246757507324,
+                                            "Y": -2.534104108810425,
+                                            "Z": 5.9792046546936035
+                                        },
+                                        "Rotation": {
+                                            "W": 4.33285123335736e-7,
+                                            "X": 0.00005375685577746481,
+                                            "Y": -0.000002964818349937559,
+                                            "Z": 0.9999999403953552
+                                        },
+                                        "Scale": {
+                                            "X": 1,
+                                            "Y": 0.9999999403953552,
+                                            "Z": 1
+                                        }
+                                    },
+                                    "Name": "CC_Base_UpperJaw"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": -0.00019037723541259766,
+                                            "Y": -0.025700125843286514,
+                                            "Z": 0.03094089776277542
+                                        },
+                                        "Rotation": {
+                                            "W": 0.7070950269699097,
+                                            "X": -0.7071185111999512,
+                                            "Y": 0.000007175553037086502,
+                                            "Z": 0.000040992141293827444
+                                        },
+                                        "Scale": {
+                                            "X": 0.9999999403953552,
+                                            "Y": 0.9999999403953552,
+                                            "Z": 0.9999999403953552
+                                        }
+                                    },
+                                    "Name": "CC_Base_Teeth01"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": -2.7117533683776855,
+                                            "Y": -8.602437019348145,
+                                            "Z": 24.155542373657227
+                                        },
+                                        "Rotation": {
+                                            "W": 0.5050256252288818,
+                                            "X": 0.8608896136283875,
+                                            "Y": 0.05904930830001831,
+                                            "Z": -0.018200470134615898
+                                        },
+                                        "Scale": {
+                                            "X": 0.9999998807907104,
+                                            "Y": 1.0000001192092896,
+                                            "Z": 0.9999999403953552
+                                        }
+                                    },
+                                    "Name": "CC_Base_L_Clavicle"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": 0.00025331974029541016,
+                                            "Y": -0.00009751319885253906,
+                                            "Z": 13.270158767700195
+                                        },
+                                        "Rotation": {
+                                            "W": 0.16263419389724731,
+                                            "X": -0.13751977682113647,
+                                            "Y": -0.8505762219429016,
+                                            "Z": 0.4807891249656677
+                                        },
+                                        "Scale": {
+                                            "X": 0.9999998807907104,
+                                            "Y": 0.9999998807907104,
+                                            "Z": 0.9999997019767761
+                                        }
+                                    },
+                                    "Name": "CC_Base_L_Upperarm"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": -0.0001049041748046875,
+                                            "Y": -25.119369506835938,
+                                            "Z": -0.00012969970703125
+                                        },
+                                        "Rotation": {
+                                            "W": 0.20737148821353912,
+                                            "X": -0.27014172077178955,
+                                            "Y": -0.6534714698791504,
+                                            "Z": 0.6760143041610718
+                                        },
+                                        "Scale": {
+                                            "X": 0.9999999403953552,
+                                            "Y": 1,
+                                            "Z": 0.9999998807907104
+                                        }
+                                    },
+                                    "Name": "CC_Base_L_Forearm"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": -0.000013828277587890625,
+                                            "Y": -0.000049114227294921875,
+                                            "Z": -0.000003337860107421875
+                                        },
+                                        "Rotation": {
+                                            "W": 0.9988848567008972,
+                                            "X": 3.0208531143216533e-7,
+                                            "Y": -4.960165256306936e-7,
+                                            "Z": -0.04721112176775932
+                                        },
+                                        "Scale": {
+                                            "X": 0.9999998807907104,
+                                            "Y": 0.9999998211860657,
+                                            "Z": 1.0000001192092896
+                                        }
+                                    },
+                                    "Name": "CC_Base_L_ForearmTwist01"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": 0.00032067298889160156,
+                                            "Y": 0.000087738037109375,
+                                            "Z": 10.321083068847656
+                                        },
+                                        "Rotation": {
+                                            "W": 0.9954836368560791,
+                                            "X": 0.0000016989546338663786,
+                                            "Y": -0.000004932207957608625,
+                                            "Z": 0.09493301063776016
+                                        },
+                                        "Scale": {
+                                            "X": 0.9999996423721313,
+                                            "Y": 0.9999995827674866,
+                                            "Z": 1
+                                        }
+                                    },
+                                    "Name": "CC_Base_L_ForearmTwist02"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": -0.00000858306884765625,
+                                            "Y": -0.00005316734313964844,
+                                            "Z": 0.00000762939453125
+                                        },
+                                        "Rotation": {
+                                            "W": 0.9765291213989258,
+                                            "X": -0.007621048949658871,
+                                            "Y": -0.20367245376110077,
+                                            "Z": -0.06964357197284698
+                                        },
+                                        "Scale": {
+                                            "X": 0.9999997615814209,
+                                            "Y": 0.9999999403953552,
+                                            "Z": 0.9999998807907104
+                                        }
+                                    },
+                                    "Name": "CC_Base_L_ElbowShareBone"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": -0.000012129545211791992,
+                                            "Y": 0.000018298625946044922,
+                                            "Z": 20.642196655273438
+                                        },
+                                        "Rotation": {
+                                            "W": 0.9960694909095764,
+                                            "X": 0.024675432592630386,
+                                            "Y": -0.06952451169490814,
+                                            "Z": 0.049019794911146164
+                                        },
+                                        "Scale": {
+                                            "X": 0.9999997019767761,
+                                            "Y": 0.9999997615814209,
+                                            "Z": 1.000000238418579
+                                        }
+                                    },
+                                    "Name": "CC_Base_L_Hand"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": 2.2296667098999023,
+                                            "Y": 0.1993398666381836,
+                                            "Z": 10.993205070495605
+                                        },
+                                        "Rotation": {
+                                            "W": 0.814693033695221,
+                                            "X": 0.5777225494384766,
+                                            "Y": 0.020487725734710693,
+                                            "Z": 0.045739561319351196
+                                        },
+                                        "Scale": {
+                                            "X": 1.0000001192092896,
+                                            "Y": 0.9999997615814209,
+                                            "Z": 1
+                                        }
+                                    },
+                                    "Name": "CC_Base_L_Mid1"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": -0.000004291534423828125,
+                                            "Y": 0.0000030994415283203125,
+                                            "Z": 4.151137351989746
+                                        },
+                                        "Rotation": {
+                                            "W": 0.8498626947402954,
+                                            "X": 0.5235064029693604,
+                                            "Y": -0.06054520234465599,
+                                            "Z": -0.002944488078355789
+                                        },
+                                        "Scale": {
+                                            "X": 0.9999997615814209,
+                                            "Y": 0.9999995827674866,
+                                            "Z": 0.9999999403953552
+                                        }
+                                    },
+                                    "Name": "CC_Base_L_Mid2"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": -0.0000021457672119140625,
+                                            "Y": 0.000007679685950279236,
+                                            "Z": 2.948155641555786
+                                        },
+                                        "Rotation": {
+                                            "W": 0.8218745589256287,
+                                            "X": 0.5685698986053467,
+                                            "Y": 0.019163595512509346,
+                                            "Z": -0.02971731685101986
+                                        },
+                                        "Scale": {
+                                            "X": 1,
+                                            "Y": 1.000000238418579,
+                                            "Z": 1.0000003576278687
+                                        }
+                                    },
+                                    "Name": "CC_Base_L_Mid3"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": 4.709770679473877,
+                                            "Y": -0.0006721019744873047,
+                                            "Z": 10.388458251953125
+                                        },
+                                        "Rotation": {
+                                            "W": 0.8283020853996277,
+                                            "X": 0.5550931096076965,
+                                            "Y": 0.07558418810367584,
+                                            "Z": -0.00861483532935381
+                                        },
+                                        "Scale": {
+                                            "X": 1.0000001192092896,
+                                            "Y": 0.9999998807907104,
+                                            "Z": 0.9999999403953552
+                                        }
+                                    },
+                                    "Name": "CC_Base_L_Index1"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": -0.0000095367431640625,
+                                            "Y": -0.00001239776611328125,
+                                            "Z": 3.9580154418945312
+                                        },
+                                        "Rotation": {
+                                            "W": 0.8365725874900818,
+                                            "X": 0.5467069745063782,
+                                            "Y": -0.03537840023636818,
+                                            "Z": 0.002457118360325694
+                                        },
+                                        "Scale": {
+                                            "X": 1,
+                                            "Y": 0.9999998807907104,
+                                            "Z": 1.000000238418579
+                                        }
+                                    },
+                                    "Name": "CC_Base_L_Index2"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": -9.5367431640625e-7,
+                                            "Y": -7.748603820800781e-7,
+                                            "Z": 2.732245922088623
+                                        },
+                                        "Rotation": {
+                                            "W": 0.8054350018501282,
+                                            "X": 0.5922647714614868,
+                                            "Y": 0.009962755255401134,
+                                            "Z": -0.019935056567192078
+                                        },
+                                        "Scale": {
+                                            "X": 0.9999998211860657,
+                                            "Y": 0.9999999403953552,
+                                            "Z": 0.9999997019767761
+                                        }
+                                    },
+                                    "Name": "CC_Base_L_Index3"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": 0.000007867813110351562,
+                                            "Y": -0.0000711679458618164,
+                                            "Z": 10.404632568359375
+                                        },
+                                        "Rotation": {
+                                            "W": 0.798669695854187,
+                                            "X": 0.5966249108314514,
+                                            "Y": -0.04828193783760071,
+                                            "Z": 0.06192079186439514
+                                        },
+                                        "Scale": {
+                                            "X": 1,
+                                            "Y": 0.9999999403953552,
+                                            "Z": 1
+                                        }
+                                    },
+                                    "Name": "CC_Base_L_Ring1"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": 0.0000017285346984863281,
+                                            "Y": -0.00001138448715209961,
+                                            "Z": 4.238132953643799
+                                        },
+                                        "Rotation": {
+                                            "W": 0.867461621761322,
+                                            "X": 0.4974212050437927,
+                                            "Y": 0.00832273904234171,
+                                            "Z": -0.00361857027746737
+                                        },
+                                        "Scale": {
+                                            "X": 0.9999997615814209,
+                                            "Y": 1.0000003576278687,
+                                            "Z": 1.000000238418579
+                                        }
+                                    },
+                                    "Name": "CC_Base_L_Ring2"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": 0.00000286102294921875,
+                                            "Y": 0.000010482966899871826,
+                                            "Z": 2.7231853008270264
+                                        },
+                                        "Rotation": {
+                                            "W": 0.822396457195282,
+                                            "X": 0.5688108801841736,
+                                            "Y": 0.00646063219755888,
+                                            "Z": 0.008737110532820225
+                                        },
+                                        "Scale": {
+                                            "X": 1.0000001192092896,
+                                            "Y": 0.9999998211860657,
+                                            "Z": 0.9999998211860657
+                                        }
+                                    },
+                                    "Name": "CC_Base_L_Ring3"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": -2.9018306732177734,
+                                            "Y": -0.0006656944751739502,
+                                            "Z": 9.647089958190918
+                                        },
+                                        "Rotation": {
+                                            "W": 0.7379298210144043,
+                                            "X": 0.6621159911155701,
+                                            "Y": -0.0809570699930191,
+                                            "Z": 0.10250771790742874
+                                        },
+                                        "Scale": {
+                                            "X": 1,
+                                            "Y": 0.9999996423721313,
+                                            "Z": 0.9999998807907104
+                                        }
+                                    },
+                                    "Name": "CC_Base_L_Pinky1"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": 8.344650268554688e-7,
+                                            "Y": -0.000030081719160079956,
+                                            "Z": 3.437110185623169
+                                        },
+                                        "Rotation": {
+                                            "W": 0.8813531994819641,
+                                            "X": 0.47212809324264526,
+                                            "Y": -0.01681491918861866,
+                                            "Z": -0.005359923001378775
+                                        },
+                                        "Scale": {
+                                            "X": 0.9999998211860657,
+                                            "Y": 1,
+                                            "Z": 1
+                                        }
+                                    },
+                                    "Name": "CC_Base_L_Pinky2"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": -6.109476089477539e-7,
+                                            "Y": -0.000003773719072341919,
+                                            "Z": 1.8238921165466309
+                                        },
+                                        "Rotation": {
+                                            "W": 0.7727964520454407,
+                                            "X": 0.634565532207489,
+                                            "Y": 0.00774985458701849,
+                                            "Z": -0.007216942496597767
+                                        },
+                                        "Scale": {
+                                            "X": 1.000000238418579,
+                                            "Y": 1.0000001192092896,
+                                            "Z": 1.0000001192092896
+                                        }
+                                    },
+                                    "Name": "CC_Base_L_Pinky3"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": 4.346522808074951,
+                                            "Y": -1.0056774616241455,
+                                            "Z": 4.315624237060547
+                                        },
+                                        "Rotation": {
+                                            "W": 0.892682671546936,
+                                            "X": 0.37299594283103943,
+                                            "Y": 0.25258758664131165,
+                                            "Z": -0.01382300816476345
+                                        },
+                                        "Scale": {
+                                            "X": 1.0000001192092896,
+                                            "Y": 0.9999999403953552,
+                                            "Z": 1.0000001192092896
+                                        }
+                                    },
+                                    "Name": "CC_Base_L_Thumb1"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": 4.76837158203125e-7,
+                                            "Y": -9.5367431640625e-7,
+                                            "Z": 3.5721709728240967
+                                        },
+                                        "Rotation": {
+                                            "W": 0.9820594191551208,
+                                            "X": 0.011904421262443066,
+                                            "Y": -0.18767760694026947,
+                                            "Z": -0.013952339999377728
+                                        },
+                                        "Scale": {
+                                            "X": 0.9999998807907104,
+                                            "Y": 0.9999998807907104,
+                                            "Z": 1.0000001192092896
+                                        }
+                                    },
+                                    "Name": "CC_Base_L_Thumb2"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": -9.5367431640625e-7,
+                                            "Y": -0.000001430511474609375,
+                                            "Z": 3.9447507858276367
+                                        },
+                                        "Rotation": {
+                                            "W": 0.6141647100448608,
+                                            "X": -0.005687280558049679,
+                                            "Y": -0.7891398668289185,
+                                            "Z": 0.00524196308106184
+                                        },
+                                        "Scale": {
+                                            "X": 1,
+                                            "Y": 0.9999998807907104,
+                                            "Z": 0.9999999403953552
+                                        }
+                                    },
+                                    "Name": "CC_Base_L_Thumb3"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": -0.000005245208740234375,
+                                            "Y": -0.00003159046173095703,
+                                            "Z": 0.000042438507080078125
+                                        },
+                                        "Rotation": {
+                                            "W": -0.04052237793803215,
+                                            "X": -0.04052453860640526,
+                                            "Y": -0.7059442400932312,
+                                            "Z": 0.7059450149536133
+                                        },
+                                        "Scale": {
+                                            "X": 0.9999998211860657,
+                                            "Y": 1,
+                                            "Z": 0.9999998807907104
+                                        }
+                                    },
+                                    "Name": "CC_Base_L_UpperarmTwist01"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": -0.00010538101196289062,
+                                            "Y": 0.00003743171691894531,
+                                            "Z": 12.559732437133789
+                                        },
+                                        "Rotation": {
+                                            "W": 0.9983564615249634,
+                                            "X": -8.171815011337458e-7,
+                                            "Y": -0.00000158025716245902,
+                                            "Z": -0.057308975607156754
+                                        },
+                                        "Scale": {
+                                            "X": 1.0000003576278687,
+                                            "Y": 1.0000001192092896,
+                                            "Z": 1.000000238418579
+                                        }
+                                    },
+                                    "Name": "CC_Base_L_UpperarmTwist02"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": -2.7054526805877686,
+                                            "Y": 8.57581901550293,
+                                            "Z": 24.187667846679688
+                                        },
+                                        "Rotation": {
+                                            "W": 0.5018068552017212,
+                                            "X": -0.862700343132019,
+                                            "Y": 0.06005425751209259,
+                                            "Z": 0.018197711557149887
+                                        },
+                                        "Scale": {
+                                            "X": 0.9999999403953552,
+                                            "Y": 0.9999998807907104,
+                                            "Z": 0.9999998807907104
+                                        }
+                                    },
+                                    "Name": "CC_Base_R_Clavicle"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": 0.0002410411834716797,
+                                            "Y": 0.00012373924255371094,
+                                            "Z": 13.270155906677246
+                                        },
+                                        "Rotation": {
+                                            "W": 0.9520897269248962,
+                                            "X": -0.26362183690071106,
+                                            "Y": -0.01868005096912384,
+                                            "Z": 0.15388186275959015
+                                        },
+                                        "Scale": {
+                                            "X": 0.9999999403953552,
+                                            "Y": 1,
+                                            "Z": 0.9999998211860657
+                                        }
+                                    },
+                                    "Name": "CC_Base_R_Upperarm"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": 0.000017642974853515625,
+                                            "Y": 0.000044465065002441406,
+                                            "Z": 0.00004369020462036133
+                                        },
+                                        "Rotation": {
+                                            "W": 0.9983564019203186,
+                                            "X": -2.761252915206569e-7,
+                                            "Y": 4.776219384439173e-7,
+                                            "Z": -0.057309385389089584
+                                        },
+                                        "Scale": {
+                                            "X": 1.000000238418579,
+                                            "Y": 0.9999999403953552,
+                                            "Z": 0.9999998807907104
+                                        }
+                                    },
+                                    "Name": "CC_Base_R_UpperarmTwist01"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": -0.0000286102294921875,
+                                            "Y": 0.00006508827209472656,
+                                            "Z": 12.559663772583008
+                                        },
+                                        "Rotation": {
+                                            "W": 0.9983564019203186,
+                                            "X": 0.0000010158798886550358,
+                                            "Y": -0.000001535481032988173,
+                                            "Z": 0.05731017142534256
+                                        },
+                                        "Scale": {
+                                            "X": 0.9999997615814209,
+                                            "Y": 1,
+                                            "Z": 0.9999998807907104
+                                        }
+                                    },
+                                    "Name": "CC_Base_R_UpperarmTwist02"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": -0.0001163482666015625,
+                                            "Y": -0.0001800060272216797,
+                                            "Z": 25.119394302368164
+                                        },
+                                        "Rotation": {
+                                            "W": 0.9223034977912903,
+                                            "X": -0.021392356604337692,
+                                            "Y": 0.38240787386894226,
+                                            "Z": -0.051602285355329514
+                                        },
+                                        "Scale": {
+                                            "X": 0.9999998807907104,
+                                            "Y": 0.9999998807907104,
+                                            "Z": 0.9999997615814209
+                                        }
+                                    },
+                                    "Name": "CC_Base_R_Forearm"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": 9.5367431640625e-7,
+                                            "Y": -0.000003814697265625,
+                                            "Z": -0.000006198883056640625
+                                        },
+                                        "Rotation": {
+                                            "W": 0.9984329342842102,
+                                            "X": -5.503427473740885e-7,
+                                            "Y": -8.152536565830815e-7,
+                                            "Z": 0.055960770696401596
+                                        },
+                                        "Scale": {
+                                            "X": 0.9999998211860657,
+                                            "Y": 0.9999997615814209,
+                                            "Z": 0.9999997615814209
+                                        }
+                                    },
+                                    "Name": "CC_Base_R_ForearmTwist01"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": 0.00017440319061279297,
+                                            "Y": -0.00006592273712158203,
+                                            "Z": 10.321138381958008
+                                        },
+                                        "Rotation": {
+                                            "W": 0.9936637282371521,
+                                            "X": -0.0000014939938637326122,
+                                            "Y": -0.00000470317581857671,
+                                            "Z": -0.11239315569400787
+                                        },
+                                        "Scale": {
+                                            "X": 1,
+                                            "Y": 1,
+                                            "Z": 0.9999999403953552
+                                        }
+                                    },
+                                    "Name": "CC_Base_R_ForearmTwist02"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": 0,
+                                            "Y": 0.000003337860107421875,
+                                            "Z": 0.0000019073486328125
+                                        },
+                                        "Rotation": {
+                                            "W": 0.9755366444587708,
+                                            "X": 0.009063668549060822,
+                                            "Y": -0.203568235039711,
+                                            "Z": 0.08249890804290771
+                                        },
+                                        "Scale": {
+                                            "X": 1.0000001192092896,
+                                            "Y": 0.9999998807907104,
+                                            "Z": 1
+                                        }
+                                    },
+                                    "Name": "CC_Base_R_ElbowShareBone"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": -0.00000858306884765625,
+                                            "Y": 0.000011920928955078125,
+                                            "Z": 20.642162322998047
+                                        },
+                                        "Rotation": {
+                                            "W": 0.995435893535614,
+                                            "X": -0.022006524726748466,
+                                            "Y": -0.07280416041612625,
+                                            "Z": -0.05764134228229523
+                                        },
+                                        "Scale": {
+                                            "X": 1.0000001192092896,
+                                            "Y": 0.9999999403953552,
+                                            "Z": 0.9999998807907104
+                                        }
+                                    },
+                                    "Name": "CC_Base_R_Hand"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": 2.7049007415771484,
+                                            "Y": -0.07714200019836426,
+                                            "Z": 10.781230926513672
+                                        },
+                                        "Rotation": {
+                                            "W": 0.8458179235458374,
+                                            "X": -0.5302010178565979,
+                                            "Y": 0.047908008098602295,
+                                            "Z": -0.03440457955002785
+                                        },
+                                        "Scale": {
+                                            "X": 1,
+                                            "Y": 0.9999998807907104,
+                                            "Z": 1.000000238418579
+                                        }
+                                    },
+                                    "Name": "CC_Base_R_Mid1"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": -0.00000286102294921875,
+                                            "Y": -0.0000019073486328125,
+                                            "Z": 4.678566932678223
+                                        },
+                                        "Rotation": {
+                                            "W": 0.7637309432029724,
+                                            "X": -0.6447917222976685,
+                                            "Y": 0.02851986140012741,
+                                            "Z": -0.012041395530104637
+                                        },
+                                        "Scale": {
+                                            "X": 0.9999998211860657,
+                                            "Y": 1.0000001192092896,
+                                            "Z": 0.9999998211860657
+                                        }
+                                    },
+                                    "Name": "CC_Base_R_Mid2"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": 0.0000019073486328125,
+                                            "Y": -0.000007152557373046875,
+                                            "Z": 2.619804859161377
+                                        },
+                                        "Rotation": {
+                                            "W": 0.758643627166748,
+                                            "X": -0.6506378054618835,
+                                            "Y": -0.030700650066137314,
+                                            "Z": -0.01370084285736084
+                                        },
+                                        "Scale": {
+                                            "X": 1.0000004768371582,
+                                            "Y": 1.0000001192092896,
+                                            "Z": 1.0000004768371582
+                                        }
+                                    },
+                                    "Name": "CC_Base_R_Mid3"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": -0.000005245208740234375,
+                                            "Y": 0.00002956390380859375,
+                                            "Z": 10.477954864501953
+                                        },
+                                        "Rotation": {
+                                            "W": 0.8545175194740295,
+                                            "X": -0.5105405449867249,
+                                            "Y": 0.020280295982956886,
+                                            "Z": -0.09347046166658401
+                                        },
+                                        "Scale": {
+                                            "X": 1,
+                                            "Y": 0.9999998807907104,
+                                            "Z": 1.0000001192092896
+                                        }
+                                    },
+                                    "Name": "CC_Base_R_Ring1"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": -9.5367431640625e-7,
+                                            "Y": -0.0000011920928955078125,
+                                            "Z": 4.079726696014404
+                                        },
+                                        "Rotation": {
+                                            "W": 0.8674303889274597,
+                                            "X": -0.49001917243003845,
+                                            "Y": -0.08582651615142822,
+                                            "Z": 0.008910290896892548
+                                        },
+                                        "Scale": {
+                                            "X": 0.9999997615814209,
+                                            "Y": 1,
+                                            "Z": 0.9999997615814209
+                                        }
+                                    },
+                                    "Name": "CC_Base_R_Ring2"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": -0.000002384185791015625,
+                                            "Y": 0.000007271766662597656,
+                                            "Z": 2.7735676765441895
+                                        },
+                                        "Rotation": {
+                                            "W": 0.6596187949180603,
+                                            "X": -0.7490008473396301,
+                                            "Y": 0.044649310410022736,
+                                            "Z": 0.04366959631443024
+                                        },
+                                        "Scale": {
+                                            "X": 0.9999999403953552,
+                                            "Y": 1,
+                                            "Z": 1
+                                        }
+                                    },
+                                    "Name": "CC_Base_R_Ring3"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": 3.9722557067871094,
+                                            "Y": 0.3969430923461914,
+                                            "Z": 3.506326675415039
+                                        },
+                                        "Rotation": {
+                                            "W": 0.862329363822937,
+                                            "X": -0.3984763026237488,
+                                            "Y": 0.30672571063041687,
+                                            "Z": 0.05936240032315254
+                                        },
+                                        "Scale": {
+                                            "X": 1,
+                                            "Y": 0.9999998211860657,
+                                            "Z": 1
+                                        }
+                                    },
+                                    "Name": "CC_Base_R_Thumb1"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": 0.00001239776611328125,
+                                            "Y": 2.384185791015625e-7,
+                                            "Z": 4.393059730529785
+                                        },
+                                        "Rotation": {
+                                            "W": 0.9746018052101135,
+                                            "X": 0.13601212203502655,
+                                            "Y": -0.17765012383460999,
+                                            "Z": 0.009612797759473324
+                                        },
+                                        "Scale": {
+                                            "X": 0.9999999403953552,
+                                            "Y": 1,
+                                            "Z": 1.0000001192092896
+                                        }
+                                    },
+                                    "Name": "CC_Base_R_Thumb2"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": -0.0000057220458984375,
+                                            "Y": -0.000003814697265625,
+                                            "Z": 4.740828990936279
+                                        },
+                                        "Rotation": {
+                                            "W": 0.5321934819221497,
+                                            "X": -0.03616519644856453,
+                                            "Y": -0.844067394733429,
+                                            "Z": 0.05488480255007744
+                                        },
+                                        "Scale": {
+                                            "X": 0.9999997019767761,
+                                            "Y": 0.9999998807907104,
+                                            "Z": 0.9999997615814209
+                                        }
+                                    },
+                                    "Name": "CC_Base_R_Thumb3"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": 4.999673843383789,
+                                            "Y": 0.12679600715637207,
+                                            "Z": 10.05592155456543
+                                        },
+                                        "Rotation": {
+                                            "W": 0.8327914476394653,
+                                            "X": -0.5176749229431152,
+                                            "Y": 0.1960984319448471,
+                                            "Z": -0.004040427505970001
+                                        },
+                                        "Scale": {
+                                            "X": 0.9999998211860657,
+                                            "Y": 1,
+                                            "Z": 1.0000003576278687
+                                        }
+                                    },
+                                    "Name": "CC_Base_R_Index1"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": 0.000011444091796875,
+                                            "Y": 0.00002002716064453125,
+                                            "Z": 4.424168586730957
+                                        },
+                                        "Rotation": {
+                                            "W": 0.7145998477935791,
+                                            "X": -0.6982056498527527,
+                                            "Y": -0.04283391684293747,
+                                            "Z": 0.004587460309267044
+                                        },
+                                        "Scale": {
+                                            "X": 1.000000238418579,
+                                            "Y": 1.000000238418579,
+                                            "Z": 1
+                                        }
+                                    },
+                                    "Name": "CC_Base_R_Index2"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": -0.00002765655517578125,
+                                            "Y": -0.0000057220458984375,
+                                            "Z": 2.3107213973999023
+                                        },
+                                        "Rotation": {
+                                            "W": 0.7305161356925964,
+                                            "X": -0.6819831728935242,
+                                            "Y": 0.01898401789367199,
+                                            "Z": 0.029742060229182243
+                                        },
+                                        "Scale": {
+                                            "X": 0.9999996423721313,
+                                            "Y": 0.9999997615814209,
+                                            "Z": 0.9999999403953552
+                                        }
+                                    },
+                                    "Name": "CC_Base_R_Index3"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": -2.495513916015625,
+                                            "Y": 0.12679290771484375,
+                                            "Z": 9.862945556640625
+                                        },
+                                        "Rotation": {
+                                            "W": 0.8376536965370178,
+                                            "X": -0.5340331196784973,
+                                            "Y": -0.08887142688035965,
+                                            "Z": -0.0724342092871666
+                                        },
+                                        "Scale": {
+                                            "X": 0.9999998211860657,
+                                            "Y": 0.9999998807907104,
+                                            "Z": 1
+                                        }
+                                    },
+                                    "Name": "CC_Base_R_Pinky1"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": -0.000001430511474609375,
+                                            "Y": 0.000006318092346191406,
+                                            "Z": 3.088951826095581
+                                        },
+                                        "Rotation": {
+                                            "W": 0.8735459446907043,
+                                            "X": -0.4865795373916626,
+                                            "Y": -0.010205215774476528,
+                                            "Z": -0.007324932608753443
+                                        },
+                                        "Scale": {
+                                            "X": 1.0000001192092896,
+                                            "Y": 1.0000003576278687,
+                                            "Z": 1.000000238418579
+                                        }
+                                    },
+                                    "Name": "CC_Base_R_Pinky2"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": -4.76837158203125e-7,
+                                            "Y": -0.000008463859558105469,
+                                            "Z": 1.962712287902832
+                                        },
+                                        "Rotation": {
+                                            "W": 0.5534583926200867,
+                                            "X": -0.8328285813331604,
+                                            "Y": -0.0008317720494233072,
+                                            "Z": 0.008916891179978848
+                                        },
+                                        "Scale": {
+                                            "X": 0.9999997019767761,
+                                            "Y": 0.9999997615814209,
+                                            "Z": 1
+                                        }
+                                    },
+                                    "Name": "CC_Base_R_Pinky3"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": 8.68148422241211,
+                                            "Y": 9.620867729187012,
+                                            "Z": 6.4951653480529785
+                                        },
+                                        "Rotation": {
+                                            "W": 0.000010424927495478187,
+                                            "X": 0.7711701989173889,
+                                            "Y": 0.0000016874436141733895,
+                                            "Z": 0.6366289258003235
+                                        },
+                                        "Scale": {
+                                            "X": 0.9999998211860657,
+                                            "Y": 1,
+                                            "Z": 0.9999998211860657
+                                        }
+                                    },
+                                    "Name": "CC_Base_R_RibsTwist"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": -0.00004927313420921564,
+                                            "Y": -0.00001475214958190918,
+                                            "Z": 2.0212903022766113
+                                        },
+                                        "Rotation": {
+                                            "W": 0.9999999403953552,
+                                            "X": 2.363230464652588e-7,
+                                            "Y": 3.624659328238522e-8,
+                                            "Z": -6.790594397898531e-7
+                                        },
+                                        "Scale": {
+                                            "X": 1,
+                                            "Y": 1,
+                                            "Z": 1
+                                        }
+                                    },
+                                    "Name": "CC_Base_R_Breast"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": 8.685317993164062,
+                                            "Y": -9.629081726074219,
+                                            "Z": 6.488554000854492
+                                        },
+                                        "Rotation": {
+                                            "W": 0.0000011735519365174696,
+                                            "X": -0.7711704969406128,
+                                            "Y": 0.000008496135706081986,
+                                            "Z": -0.6366286277770996
+                                        },
+                                        "Scale": {
+                                            "X": 0.9999999403953552,
+                                            "Y": 1,
+                                            "Z": 0.9999998807907104
+                                        }
+                                    },
+                                    "Name": "CC_Base_L_RibsTwist"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": -0.000025331974029541016,
+                                            "Y": -0.000011742115020751953,
+                                            "Z": 2.021280288696289
+                                        },
+                                        "Rotation": {
+                                            "W": 0.9999999403953552,
+                                            "X": 3.783496849152357e-10,
+                                            "Y": -7.19373147717306e-8,
+                                            "Z": 0.000001680727564234985
+                                        },
+                                        "Scale": {
+                                            "X": 1,
+                                            "Y": 1,
+                                            "Z": 1
+                                        }
+                                    },
+                                    "Name": "CC_Base_L_Breast"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": -1.9514906406402588,
+                                            "Y": 20.727684020996094,
+                                            "Z": -3.8174655437469482
+                                        },
+                                        "Rotation": {
+                                            "W": -0.034632034599781036,
+                                            "X": 0.5191153883934021,
+                                            "Y": 0.8522877097129822,
+                                            "Z": 0.0540875680744648
+                                        },
+                                        "Scale": {
+                                            "X": 1,
+                                            "Y": 1.0000063180923462,
+                                            "Z": 1.0000001192092896
+                                        }
+                                    },
+                                    "Name": "Pouch1"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": -7.152557373046875e-7,
+                                            "Y": -4.76837158203125e-7,
+                                            "Z": 8.69925308227539
+                                        },
+                                        "Rotation": {
+                                            "W": 0.9996401071548462,
+                                            "X": -0.01231229119002819,
+                                            "Y": 0.023833639919757843,
+                                            "Z": -1.1167140456791458e-7
+                                        },
+                                        "Scale": {
+                                            "X": 0.9999999403953552,
+                                            "Y": 0.9999999403953552,
+                                            "Z": 0.9999999403953552
+                                        }
+                                    },
+                                    "Name": "Pouch1.001"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": -0.0000011920928955078125,
+                                            "Y": 2.384185791015625e-7,
+                                            "Z": 10.386962890625
+                                        },
+                                        "Rotation": {
+                                            "W": 0.9999284148216248,
+                                            "X": 0.00549085158854723,
+                                            "Y": -0.010629174299538136,
+                                            "Z": 1.3249518815428019e-8
+                                        },
+                                        "Scale": {
+                                            "X": 1,
+                                            "Y": 1,
+                                            "Z": 1
+                                        }
+                                    },
+                                    "Name": "Pouch1.002"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": -15.014679908752441,
+                                            "Y": 9.833799362182617,
+                                            "Z": -1.4487773180007935
+                                        },
+                                        "Rotation": {
+                                            "W": 0.4615826904773712,
+                                            "X": -0.45641082525253296,
+                                            "Y": -0.7454487085342407,
+                                            "Z": 0.1514485776424408
+                                        },
+                                        "Scale": {
+                                            "X": 1,
+                                            "Y": 1,
+                                            "Z": 0.9999999403953552
+                                        }
+                                    },
+                                    "Name": "Pouch2"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": 0.00000762939453125,
+                                            "Y": -0.000001430511474609375,
+                                            "Z": 5.402232646942139
+                                        },
+                                        "Rotation": {
+                                            "W": 0.8935312032699585,
+                                            "X": -0.3579048216342926,
+                                            "Y": -0.27056586742401123,
+                                            "Z": -0.017325840890407562
+                                        },
+                                        "Scale": {
+                                            "X": 1,
+                                            "Y": 1.0000001192092896,
+                                            "Z": 0.9999999403953552
+                                        }
+                                    },
+                                    "Name": "Pouch2.001"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": -0.000001430511474609375,
+                                            "Y": -0.0000010728836059570312,
+                                            "Z": 7.653940200805664
+                                        },
+                                        "Rotation": {
+                                            "W": 0.9990949630737305,
+                                            "X": -0.019777949899435043,
+                                            "Y": -0.03765452653169632,
+                                            "Z": -0.00018422082939650863
+                                        },
+                                        "Scale": {
+                                            "X": 1.0000001192092896,
+                                            "Y": 1,
+                                            "Z": 1.0000001192092896
+                                        }
+                                    },
+                                    "Name": "Pouch2.002"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": -17.453750610351562,
+                                            "Y": -5.710273265838623,
+                                            "Z": -0.3192799687385559
+                                        },
+                                        "Rotation": {
+                                            "W": 0.42635250091552734,
+                                            "X": -0.39420613646507263,
+                                            "Y": -0.7682380080223083,
+                                            "Z": 0.269509494304657
+                                        },
+                                        "Scale": {
+                                            "X": 0.9999998211860657,
+                                            "Y": 0.9999998807907104,
+                                            "Z": 0.9999998807907104
+                                        }
+                                    },
+                                    "Name": "Pouch3"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": 0.0000019073486328125,
+                                            "Y": 0.0000057220458984375,
+                                            "Z": 5.402237892150879
+                                        },
+                                        "Rotation": {
+                                            "W": 0.8921481370925903,
+                                            "X": -0.4095938801765442,
+                                            "Y": -0.18312481045722961,
+                                            "Z": 0.052628740668296814
+                                        },
+                                        "Scale": {
+                                            "X": 1,
+                                            "Y": 0.9999999403953552,
+                                            "Z": 0.9999999403953552
+                                        }
+                                    },
+                                    "Name": "Pouch3.001"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": 0.0000016689300537109375,
+                                            "Y": -0.00000286102294921875,
+                                            "Z": 7.653923511505127
+                                        },
+                                        "Rotation": {
+                                            "W": 0.9990931153297424,
+                                            "X": -0.030241964384913445,
+                                            "Y": -0.029907207936048508,
+                                            "Z": 0.0019456347217783332
+                                        },
+                                        "Scale": {
+                                            "X": 0.9999998807907104,
+                                            "Y": 0.9999999403953552,
+                                            "Z": 0.9999998807907104
+                                        }
+                                    },
+                                    "Name": "Pouch3.002"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": -9.292226791381836,
+                                            "Y": -13.823861122131348,
+                                            "Z": 0.7182334661483765
+                                        },
+                                        "Rotation": {
+                                            "W": 0.14698655903339386,
+                                            "X": -0.2504710853099823,
+                                            "Y": -0.8519151210784912,
+                                            "Z": 0.43577486276626587
+                                        },
+                                        "Scale": {
+                                            "X": 1,
+                                            "Y": 1,
+                                            "Z": 1.0000001192092896
+                                        }
+                                    },
+                                    "Name": "Pouch4"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": 0.0000013709068298339844,
+                                            "Y": -0.000005245208740234375,
+                                            "Z": 10.378715515136719
+                                        },
+                                        "Rotation": {
+                                            "W": 0.8642694354057312,
+                                            "X": -0.4376559555530548,
+                                            "Y": 0.09878916293382645,
+                                            "Z": 0.22745583951473236
+                                        },
+                                        "Scale": {
+                                            "X": 0.9999998807907104,
+                                            "Y": 1,
+                                            "Z": 0.9999999403953552
+                                        }
+                                    },
+                                    "Name": "Pouch4.001"
+                                },
+                                {
+                                    "Local": {
+                                        "Location": {
+                                            "X": 9.5367431640625e-7,
+                                            "Y": 9.5367431640625e-7,
+                                            "Z": 14.704673767089844
+                                        },
+                                        "Rotation": {
+                                            "W": 0.9990936517715454,
+                                            "X": -0.04245416447520256,
+                                            "Y": 0.002581695793196559,
+                                            "Z": 0.0016579151852056384
+                                        },
+                                        "Scale": {
+                                            "X": 1.0000001192092896,
+                                            "Y": 1.0000001192092896,
+                                            "Z": 1
+                                        }
+                                    },
+                                    "Name": "Pouch4.002"
+                                }
+                            ],
+                            "Class": "USkeletalMeshComponent",
+                            "DefaultSubobjectName": "USkeletalMeshComponent",
+                            "Name": "USkeletalMeshComponent",
+                            "OverrideMaterials": [],
+                            "Parent": "DefaultSceneRoot",
+                            "Properties": {
+                                "AnimBlueprintPath": "",
+                                "AnimInstance": null,
+                                "AttachSocketName": "",
+                                "BlendSpaceInput": 300,
+                                "BlendSpaceInputY": 0,
+                                "BodyInstance": {
+                                    "AngularDamping": 0.05000000074505806,
+                                    "CollisionEnabled": "NoCollision",
+                                    "CollisionResponses": {
+                                        "Camera": "Block",
+                                        "Destructible": "Block",
+                                        "Pawn": "Block",
+                                        "PhysicsBody": "Block",
+                                        "Vehicle": "Block",
+                                        "Visibility": "Block",
+                                        "Weapon": "Block",
+                                        "WorldDynamic": "Block",
+                                        "WorldStatic": "Block"
+                                    },
+                                    "LinearDamping": 0.009999999776482582,
+                                    "MassInKgOverride": 0,
+                                    "ObjectType": "PhysicsBody",
+                                    "bEnableGravity": false,
+                                    "bSimulatePhysics": false,
+                                    "bUseTriangleMesh": false
+                                },
+                                "SkeletalMesh": "FBX/Mark_1_Olive_IdlePose/Mark_1_Olive_IdlePose.fbx.bin",
+                                "Transform": {
+                                    "Location": {
+                                        "X": 0.0001220703125,
+                                        "Y": -0.0001220703125,
+                                        "Z": -99.99999237060547
+                                    },
+                                    "Rotation": {
+                                        "W": 1,
+                                        "X": 0,
+                                        "Y": 0,
+                                        "Z": 0
+                                    },
+                                    "Scale": {
+                                        "X": 1,
+                                        "Y": 1,
+                                        "Z": 1
+                                    }
+                                },
+                                "bAutoActivate": true,
+                                "bCastHiddenShadow": false,
+                                "bCastShadow": true,
+                                "bGenerateOverlapEvents": false,
+                                "bHiddenInGame": false,
+                                "bReceiveShadow": true,
+                                "bReceivesDecals": true,
+                                "bStartRagdollOnBeginPlay": false,
+                                "bVisible": true
+                            },
+                            "SingleAnimation": {
+                                "Asset": "FBX/Mark_1_Olive_IdlePose/Mark_1_Olive_IdlePose.anim.bin",
+                                "Looping": true,
+                                "PlayRate": 1
+                            }
+                        }
+                    ],
+                    "Name": "Cine_Drop_Mark1",
+                    "ParentActor": "",
+                    "ParentComponent": "",
+                    "Properties": {
+                        "ScriptPath": "",
+                        "Tags": "",
+                        "bActorEnableCollision": false
+                    },
+                    "RootComponentName": "DefaultSceneRoot"
+                },
+                {
+                    "Class": "AStaticMeshActor",
+                    "Components": [
+                        {
+                            "Class": "USceneComponent",
+                            "DefaultSubobjectName": "DefaultSceneRoot",
+                            "Name": "DefaultSceneRoot",
+                            "Parent": "",
+                            "Properties": {
+                                "AttachSocketName": "",
+                                "Transform": {
+                                    "Location": {
+                                        "X": 12,
+                                        "Y": -42.45,
+                                        "Z": 9.95
+                                    },
+                                    "Rotation": {
+                                        "W": 0.7071067811865476,
+                                        "X": 0,
+                                        "Y": 0,
+                                        "Z": 0.7071067811865476
+                                    },
+                                    "Scale": {
+                                        "X": 0.009999999776482582,
+                                        "Y": 0.009999999776482582,
+                                        "Z": 0.009999999776482582
+                                    }
+                                },
+                                "bAutoActivate": true,
+                                "bHiddenInGame": false,
+                                "bVisible": false
+                            }
+                        },
+                        {
+                            "Class": "UStaticMeshComponent",
+                            "DefaultSubobjectName": "UStaticMeshComponent",
+                            "Name": "UStaticMeshComponent",
+                            "OverrideMaterials": [],
+                            "Parent": "DefaultSceneRoot",
+                            "Properties": {
+                                "AttachSocketName": "",
+                                "BodyInstance": {
+                                    "AngularDamping": 0.05000000074505806,
+                                    "CollisionEnabled": "NoCollision",
+                                    "CollisionResponses": {
+                                        "Camera": "Block",
+                                        "Destructible": "Block",
+                                        "Pawn": "Block",
+                                        "PhysicsBody": "Block",
+                                        "Vehicle": "Block",
+                                        "Visibility": "Block",
+                                        "Weapon": "Block",
+                                        "WorldDynamic": "Block",
+                                        "WorldStatic": "Block"
+                                    },
+                                    "LinearDamping": 0.009999999776482582,
+                                    "MassInKgOverride": 0,
+                                    "ObjectType": "WorldStatic",
+                                    "bEnableGravity": false,
+                                    "bSimulatePhysics": false,
+                                    "bUseTriangleMesh": false
+                                },
+                                "StaticMesh": "FBX/ParachuteSimple/ParachuteSimple_Static.fbx.bin",
+                                "Transform": {
+                                    "Location": {
+                                        "X": 0,
+                                        "Y": 0,
+                                        "Z": 0
+                                    },
+                                    "Rotation": {
+                                        "W": 1,
+                                        "X": 0,
+                                        "Y": 0,
+                                        "Z": 0
+                                    },
+                                    "Scale": {
+                                        "X": 1,
+                                        "Y": 1,
+                                        "Z": 1
+                                    }
+                                },
+                                "bAutoActivate": true,
+                                "bCanEverAffectNavigation": false,
+                                "bCastHiddenShadow": false,
+                                "bCastShadow": true,
+                                "bGenerateOverlapEvents": false,
+                                "bHiddenInGame": false,
+                                "bReceiveShadow": true,
+                                "bReceivesDecals": true,
+                                "bUseComplexAsSimpleCollision": false,
+                                "bVisible": true
+                            }
+                        }
+                    ],
+                    "Name": "Cine_Drop_Parachute",
+                    "ParentActor": "",
+                    "ParentComponent": "",
+                    "Properties": {
+                        "ScriptPath": "",
+                        "Tags": "",
+                        "bActorEnableCollision": false
+                    },
+                    "RootComponentName": "DefaultSceneRoot"
                 }
             ],
             "Properties": {}
