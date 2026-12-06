@@ -47,7 +47,31 @@ void UCharacterMovementComponent::TickComponent(float DeltaTime)
 		? std::optional<float>{Intent->MaxSpeed}
 	: std::nullopt;
 
-	ControlledCharacterMove(ConsumeInputVector(), DeltaTime, PathSpeedLimit);
+	FVector Input = ConsumeInputVector();
+	if (Intent && PawnOwner->HasTag("Enemy"))
+	{
+		// Lua separation and the path direction share this vector. Check their sum,
+		// otherwise separation can push a valid path into a wall or another enemy.
+		const float ProbeDistance = std::clamp(
+			std::max(MaxWalkSpeed * CmToWorld, Velocity.Size()) * 0.1f, 0.12f, 0.6f);
+		bool bAdjusted = false;
+		for (int32 Contact = 0; Contact < 3; ++Contact)
+		{
+			const auto Normal = ProbeMovementObstacle(Input, ProbeDistance);
+			if (!Normal || Input.Dot(*Normal) >= -KINDA_SMALL_NUMBER) break;
+			bAdjusted = true;
+			Input -= *Normal * Input.Dot(*Normal);
+			Velocity -= *Normal * std::min(0.0f, Velocity.Dot(*Normal));
+		}
+		// A corner can leave no safe tangent. Wait instead of walking into it.
+		if (const auto Normal = bAdjusted ? ProbeMovementObstacle(Input, ProbeDistance) : std::nullopt;
+			Normal && Input.Dot(*Normal) < -KINDA_SMALL_NUMBER)
+		{
+			Input = FVector::ZeroVector;
+			Velocity.X = Velocity.Y = 0.0f;
+		}
+	}
+	ControlledCharacterMove(Input, DeltaTime, PathSpeedLimit);
 	GroundVelocityOverride.reset();
 	AirVelocityOverride.reset();
 

@@ -1041,6 +1041,7 @@ function Core.ResetMovement()
     stuckTimer = 0.0
     stuckCheckLocation = nil
     unstickTimer = 0.0
+    unstickDirection = nil
     aggroUntil = -1000.0
     nextAlertTime = 0.0
     navProgressTimer = 0.0
@@ -1123,54 +1124,90 @@ local function Rotate2D(v, degrees)
 end
 Core.Rotate2D = Rotate2D
 
--- desired 쪽으로 가되, 앞이 막혔으면 가장 덜 꺾이는 빈 방향을 고른다 (0.15초마다)
+-- 이동과 같은 캡슐/충돌 필터로 몸 전체가 지나갈 수 있는지 확인한다.
+local function MovementBlocked(direction)
+    local probe = math.max(0.12, math.min(0.6, (cfg.walkSpeed or 400.0) * 0.001))
+    local normal = obj:ProbeMovementObstacle(direction, probe)
+    return normal ~= nil and direction:Normalize():Dot(normal) < -0.001, normal
+end
+
+local function ClearDirection(direction)
+    local dir = direction:Normalize()
+    for _ = 1, 2 do
+        local blocked, normal = MovementBlocked(dir)
+        if not blocked then return dir end
+        dir = Horizontal(dir - normal * dir:Dot(normal))
+        if dir:Length() < 0.01 then return nil end
+        dir = dir:Normalize()
+    end
+    if not MovementBlocked(dir) then return dir end
+    return nil
+end
+
+-- 분리 힘까지 합친 최종 방향으로 조향한다. 캐시한 방향도 매 프레임 안전성을 확인한다.
 local function SteerAround(desired, dt)
     steerTimer = steerTimer - dt
-    if steerDirection and steerTimer > 0.0 then return steerDirection end
+    if steerTimer > 0.0 then
+        if not steerDirection then return nil end -- 갇힌 무리는 모든 방향을 매 프레임 다시 조사하지 않는다.
+        if not MovementBlocked(steerDirection) then return steerDirection end
+    end
     steerTimer = 0.15
-    local origin = obj.Location + FVector(0, 0, 0.3)
-    local probe = 2.2
     local best = nil
-    for _, angle in ipairs({ 0, 30, -30, 60, -60, 90, -90, 130, -130 }) do
-        local dir = Rotate2D(desired, angle)
-        if not WallDistance(origin, dir, probe) then
+    local side = (obj.UUID % 2 == 0) and 1 or -1
+    for _, angle in ipairs({ 0, 30, -30, 60, -60, 90, -90, 130, -130, 180 }) do
+        angle = angle * side
+        local dir = ClearDirection(Rotate2D(desired, angle))
+        if dir then
             best = dir
             break
         end
     end
-    steerDirection = best or (desired * -1.0)
+    steerDirection = best -- 빈 방향이 없으면 멈춘다. 검사하지 않은 후진 방향을 쓰지 않는다.
     return steerDirection
 end
 
 Core.WallDistance = WallDistance
 
--- 1초 동안 거의 못 움직였으면 0.8초 동안 옆으로 비켜 간다.
--- 다른 적에 둘러싸여 막힌 경우(분리 힘이 큼)는 비키지 않는다: 무리 속에서 좌우로 우왕좌왕하게 된다
+-- 밀집 상태에서도 탈출을 시도하되, 실제로 빈 방향만 0.8초 동안 유지한다.
 local function UpdateStuck(desired, dt)
     if unstickTimer > 0.0 then
         unstickTimer = unstickTimer - dt
-        return unstickDirection
+        if unstickDirection and not MovementBlocked(unstickDirection) then return unstickDirection end
+        unstickTimer, unstickDirection = 0.0, nil
     end
+    if not stuckCheckLocation then stuckCheckLocation = obj.Location end
     stuckTimer = stuckTimer + dt
     if stuckTimer < 1.0 then return nil end
     local moved = stuckCheckLocation and Horizontal(obj.Location - stuckCheckLocation):Length() or 99.0
     stuckTimer = 0.0
     stuckCheckLocation = obj.Location
-    if moved < 0.3 and separation:Length() < 0.3 then
-        local side = (math.random() < 0.5) and 90 or -90
-        unstickDirection = Rotate2D(desired, side)
-        unstickTimer = 0.8
-        return unstickDirection
+    if moved < 0.3 then
+        local side = (obj.UUID % 2 == 0) and 1 or -1
+        for _, angle in ipairs({ 90, -90, 130, -130, 180 }) do
+            local dir = ClearDirection(Rotate2D(desired, angle * side))
+            if dir then
+                unstickDirection, unstickTimer = dir, 0.8
+                return dir
+            end
+        end
     end
     return nil
 end
 
 local function NavigateTo(location, dt)
     if not cfg.useNavigation or navState == "none" then return false end
+    if navMoving then
+        if obj:IsNavigationBlocked() then
+            navMoving, navGoal = false, nil
+            navBlockedTimer = 1.0
+            return false
+        end
+        if not obj:IsNavigationMoving() then navMoving = false end
+    end
     navRepathTimer = navRepathTimer - dt
-    local moved = navGoal and Horizontal(location - navGoal):Length() or 99.0
-    if navMoving and navRepathTimer > 0.0 and moved < 1.5 then return true end
-    navRepathTimer = 0.4
+    if navMoving and navRepathTimer > 0.0 then return true end
+    -- 엔진의 0.75초 막힘 판정을 재요청으로 지우지 않는다. 움직이는 대상도 최대 1초마다 갱신한다.
+    navRepathTimer = 1.0
     -- 내비 목표는 바닥이어야 한다: 내비메시는 목표점을 위아래로 MaxStepHeight + 2셀(Zombie 0.2m)까지만 찾는다.
     -- 대상의 Location은 캡슐 중심(바닥에서 약 1m 위)이라 그대로 넘기면 GoalProjectionFailed가 난다.
     -- RaycastGround는 정적 지형만 맞으므로 대상 캡슐 안에서 쏴도 된다
@@ -1224,12 +1261,13 @@ function Core.ChaseTo(location, dt, direct, scale)
     UpdateSeparation(dt)
     local desired = Horizontal(location - obj.Location)
     local distance = desired:Length()
-    if distance < 0.05 then return false end
+    if distance < 0.05 then Core.Stop(); return false end
     desired = desired * (1.0 / distance)
 
     if navBlockedTimer > 0.0 then navBlockedTimer = navBlockedTimer - dt end
     if not direct and navBlockedTimer <= 0.0 and NavigateTo(location, dt) then
         -- 경로 이동이 몸을 돌리고 움직인다. 1.5초 동안 거의 못 움직였으면 (다른 적·소품에 막힘) 잠시 조향으로 빠져나온다
+        if not navProgressLocation then navProgressLocation = obj.Location end
         navProgressTimer = navProgressTimer + dt
         if navProgressTimer >= 1.5 then
             local moved = navProgressLocation and Horizontal(obj.Location - navProgressLocation):Length() or 99.0
@@ -1241,25 +1279,25 @@ function Core.ChaseTo(location, dt, direct, scale)
             end
         end
         -- 경로 방향(엔진이 같은 입력 벡터에 더한다)에 아군 분리 힘을 얹는다: 같은 길로 오는 적끼리 겹치지 않고 옆으로 벌어진다
-        local sep = separation
-        local sepLength = sep:Length()
-        if sepLength > 0.01 then
-            if sepLength > 1.0 then sep = sep * (1.0 / sepLength) end
-            obj:AddMovementInput(sep, cfg.separationWeight or 0.7)
+        if navMoving then
+            local sep = separation
+            local sepLength = sep:Length()
+            if sepLength > 0.01 then
+                if sepLength > 1.0 then sep = sep * (1.0 / sepLength) end
+                obj:AddMovementInput(sep, cfg.separationWeight or 0.7)
+            end
+            return true
         end
-        return true
     end
     navProgressTimer = 0.0
     navProgressLocation = nil
     CancelNav()
 
-    local dir = UpdateStuck(desired, dt) or SteerAround(desired, dt)
-    local sep = separation
-    if sep:Length() > 0.0 then
-        dir = Horizontal(dir + sep * 0.8)
-        if dir:Length() < 0.01 then dir = desired end
-        dir = dir:Normalize()
-    end
+    local combined = Horizontal(desired + separation * 0.8)
+    if combined:Length() < 0.01 then combined = desired end
+    combined = combined:Normalize()
+    local dir = UpdateStuck(combined, dt) or SteerAround(combined, dt)
+    if not dir then Core.Stop(); return false end
     Core.FaceDirection(dir)
     obj:AddMovementInput(dir, scale or 1.0)
     return false
@@ -1272,9 +1310,9 @@ function Core.StrafeTo(direction, dt, scale)
     local d = Horizontal(direction)
     if d:Length() < 0.001 then return false end
     d = d:Normalize()
-    if WallDistance(obj.Location + FVector(0, 0, 0.3), d, 1.5) then return false end
     d = Horizontal(d + separation * 0.6)
     if d:Length() < 0.01 then return false end
+    if MovementBlocked(d) then Core.Stop(); return false end
     obj:AddMovementInput(d:Normalize(), scale or 1.0)
     return true
 end
