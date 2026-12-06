@@ -42,7 +42,7 @@ Scripts/Player/PlayerMeleeBridge.lua 플레이어 근접 공격 어빌리티
 Scripts/Player/FPSCharacter.lua      FPS 사격. WeaponTrace로 맞은 "Enemy"에 Combat.ApplyDamage
 Scripts/Player/PlayerHUD.lua         체력·탄약 HUD (게임 값만 읽는다). 메카에 붙으면 점령·보스·포털만 보인다
 Scripts/Mecha/MechaGAS.lua          메카 ASC 주인 (C++ 메카 ↔ GAS 다리, Ability.Mecha.*). C++ 생성자가 붙인다
-Scripts/Mecha/MechaDrop.lua         점령 완료 → 하늘에서 메카 낙하 → E로 탑승 (DropZoneMain 점령 지점에 붙어 있다)
+Scripts/Mecha/MechaDrop.lua         점령 완료 → 임시 컷씬(UI/MechaDropCutscene.widget) → 하늘에서 사선 강하 → E로 탑승 (DropZoneMain 점령 지점에 붙어 있다)
 ```
 
 각 파일 맨 위 주석에 API가 자세히 적혀 있다. 이 문서는 전체 그림과 규칙이다.
@@ -91,13 +91,21 @@ Core.DamageInRadius(center, radius, "Enemy", amount, obj)  -- 맞은 액터 목�
 메카의 공격·체력은 C++가 돌리고, `Mecha/MechaGAS.lua`(C++ 생성자가 모든 메카에 붙인다)가 그것을 ASC로 잇는다.
 
 - **메카가 맞을 때**: 적은 평소처럼 `Combat.ApplyDamage(적, 메카, amount)`. 메카 ASC의 어트리뷰트 셋(`Combat.Set`을 Extend)이 `Damage`를 C++ `ApplyMechaPointDamage`로 넘긴다 → 배리어가 먼저 받고, 진짜 체력은 C++ `MechaHealthComponent`에서 깎인다.
-  ASC `Health/MaxHealth`는 C++ 체력을 줄인 거울이다 (`CONFIG.maxHealth` 30 = C++ 1000, GAS 1 ≈ C++ 33). 매 Tick C++ 값으로 다시 맞추고, C++ 체력이 0이면 `State.Dead` + `Died`.
+  ASC `Health/MaxHealth`는 C++ 체력을 줄인 거울이다 (`CONFIG.maxHealth` 40 = C++ 1000, GAS 1 = C++ 25). 매 Tick C++ 값으로 다시 맞추고, C++ 체력이 0이면 `State.Dead` + `Died`.
 - **메카가 때릴 때**: C++ 검·검기는 `UMechaDamageReceiverComponent`만 친다. 적은 `Core.Setup`에서 `obj:AddMechaHitReceiver()`로 받개를 달고(캡슐 크기), 맞으면 그 액터 스크립트의 `OnMechaHit(damage, attacker, direction, position, ranged, attackId)`가 불린다 (`Core.InstallMessages`가 등록 → `Combat.ApplyDamage`). 죽으면 `SetMechaHitReceiverEnabled(false)`.
   피해 = C++ raw 피해(검 25, 3타 ×1.5, 차지 ×1/1.8/3) × 메카 `AttackPower`(기본 0.1). 메카 ASC에 AttackPower 버프를 걸면 모든 메카 공격이 세진다.
-- **어빌리티**: C++ 입력이 공격을 돌리고, MechaGAS가 `GetMechaCombatState()`/`GetMechaChargeState()`를 매 Tick 읽어 `Ability.Mecha.*`를 켜고 끈다 (5장 표). 배리어 키는 `MechaController.lua` → `SendMessage("ActivateMechaBarrier")` → `MechaBarrier` 어빌리티 → `TryDeployMechaBarrier`.
+- **어빌리티**: C++ 입력이 공격을 돌리고, MechaGAS가 `GetMechaGASState()`/`GetMechaChargeState()`를 매 Tick 읽어 `Ability.Mecha.*`를 켜고 끈다 (5장 표). 배리어 키는 `MechaController.lua` → `SendMessage("ActivateMechaBarrier")` → `MechaBarrier` 어빌리티 → `TryDeployMechaBarrier`.
 - **플레이어 여부**: 조종 중인 폰일 때만 `"Player"` 태그와 `PlayerHealth/PlayerMaxHealth/PlayerDead`를 쓴다. 메카 탑승은 `PossessPawn(mecha)` (Lua 전역).
 - 착지 충격파 같은 일회성 스킬은 이벤트로 발동: `mecha:SendMessage("MechaLanded", radius, damage)` → `Event.Mecha.Landed` → `MechaLanding`.
-- 피격 애니메이션은 C++ `UMechaAnimInstance`가 맡는다: 체력 컴포넌트의 `HitCount/LastDamage/LastDirection`을 보고 밀린 방향으로 상체를 젖혔다 돌아온다 (C++ 피해 90 이상이 최대). 파괴되면 주저앉는다. Lua 쪽은 할 일이 없다 (`ApplyMechaPointDamage`를 거치면 저절로 나온다).
+  `MechaLanding`은 반경 안 살아 있는 적을 전부 경직(`landingStun`)시키고 바깥(바로 밑이면 아무 쪽)으로 `actor:Launch`로 날려 보낸 뒤,
+  `landingDamageDelay`초 뒤(공중에서) 거리 감쇠 피해를 준다 (죽으면 공중에서 래그돌). 연출(컷씬·낙하 자세 `SetMechaDropPose(fall, hero)`·
+  충격파 파티클 `MechaDropShockwave`·먼지 고리)은 MechaDrop.lua가 맡는다. 낙하·착지 자세는 C++ `UMechaAnimInstance::ApplyDropPose`가
+  마디 방향을 컴포넌트 공간에서 직접 잡는다 (낙하: 두 팔 V자·한 무릎 들기 / 착지: 골반을 내리고 오른발은 IK로 넓게 딛고 왼무릎을 꿇고
+  왼주먹으로 땅을 짚는다, 2.5초 버틴 뒤 일어선다). 컷씬 동안 보병 플레이어는 `GE_MechaDropCutsceneInvulnerable`(State.Invulnerable)로 무적. 충격파·추진기 파티클이 쓰는 건담 머티리얼은
+  `AMechaCharacter::BeginPlay`가 `AGundamCharacter::EnsureParticleMaterials()`로 등록한다 (건담이 없는 씬에서 파티클이 깨지지 않게).
+- 피격 애니메이션은 C++ `UMechaAnimInstance`가 맡는다: 체력 컴포넌트의 `HitCount/LastDamage/LastDirection`을 보고 맞을 때마다 변형 하나를 고른다 — 뒤로 젖힘 / 몸통 비틀림(맞은 어깨가 밀리고 머리가 반대로) / 무릎 꺾임(앞으로 접힘) / 크게 휘청(강타 전용, 머리가 늦게 꺾이고 팔을 허우적댐). 같은 변형은 연달아 나오지 않고 세기는 피격마다 0.85~1.15배로 흔들린다 (C++ 피해 90 이상이 최대). 파괴되면 주저앉는다. Lua 쪽은 할 일이 없다 (`ApplyMechaPointDamage`를 거치면 저절로 나온다).
+- 강공격(한 번에 GAS 체력 `knockbackFrom` 이상)에 맞으면 `MechaGAS.lua`가 때린 쪽 반대로 `obj:Launch` 해서 밀려난다. 벽을 등지고 밀려 카메라가 몸 안까지 당겨지면 C++ `UMechaSpringArmComponent`가 그동안 메카 메시(무기 포함)를 숨긴다 (파괴된 뒤에는 숨기지 않는다).
+- 파괴되면(`Died`) `MechaGAS.lua`가 파괴 연출을 돌린다: 관절(`CONFIG.deathPops`)에서 작은 폭발이 이어지고 `deathBlastAt`초에 큰 폭발·충격파·그을음 자국·화면 흔들림·히트스톱, 그 뒤 잔해에서 불꽃이 잠시 튄다. 몸은 C++ 파괴 자세(주저앉음)로 남는다. 조종 중이던 메카면 잔해 둘레 8방향을 `Raycast`로 재서 가장 트인 쪽에 카메라(`ACameraActor`)를 띄워 `SetViewTargetWithBlend`로 넘긴다 (이 엔진의 `FRotator` 피치는 +가 아래).
 - **피격 판정은 몸 크기를 본다**: `Core.FindInCylinder`(→ `Core.DamageInRadius`, 지면 발사체, 보스 부채꼴·회전)는 대상 캡슐이 기준 몸(반지름 0.5, 절반 높이 1.0)보다 큰 만큼 판정을 넓힌다 (`Core.BodyExtra(actor)`). 플레이어 판정은 그대로이고 메카(0.85 / 2.0)는 몸 가장자리·다리에 닿아도 맞는다. 적 공격 판정을 새로 짤 때도 `Core.FindInCylinder`나 `Core.BodyExtra`를 쓴다.
 
 ---
@@ -120,7 +128,7 @@ Core.DamageInRadius(center, radius, "Enemy", amount, obj)  -- 맞은 액터 목�
 | `Ability.Boss.Pattern.Slam` / `.Charge` / `.Barrage` | 보스 패턴 (전환 때 `Ability.Boss.Pattern`으로 한 번에 취소) |
 | `Ability.Boss.Groggy` | 보스 기절 (BossGolem `GolemGroggy`). `Ability.Golem`이 아니라서 패턴 취소에 같이 끊기지 않음 |
 | `Ability.Golem.Light.Combo` / `.Jab` / `.Sweep` / `.Stomp` | 골렘 약공격 (3타 콤보 / 빠른 2연타 / 돌아서며 가로 휘두르기 / 발 구르기). 전환 때 `Ability.Golem`으로 한 번에 취소 |
-| `Ability.Golem.Heavy.Slam` / `.Leap` / `.Spin` / `.Pound` / `.DoublePound` | 골렘 강공격 (점프 내려찍기 / 도약 강타 / 회전 후려치기 / 지면 충격파 / 2연속 내려찍기). 기절 게이지 2배는 `Ability.Golem.Heavy`로 판단 |
+| `Ability.Golem.Heavy.Slam` / `.Leap` / `.Spin` / `.Pound` / `.DoublePound` / `.Dash` | 골렘 강공격 (점프 내려찍기 / 도약 강타 / 회전 후려치기 / 지면 충격파 / 2연속 내려찍기 / 돌진 강타). 기절 게이지 2배는 `Ability.Golem.Heavy`로 판단 |
 | `Cooldown.<어빌리티 name>` | 어빌리티 쿨다운 (자동 생성. 예: `Cooldown.PlayerMelee`, `Cooldown.EnemyMelee`) |
 | `Cooldown.Boss.Pattern` | 보스 패턴 사이 간격 (BossRobot `GE_BossPatternCooldown`, BossGolem `GE_GolemPatternCooldown`) |
 | `Boss.Phase2` | 보스 2페이즈 (BossRobot `GE_BossPhase2`, BossGolem `GE_GolemPhase2`) |
@@ -193,7 +201,10 @@ asc:TryActivate("Ability.Attack.Spin")        -- 성공하면 인스턴스, 실�
     - 판정 시간은 몽타주 기준 초를 `AnimRate` 어트리뷰트로 나눠 `self:Delay`로 건다. 2페이즈 이펙트가 `AnimRate`를 올리면 몽타주와 판정이 같이 빨라진다.
     - 어빌리티가 취소되면(경직·전환·사망) `OnEnd`에서 `graph:StopMontage("FullBody", blend)`로 몽타주를 멈춘다. 안 멈추면 경직 애니메이션 위에 공격 몽타주가 계속 덮인다.
     - 점프 내려찍기는 반대로 클립에 높이만 있고(루트 모션 없음), 시작할 때 대상까지 거리로 점프 거리를 정해 이륙~착지 동안 `obj:OverrideGroundVelocity`로 캡슐을 옮긴다. 거리가 매번 달라야 해서 고정 거리인 루트 모션 대신 이렇게 한다.
-    - 도약 강타는 시퀀스 루트 모션으로 캡슐이 움직인다 (블루프린트 `RootMotionMode = 2`, 시퀀스 루트 모션 플래그). 도는 동안 이동·회전 입력을 주지 않고 끝나면 `Core.Stop()`. 착지 판정은 시작할 때 예측한 바닥 원 그대로 쓴다 (예고와 판정이 일치).
+    - 도약 강타의 클립(Attack4)은 한 걸음 뛰어드는 정도라, 공중 구간에는 `graph:SetMontagePlayRate`로 몽타주를 `leapHang`배로 느리게 돌리고 메시 컴포넌트의 상대 위치를 올려(`SetLift`) 높이 뛴 것처럼 보이게 한다. 캡슐은 바닥에 둔 채 `OverrideGroundVelocity`로 대상이 갈 곳까지 옮긴다 (속도를 덮어쓰면 루트 모션은 버려진다). 판정 시각은 느려진 만큼 늘려 잡는다(`LeapAt`). 착지 판정은 시작할 때 예측한 바닥 원 그대로 쓴다 (예고와 판정이 일치).
+    - 돌진 강타(`GolemDashStrike`)는 휘두르기 클립(Attack1)이 망치를 감는 동안 sin 모양 속도로 돌진하고(조금씩 대상 쪽으로 꺾는다) 그대로 넓게 휘두른다. 돌진 중 몸에 닿으면 박치기 피해. 멀리 있거나 뛰어서 쫓아가던 중(`Boss.Charging`)이면 가중치가 크게 오른다.
+    - 약공격 판정마다 직전에 짧게 내딛고(`lunge`), 망치가 지나간 호를 따라 바닥 자국·파티클을 남긴다(`SwingTrail`).
+    - 거리 값은 메시 배율 0.021 기준이다. 씬 메시가 크면(보스방 0.05) `Reset`이 `SCALED_KEYS`·`SCALED_HITS`를 그 비율로 늘린다 (`cfg.bodyScale`). 새 거리 설정을 만들면 목록에 넣는다. 캡슐(충돌·메카 피격 받개)도 `capsuleScaleMax`배까지 같이 키우고(`TrySetCapsuleHalfHeight` + `SetCapsuleRadius`), 발이 그대로 있게 메시를 내린다.
     - 회전 후려치기는 액터를 돌리지 않고 클립 안에서 골반을 한 바퀴 돌린다. 판정은 망치 각도(`spinHammerAngle` + 회전각, 클립의 `SPIN_*`와 같은 값)가 지나간 방향의 대상을 한 번씩 친다.
     - 지면 충격파는 겨누는 순간(`poundAimAt`) 방향을 정해 줄 예고를 띄우고, 찍을 때 `Core.FireGroundProjectile`로 바닥을 타고 가는 충격파를 보낸다.
     - **두뇌**: 매 프레임 대상을 읽는다(`brain.read`: 속도·평균 거리·각도·뒤/붙은 시간·다가오는 속도·강공격 회피율·최근 받은 피해·못 맞힌 시간·대상 체력).
