@@ -10,7 +10,7 @@ struct FSoundAttenuationSettings;
 struct UGameplayStatics
 {
 	static void PlaySound2D(const UWorld* World, USoundBase* Sound, float VolumeMultiplier = 1.0f,
-		float PitchMultiplier = 1.0f, float StartTime = 0.0f, bool bIsUISound = true);
+		float PitchMultiplier = 1.0f, float StartTime = 0.0f, bool bIsUISound = true, bool bIgnoreDialogueDucking = false);
 
 	static void PlaySoundAtLocation(const UWorld* World, USoundBase* Sound, FVector Location,
 		float VolumeMultiplier = 1.0f, float PitchMultiplier = 1.0f, float StartTime = 0.0f,

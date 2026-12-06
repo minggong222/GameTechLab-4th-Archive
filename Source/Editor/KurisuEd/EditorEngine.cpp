@@ -1230,7 +1230,7 @@ void UEditorEngine::Tick(const float DeltaTime)
 			// 에디터 뷰포트 카메라: 활성 FEditorViewportClient의 GetViewLocation() / 회전으로 채운다.
 			// (뷰포트 레이아웃 재구성 작업과 겹치므로, 그 작업에서 "활성 뷰포트 클라이언트" 접근자를 쓰는 게 깔끔하다)
 		}
-		AudioDevice->Update(!bIsPaused);
+		AudioDevice->Update(!bIsPaused, DeltaTime);
 	}
 
 	// 뷰포트를 그린다. UE의 UEditorEngine::Tick도 이 자리에서 뷰포트를 돌며 UpdateSingleViewportClient를 부른다.

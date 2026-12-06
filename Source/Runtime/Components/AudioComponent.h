@@ -24,6 +24,8 @@ public:
 	virtual void Play(float StartTime = 0.0f);
 	virtual void Stop();
 	bool IsPlaying() const;
+	// Transient routing, set by owned cinematic dialogue playback.
+	bool bIsDialogue = false;
 
 	void SetVolumeMultiplier(float NewVolumeMultiplier);
 	void SetPitchMultiplier(float NewPitchMultiplier);

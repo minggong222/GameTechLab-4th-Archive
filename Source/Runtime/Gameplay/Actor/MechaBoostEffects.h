@@ -84,6 +84,7 @@ public:
     {
         Audio.Stop();
         Mode=0;Emitting=0;
+        for(auto& N:Nozzles)N.LoopOn=false;
         for (auto* Light : RiseLights) if (Light) Light->SetVisibility(false);
         for(auto& N:Nozzles)for(auto* C:{N.Loop,N.Burst,N.Tail})if(C)
         {
@@ -96,12 +97,14 @@ public:
     {
         if(!Ready||DT<=0)return;
         auto* M=Owner.GetMechaMovement();auto* Mesh=Owner.GetSkeletalMeshComponent();
-        const bool Allowed=Owner.CanOperate()&&!Owner.IsMechaDestroyed()&&!Owner.IsMechaStunned();
+        const bool Drop=Owner.IsDropBoostPresentationActive();
+        const bool Allowed=(Drop||Owner.CanOperate())&&!Owner.IsMechaDestroyed()&&!Owner.IsMechaStunned();
         int Next=0;
         const float GroundThreshold=M->CruiseSpeed*CmToWorld*(Mode==1?.35f:.45f);
         if(Allowed)
         {
-            if(M->IsQuickBoosting())Next=2;
+            if(Drop)Next=3;
+            else if(M->IsQuickBoosting())Next=2;
             else if(M->IsAssaultBoosting())Next=3;
             else if(M->IsAscending())Next=4;
             else if(Owner.GetMechaCombat()->IsDashTravel() || (M->IsMovingOnGround()&&M->GetMoveIntent().SizeSquared()>.01f&&M->GetPlanarSpeed()>GroundThreshold))Next=1;
@@ -118,8 +121,8 @@ public:
         const float Launch=std::max(Owner.GetMechaCameraArm()->GetAssaultStartDuration(),.001f);
         const float LaunchAlpha=std::clamp(AssaultTime/Launch,0.f,1.f);
         Audio.Update(DT,Mode,QuickEntry,AssaultEntry,LaunchAlpha,Allowed);
-        FVector Drive=M->GetDriveDirection();
-        if(Owner.GetMechaCombat()->IsDashTravel())Drive=Owner.GetMechaCombat()->GetDashDirection();
+        FVector Drive=Drop?Owner.GetDropBoostDirection():M->GetDriveDirection();
+        if(!Drop&&Owner.GetMechaCombat()->IsDashTravel())Drive=Owner.GetMechaCombat()->GetDashDirection();
         if(Mode==4)Drive=FVector(0,0,1);
         if(Drive.SizeSquared()<.001f)Drive=LastDrive;
         else LastDrive=Drive.GetSafeNormal();

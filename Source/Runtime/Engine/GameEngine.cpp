@@ -125,7 +125,7 @@ void UGameEngine::Tick(float DeltaTime)
 			//PC->GetAudioListenerPosition(Location, Front, Right);
 			AudioDevice->SetListener(World, Location, Front, Right);
 		}
-		AudioDevice->Update(true);
+		AudioDevice->Update(true, DeltaTime);
 	}
 	Viewport.TickUI(DeltaTime);
 

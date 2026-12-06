@@ -1,6 +1,7 @@
 #pragma once
 #include "Audio/ActiveSound.h"
 #include "Audio/AudioMixer.h"
+#include "Containers/Map.h"
 
 class FAudioDevice
 {
@@ -9,7 +10,9 @@ public:
 	void Teardown();
 
 	// 월드 Tick 이후 매 프레임. bGameTicking=false면 UI 사운드만 재생.
-	void Update(bool bGameTicking);
+	void Update(bool bGameTicking, float DeltaTime = 1.0f / 60.0f);
+	bool IsDialoguePlaying(UWorld* World) const;
+	float GetDialogueDuckGain(UWorld* World) const;
 
 	void SetListener(UWorld* World, const FVector& Location, const FVector& Front, const FVector& Right);
 	const FListener& GetListener() const { return Listener; }
@@ -35,5 +38,6 @@ private:
 	FListener Listener;
 	TArray<FActiveSound> ActiveSounds;
 	TArray<uint32> FinishedScratch;
+	TMap<UWorld*, float> DialogueDuckGains;
 	bool bInitialized = false;
-}; 
+};

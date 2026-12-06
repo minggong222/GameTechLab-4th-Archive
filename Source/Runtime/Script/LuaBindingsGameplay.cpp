@@ -498,6 +498,7 @@ namespace LuaBindingsDetail
         Actor["StopMechaSkillPose"]=[MechaOf](const FLuaActorRef& R){auto* P=MechaOf(R).GetMechaAnimInstance();if(P)P->StopSkill();};
         Actor["SetMechaSkillHUD"]=[MechaOf](const FLuaActorRef& R,int Skill,float Cooldown,float MaxCooldown,bool Ready){if(Skill<1||Skill>3||!std::isfinite(Cooldown)||!std::isfinite(MaxCooldown))return;MechaOf(R).SetSkillHUDState(Skill-1,Cooldown,MaxCooldown,Ready);};
         Actor["IsMechaSkillPosing"]=[MechaOf](const FLuaActorRef& R){auto* P=MechaOf(R).GetMechaAnimInstance();return P&&P->IsSkillPlaying();};
+        Actor["SetMechaDropBoost"]=[MechaOf](const FLuaActorRef& R,bool Enabled,FVector Direction){MechaOf(R).SetDropBoostPresentation(Enabled,Direction);};
         Actor["SetDropPreviewFists"]=[MechaOf](const FLuaActorRef& R,bool Enabled){auto* P=MechaOf(R).GetMechaAnimInstance();if(!P)return false;P->SetDropFistsEnabled(Enabled);return true;};
         Actor["GetDropPreviewAnchors"]=[MechaOf](const FLuaActorRef& R){auto* M=MechaOf(R).GetSkeletalMeshComponent();int H=M->FindBoneIndex("HD_Head"),C=M->FindBoneIndex("BD_Spine2");if(H<0||C<0)throw sol::error("Drop preview head/chest bone missing");return std::make_tuple(FTransform(M->GetBoneWorldMatrix(H)).Location,FTransform(M->GetBoneWorldMatrix(C)).Location);};
         Actor["GetDropPreviewEye"]=[](const FLuaActorRef& R){FMinimalViewInfo V;Deref(R).CalcCamera(0,V);return std::make_tuple(V.Location,V.Rotation);};

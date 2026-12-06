@@ -1,0 +1,24 @@
+[
+  {
+    "source": "BT-7274_Pilot,-your-backup-has-arrived.mp3",
+    "source_sha256": "042da64be3941000deb303854a4c48843b1ccd6308cb8f16f7154a8a57aafb85",
+    "runtime": "PilotBackup.wav",
+    "seconds": 2.1681666666666666,
+    "sample_rate": 48000,
+    "channels": 1,
+    "gain_db": 4.0345008352972505,
+    "active_rms_dbfs": -20.5,
+    "peak_dbfs": -2.6517267936322106
+  },
+  {
+    "source": "BT-7274_Pilot,-take-the-controls.mp3",
+    "source_sha256": "35410b6b8d4cd99fe257cbcc022f5cb382249821c88c0476c7185bfef1d5c92d",
+    "runtime": "PilotControls.wav",
+    "seconds": 2.1159166666666667,
+    "sample_rate": 48000,
+    "channels": 1,
+    "gain_db": 3.083164216050159,
+    "active_rms_dbfs": -20.5,
+    "peak_dbfs": -1.1703121841957658
+  }
+]
