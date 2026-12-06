@@ -30,6 +30,10 @@ public:
     bool IsMechaStunned() const { return StunTime > 0.0f; }
     float GetMechaStunRemaining() const { return StunTime; }
     bool TryDeployBarrier();
+    bool CanDeployBarrier() const;
+    bool CanOperate() const;
+    float GetBarrierInterval() const { return BarrierInterval; }
+    UMechaHUDWidget* GetMechaHUD() const { return HUDWidget; }
     bool IsBarrierKeyDown() const;
     AMechaBarrier* GetActiveBarrier() const;
     float GetBarrierCooldown() const { return BarrierCooldown; }
@@ -85,7 +89,6 @@ private:
     bool bDashInputNeedsRelease=true;
     bool bChargeInputNeedsRelease=true,bChargeF6=false,bChargeF7=false,bChargeF8=false;
     bool bHadCombatFocus=false,bAttackInputNeedsRelease=true;
-    bool CanOperate() const;
     void UpdateDebugKeys();
     UMechaEnergyComponent* EnergyComponent=nullptr;
     UMechaMovementDebugWidget* DebugWidget=nullptr;
