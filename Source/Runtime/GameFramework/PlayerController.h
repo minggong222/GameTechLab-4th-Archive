@@ -79,7 +79,8 @@ public:
 	static float ResetMouseSensitivityScale() { return SetMouseSensitivityScale(DefaultMouseSensitivityScale); }
 private:
 	static inline float MouseSensitivityScale = DefaultMouseSensitivityScale;
-	ECursorMode CursorMode = ECursorMode::Free;
+	// Gameplay captures the mouse by default; menus explicitly switch to Free.
+	ECursorMode CursorMode = ECursorMode::Locked;
 	EPlayerMouseMode PlayerMouseMode = EPlayerMouseMode::Default;
 	bool bRightDragLookActive = false;
 };
