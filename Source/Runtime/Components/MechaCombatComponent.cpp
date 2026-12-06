@@ -2,6 +2,7 @@
 #include "MechaCombatComponent.h"
 #include "Gameplay/Animation/MechaAnimInstance.h"
 #include "Components/AudioComponent.h"
+#include "Camera/CameraComponent.h"
 #include "MechaDamageReceiverComponent.h"
 #include "MechaLockOnComponent.h"
 #include "Components/CapsuleComponent.h"
@@ -51,6 +52,9 @@ AMechaCharacter* UMechaCombatComponent::Robot() const {return Cast<AMechaCharact
 void UMechaCombatComponent::BeginPlay()
 {
     auto* M=Robot();if(!M)return;
+    HUDSettings.Load();
+    KillAudio=Cast<UAudioComponent>(M->AddComponent(UAudioComponent::StaticClass(),"MechaKillAudio"));
+    KillAudio->SoundPath="Audio/MechaKillConfirm.wav";KillAudio->bAllowSpatialization=false;KillAudio->VolumeMultiplier=HUDSettings.KillVolume;
     ChargeAudio=Cast<UAudioComponent>(M->AddComponent(UAudioComponent::StaticClass(),"ChargeHum"));
     ChargeAudio->SoundPath="Audio/MechaChargeHum.wav";ChargeAudio->bLooping=true;ChargeAudio->bAllowSpatialization=false;ChargeAudio->VolumeMultiplier=.15f;
     ChargeStageAudio=Cast<UAudioComponent>(M->AddComponent(UAudioComponent::StaticClass(),"ChargeStage"));
@@ -160,7 +164,48 @@ void UMechaCombatComponent::BeginPlay()
     Weapon->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     Weapon->SetVisibility(false);
     SlashAudio=Cast<UAudioComponent>(M->AddComponent(UAudioComponent::StaticClass(),"MechaSlashAudio"));SlashAudio->SoundPath="Audio/MechaSlash.wav";SlashAudio->VolumeMultiplier=.3f;
-    ImpactAudio=Cast<UAudioComponent>(M->AddComponent(UAudioComponent::StaticClass(),"MechaImpactAudio"));ImpactAudio->SoundPath="Audio/MechaImpact.wav";ImpactAudio->VolumeMultiplier=.3f;
+    ImpactAudio=Cast<UAudioComponent>(M->AddComponent(UAudioComponent::StaticClass(),"MechaImpactAudio"));ImpactAudio->SoundPath="Audio/MechaImpact.wav";ImpactAudio->VolumeMultiplier=HUDSettings.HitVolume;
+    ImpactAudio->bAllowSpatialization=false;
+}
+void UMechaCombatComponent::ClearHitFeedback()
+{
+    Feedback=PendingSound=EMechaFeedback::None;
+    FeedbackRemaining=RingEmphasisRemaining=FeedbackMergeLeft=HitSoundLeft=KillSoundLeft=0;
+    bFeedbackRefreshed=bRingRefreshed=false;
+    if(ImpactAudio)ImpactAudio->Stop();if(KillAudio)KillAudio->Stop();
+}
+void UMechaCombatComponent::RecordHitFeedback(EMechaFeedback Kind)
+{
+    auto* M=Robot();auto* PC=M?M->GetController():nullptr;
+    if(Kind==EMechaFeedback::None||!PC||PC!=GetWorld()->GetPlayerController()||PC->GetPawn()!=M)return;
+    if(Kind>PendingSound)PendingSound=Kind;
+    if(FeedbackRemaining>0&&(Kind<Feedback||(Kind==Feedback&&FeedbackMergeLeft>0)))return;
+    Feedback=Kind;FeedbackMergeLeft=HUDSettings.MergeInterval;bFeedbackRefreshed=true;
+    FeedbackRemaining=Kind==EMechaFeedback::Kill?HUDSettings.KillDuration:Kind==EMechaFeedback::StrongHit?HUDSettings.StrongHitDuration:
+        Kind==EMechaFeedback::Hit?HUDSettings.HitDuration:HUDSettings.BlockedDuration;
+    if(Kind==EMechaFeedback::StrongHit){RingEmphasisRemaining=HUDSettings.RingEmphasisDuration;bRingRefreshed=true;}
+}
+void UMechaCombatComponent::UpdateHitFeedback(float DT)
+{
+    if(!std::isfinite(DT)||DT<=0)return;
+    auto* M=Robot();auto* PC=M?M->GetController():nullptr;
+    if(!PC||PC!=GetWorld()->GetPlayerController()||PC->GetPawn()!=M){ClearHitFeedback();return;}
+    // An event generated this frame must reach at least one rendered frame, even after a loading hitch.
+    if(!bFeedbackRefreshed){FeedbackRemaining=std::max(0.f,FeedbackRemaining-DT);FeedbackMergeLeft=std::max(0.f,FeedbackMergeLeft-DT);}
+    if(!bRingRefreshed)RingEmphasisRemaining=std::max(0.f,RingEmphasisRemaining-DT);
+    bFeedbackRefreshed=bRingRefreshed=false;
+    HitSoundLeft=std::max(0.f,HitSoundLeft-DT);KillSoundLeft=std::max(0.f,KillSoundLeft-DT);
+    if(FeedbackRemaining<=0)Feedback=EMechaFeedback::None;
+    // Choose only after all combat sources have reported. Kill supersedes hit audio in this frame.
+    if(PendingSound==EMechaFeedback::Kill)
+    {
+        if(ImpactAudio)ImpactAudio->Stop();
+        if(KillSoundLeft<=0&&KillAudio){KillAudio->Play();KillSoundLeft=HUDSettings.KillSoundInterval;++KillSoundCount;}
+        HitSoundLeft=HUDSettings.HitSoundInterval;
+    }
+    else if(PendingSound>=EMechaFeedback::Hit&&HitSoundLeft<=0&&KillSoundLeft<=0&&Feedback!=EMechaFeedback::Kill&&ImpactAudio)
+    {ImpactAudio->Play();HitSoundLeft=HUDSettings.HitSoundInterval;++HitSoundCount;}
+    PendingSound=EMechaFeedback::None;
 }
 TArray<UMechaDamageReceiverComponent*> UMechaCombatComponent::Targets() const
 {
@@ -403,7 +448,7 @@ void UMechaCombatComponent::UpdateBlade(float DT)
                 if((C-P).Size()>R->HurtRadius+BladeRadius||!Visible(R->GetOwner(),P))continue;
                 if(HitActors.Find(R->GetOwner())!=-1){++DuplicateCount;continue;}
                 FMechaHit Hit;Hit.Attacker=M;Hit.Damage=Damage*(Combo==3?1.5f:1.0f);Hit.Position=P;Hit.Direction=Delta.GetSafeNormal();Hit.AttackId=AttackId;Hit.Origin=B;Hit.bHasOrigin=true;
-                HitActors.Add(R->GetOwner());if(R->ReceiveHit(Hit)){if(HitCount==0&&ImpactAudio)ImpactAudio->Play();++HitCount;}
+                HitActors.Add(R->GetOwner());if(R->ReceiveHit(Hit))++HitCount;
             }
         }
     }
@@ -573,8 +618,7 @@ void UMechaCombatComponent::SetChargeHeld(bool Held)
     if(!Pressed||bChargeNeedsRelease)return;
     bChargeNeedsRelease=true;
     auto* M=Robot();auto* Move=M->GetMechaMovement();
-    if(IsAttacking()||ChargeCooldownLeft>0||M->IsMechaDestroyed()||M->IsDebugControlsOpen()||!M->GetController()||M->GetController()->GetPawn()!=M||
-       (GetWorld()->GetGameMode()&&!GetWorld()->GetGameMode()->AllowsPlayerControllerInput())||Move->IsQuickBoosting()||Move->IsAssaultBoosting())return;
+    if(!CanStartCharge())return;
     bCharging=true;bChargeSlash=false;bChargeFired=false;ChargeTime=0;ChargeStage=1;ChargeRangedHits=0;ChargeHitWindowLeft=0;
     Combo=1;Elapsed=FrameStartTime=ClockCarry=0;ApproachLeft=0;bQueued=bAttackHeld=false;bRequireRelease=true;
     const auto T=MechaMeleeTiming(1);Windup=T.StrikeStart;Active=T.StrikeEnd-T.StrikeStart;Recovery=T.End-T.StrikeEnd;
@@ -620,7 +664,7 @@ void UMechaCombatComponent::FireChargeWave()
     {
         W.Position=Robot()->GetActorLocation()+FVector(0,0,.5f);W.Direction=Dir;
         W.Remaining=std::max(.1f,ChargeRange*ChargeRangeScales[ChargeStage-1]);W.Radius=std::max(.01f,ChargeRadius*ChargeSizeScales[ChargeStage-1]);
-        W.Damage=ChargeDamage*ChargeDamageScales[ChargeStage-1];W.bUnlimitedPiercing=ChargeStage==3;W.Limit=std::max(1,int(ChargeTargetLimits[ChargeStage-1]));W.Speed=std::max(.1f,ChargeWaveSpeed);W.Id=AttackId;W.Hit.Reset();
+        W.Damage=ChargeDamage*ChargeDamageScales[ChargeStage-1];W.bUnlimitedPiercing=ChargeStage==3;W.bStrongFeedback=ChargeStage==3;W.Limit=std::max(1,int(ChargeTargetLimits[ChargeStage-1]));W.Speed=std::max(.1f,ChargeWaveSpeed);W.Id=AttackId;W.Hit.Reset();
         FRotator Rot;Rot.LookDirection(Dir);W.Effect->SetWorldTransform(FTransform(Rot,W.Position,FVector(W.Radius,W.Radius,W.Radius)).GetLocalMatrix(),false);W.Effect->SetTemplate(UAssetManager::LoadParticleSystem(std::format("Particles/MechaChargeWave{}.particle",ChargeStage)));W.Effect->ActivateSystem(true);
         break;
     }
@@ -664,14 +708,15 @@ void UMechaCombatComponent::UpdateWaves(float DT)
         {
             if(W.Hit.Contains(C.R->GetOwner()))continue;
             FMechaHit Hit;Hit.Attacker=GetOwner();Hit.Damage=W.Damage;Hit.Position=Start+D*C.T;Hit.Direction=W.Direction;Hit.AttackId=W.Id;Hit.Origin=Start;Hit.bHasOrigin=true;Hit.bRanged=true;
-            W.Hit.Add(C.R->GetOwner());
-            if(C.R->ReceiveHit(Hit)){++HitCount;if(ImpactAudio)ImpactAudio->Play();}
+            Hit.bStrongFeedback=W.bStrongFeedback;W.Hit.Add(C.R->GetOwner());
+            if(C.R->ReceiveHit(Hit))++HitCount;
             if(!W.bUnlimitedPiercing&&W.Hit.Num()>=W.Limit){W.Position=Hit.Position;Spent=true;break;}
         }
         if(!Spent)W.Position=Start+D;
         if(Barrier&&!Spent)
         {
-            FMechaHit Hit;Hit.Attacker=GetOwner();Hit.AttackId=W.Id;Hit.Damage=W.Damage;Hit.Position=W.Position;Hit.Direction=W.Direction;Hit.bRanged=true;Barrier->Absorb(Hit);
+            FMechaHit Hit;Hit.Attacker=GetOwner();Hit.AttackId=W.Id;Hit.Damage=W.Damage;Hit.Position=W.Position;Hit.Direction=W.Direction;Hit.bRanged=true;
+            if(Barrier->Absorb(Hit))RecordHitFeedback(EMechaFeedback::Blocked);
         }
         W.Remaining=Blocked||Spent||Barrier?0:std::max(0.f,W.Remaining-Step);
         W.Effect->SetWorldLocation(W.Position,false);
@@ -694,17 +739,51 @@ void UMechaCombatComponent::RefreshChargeEffect()
     ChargeGlow->ActivateSystem(true);ChargeSparks->ActivateSystem(true);
 }
 
-FVector UMechaCombatComponent::GetChargeAimDirection() const
+FVector UMechaCombatComponent::GetChargeAimPoint() const
 {
     auto* M=Robot();const FVector Start=M->GetActorLocation()+FVector(0,0,.5f);
-    return M->GetMechaLockOn()->AimFrom(Start,M->GetController()?M->GetController()->ControlRotation.Quaternion().GetForwardVector():M->GetActorQuat().GetForwardVector());
+    if(M->GetMechaLockOn()->GetTarget())return M->GetMechaLockOn()->GetAimPoint();
+    // Use the actual camera transform, including spring-arm framing/roll/lag.
+    const auto* Camera=M->GetMechaCamera();
+    const FVector Origin=Camera->GetWorldLocation(),Forward=Camera->GetWorldRotation().Quaternion().GetForwardVector();
+    float Distance=1000.f;
+    FHitResult Wall;
+    if(GetWorld()->RaycastSingle(FRay{Origin,Forward},Wall,Distance,ECollisionChannel::Weapon,FCollisionQueryParams(M))&&
+        (Wall.ImpactPoint-Start).Dot(Forward)>.05f)Distance=Wall.Distance;
+    // Receivers can deliberately have no physics collider (e.g. training targets).
+    // Intersect their existing hurt capsule with the same center ray; do not enlarge it.
+    for(auto* R:Targets())
+    {
+        if(R->Health<=0)continue;
+        const FVector C=R->GetOwner()->GetActorLocation();
+        const float Half=std::max(0.f,R->HurtHalfHeight-R->HurtRadius);
+        auto Dist=[&](float T){const auto P=Origin+Forward*T;return (P-FVector(C.X,C.Y,std::clamp(P.Z,C.Z-Half,C.Z+Half))).SizeSquared();};
+        float L=0,H=Distance;
+        for(int I=0;I<32;++I){const float A=L+(H-L)/3,B=H-(H-L)/3;if(Dist(A)<Dist(B))H=B;else L=A;}
+        const float T=(L+H)*.5f,Radius=R->HurtRadius;
+        if(Dist(T)>Radius*Radius)continue;
+        L=0;H=T;for(int I=0;I<24;++I){const float Mid=(L+H)*.5f;if(Dist(Mid)<=Radius*Radius)H=Mid;else L=Mid;}
+        if((Origin+Forward*H-Start).Dot(Forward)>.05f)Distance=H;
+    }
+    return Origin+Forward*Distance;
+}
+FVector UMechaCombatComponent::GetChargeAimDirection() const
+{
+    const FVector Start=Robot()->GetActorLocation()+FVector(0,0,.5f);
+    return (GetChargeAimPoint()-Start).GetSafeNormal();
+}
+bool UMechaCombatComponent::CanStartCharge() const
+{
+    auto* M=Robot();auto* Move=M->GetMechaMovement();
+    return !IsAttacking()&&ChargeCooldownLeft<=0&&!M->IsMechaDestroyed()&&!M->IsDebugControlsOpen()&&M->GetController()&&M->GetController()->GetPawn()==M&&
+       (!GetWorld()->GetGameMode()||GetWorld()->GetGameMode()->AllowsPlayerControllerInput())&&!Move->IsQuickBoosting()&&!Move->IsAssaultBoosting();
 }
 FVector UMechaCombatComponent::GetLastWavePosition() const
 {
     for(int I=Waves.Num()-1;I>=0;--I)if(Waves[I].Id==AttackId)return Waves[I].Position;
     return FVector::ZeroVector;
 }
-bool UMechaCombatComponent::RequestDashSlash()
+bool UMechaCombatComponent::CanStartDashSlash() const
 {
     auto* M=Robot();auto* V=M->GetMechaMovement();
     if(IsAttacking()||DashCooldownLeft>0||!V->IsMovingOnGround()||V->IsQuickBoosting()||V->IsAssaultBoosting()||V->IsAttackGliding()||
@@ -713,6 +792,12 @@ bool UMechaCombatComponent::RequestDashSlash()
     if(!std::isfinite(DashWindup)||!std::isfinite(DashDuration)||!std::isfinite(DashRecovery)||!std::isfinite(DashDistance)||
         !std::isfinite(DashWidth)||!std::isfinite(DashCooldown)||!std::isfinite(DashDamageScale)||
         DashWindup<=0||DashDuration<=0||DashRecovery<=0||DashDistance<=0||DashWidth<=0||DashCooldown<0||DashDamageScale<=0)return false;
+    return true;
+}
+bool UMechaCombatComponent::RequestDashSlash()
+{
+    if(!CanStartDashSlash())return false;
+    auto* M=Robot();auto* V=M->GetMechaMovement();
     if(!DashRibbon)
     {
         auto Create=[&](const char* Name,const char* Asset)
@@ -763,7 +848,7 @@ void UMechaCombatComponent::EndDashTravel()
         DashEndSparks->DeactivateSystem();
     }
     Robot()->GetMechaLockOn()->HoldCamera(.1f);
-    if(ImpactAudio)ImpactAudio->Play();Message="돌진 베기 회복";
+    Message="돌진 베기 회복";
 }
 void UMechaCombatComponent::AdvanceDash(float DT)
 {
@@ -849,7 +934,7 @@ void UMechaCombatComponent::HitDashSegment(const FVector& Start,const FVector& E
         if(ToTarget.Size()>.01f&&GetWorld()->RaycastSingle(FRay{P,ToTarget.GetSafeNormal()},Wall,ToTarget.Size(),ECollisionChannel::Weapon,FCollisionQueryParams(GetOwner()))&&
            (!Wall.HitComponent||Wall.HitComponent->GetOwner()!=R->GetOwner()))continue;
         FMechaHit H;H.Attacker=GetOwner();H.Damage=Damage*DashDamageScale;H.Position=Closest;H.Direction=DashDirection;H.Origin=P;H.bHasOrigin=true;H.AttackId=AttackId;
-        HitActors.Add(R->GetOwner());if(R->ReceiveHit(H)){++HitCount;if(ImpactAudio)ImpactAudio->Play();}
+        H.bStrongFeedback=true;HitActors.Add(R->GetOwner());if(R->ReceiveHit(H))++HitCount;
     }
 }
 

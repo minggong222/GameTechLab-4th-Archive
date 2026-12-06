@@ -248,6 +248,8 @@ void AMechaCharacter::Tick(float DeltaTime)
     if(!Controlled&&HUDWidget)HUDWidget->Destroy();
     UpdateDebugKeys();
     CombatComponent->UpdateBlade(DeltaTime);
+    // PostPhysics: collect wave, blade and dash results before choosing one sound.
+    CombatComponent->UpdateHitFeedback(DeltaTime);
     UpdateMovementPresentation(DeltaTime);
 }
 void AMechaCharacter::UpdateMovementPresentation(float DeltaTime)
@@ -452,9 +454,13 @@ bool AMechaCharacter::IsBarrierKeyDown() const
     DWORD Process=0;GetWindowThreadProcessId(GetForegroundWindow(),&Process);
     return CanOperate()&&Process==GetCurrentProcessId()&&!GetController()->UsesFreeCursorInput()&&GetController()->IsKeyDown('Q');
 }
+bool AMechaCharacter::CanDeployBarrier() const
+{
+    return CanOperate()&&!CombatComponent->IsDashSkill()&&BarrierCooldown<=0&&!GetActiveBarrier();
+}
 bool AMechaCharacter::TryDeployBarrier()
 {
-    if(!CanOperate()||CombatComponent->IsDashSkill()||BarrierCooldown>0||GetActiveBarrier())return false;
+    if(!CanDeployBarrier())return false;
     const bool bSphere=!GetMechaMovement()->IsMovingOnGround();
     FVector Center=GetActorLocation();
     if(!bSphere)Center.Z-=CapsuleComponent->GetScaledCapsuleHalfHeight();
