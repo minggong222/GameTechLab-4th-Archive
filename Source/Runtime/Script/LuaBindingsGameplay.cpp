@@ -3,6 +3,7 @@
 #include "Components/ExponentialHeightFogComponent.h"
 #include "Gameplay/Actor/MechaFallCutscene.h"
 #include "Gameplay/Actor/MechaCharacter.h"
+#include "Gameplay/Actor/MechaBoostAudio.h"
 #include "Components/MechaCombatComponent.h"
 #include "Components/MechaLockOnComponent.h"
 #include "Gameplay/Actor/MechaTrainingDummy.h"
@@ -366,6 +367,7 @@ namespace LuaBindingsDetail
         Actor["TryMechaDashSlash"]=[MechaOf](const FLuaActorRef& R){return MechaOf(R).TryMechaDashSlash();};
         Actor["GetMechaDashState"]=[MechaOf](const FLuaActorRef& R){auto* C=MechaOf(R).GetMechaCombat();return std::make_tuple(C->GetDashPhase(),C->GetDashCooldown(),C->GetDashDirection(),C->HitCount,C->Elapsed,C->GetDashRibbonParticles());};
         Actor["GetMechaBoostFXState"]=[MechaOf](const FLuaActorRef& R){auto& M=MechaOf(R);return std::make_tuple(M.GetBoostFXMode(),M.GetBoostFXLiveParticles(),M.GetBoostFXEmittingNozzles(),M.GetBoostFXQuickStarts(),M.GetBoostFXAssaultStarts(),M.IsBoostFXReady());};
+        Actor["GetMechaBoostAudioState"]=[MechaOf](const FLuaActorRef& R){const auto S=MechaOf(R).GetBoostAudioState();return std::make_tuple(S.Mode,S.ActiveLoops,S.ActiveOneShots,S.QuickStarts,S.AssaultStarts,S.Ready,S.MaxLoopGain,S.AssaultRamp);};
         Actor["GetMechaDashFXState"]=[MechaOf](const FLuaActorRef& R){auto* C=MechaOf(R).GetMechaCombat();const auto S=C->GetDashSparkStats();return std::make_tuple(C->GetDashRibbonParticles(),int(S.X),int(S.Y),int(S.Z),C->GetDashSparkMaxGap());};
         Actor["ToggleMechaLockOn"]=[MechaOf](const FLuaActorRef& R){return MechaOf(R).GetMechaLockOn()->Toggle();};
         Actor["SetMechaLockTarget"]=[MechaOf](const FLuaActorRef& R,const FLuaActorRef& T){return MechaOf(R).GetMechaLockOn()->SetTarget(T.Get());};

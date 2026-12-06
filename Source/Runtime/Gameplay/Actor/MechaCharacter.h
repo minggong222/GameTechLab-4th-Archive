@@ -16,6 +16,7 @@ class UMechaHUDWidget;
 class UMechaHealthComponent;
 class AMechaBarrier;
 class FMechaBoostEffects;
+struct FMechaBoostAudioState;
 
 UCLASS()
 class AMechaCharacter : public ACharacter
@@ -30,6 +31,7 @@ public:
     int32 GetBoostFXQuickStarts() const;
     int32 GetBoostFXAssaultStarts() const;
     bool IsBoostFXReady() const;
+    FMechaBoostAudioState GetBoostAudioState() const;
     UMechaHealthComponent* GetMechaHealth() const { return HealthComponent; }
     bool IsMechaDestroyed() const;
     // 기절 (보스 강공격, MechaGAS.lua가 State.Stunned에 맞춰 부른다): Seconds초 동안 이동·공격·부스트·배리어 입력을 막고
