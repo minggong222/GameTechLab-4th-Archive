@@ -32,6 +32,21 @@ namespace
             / Normal.Z);
     }
 
+    FVector KeepAscentOutsideRamp(const FVector& Move, const FVector& Normal)
+    {
+        const FVector HorizontalNormal = HorizontalPart(Normal);
+        const float HorizontalLengthSq = HorizontalNormal.SizeSquared();
+        const float IntoSurface = Move.Dot(Normal);
+        // Leave a small separating component so a tangent takeoff does not
+        // remain glued to the ramp as gravity and air input are applied.
+        const float Separation = std::max(0.0f, Move.Z * Normal.Z * 0.1f);
+        if (IntoSurface >= Separation || HorizontalLengthSq <= SMALL_NUMBER)
+            return Move;
+        // Keep jump height unchanged. Slow only the uphill horizontal component
+        // when it would otherwise carry the capsule back into its takeoff ramp.
+        return Move - HorizontalNormal * ((IntoSurface - Separation) / HorizontalLengthSq);
+    }
+
     float FloorHeightAt(const FHitResult& Floor, const FVector& XY)
     {
         const FVector Offset = XY - Floor.ImpactPoint;
@@ -356,32 +371,44 @@ void UCharacterMovementComponent::MaintainGeometryFloor()
 void UCharacterMovementComponent::MoveInAirWithGeometry(
     const FVector& Delta, const FRotator& Rotation)
 {
-    FHitResult Hit;
-    if (MoveWithGeometrySweep(Delta, Rotation, Hit))
-        return;
-
-    if (Delta.Z < 0.0f && Hit.Normal.Z > SMALL_NUMBER && IsWalkable(Hit))
+    FVector Remaining = Delta;
+    // A takeoff ramp can be followed immediately by a second floor plane.
+    // Consume the remaining movement after each collision, not just the first.
+    constexpr int32 MaxAirMoveIterations = 4;
+    for (int32 Attempt = 0; Attempt < MaxAirMoveIterations
+        && Remaining.SizeSquared() > SMALL_NUMBER; ++Attempt)
     {
-        ProcessLanded(Hit);
-        return;
-    }
+        FHitResult Hit;
+        if (MoveWithGeometrySweep(Remaining, Rotation, Hit))
+            return;
+        // MoveWithGeometrySweep already attempts bounded MTD recovery.
+        if (Hit.bStartPenetrating)
+            return;
 
-    const float InwardSpeed = Velocity.Dot(Hit.Normal);
-    if (InwardSpeed < 0.0f)
-        Velocity -= Hit.Normal * InwardSpeed;
+        if (Remaining.Z < 0.0f && Hit.Normal.Z > SMALL_NUMBER && IsWalkable(Hit))
+        {
+            ProcessLanded(Hit);
+            return;
+        }
 
-    if (Hit.bStartPenetrating)
-        return;
-
-    FVector Slide = ComputeSlideVector(Delta, 1.0f - Hit.Time, Hit.Normal, Hit);
-    if (Delta.Z <= 0.0f)
-        Slide.Z = std::min(0.0f, Slide.Z);
-
-    FHitResult SlideHit;
-    if (!MoveWithGeometrySweep(Slide, Rotation, SlideHit)
-        && Slide.Z < 0.0f && SlideHit.Normal.Z > SMALL_NUMBER
-        && IsWalkable(SlideHit))
-    {
-        ProcessLanded(SlideHit);
+        const FVector Normal = Hit.Normal.GetSafeNormal();
+        if (Normal.SizeSquared() <= SMALL_NUMBER)
+            return;
+        const float RemainingTime = std::clamp(1.0f - Hit.Time, 0.0f, 1.0f);
+        if (Remaining.Z > 0.0f && Velocity.Z > 0.0f && IsWalkable(Hit))
+        {
+            Velocity = KeepAscentOutsideRamp(Velocity, Normal);
+            Remaining = KeepAscentOutsideRamp(Remaining * RemainingTime, Normal);
+        }
+        else
+        {
+            // Walls and ceilings still block their normal velocity component.
+            const float InwardSpeed = Velocity.Dot(Normal);
+            if (InwardSpeed < 0.0f)
+                Velocity -= Normal * InwardSpeed;
+            Remaining = ComputeSlideVector(Remaining, RemainingTime, Normal, Hit);
+            if (Delta.Z <= 0.0f)
+                Remaining.Z = std::min(0.0f, Remaining.Z);
+        }
     }
 }
