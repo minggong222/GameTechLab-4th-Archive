@@ -4,6 +4,7 @@ local pose = require("MechaPoseTuning")
 local wasQuickBoostDown, wasSpaceDown, wasControlDown = false, false, false
 local wasBarrierDown = false
 local function ApplyTuning()
+    local speedScale = GetGameValue("DropZoneQuickMode", 0) >= 1 and 4.0 or 1.0
     -- Existing editor binaries can keep running the legacy profile until rebuilt.
     if obj.SetAC6LocomotionEnabled then
         assert(obj:SetAC6LocomotionEnabled(pose.UseAC6Locomotion == true))
@@ -17,7 +18,8 @@ local function ApplyTuning()
     end
     assert(obj:ApplyMechaDefenseTuning(tuning.MaxHealth, tuning.BarrierHealth, tuning.BarrierRadius, tuning.BarrierDuration, tuning.BarrierCooldown))
     assert(obj:ApplyMechaFlightTuning(tuning.JumpSpeed,tuning.RiseAcceleration,tuning.MaxRiseSpeed,
-        tuning.AirControl,tuning.AssaultSpeed,tuning.AssaultAcceleration,tuning.AssaultTurnRate,tuning.BrakeAcceleration))
+        tuning.AirControl,tuning.AssaultSpeed * speedScale,tuning.AssaultAcceleration * speedScale,
+        tuning.AssaultTurnRate,tuning.BrakeAcceleration))
     local flight = tuning.IndependentAssaultFlight
     assert(obj:ApplyMechaEnergyTuning(tuning.MaxEnergy,
         flight and tuning.NewQuickBoostEnergy or tuning.QuickBoostEnergy,
@@ -41,7 +43,8 @@ local function ApplyTuning()
     assert(obj:ApplyMechaAssaultCameraTuning(tuning.CameraAssaultStartFollow,tuning.CameraAssaultFollow,
         tuning.CameraAssaultStartTime,tuning.CameraAssaultForwardLag,tuning.CameraAssaultSideLag,
         tuning.CameraAssaultRoll,tuning.CameraAssaultEnter,tuning.CameraAssaultExit))
-    assert(obj:ApplyMovementTuning(tuning.Speed, tuning.Acceleration, tuning.Braking, tuning.TurnRate))
+    assert(obj:ApplyMovementTuning(tuning.Speed * speedScale, tuning.Acceleration * speedScale,
+        tuning.Braking * speedScale, tuning.TurnRate))
     assert(obj:ApplyCameraTuning(tuning.CameraDistance, tuning.CameraHeight, tuning.CameraFOV))
     assert(obj:ApplyCameraResponseTuning(tuning.CameraSlowFollow, tuning.CameraFastFollow,
         tuning.CameraForwardLag, tuning.CameraSideLag, tuning.CameraBackLag,
@@ -70,6 +73,18 @@ function BuildCameraRelativeMove(forward, right, yaw)
         math.sin(angle) * forward + math.cos(angle) * right, 0)
 end
 function Tick(dt)
+    -- 컷씬(CinematicActive) 중에는 이동·점프·돌진·부스트를 막는다. 키 상태는 계속 기록해 Space 건너뛰기가 점프로 이어지지 않게 한다
+    if GetGameValue("CinematicActive", 0) > 0 then
+        obj:SetMechaIntent(FVector(0, 0, 0), obj.Rotation.yaw)
+        obj:SetMechaAscendHeld(false)
+        if tuning.IndependentAssaultFlight then obj:SetAssaultDescentHeld(false) end
+        if obj:IsMechaAssaulting() then obj:StopMechaAssault("컷씬") end
+        local actions = obj:ReadMechaActionInput()
+        wasSpaceDown, wasControlDown = actions.x > 0, actions.y > 0
+        wasBarrierDown = obj:IsMechaBarrierKeyDown()
+        wasQuickBoostDown = obj:IsQuickBoostKeyDown()
+        return
+    end
     local barrierDown = obj:IsMechaBarrierKeyDown()
     if barrierDown and not wasBarrierDown then
         -- GAS 어빌리티 MechaBarrier (Mecha/MechaGAS.lua). 그 스크립트가 없으면 C++로 바로 편다

@@ -11,7 +11,7 @@ local function create()
     widget:AddToViewport(11)
     parts = {}
     for _, name in ipairs({
-        "WavePanel", "WaveBackground", "WaveNumber", "WaveTotal", "EnemiesRow",
+        "WavePanel", "WaveIntro", "WaveIntroCountdown", "WaveBackground", "WaveNumber", "WaveTotal", "EnemiesRow",
         "EnemiesDefeated", "EnemiesTotal", "EnemiesCheck", "EliteRow",
         "EliteDefeated", "EliteTotal", "EliteCheck",
     }) do
@@ -34,7 +34,7 @@ end
 local function updateRow(prefix, defeated, total)
     parts[prefix .. "Row"].Visible = total > 0
     parts[prefix .. "Defeated"]:SetText(string.format("%d", defeated))
-    parts[prefix .. "Total"]:SetText(string.format("/  %d", total))
+    parts[prefix .. "Total"]:SetText(string.format("/ %d", total))
     parts[prefix .. "Check"].Visible = total > 0 and defeated >= total
 end
 
@@ -45,7 +45,7 @@ local function updateWave()
     if wave <= 0 or total <= 0 then return end
 
     parts.WaveNumber:SetText(string.format("%02d", wave))
-    parts.WaveTotal:SetText(string.format("/   %02d", total))
+    parts.WaveTotal:SetText(string.format("/ %02d", total))
     for index = 1, PIP_COUNT do
         parts[index].Visible = index <= math.ceil(wave * PIP_COUNT / total)
     end
@@ -60,10 +60,16 @@ function Objectives.Update()
         or GetGameValue("CinematicActive") >= 1 then
         if parts then
             parts.WavePanel.Visible = false
+            parts.WaveIntro.Visible = false
         end
         return
     end
     if (not widget or not widget:IsValid()) and not create() then return end
+    local count = GetGameValue("DropZoneWaveIntroSeconds", 0)
+    parts.WaveIntro.Visible = count > 0
+    if count > 0 then
+        parts.WaveIntroCountdown:SetText(string.format("%d", count))
+    end
     updateWave()
 end
 

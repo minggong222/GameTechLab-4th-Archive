@@ -1,0 +1,28 @@
+newmtl DarkSlot
+Kd 0.17 0.18 0.2
+map_Kd ../../Textures/DropZone/BlastDoors/frame_BaseColor.png
+
+newmtl GateLeaf
+Kd 0.41 0.41 0.43
+map_Kd ../../Textures/DropZone/BlastDoors/shell_BaseColor.png
+map_bump ../../Textures/DropZone/BlastDoors/shell_Normal.png
+
+newmtl Bevel
+Kd 0.51 0.53 0.54
+map_Kd ../../Textures/DropZone/BlastDoors/edge_BaseColor.png
+map_bump ../../Textures/DropZone/BlastDoors/edge_Normal.png
+
+newmtl Plate
+Kd 0.6 0.59 0.56
+map_Kd ../../Textures/DropZone/BlastDoors/frame_BaseColor.png
+map_bump ../../Textures/DropZone/BlastDoors/frame_Normal.png
+
+newmtl Concrete
+Kd 0.64 0.62 0.59
+map_Kd ../../Textures/DropZone/Industrial/ConcreteWall_Color.png
+map_bump ../../Textures/DropZone/Industrial/ConcreteWall_Normal.png
+
+newmtl Wear
+Kd 0.78 0.57 0.28
+map_Kd ../../Textures/DropZone/BlastDoors/edge_BaseColor.png
+

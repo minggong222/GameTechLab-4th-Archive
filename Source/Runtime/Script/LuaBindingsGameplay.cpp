@@ -585,6 +585,16 @@ namespace LuaBindingsDetail
         {
             if(auto* Dome=Cast<ABossShieldDome>(&Deref(R)))Dome->ConfigureCeiling(Radius);
         };
+        // Shield dome only: wrap the boss mesh in a purple shell that follows its pose.
+        Actor["ConfigureBossShieldShell"]=[](const FLuaActorRef& R,const FLuaActorRef& Boss,const FString& MeshName)
+        {
+            if(auto* Dome=Cast<ABossShieldDome>(&Deref(R)))Dome->ConfigureShell(Boss.Get(),MeshName);
+        };
+        // Ceiling field only: a short lightning bolt from the cables down to WorldTarget.
+        Actor["StrikeBossCeiling"]=[](const FLuaActorRef& R,const FVector& Target)
+        {
+            if(auto* Dome=Cast<ABossShieldDome>(&Deref(R)))Dome->Strike(Target);
+        };
         Actor["SetMechaInfiniteEnergy"]=[MechaOf](const FLuaActorRef& R,bool V){MechaOf(R).GetMechaEnergy()->SetInfinite(V);};
         Actor["SetMechaControlRotation"]=[MechaOf](const FLuaActorRef& R,const FRotator& Rot){if(auto* PC=MechaOf(R).GetController())PC->ControlRotation=Rot;};
         Actor["GetMechaDebugState"]=[MechaOf](const FLuaActorRef& R){auto* W=MechaOf(R).GetMovementDebugWidget();return std::make_tuple(W&&W->IsInViewport(),W?W->GetDrawVertexCount():0,MechaOf(R).IsDebugControlsOpen());};
@@ -642,6 +652,9 @@ namespace LuaBindingsDetail
 			if (ScaleX < 1.e-6f) return false;
 			Capsule->CapsuleRadius = std::min(Radius / ScaleX, Capsule->CapsuleHalfHeight);
 			Capsule->UpdateBodySetup();
+			// PhysX 모양도 새 반지름으로 다시 만든다. 안 하면 다른 캐릭터는 옛 (작은) 캡슐에 막히는데
+			// 이 캐릭터의 이동 sweep은 새 (큰) 반지름으로 겹침을 풀어서, 앞에서 미는 쪽으로 계속 밀려난다.
+			Capsule->RecreatePhysicsState();
 			return true;
 		};
 		// Keep the feet in place when crouching; sweep the added top volume before standing.
@@ -777,6 +790,14 @@ namespace LuaBindingsDetail
 		{
 			if (USceneComponent* Root = Deref(Ref).GetRootComponent())
 				Root->SetVisibility(bVisible, true);
+		};
+		Actor["StartCorpseDissolve"] = [](const FLuaActorRef& Ref, float Duration)
+		{
+			if (auto* Character = Cast<ACharacter>(&Deref(Ref)))
+			{
+				if (auto* Mesh = Character->GetSkeletalMeshComponent())
+					Mesh->StartPreviewDissolve(Duration, FVector4(0.22f, 0.32f, 0.38f, 1.0f));
+			}
 		};
 		// 루트가 충돌 도형(Character는 캡슐)일 때 그 충돌을 켜고 끈다.
 		Actor["SetCollisionEnabled"] = [](const FLuaActorRef& Ref, bool bEnabled)

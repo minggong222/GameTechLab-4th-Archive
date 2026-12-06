@@ -21,7 +21,10 @@ local CONFIG = {
 
     attackMontage = nil,    -- 공격 몽타주 경로 (선택). 예고가 시작될 때 재생한다
     hitMontage = nil,
-    swingSound = nil,       -- 휘두를 때 사운드 경로 (선택)
+    swingSound = "Sounds/Enemy/SwingServo.wav", -- 휘두를 때 사운드 경로 (선택)
+    swingSoundLead = 0.2,
+    hitSound = { "Sounds/Enemy/HitArmor1.wav", "Sounds/Enemy/HitArmor2.wav", "Sounds/Enemy/HitArmor3.wav" },
+    deathSound = "Sounds/Enemy/DeathRobot.wav",
     swingFx = nil,          -- 휘두를 때 켤 파티클 컴포넌트 이름 (선택)
     hitShake = 0.0,
     deathShake = 0.15,

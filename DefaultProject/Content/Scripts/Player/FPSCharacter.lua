@@ -51,14 +51,16 @@ local wallRunConfig = {
     enabled = true,
     debug = true, -- 진입/해제 사유를 로그에 기록한다.
     speed = 8.5, -- m/s. W를 누르면 진입 시 결정한 벽 평행 방향으로 달린다.
-    duration = 1.0, -- 초. 착지하기 전까지 한 번만 발동한다.
+    duration = 0.6, -- 초. 착지하기 전까지 한 번만 발동한다.
+    cooldown = 1.0, -- 종료 후 재사용 대기 시간(초). 착지해도 초기화하지 않는다.
     contactProbeDistance = 0.08, -- m. 월런 유지 중 캡슐 표면에서 벽 쪽으로 검사하는 거리.
     maxNormalZ = 0.2, -- 수직에 가까운 벽만 허용한다. 바닥/경사면 제외.
     turnBlendSpeed = 16.0, -- 시선 회전 보간 속도. 작을수록 천천히 벽 평행 방향을 바라본다.
     leanAngle = -10.0, -- 도. 월런 중 벽 쪽으로 기울이는 액터 Roll 각도.
     leanBlendSpeed = 10.0, -- 기울기 진입/복귀 보간 속도.
-    upwardSpeed = 2.4, -- m/s. 월런 진입 시 위쪽 속도.
-    downwardAcceleration = 0.8, -- m/s². 상승 속도를 줄인 뒤 아래로 내려오게 하는 가속도.
+    upwardSpeed = 1.2, -- m/s. 월런 진입 시 위쪽 속도.
+    downwardAcceleration = 1.6, -- m/s². 상승 속도를 줄인 뒤 아래로 내려오게 하는 가속도.
+    maxRise = 0.6, -- m. 월런 진입 높이보다 이만큼까지만 올라간다. 0이면 진입 높이 유지, 음수면 제한 없음.
     adhesionSpeed = 1.6, -- m/s. 벽에 붙어 있도록 벽 쪽으로 미는 속도.
 }
 
@@ -273,6 +275,7 @@ local weapons = {
 local state = script_state
 local ready, hasCamera = false, false
 local viewTargetAssigned = false
+local hiddenForDropIntro = false
 local weaponMesh, weaponGraph, weaponMachine = nil, nil, nil
 local cameraComponent = nil
 local muzzleFlash = nil
@@ -887,21 +890,29 @@ local function spawnBulletDecal(hit)
     state.bulletDecals = live
 end
 
+local function canFireWhileMoving()
+    -- 슬라이딩은 달리기 자세가 복귀하는 중에도 즉시 사격할 수 있다.
+    return not state.sprinting and (state.sliding
+        or (state.sprintAlpha or 0.0) <= sprintConfig.fireReadyThreshold)
+end
+
 local function fire()
     -- 단발/연사 모두 탄약 차감·레이·피해·머즐 플래시보다 먼저 차단한다.
-    if state.sprinting or state.sliding or (state.sprintAlpha or 0.0) > sprintConfig.fireReadyThreshold then return end
+    if not canFireWhileMoving() then return end
     if not canUseWeapon() or state.fireCooldown > 0.0 then return end
     if state.ammo <= 0 then startReload(); return end
 
-    local actorYaw = math.rad(obj.Rotation.yaw)
-    local pitch = math.rad(cameraComponent.Rotation.pitch) -- 화면 흔들림이 반영된 실제 시선 방향.
-    local yaw = actorYaw + math.rad(cameraComponent.Rotation.yaw)
-    local direction = FVector(math.cos(pitch) * math.cos(yaw),
-        math.cos(pitch) * math.sin(yaw), -math.sin(pitch))
+    local width, height = GetViewportSize()
+    local viewOrigin, viewDirection = ScreenToWorldRay(width * 0.5, height * 0.5)
+    if not viewOrigin or not viewDirection then return end
     -- 머즐 플래시와 같은 본/오프셋을 사용해 애니메이션과 스케일까지 적용된 총구에서 발사한다.
     local origin = obj:GetSocketWorldPosition(config.weaponComponentName,
         config.muzzleFlashBone, config.muzzleFlashOffset)
     -- WeaponTrace는 자기 액터를 제외하고 사거리 안에서 처음 막힌 것({ Position, Normal, Distance, Actor })을 반환한다.
+    local aimHit = WeaponTrace(viewOrigin, viewDirection, config.shotRange)
+    local aimPoint = aimHit and aimHit.Position or viewOrigin + viewDirection * config.shotRange
+    local direction = (aimPoint - origin):Normalize()
+    -- 총구가 엄폐물에 가려 있으면 조준점까지 가는 도중 먼저 맞는다.
     local hit = WeaponTrace(origin, direction, config.shotRange)
     local inRange = hit ~= nil
     if hit then spawnBulletDecal(hit) end
@@ -909,7 +920,11 @@ local function fire()
     local damaged = false
     if target and target:IsValid() and target:HasTag(config.targetTag) and Combat.IsAlive(target) then
         -- 맞은 위치를 넘기면 적이 그 자리에 자기 피격 파티클(hitParticle)을 띄운다
-        damaged = Combat.ApplyDamage(obj, target, config.damage, direction, hit.Position) and true or false
+        local quick = GetGameValue("DropZoneQuickMode", 0) >= 1
+        damaged = Combat.ApplyDamage(obj, target, config.damage, direction, hit.Position, quick) and true or false
+        if damaged then
+            SetGameValue("PlayerHitSequence", GetGameValue("PlayerHitSequence", 0) + 1)
+        end
     end
     local now = GetTime()
     if now >= (state.nextNoiseTime or 0.0) then
@@ -940,8 +955,7 @@ local function updateWeapon(dt)
     if IsKeyPressed("2") then requestWeapon("Mark23") end
     local animated = graphAvailable()
     local held = config.automatic and IsLeftMouseButtonDown()
-    local firing = held and canUseWeapon() and not state.sprinting and not state.sliding
-        and (state.sprintAlpha or 0.0) <= sprintConfig.fireReadyThreshold
+    local firing = held and canUseWeapon() and canFireWhileMoving()
     -- 계속 연사 중일 때만 초과 시간을 보존한다. 대기/장전/새 클릭은 발사를 적립하지 않는다.
     if firing and state.triggerHeld then
         state.fireCooldown = state.fireCooldown - dt
@@ -1039,6 +1053,7 @@ local function initialize()
     state.slideCrouchBlocked, state.slideDirection = false, nil
     state.slideSprintGrace, state.slideSprintSpeed = 0.0, 0.0
     state.wallRunning, state.wallRunUsed = false, false
+    state.wallRunCooldown = 0.0
     state.wallRunRemaining, state.wallRunWarned = 0.0, false
     state.wallRunDirection, state.wallRunNormal = nil, nil
     state.wallRunLean = 0.0
@@ -1098,6 +1113,7 @@ local function initialize()
 end
 
 function BeginPlay()
+    SetGameValue("PlayerHitSequence", 0)
     state.weaponReserveAmmo = { M4 = ammoConfig.maxReserve, Vector = ammoConfig.maxReserve }
     state.primaryWeapon = nil
     state.ownedWeapons = { M4 = false, Mark23 = true, Vector = false }
@@ -1130,7 +1146,8 @@ local function updateMovement(dt)
     local jumpPressed = IsKeyPressed("space") and not state.sliding
     if state.sliding then
         state.slideRemaining = state.slideRemaining - dt
-        state.slideSpeed = math.max(slideConfig.endSpeed, state.slideSpeed - slideConfig.deceleration * dt)
+        local multiplier = GetGameValue("DropZoneQuickMode", 0) >= 1 and 4.0 or 1.0
+        state.slideSpeed = math.max(slideConfig.endSpeed * multiplier, state.slideSpeed - slideConfig.deceleration * multiplier * dt)
         if falling or state.slideRemaining <= 0.0 or horizontalSpeed < 0.2 then
             state.sliding = false
             state.slideCooldown = slideConfig.cooldown
@@ -1140,7 +1157,8 @@ local function updateMovement(dt)
         and not jumpPressed and horizontalSpeed > 0.2 then
         state.sliding = true
         state.slideRemaining = slideConfig.duration
-        state.slideSpeed = math.max(slideConfig.startSpeed, state.slideSprintSpeed)
+        local multiplier = GetGameValue("DropZoneQuickMode", 0) >= 1 and 4.0 or 1.0
+        state.slideSpeed = math.max(slideConfig.startSpeed * multiplier, state.slideSprintSpeed)
         state.slideDirection = FVector(velocity.x, velocity.y, 0.0):Normalize()
         state.slideCrouchBlocked = true
         state.crouchJumpRequested = false
@@ -1182,13 +1200,15 @@ local function updateMovement(dt)
         state.slideSprintSpeed = horizontalSpeed
     end
     if state.sliding or state.crouching or obj:IsFalling() then state.slideSprintGrace = 0.0 end
-    local target = (state.sprinting or state.sliding) and 1.0 or 0.0
+    local target = state.sprinting and 1.0 or 0.0
     local blend = sprintConfig.blendSpeed <= 0.0 and 1.0 or (1.0 - math.exp(-sprintConfig.blendSpeed * dt))
     state.sprintAlpha = (state.sprintAlpha or 0.0) + (target - (state.sprintAlpha or 0.0)) * blend
     if math.abs(target - state.sprintAlpha) < 0.001 then state.sprintAlpha = target end
     local speed = state.crouching and config.crouchSpeed
         or (IsKeyDown("shift") and config.sprintSpeed or config.walkSpeed)
-    if GetGameValue("DropZoneDevMode", 0) >= 1 then
+    if GetGameValue("DropZoneQuickMode", 0) >= 1 then
+        speed = speed * 4.0
+    elseif GetGameValue("DropZoneDevMode", 0) >= 1 then
         speed = speed * math.max(1, math.min(5, GetGameValue("DropZoneDevSpeed", 3)))
     end
     obj:SetMaxWalkSpeed(speed * 100.0)
@@ -1198,17 +1218,27 @@ local function updateMovement(dt)
     end
 end
 
+local function endWallRun()
+    if state.wallRunning then
+        state.wallRunCooldown = math.max(state.wallRunCooldown or 0.0, wallRunConfig.cooldown)
+    end
+    state.wallRunning = false
+    state.wallRunRemaining = 0.0
+end
+
 local function updateWallRun(dt)
+    state.wallRunCooldown = math.max(0.0, (state.wallRunCooldown or 0.0) - dt)
     local falling = obj:IsFalling()
     if not falling then
-        state.wallRunning, state.wallRunUsed = false, false
+        endWallRun()
+        state.wallRunUsed = false
         return
     end
     if not wallRunConfig.enabled then
-        state.wallRunning = false
+        endWallRun()
         return
     end
-    if not state.wallRunning and state.wallRunUsed then return end
+    if not state.wallRunning and (state.wallRunUsed or state.wallRunCooldown > 0.0) then return end
     -- 이전 실행 파일에서도 새 바인딩 부재로 다른 플레이어 Tick이 중단되지 않도록 한다.
     if not obj.OverrideAirVelocity or not obj.GetAirWallContact or not obj.ProbeCapsuleWall
         or not obj.FaceHorizontalDirection or not obj.SetCapsuleAirCollisionEnabled then
@@ -1216,7 +1246,7 @@ local function updateWallRun(dt)
             print("[FPS] 월런은 SetCapsuleAirCollisionEnabled를 포함한 최신 캡슐 충돌 API가 필요합니다. 실행 파일을 다시 빌드하세요.")
             state.wallRunWarned = true
         end
-        state.wallRunning = false
+        endWallRun()
         return
     end
     -- 공중에서 실제 캡슐이 벽에 닿으면 진입한다. 속도/시선 각도로 제한하지 않는다.
@@ -1231,7 +1261,7 @@ local function updateWallRun(dt)
     if wall and math.abs(wall.z) > wallRunConfig.maxNormalZ then wall = nil end
     if not wall then
         if state.wallRunning and wallRunConfig.debug then print("[FPS WallRun] 종료: 캡슐 벽 접촉 유지 실패") end
-        state.wallRunning = false
+        endWallRun()
         return
     end
     if not state.wallRunning then
@@ -1252,17 +1282,18 @@ local function updateWallRun(dt)
         state.wallRunning, state.wallRunUsed = true, true
         state.wallRunRemaining = wallRunConfig.duration
         state.wallRunElapsed = 0.0
+        state.wallRunStartZ = obj.Location.z
         if wallRunConfig.debug then print("[FPS WallRun] 진입: 공중 캡슐 벽 충돌") end
     end
     state.wallRunRemaining = state.wallRunRemaining - dt
     if state.wallRunRemaining <= 0.0 then
-        state.wallRunning = false
+        endWallRun()
         if wallRunConfig.debug then print("[FPS WallRun] 종료: 지속 시간 만료") end
         return
     end
     local normal = FVector(wall.x, wall.y, 0.0):Normalize()
     local tangent = state.wallRunDirection - normal * state.wallRunDirection:Dot(normal)
-    if tangent:Length() < 0.001 then state.wallRunning = false; return end
+    if tangent:Length() < 0.001 then endWallRun(); return end
     tangent = tangent:Normalize()
     state.wallRunDirection = tangent
     state.wallRunNormal = normal
@@ -1279,9 +1310,15 @@ local function updateWallRun(dt)
     -- v(t)=초기 상승 속도-가속도*t. 프레임 중간의 속도로 이동해 포물선 높이를 적분한다.
     local verticalSpeed = wallRunConfig.upwardSpeed
         - wallRunConfig.downwardAcceleration * (state.wallRunElapsed + dt * 0.5)
+    -- 진입 높이 + maxRise에 닿으면 더 오르지 않는다 (높이 조절)
+    if wallRunConfig.maxRise >= 0.0 and state.wallRunStartZ
+        and obj.Location.z - state.wallRunStartZ >= wallRunConfig.maxRise then
+        verticalSpeed = math.min(verticalSpeed, 0.0)
+    end
     state.wallRunElapsed = state.wallRunElapsed + dt
     -- 수직 가속은 Lua에서 계산하고 엔진 중력은 중복 적용하지 않는다. 충돌/착지는 유지한다.
-    obj:OverrideAirVelocity(tangent * (alongWall * wallRunConfig.speed)
+    local multiplier = GetGameValue("DropZoneQuickMode", 0) >= 1 and 4.0 or 1.0
+    obj:OverrideAirVelocity(tangent * (alongWall * wallRunConfig.speed * multiplier)
         - normal * wallRunConfig.adhesionSpeed + FVector(0.0, 0.0, verticalSpeed), 0.0)
 end
 
@@ -1344,10 +1381,20 @@ function Tick(dt)
     state.deathCleaned = false
     if not ready or dt <= 0.0 then return end
     -- 컷씬(CinematicPlayer) 중에는 입력·카메라를 멈추고, 끝나면 다시 플레이어 시점을 잡는다
+    local hideForDropIntro = GetGameValue("DropZoneIntroHideViewModel", 0) > 0
+    if hiddenForDropIntro ~= hideForDropIntro then
+        hiddenForDropIntro = hideForDropIntro
+        obj:SetVisible(not hiddenForDropIntro)
+    end
     if GetGameValue("CinematicActive", 0) > 0 then
         state.footstepProgress = 0.0
         state.footstepWasFalling = nil
         viewTargetAssigned = false
+        -- WASD는 엔진 이동 컴포넌트가 직접 읽으므로 최대 속도를 0으로 묶어 이동을 막는다 (복구는 updateMovement가 매 틱 한다)
+        obj:SetMaxWalkSpeed(0.0)
+        if not obj:IsFalling() then obj:StopMovement() end
+        obj:StopJumping()
+        state.sliding, state.crouchJumpRequested = false, false
         return
     end
     removeCameraBob()

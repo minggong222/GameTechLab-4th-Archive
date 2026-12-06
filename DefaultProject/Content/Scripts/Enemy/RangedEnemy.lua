@@ -9,13 +9,13 @@
 local CONFIG = {
     maxHealth = 3,
     walkSpeed = 350.0,
-    detectionRadius = 40.0,
-    loseRadius = 50.0,
+    detectionRadius = 45.0,
+    loseRadius = 55.0,
     knockback = 7.0,
 
-    preferMin = 6.0,        -- 대상이 이보다 가까우면 물러난다
-    preferMax = 12.0,       -- 대상이 이보다 멀면 다가간다
-    fireRange = 16.0,       -- 이 거리 안이면 쏠 수 있다
+    preferMin = 8.0,        -- 대상이 이보다 가까우면 물러난다
+    preferMax = 18.0,       -- 대상이 이보다 멀면 다가간다
+    fireRange = 25.0,       -- 이 거리 안이면 쏠 수 있다
     aimTime = 0.8,          -- 조준 예고 시간: 이 동안 멈추고 방향을 고정한다
     recover = 0.4,
     cooldown = 2.0,
@@ -24,12 +24,15 @@ local CONFIG = {
     boltSpeed = 9.0,
     boltRadius = 0.5,
     boltDamage = 1,
-    boltLifetime = 2.5,
+    boltLifetime = 3.0,
     shots = 1,              -- 한 번에 쏘는 발 수 (2 이상이면 부채꼴)
     spreadDegrees = 15.0,   -- 부채꼴 사이 각도
 
     aimMontage = nil,       -- 조준 시작 몽타주 (선택)
-    fireSound = "Sounds/Weapons_Rifle_Noise-Exterior-Close_01.WAV",
+    fireSound = "Sounds/Enemy/RapidShot.wav",
+    firePitch = 1.0,
+    hitSound = { "Sounds/Enemy/HitArmor1.wav", "Sounds/Enemy/HitArmor2.wav", "Sounds/Enemy/HitArmor3.wav" },
+    deathSound = "Sounds/Enemy/DeathRobot.wav",
     fireFx = nil,           -- 쏠 때 켤 파티클 컴포넌트 이름 (선택)
     deathShake = 0.1,
 }

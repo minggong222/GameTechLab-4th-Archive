@@ -18,5 +18,12 @@ require("Enemy/MeleeBrain")({
 
     hitParticle = "Particles/BulletHitBull.particle", -- 맞은 자리에 띄운다 (EnemyCore)
     deathParticle = "Particles/EnemyRobotExplosion.particle",
+    -- 사운드: 거대 기계 → 두꺼운 장갑 피격음, 증기 콧김+엔진 예고, 유압 팔 휘두르기
+    hitSound = { "Sounds/Enemy/HitArmorHeavy1.wav", "Sounds/Enemy/HitArmorHeavy2.wav" },
+    deathSound = "Sounds/Enemy/DeathRobotHeavy.wav",
+    windupSound = "Sounds/Enemy/BullSnort.wav",
+    swingSound = "Sounds/Enemy/SwingMechArm.wav",
+    swingSoundLead = 0.35,
+    impactSound = "Sounds/Enemy/HeavyImpact.wav",
     deathShake = 0.15,
 })

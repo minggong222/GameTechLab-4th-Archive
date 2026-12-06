@@ -41,13 +41,13 @@ local DEFAULTS = {
     strafeTime = { 1.2, 2.5 },  -- 옆걸음 방향을 바꾸는 간격 (초, 최소·최대)
     maxHealth = 3,
     walkSpeed = 350.0,
-    detectionRadius = 40.0,     -- 보이면 이 거리에서 알아챈다 (맞거나 경보를 받으면 더 멀리서도: EnemyCore aggro)
-    loseRadius = 50.0,
+    detectionRadius = 45.0,     -- 보이면 이 거리에서 알아챈다 (맞거나 경보를 받으면 더 멀리서도: EnemyCore aggro)
+    loseRadius = 55.0,
     knockback = 7.0,
 
-    preferMin = 6.0,        -- 대상이 이보다 가까우면 물러난다
-    preferMax = 12.0,       -- 대상이 이보다 멀면 다가간다
-    fireRange = 16.0,       -- 이 거리 안이면 쏠 수 있다
+    preferMin = 8.0,        -- 대상이 이보다 가까우면 물러난다
+    preferMax = 18.0,       -- 대상이 이보다 멀면 다가간다
+    fireRange = 25.0,       -- 이 거리 안이면 쏠 수 있다
     aimTime = 0.8,          -- volleys가 없을 때: 조준 예고 뒤 한 번 쏜다
     animAt = 0.0,
     volleys = nil,
@@ -58,7 +58,7 @@ local DEFAULTS = {
     boltSpeed = 9.0,
     boltRadius = 0.5,
     boltDamage = 1,
-    boltLifetime = 2.5,
+    boltLifetime = 3.0,
     boltColor = nil,
     shots = 1,
     spreadDegrees = 15.0,
@@ -74,6 +74,7 @@ local DEFAULTS = {
     aimMontage = nil,
     fireSound = "Sounds/Weapons_Rifle_Noise-Exterior-Close_01.WAV",
     fireVolume = 0.6,
+    firePitch = nil,        -- 정하면 volley.pitch 대신 이 사격음 높이를 쓴다
     fireFx = nil,
     deathShake = 0.1,
 }
@@ -160,7 +161,8 @@ return function(config)
         for _, muzzle in ipairs(volley.muzzles or { { 1.0, 0.0 } }) do
             Core.SpawnFx(volley.muzzleFx or cfg.muzzleFx, MuzzlePosition(aimDirection, muzzle), aimDirection, 1.5)
         end
-        Core.PlaySound(cfg.fireSound, obj.Location, cfg.fireVolume, volley.pitch or 1.4)
+        Core.PlaySound(cfg.fireSound, obj.Location, cfg.fireVolume,
+            (cfg.firePitch or volley.pitch or 1.4) * (0.95 + 0.1 * math.random()))
         Core.ActivateFx(cfg.fireFx)
     end
 

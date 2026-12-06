@@ -9,6 +9,7 @@
 -- ===== 피해 주기 =====
 --   메카 검·검기(C++)는 Lua 적이 단 받개(EnemyCore: AddMechaHitReceiver)를 친다 → 적의 OnMechaHit → Combat.ApplyDamage(메카, 적, raw).
 --   GE_Damage가 raw × 메카 AttackPower(CONFIG.attackPower)로 바꾼다. 기본 0.1: 검 한 번 25 → 2.5, 3단 차지 75 → 7.5.
+--   맞는 적 ASC의 mechaDamageTaken(EnemyCore 설정, 잡몹 기본 4, 보스 1)을 더 곱한다: 검 한 번이 잡몹에겐 10이라 한 방에 쓸린다.
 --   AttackPower를 올리는 버프 이펙트를 메카 ASC에 걸면 메카의 모든 공격이 세진다.
 --
 -- ===== 어빌리티 (이름은 프로젝트 전체에서 고유) =====
@@ -35,7 +36,8 @@
 -- ===== 파괴 연출 =====
 --   죽으면 몸 곳곳(관절)에서 작은 폭발이 이어지다가(CONFIG.deathPops) deathBlastAt초에 큰 폭발 + 충격파 + 그을음 자국,
 --   그 뒤 잔해에서 연기·불꽃이 잠시 튄다. 몸은 C++ 피격 애니메이션의 파괴 자세(주저앉음)로 남는다.
---   조종 중이던 메카면 카메라가 잔해 둘레에서 가장 트인 쪽으로 물러나 폭발을 비춘다 (StartDeathCamera).
+--   조종 중이던 메카면 카메라가 잔해 둘레에서 가장 트인 쪽(벽·천장·보스 캡슐을 피해)으로 물러나 폭발을 비추고,
+--   날아가는 잔해를 계속 따라간다 (StartDeathCamera / UpdateDeathCamera).
 
 local AbilitySystem = require("GAS/AbilitySystem")
 local Attributes = require("GAS/Attributes")
@@ -101,6 +103,7 @@ local CONFIG = {
     deathCamDistance = 9.0,     -- 조종 중이던 메카가 터지면 카메라가 잔해에서 이만큼 물러나 내려다본다 (벽에 막히면 덜)
     deathCamHeight = 0.18,      -- 물러나는 방향의 위쪽 비율 (높으면 천장 위로 나간다: 천장은 Visibility 레이에 안 걸린다)
     deathCamBlend = 0.6,
+    deathCamFollow = 0.18,      -- 잔해를 따라가는 부드러움 (초, 작을수록 바짝 붙는다)
 }
 
 local asc
@@ -376,30 +379,74 @@ local function Shake(scale)
 end
 
 -- 조종석 카메라는 벽을 등지면 몸 안에 있어 폭발이 화면을 덮는다: 잔해 둘레에서 가장 트인 쪽으로 물러난 카메라로 바꾼다
+local deathCamDir, deathCamPos   -- 죽을 때 고른 물러날 방향(단위), 현재 카메라 위치
+
+local function LookRotation(from, to)
+    local look = to - from
+    local horizontal = math.sqrt(look.x * look.x + look.y * look.y)
+    -- 이 엔진의 FRotator 피치는 + 가 아래를 본다
+    return FRotator(math.deg(math.atan(-look.z, horizontal)), math.deg(math.atan(look.y, look.x)), 0)
+end
+
+-- 잔해(center)에서 direction 쪽으로 카메라가 설 수 있는 거리. 벽·천장(Visibility 레이)에 더해,
+-- 레이에 안 걸리는 큰 적(보스 골렘 캡슐)도 원기둥으로 보고 피한다. 안 피하면 카메라가 골렘 몸속에 들어간다.
+local function DeathCamFree(center, direction)
+    local free = CONFIG.deathCamDistance
+    local hit = Raycast(center, direction)
+    if hit then free = math.min(free, (hit - center):Length() - 0.8) end
+    local flat = Horizontal(direction)
+    local flatLength = flat:Length()
+    if flatLength < 0.01 then return free end
+    flat = flat * (1.0 / flatLength)
+    for _, enemy in ipairs(FindActorsInRadius(center, CONFIG.deathCamDistance + 10.0, "Enemy")) do
+        local ok, radius = pcall(function() return enemy:GetCapsuleRadius() end)
+        radius = (ok and radius or 1.0) + 0.8
+        local to = Horizontal(enemy.Location - center)
+        local along = to:Dot(flat)
+        if along > 0.0 then
+            local side = (to - flat * along):Length()
+            if side < radius then
+                local entry = along - math.sqrt(radius * radius - side * side)
+                free = math.min(free, entry / flatLength)
+            end
+        end
+    end
+    return free
+end
+
 local function StartDeathCamera()
     if not isPlayer then return end
     local center = BonePosition("BD_Spine2")
     local yaw0 = math.rad(obj.Rotation.yaw) + math.pi -- 뒤쪽(원래 카메라 쪽)부터 본다
-    local best, bestFree = nil, -1.0
-    for i = 0, 7 do
-        local yaw = yaw0 + i * math.pi / 4.0
+    local best, bestFree, bestScore = nil, 0.0, -1e9
+    for i = 0, 11 do
+        local yaw = yaw0 + i * math.pi / 6.0
         local direction = FVector(math.cos(yaw), math.sin(yaw), CONFIG.deathCamHeight):Normalize()
-        local free = CONFIG.deathCamDistance
-        local hit = Raycast(center, direction)
-        if hit then free = math.min(free, (hit - center):Length() - 0.8) end
+        local free = DeathCamFree(center, direction)
         -- 뒤쪽을 조금 더 좋아한다 (같은 거리면 원래 시점과 비슷하게)
-        local score = free - i * 0.05
-        if score > bestFree then best, bestFree = direction * free, score end
+        local score = free - math.min(i, 12 - i) * 0.05
+        if score > bestScore then best, bestFree, bestScore = direction, free, score end
     end
-    if not best or bestFree < 2.0 then return end
-    local position = center + best
-    local look = center - position
-    local horizontal = math.sqrt(look.x * look.x + look.y * look.y)
-    -- 이 엔진의 FRotator 피치는 + 가 아래를 본다
-    local rotation = FRotator(math.deg(math.atan(-look.z, horizontal)), math.deg(math.atan(look.y, look.x)), 0)
+    if not best or bestFree < 1.2 then return end
+    deathCamDir = best
+    deathCamPos = center + best * bestFree
     pcall(function()
-        deathCam = SpawnActor("ACameraActor", position, rotation, {})
+        deathCam = SpawnActor("ACameraActor", deathCamPos, LookRotation(deathCamPos, center), {})
         if deathCam then SetViewTargetWithBlend(deathCam, CONFIG.deathCamBlend) end
+    end)
+end
+
+-- 잔해를 따라간다. 메카는 죽는 순간 대공 잡기에 내리꽂히거나 넉백으로 날아가는 일이 많아서,
+-- 죽은 자리에 고정해 두면 카메라가 빈 곳을 바라본다.
+local function UpdateDeathCamera(dt)
+    if not deathCam or not deathCamDir then return end
+    if not deathCam:IsValid() then deathCam = nil; return end
+    local center = BonePosition("BD_Spine2")
+    local want = center + deathCamDir * math.max(1.2, DeathCamFree(center, deathCamDir))
+    deathCamPos = deathCamPos + (want - deathCamPos) * (1.0 - math.exp(-dt / CONFIG.deathCamFollow))
+    pcall(function()
+        deathCam.Location = deathCamPos
+        deathCam.Rotation = LookRotation(deathCamPos, center)
     end)
 end
 
@@ -409,6 +456,7 @@ local function StopDeathCamera()
         deathCam:Destroy()
     end
     deathCam = nil
+    deathCamDir, deathCamPos = nil, nil
 end
 
 local function UpdateDeath(dt)
@@ -538,6 +586,7 @@ local function Reset()
         values = { MaxHealth = CONFIG.maxHealth, Health = CONFIG.maxHealth, AttackPower = CONFIG.attackPower },
         abilities = ABILITIES,
     })
+    asc.isMecha = true              -- GE_Damage가 맞는 쪽의 mechaDamageTaken 배율을 곱한다 (잡몹은 크게, 보스는 1)
     asc.mechaStaggerable = true     -- Core.StunMecha(보스 강공격)가 이 ASC에만 기절을 건다
     asc:On("TagAdded", function(tag)
         if tag == "State.Stunned" then StartStun() end
@@ -593,6 +642,7 @@ end
 
 function Tick(dt)
     UpdateDeath(dt)
+    UpdateDeathCamera(dt)
     if not asc then return end
     UpdatePlayer()
 

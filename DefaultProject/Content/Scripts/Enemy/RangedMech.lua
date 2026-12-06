@@ -8,15 +8,15 @@ local FRAME = 1.0 / 30.0
 require("Enemy/RangedBrain")({
     maxHealth = 4,
     walkSpeed = 300.0,
-    preferMin = 5.0,
-    preferMax = 9.0,
-    fireRange = 11.0,
+    preferMin = 7.0,
+    preferMax = 14.0,
+    fireRange = 18.0,
     cooldown = 2.6,
     recover = 0.5,
 
     boltSpeed = 11.0,
     boltRadius = 0.35,
-    boltLifetime = 1.0,
+    boltLifetime = 1.8,
     boltColor = { 1.0, 0.55, 0.15, 1.0 },
     shots = 3,
     spreadDegrees = 12.0,
@@ -26,7 +26,11 @@ require("Enemy/RangedBrain")({
     impactFx = "Particles/EnemyMechImpact.particle",
     hitParticle = "Particles/BulletHitMech.particle", -- 맞은 자리에 띄운다 (EnemyCore)
     deathParticle = "Particles/EnemyRobotExplosion.particle",
-    fireSound = "Sounds/Weapons_Rifle_Noise-Exterior-Close_01.WAV",
+    fireSound = "Sounds/Enemy/ShotgunBlast.wav",
+    firePitch = 1.0,        -- 이 값이 있으면 사격음 높이를 일제사격(volley)의 pitch 대신 이것으로 쓴다
+    fireVolume = 0.8,
+    hitSound = { "Sounds/Enemy/HitArmor1.wav", "Sounds/Enemy/HitArmor2.wav", "Sounds/Enemy/HitArmor3.wav" },
+    deathSound = "Sounds/Enemy/DeathRobot.wav",
 
     animAt = 0.0,
     volleys = {

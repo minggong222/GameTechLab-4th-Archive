@@ -574,6 +574,7 @@ bool FGameViewportClient::HandleUIMouseMove(int32 X, int32 Y)
 		HoveredWidget = Hit;
 		if (HoveredWidget) HoveredWidget->OnMouseEnter();
 	}
+	if (PressedWidget) PressedWidget->OnPointerDrag(static_cast<float>(X));
 	return false;   // 마우스 이동은 카메라도 써야 하므로 소비하지 않는다
 }
 
@@ -589,6 +590,7 @@ bool FGameViewportClient::HandleUIKey(int32 Key, bool bDown)
 		if (Hit && Hit->OnMouseButtonDown())
 		{
 			PressedWidget = Hit;
+			Hit->OnPointerDrag(X);
 			return true;    // 버튼을 눌렀으면 게임으로 넘기지 않는다
 		}
 		return false;

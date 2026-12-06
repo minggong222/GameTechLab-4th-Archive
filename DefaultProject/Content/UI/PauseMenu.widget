@@ -717,150 +717,33 @@
         },
         "Children": [
           {
-            "Class": "UTextBlock",
+            "Class": "UCanvasPanel",
             "Properties": {
-              "WidgetName": "SettingsTitle",
-              "AlignmentX": 0,
-              "AlignmentY": 0,
+              "WidgetName": "SettingsPanel",
+              "AlignmentX": 0.5,
+              "AlignmentY": 0.5,
               "Anchors": {
-                "X": 0,
+                "X": 0.5,
                 "Y": 0.5,
-                "Z": 0,
+                "Z": 0.5,
                 "W": 0.5
               },
               "Offsets": {
-                "X": 152,
-                "Y": -110,
-                "Z": 600,
-                "W": 70
-              },
-              "RenderOpacity": 1,
-              "Visibility": 3,
-              "ZOrder": 0,
-              "bAutoSize": false,
-              "Text": "설정",
-              "FontPath": "Engine/Fonts/Pretendard.json",
-              "FontSize": 52,
-              "ColorAndOpacity": {
-                "R": 0.96,
-                "G": 0.94,
-                "B": 0.9,
-                "A": 1
-              },
-              "Justification": 0
-            }
-          },
-          {
-            "Class": "UImage",
-            "Properties": {
-              "WidgetName": "SettingsBar",
-              "AlignmentX": 0,
-              "AlignmentY": 0,
-              "Anchors": {
                 "X": 0,
-                "Y": 0.5,
-                "Z": 0,
-                "W": 0.5
-              },
-              "Offsets": {
-                "X": 154,
-                "Y": -32,
-                "Z": 120,
-                "W": 4
-              },
-              "RenderOpacity": 1,
-              "Visibility": 3,
-              "ZOrder": 0,
-              "bAutoSize": false,
-              "TexturePath": "",
-              "ColorAndOpacity": {
-                "R": 0.93,
-                "G": 0.55,
-                "B": 0.11,
-                "A": 1
-              }
-            }
-          },
-          {
-            "Class": "UTextBlock",
-            "Properties": {
-              "WidgetName": "SensLabel",
-              "AlignmentX": 0,
-              "AlignmentY": 0,
-              "Anchors": {
-                "X": 0,
-                "Y": 0.5,
-                "Z": 0,
-                "W": 0.5
-              },
-              "Offsets": {
-                "X": 152,
-                "Y": 18,
-                "Z": 300,
-                "W": 50
-              },
-              "RenderOpacity": 1,
-              "Visibility": 3,
-              "ZOrder": 0,
-              "bAutoSize": false,
-              "Text": "마우스 감도",
-              "FontPath": "Engine/Fonts/Pretendard.json",
-              "FontSize": 38,
-              "ColorAndOpacity": {
-                "R": 0.62,
-                "G": 0.62,
-                "B": 0.62,
-                "A": 1
-              },
-              "Justification": 0
-            }
-          },
-          {
-            "Class": "UButton",
-            "Properties": {
-              "WidgetName": "SensDown",
-              "AlignmentX": 0,
-              "AlignmentY": 0,
-              "Anchors": {
-                "X": 0,
-                "Y": 0.5,
-                "Z": 0,
-                "W": 0.5
-              },
-              "Offsets": {
-                "X": 510,
-                "Y": 10,
-                "Z": 64,
-                "W": 60
+                "Y": 0,
+                "Z": 1000,
+                "W": 500
               },
               "RenderOpacity": 1,
               "Visibility": 0,
-              "ZOrder": 12,
-              "bAutoSize": false,
-              "NormalColor": {
-                "R": 0.96,
-                "G": 0.94,
-                "B": 0.9,
-                "A": 0.06
-              },
-              "HoveredColor": {
-                "R": 0.93,
-                "G": 0.55,
-                "B": 0.11,
-                "A": 0.35
-              },
-              "PressedColor": {
-                "R": 0.93,
-                "G": 0.55,
-                "B": 0.11,
-                "A": 0.6
-              }
+              "ZOrder": 0,
+              "bAutoSize": false
             },
             "Children": [
               {
-                "Class": "UTextBlock",
+                "Class": "UImage",
                 "Properties": {
-                  "WidgetName": "SensDownGlyph",
+                  "WidgetName": "SettingsBackground",
                   "AlignmentX": 0,
                   "AlignmentY": 0,
                   "Anchors": {
@@ -871,108 +754,27 @@
                   },
                   "Offsets": {
                     "X": 0,
-                    "Y": 6,
-                    "Z": 64,
-                    "W": 50
+                    "Y": 0,
+                    "Z": 1000,
+                    "W": 500
                   },
                   "RenderOpacity": 1,
                   "Visibility": 3,
                   "ZOrder": 0,
                   "bAutoSize": false,
-                  "Text": "-",
-                  "FontPath": "Engine/Fonts/Pretendard.json",
-                  "FontSize": 40,
                   "ColorAndOpacity": {
-                    "R": 0.96,
-                    "G": 0.94,
-                    "B": 0.9,
-                    "A": 1
+                    "R": 0.075,
+                    "G": 0.077,
+                    "B": 0.069,
+                    "A": 0.98
                   },
-                  "Justification": 1
+                  "TexturePath": ""
                 }
-              }
-            ]
-          },
-          {
-            "Class": "UTextBlock",
-            "Properties": {
-              "WidgetName": "SensValue",
-              "AlignmentX": 0,
-              "AlignmentY": 0,
-              "Anchors": {
-                "X": 0,
-                "Y": 0.5,
-                "Z": 0,
-                "W": 0.5
               },
-              "Offsets": {
-                "X": 580,
-                "Y": 18,
-                "Z": 160,
-                "W": 50
-              },
-              "RenderOpacity": 1,
-              "Visibility": 3,
-              "ZOrder": 0,
-              "bAutoSize": false,
-              "Text": "1.0",
-              "FontPath": "Engine/Fonts/Pretendard.json",
-              "FontSize": 38,
-              "ColorAndOpacity": {
-                "R": 0.96,
-                "G": 0.94,
-                "B": 0.9,
-                "A": 1
-              },
-              "Justification": 1
-            }
-          },
-          {
-            "Class": "UButton",
-            "Properties": {
-              "WidgetName": "SensUp",
-              "AlignmentX": 0,
-              "AlignmentY": 0,
-              "Anchors": {
-                "X": 0,
-                "Y": 0.5,
-                "Z": 0,
-                "W": 0.5
-              },
-              "Offsets": {
-                "X": 746,
-                "Y": 10,
-                "Z": 64,
-                "W": 60
-              },
-              "RenderOpacity": 1,
-              "Visibility": 0,
-              "ZOrder": 12,
-              "bAutoSize": false,
-              "NormalColor": {
-                "R": 0.96,
-                "G": 0.94,
-                "B": 0.9,
-                "A": 0.06
-              },
-              "HoveredColor": {
-                "R": 0.93,
-                "G": 0.55,
-                "B": 0.11,
-                "A": 0.35
-              },
-              "PressedColor": {
-                "R": 0.93,
-                "G": 0.55,
-                "B": 0.11,
-                "A": 0.6
-              }
-            },
-            "Children": [
               {
                 "Class": "UTextBlock",
                 "Properties": {
-                  "WidgetName": "SensUpGlyph",
+                  "WidgetName": "SettingsSlash",
                   "AlignmentX": 0,
                   "AlignmentY": 0,
                   "Anchors": {
@@ -982,328 +784,749 @@
                     "W": 0
                   },
                   "Offsets": {
-                    "X": 0,
-                    "Y": 6,
-                    "Z": 64,
-                    "W": 50
+                    "X": 55,
+                    "Y": 26,
+                    "Z": 38,
+                    "W": 62
                   },
                   "RenderOpacity": 1,
                   "Visibility": 3,
-                  "ZOrder": 0,
+                  "ZOrder": 2,
                   "bAutoSize": false,
-                  "Text": "+",
+                  "Text": "/",
                   "FontPath": "Engine/Fonts/Pretendard.json",
-                  "FontSize": 40,
+                  "FontSize": 63,
                   "ColorAndOpacity": {
-                    "R": 0.96,
-                    "G": 0.94,
-                    "B": 0.9,
-                    "A": 1
-                  },
-                  "Justification": 1
-                }
-              }
-            ]
-          },
-          {
-            "Class": "UTextBlock",
-            "Properties": {
-              "WidgetName": "VolLabel",
-              "AlignmentX": 0,
-              "AlignmentY": 0,
-              "Anchors": {
-                "X": 0,
-                "Y": 0.5,
-                "Z": 0,
-                "W": 0.5
-              },
-              "Offsets": {
-                "X": 152,
-                "Y": 118,
-                "Z": 300,
-                "W": 50
-              },
-              "RenderOpacity": 1,
-              "Visibility": 3,
-              "ZOrder": 0,
-              "bAutoSize": false,
-              "Text": "볼륨",
-              "FontPath": "Engine/Fonts/Pretendard.json",
-              "FontSize": 38,
-              "ColorAndOpacity": {
-                "R": 0.62,
-                "G": 0.62,
-                "B": 0.62,
-                "A": 1
-              },
-              "Justification": 0
-            }
-          },
-          {
-            "Class": "UButton",
-            "Properties": {
-              "WidgetName": "VolDown",
-              "AlignmentX": 0,
-              "AlignmentY": 0,
-              "Anchors": {
-                "X": 0,
-                "Y": 0.5,
-                "Z": 0,
-                "W": 0.5
-              },
-              "Offsets": {
-                "X": 510,
-                "Y": 110,
-                "Z": 64,
-                "W": 60
-              },
-              "RenderOpacity": 1,
-              "Visibility": 0,
-              "ZOrder": 12,
-              "bAutoSize": false,
-              "NormalColor": {
-                "R": 0.96,
-                "G": 0.94,
-                "B": 0.9,
-                "A": 0.06
-              },
-              "HoveredColor": {
-                "R": 0.93,
-                "G": 0.55,
-                "B": 0.11,
-                "A": 0.35
-              },
-              "PressedColor": {
-                "R": 0.93,
-                "G": 0.55,
-                "B": 0.11,
-                "A": 0.6
-              }
-            },
-            "Children": [
-              {
-                "Class": "UTextBlock",
-                "Properties": {
-                  "WidgetName": "VolDownGlyph",
-                  "AlignmentX": 0,
-                  "AlignmentY": 0,
-                  "Anchors": {
-                    "X": 0,
-                    "Y": 0,
-                    "Z": 0,
-                    "W": 0
-                  },
-                  "Offsets": {
-                    "X": 0,
-                    "Y": 6,
-                    "Z": 64,
-                    "W": 50
-                  },
-                  "RenderOpacity": 1,
-                  "Visibility": 3,
-                  "ZOrder": 0,
-                  "bAutoSize": false,
-                  "Text": "-",
-                  "FontPath": "Engine/Fonts/Pretendard.json",
-                  "FontSize": 40,
-                  "ColorAndOpacity": {
-                    "R": 0.96,
-                    "G": 0.94,
-                    "B": 0.9,
-                    "A": 1
-                  },
-                  "Justification": 1
-                }
-              }
-            ]
-          },
-          {
-            "Class": "UTextBlock",
-            "Properties": {
-              "WidgetName": "VolValue",
-              "AlignmentX": 0,
-              "AlignmentY": 0,
-              "Anchors": {
-                "X": 0,
-                "Y": 0.5,
-                "Z": 0,
-                "W": 0.5
-              },
-              "Offsets": {
-                "X": 580,
-                "Y": 118,
-                "Z": 160,
-                "W": 50
-              },
-              "RenderOpacity": 1,
-              "Visibility": 3,
-              "ZOrder": 0,
-              "bAutoSize": false,
-              "Text": "100%",
-              "FontPath": "Engine/Fonts/Pretendard.json",
-              "FontSize": 38,
-              "ColorAndOpacity": {
-                "R": 0.96,
-                "G": 0.94,
-                "B": 0.9,
-                "A": 1
-              },
-              "Justification": 1
-            }
-          },
-          {
-            "Class": "UButton",
-            "Properties": {
-              "WidgetName": "VolUp",
-              "AlignmentX": 0,
-              "AlignmentY": 0,
-              "Anchors": {
-                "X": 0,
-                "Y": 0.5,
-                "Z": 0,
-                "W": 0.5
-              },
-              "Offsets": {
-                "X": 746,
-                "Y": 110,
-                "Z": 64,
-                "W": 60
-              },
-              "RenderOpacity": 1,
-              "Visibility": 0,
-              "ZOrder": 12,
-              "bAutoSize": false,
-              "NormalColor": {
-                "R": 0.96,
-                "G": 0.94,
-                "B": 0.9,
-                "A": 0.06
-              },
-              "HoveredColor": {
-                "R": 0.93,
-                "G": 0.55,
-                "B": 0.11,
-                "A": 0.35
-              },
-              "PressedColor": {
-                "R": 0.93,
-                "G": 0.55,
-                "B": 0.11,
-                "A": 0.6
-              }
-            },
-            "Children": [
-              {
-                "Class": "UTextBlock",
-                "Properties": {
-                  "WidgetName": "VolUpGlyph",
-                  "AlignmentX": 0,
-                  "AlignmentY": 0,
-                  "Anchors": {
-                    "X": 0,
-                    "Y": 0,
-                    "Z": 0,
-                    "W": 0
-                  },
-                  "Offsets": {
-                    "X": 0,
-                    "Y": 6,
-                    "Z": 64,
-                    "W": 50
-                  },
-                  "RenderOpacity": 1,
-                  "Visibility": 3,
-                  "ZOrder": 0,
-                  "bAutoSize": false,
-                  "Text": "+",
-                  "FontPath": "Engine/Fonts/Pretendard.json",
-                  "FontSize": 40,
-                  "ColorAndOpacity": {
-                    "R": 0.96,
-                    "G": 0.94,
-                    "B": 0.9,
-                    "A": 1
-                  },
-                  "Justification": 1
-                }
-              }
-            ]
-          },
-          {
-            "Class": "UButton",
-            "Properties": {
-              "WidgetName": "SettingsBack",
-              "AlignmentX": 0,
-              "AlignmentY": 0,
-              "Anchors": {
-                "X": 0,
-                "Y": 0.5,
-                "Z": 0,
-                "W": 0.5
-              },
-              "Offsets": {
-                "X": 130,
-                "Y": 230,
-                "Z": 300,
-                "W": 90
-              },
-              "RenderOpacity": 1,
-              "Visibility": 0,
-              "ZOrder": 12,
-              "bAutoSize": false,
-              "NormalColor": {
-                "R": 0.96,
-                "G": 0.94,
-                "B": 0.9,
-                "A": 0
-              },
-              "HoveredColor": {
-                "R": 0.93,
-                "G": 0.55,
-                "B": 0.11,
-                "A": 0.14
-              },
-              "PressedColor": {
-                "R": 0.93,
-                "G": 0.55,
-                "B": 0.11,
-                "A": 0.3
-              }
-            },
-            "Children": [
-              {
-                "Class": "UTextBlock",
-                "Properties": {
-                  "WidgetName": "SettingsBackLabel",
-                  "AlignmentX": 0,
-                  "AlignmentY": 0,
-                  "Anchors": {
-                    "X": 0,
-                    "Y": 0,
-                    "Z": 0,
-                    "W": 0
-                  },
-                  "Offsets": {
-                    "X": 22,
-                    "Y": 14,
-                    "Z": 260,
-                    "W": 64
-                  },
-                  "RenderOpacity": 1,
-                  "Visibility": 3,
-                  "ZOrder": 0,
-                  "bAutoSize": false,
-                  "Text": "뒤로",
-                  "FontPath": "Engine/Fonts/Pretendard.json",
-                  "FontSize": 46,
-                  "ColorAndOpacity": {
-                    "R": 0.96,
-                    "G": 0.94,
-                    "B": 0.9,
+                    "R": 1,
+                    "G": 0.65,
+                    "B": 0.2,
                     "A": 1
                   },
                   "Justification": 0
                 }
+              },
+              {
+                "Class": "UTextBlock",
+                "Properties": {
+                  "WidgetName": "SettingsTitle",
+                  "AlignmentX": 0,
+                  "AlignmentY": 0,
+                  "Anchors": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 0,
+                    "W": 0
+                  },
+                  "Offsets": {
+                    "X": 106,
+                    "Y": 29,
+                    "Z": 400,
+                    "W": 59
+                  },
+                  "RenderOpacity": 1,
+                  "Visibility": 3,
+                  "ZOrder": 2,
+                  "bAutoSize": false,
+                  "Text": "설정",
+                  "FontPath": "Engine/Fonts/Pretendard.json",
+                  "FontSize": 44,
+                  "ColorAndOpacity": {
+                    "R": 0.96,
+                    "G": 0.95,
+                    "B": 0.92,
+                    "A": 1
+                  },
+                  "Justification": 0
+                }
+              },
+              {
+                "Class": "UImage",
+                "Properties": {
+                  "WidgetName": "SettingsBar",
+                  "AlignmentX": 0,
+                  "AlignmentY": 0,
+                  "Anchors": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 0,
+                    "W": 0
+                  },
+                  "Offsets": {
+                    "X": 55,
+                    "Y": 103,
+                    "Z": 882,
+                    "W": 1
+                  },
+                  "RenderOpacity": 1,
+                  "Visibility": 3,
+                  "ZOrder": 0,
+                  "bAutoSize": false,
+                  "ColorAndOpacity": {
+                    "R": 0.63,
+                    "G": 0.43,
+                    "B": 0.17,
+                    "A": 0.72
+                  },
+                  "TexturePath": ""
+                }
+              },
+              {
+                "Class": "UTextBlock",
+                "Properties": {
+                  "WidgetName": "SensLabel",
+                  "AlignmentX": 0,
+                  "AlignmentY": 0,
+                  "Anchors": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 0,
+                    "W": 0
+                  },
+                  "Offsets": {
+                    "X": 76,
+                    "Y": 140,
+                    "Z": 335,
+                    "W": 54
+                  },
+                  "RenderOpacity": 1,
+                  "Visibility": 3,
+                  "ZOrder": 2,
+                  "bAutoSize": false,
+                  "Text": "마우스 감도",
+                  "FontPath": "Engine/Fonts/Pretendard.json",
+                  "FontSize": 37,
+                  "ColorAndOpacity": {
+                    "R": 0.96,
+                    "G": 0.95,
+                    "B": 0.92,
+                    "A": 1
+                  },
+                  "Justification": 0
+                }
+              },
+              {
+                "Class": "UImage",
+                "Properties": {
+                  "WidgetName": "SensTrack",
+                  "AlignmentX": 0,
+                  "AlignmentY": 0,
+                  "Anchors": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 0,
+                    "W": 0
+                  },
+                  "Offsets": {
+                    "X": 450,
+                    "Y": 158,
+                    "Z": 360,
+                    "W": 18
+                  },
+                  "RenderOpacity": 1,
+                  "Visibility": 3,
+                  "ZOrder": 1,
+                  "bAutoSize": false,
+                  "ColorAndOpacity": {
+                    "R": 1,
+                    "G": 1,
+                    "B": 1,
+                    "A": 1
+                  },
+                  "TexturePath": "Textures/UI/Menu/UI_Slider_Track.png"
+                }
+              },
+              {
+                "Class": "UImage",
+                "Properties": {
+                  "WidgetName": "SensFill",
+                  "AlignmentX": 0,
+                  "AlignmentY": 0,
+                  "Anchors": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 0,
+                    "W": 0
+                  },
+                  "Offsets": {
+                    "X": 456,
+                    "Y": 162.5,
+                    "Z": 348,
+                    "W": 9
+                  },
+                  "RenderOpacity": 1,
+                  "Visibility": 3,
+                  "ZOrder": 2,
+                  "bAutoSize": false,
+                  "ColorAndOpacity": {
+                    "R": 1,
+                    "G": 1,
+                    "B": 1,
+                    "A": 1
+                  },
+                  "TexturePath": "Textures/UI/Menu/UI_Slider_Fill.png"
+                }
+              },
+              {
+                "Class": "UImage",
+                "Properties": {
+                  "WidgetName": "SensThumb",
+                  "AlignmentX": 0,
+                  "AlignmentY": 0,
+                  "Anchors": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 0,
+                    "W": 0
+                  },
+                  "Offsets": {
+                    "X": 441.75,
+                    "Y": 146.75,
+                    "Z": 28.5,
+                    "W": 40.5
+                  },
+                  "RenderOpacity": 1,
+                  "Visibility": 3,
+                  "ZOrder": 3,
+                  "bAutoSize": false,
+                  "ColorAndOpacity": {
+                    "R": 1,
+                    "G": 1,
+                    "B": 1,
+                    "A": 1
+                  },
+                  "TexturePath": "Textures/UI/Menu/UI_Slider_Thumb.png"
+                }
+              },
+              {
+                "Class": "UButton",
+                "Properties": {
+                  "WidgetName": "SensSlider",
+                  "AlignmentX": 0,
+                  "AlignmentY": 0,
+                  "Anchors": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 0,
+                    "W": 0
+                  },
+                  "Offsets": {
+                    "X": 456,
+                    "Y": 136,
+                    "Z": 348,
+                    "W": 62
+                  },
+                  "RenderOpacity": 1,
+                  "Visibility": 0,
+                  "ZOrder": 5,
+                  "bAutoSize": false,
+                  "NormalColor": {
+                    "R": 0,
+                    "G": 0,
+                    "B": 0,
+                    "A": 0
+                  },
+                  "HoveredColor": {
+                    "R": 0,
+                    "G": 0,
+                    "B": 0,
+                    "A": 0
+                  },
+                  "PressedColor": {
+                    "R": 0,
+                    "G": 0,
+                    "B": 0,
+                    "A": 0
+                  }
+                }
+              },
+              {
+                "Class": "UTextBlock",
+                "Properties": {
+                  "WidgetName": "SensValue",
+                  "AlignmentX": 0,
+                  "AlignmentY": 0,
+                  "Anchors": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 0,
+                    "W": 0
+                  },
+                  "Offsets": {
+                    "X": 830,
+                    "Y": 141,
+                    "Z": 107,
+                    "W": 52
+                  },
+                  "RenderOpacity": 1,
+                  "Visibility": 3,
+                  "ZOrder": 2,
+                  "bAutoSize": false,
+                  "Text": "1.0",
+                  "FontPath": "Engine/Fonts/Pretendard.json",
+                  "FontSize": 36,
+                  "ColorAndOpacity": {
+                    "R": 0.96,
+                    "G": 0.95,
+                    "B": 0.92,
+                    "A": 1
+                  },
+                  "Justification": 2
+                }
+              },
+              {
+                "Class": "UTextBlock",
+                "Properties": {
+                  "WidgetName": "VolLabel",
+                  "AlignmentX": 0,
+                  "AlignmentY": 0,
+                  "Anchors": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 0,
+                    "W": 0
+                  },
+                  "Offsets": {
+                    "X": 76,
+                    "Y": 238,
+                    "Z": 335,
+                    "W": 54
+                  },
+                  "RenderOpacity": 1,
+                  "Visibility": 3,
+                  "ZOrder": 2,
+                  "bAutoSize": false,
+                  "Text": "볼륨",
+                  "FontPath": "Engine/Fonts/Pretendard.json",
+                  "FontSize": 37,
+                  "ColorAndOpacity": {
+                    "R": 0.96,
+                    "G": 0.95,
+                    "B": 0.92,
+                    "A": 1
+                  },
+                  "Justification": 0
+                }
+              },
+              {
+                "Class": "UImage",
+                "Properties": {
+                  "WidgetName": "VolTrack",
+                  "AlignmentX": 0,
+                  "AlignmentY": 0,
+                  "Anchors": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 0,
+                    "W": 0
+                  },
+                  "Offsets": {
+                    "X": 450,
+                    "Y": 256,
+                    "Z": 360,
+                    "W": 18
+                  },
+                  "RenderOpacity": 1,
+                  "Visibility": 3,
+                  "ZOrder": 1,
+                  "bAutoSize": false,
+                  "ColorAndOpacity": {
+                    "R": 1,
+                    "G": 1,
+                    "B": 1,
+                    "A": 1
+                  },
+                  "TexturePath": "Textures/UI/Menu/UI_Slider_Track.png"
+                }
+              },
+              {
+                "Class": "UImage",
+                "Properties": {
+                  "WidgetName": "VolFill",
+                  "AlignmentX": 0,
+                  "AlignmentY": 0,
+                  "Anchors": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 0,
+                    "W": 0
+                  },
+                  "Offsets": {
+                    "X": 456,
+                    "Y": 260.5,
+                    "Z": 348,
+                    "W": 9
+                  },
+                  "RenderOpacity": 1,
+                  "Visibility": 3,
+                  "ZOrder": 2,
+                  "bAutoSize": false,
+                  "ColorAndOpacity": {
+                    "R": 1,
+                    "G": 1,
+                    "B": 1,
+                    "A": 1
+                  },
+                  "TexturePath": "Textures/UI/Menu/UI_Slider_Fill.png"
+                }
+              },
+              {
+                "Class": "UImage",
+                "Properties": {
+                  "WidgetName": "VolThumb",
+                  "AlignmentX": 0,
+                  "AlignmentY": 0,
+                  "Anchors": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 0,
+                    "W": 0
+                  },
+                  "Offsets": {
+                    "X": 441.75,
+                    "Y": 244.75,
+                    "Z": 28.5,
+                    "W": 40.5
+                  },
+                  "RenderOpacity": 1,
+                  "Visibility": 3,
+                  "ZOrder": 3,
+                  "bAutoSize": false,
+                  "ColorAndOpacity": {
+                    "R": 1,
+                    "G": 1,
+                    "B": 1,
+                    "A": 1
+                  },
+                  "TexturePath": "Textures/UI/Menu/UI_Slider_Thumb.png"
+                }
+              },
+              {
+                "Class": "UButton",
+                "Properties": {
+                  "WidgetName": "VolSlider",
+                  "AlignmentX": 0,
+                  "AlignmentY": 0,
+                  "Anchors": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 0,
+                    "W": 0
+                  },
+                  "Offsets": {
+                    "X": 456,
+                    "Y": 234,
+                    "Z": 348,
+                    "W": 62
+                  },
+                  "RenderOpacity": 1,
+                  "Visibility": 0,
+                  "ZOrder": 5,
+                  "bAutoSize": false,
+                  "NormalColor": {
+                    "R": 0,
+                    "G": 0,
+                    "B": 0,
+                    "A": 0
+                  },
+                  "HoveredColor": {
+                    "R": 0,
+                    "G": 0,
+                    "B": 0,
+                    "A": 0
+                  },
+                  "PressedColor": {
+                    "R": 0,
+                    "G": 0,
+                    "B": 0,
+                    "A": 0
+                  }
+                }
+              },
+              {
+                "Class": "UTextBlock",
+                "Properties": {
+                  "WidgetName": "VolValue",
+                  "AlignmentX": 0,
+                  "AlignmentY": 0,
+                  "Anchors": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 0,
+                    "W": 0
+                  },
+                  "Offsets": {
+                    "X": 830,
+                    "Y": 239,
+                    "Z": 107,
+                    "W": 52
+                  },
+                  "RenderOpacity": 1,
+                  "Visibility": 3,
+                  "ZOrder": 2,
+                  "bAutoSize": false,
+                  "Text": "100%",
+                  "FontPath": "Engine/Fonts/Pretendard.json",
+                  "FontSize": 36,
+                  "ColorAndOpacity": {
+                    "R": 0.96,
+                    "G": 0.95,
+                    "B": 0.92,
+                    "A": 1
+                  },
+                  "Justification": 2
+                }
+              },
+              {
+                "Class": "UTextBlock",
+                "Properties": {
+                  "WidgetName": "QuickModeLabel",
+                  "AlignmentX": 0,
+                  "AlignmentY": 0,
+                  "Anchors": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 0,
+                    "W": 0
+                  },
+                  "Offsets": {
+                    "X": 76,
+                    "Y": 334,
+                    "Z": 330,
+                    "W": 55
+                  },
+                  "RenderOpacity": 1,
+                  "Visibility": 3,
+                  "ZOrder": 2,
+                  "bAutoSize": false,
+                  "Text": "퀵 모드",
+                  "FontPath": "Engine/Fonts/Pretendard.json",
+                  "FontSize": 37,
+                  "ColorAndOpacity": {
+                    "R": 0.96,
+                    "G": 0.95,
+                    "B": 0.92,
+                    "A": 1
+                  },
+                  "Justification": 0
+                }
+              },
+              {
+                "Class": "UTextBlock",
+                "Properties": {
+                  "WidgetName": "QuickModeHint",
+                  "AlignmentX": 0,
+                  "AlignmentY": 0,
+                  "Anchors": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 0,
+                    "W": 0
+                  },
+                  "Offsets": {
+                    "X": 76,
+                    "Y": 396,
+                    "Z": 560,
+                    "W": 33
+                  },
+                  "RenderOpacity": 1,
+                  "Visibility": 3,
+                  "ZOrder": 2,
+                  "bAutoSize": false,
+                  "Text": "다음 게임부터 적용",
+                  "FontPath": "Engine/Fonts/Pretendard.json",
+                  "FontSize": 22,
+                  "ColorAndOpacity": {
+                    "R": 0.69,
+                    "G": 0.69,
+                    "B": 0.66,
+                    "A": 1
+                  },
+                  "Justification": 0
+                }
+              },
+              {
+                "Class": "UButton",
+                "Properties": {
+                  "WidgetName": "QuickModeToggle",
+                  "AlignmentX": 0,
+                  "AlignmentY": 0,
+                  "Anchors": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 0,
+                    "W": 0
+                  },
+                  "Offsets": {
+                    "X": 869,
+                    "Y": 325,
+                    "Z": 68,
+                    "W": 68
+                  },
+                  "RenderOpacity": 1,
+                  "Visibility": 0,
+                  "ZOrder": 5,
+                  "bAutoSize": false,
+                  "NormalColor": {
+                    "R": 0,
+                    "G": 0,
+                    "B": 0,
+                    "A": 0
+                  },
+                  "HoveredColor": {
+                    "R": 0.95,
+                    "G": 0.62,
+                    "B": 0.23,
+                    "A": 0.09
+                  },
+                  "PressedColor": {
+                    "R": 0.95,
+                    "G": 0.62,
+                    "B": 0.23,
+                    "A": 0.09
+                  }
+                },
+                "Children": [
+                  {
+                    "Class": "UImage",
+                    "Properties": {
+                      "WidgetName": "QuickModeOutline",
+                      "AlignmentX": 0,
+                      "AlignmentY": 0,
+                      "Anchors": {
+                        "X": 0,
+                        "Y": 0,
+                        "Z": 0,
+                        "W": 0
+                      },
+                      "Offsets": {
+                        "X": 0,
+                        "Y": 0,
+                        "Z": 68,
+                        "W": 68
+                      },
+                      "RenderOpacity": 1,
+                      "Visibility": 3,
+                      "ZOrder": 1,
+                      "bAutoSize": false,
+                      "ColorAndOpacity": {
+                        "R": 0.63,
+                        "G": 0.65,
+                        "B": 0.6,
+                        "A": 1
+                      },
+                      "TexturePath": "Textures/UI/DropZone/CheckOutline.png"
+                    }
+                  },
+                  {
+                    "Class": "UImage",
+                    "Properties": {
+                      "WidgetName": "QuickModeCheck",
+                      "AlignmentX": 0,
+                      "AlignmentY": 0,
+                      "Anchors": {
+                        "X": 0,
+                        "Y": 0,
+                        "Z": 0,
+                        "W": 0
+                      },
+                      "Offsets": {
+                        "X": 0,
+                        "Y": 0,
+                        "Z": 68,
+                        "W": 68
+                      },
+                      "RenderOpacity": 1,
+                      "Visibility": 1,
+                      "ZOrder": 2,
+                      "bAutoSize": false,
+                      "ColorAndOpacity": {
+                        "R": 1,
+                        "G": 0.65,
+                        "B": 0.2,
+                        "A": 1
+                      },
+                      "TexturePath": "Textures/UI/DropZone/CheckDone.png"
+                    }
+                  }
+                ]
+              },
+              {
+                "Class": "UButton",
+                "Properties": {
+                  "WidgetName": "SettingsBack",
+                  "AlignmentX": 0,
+                  "AlignmentY": 0,
+                  "Anchors": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 0,
+                    "W": 0
+                  },
+                  "Offsets": {
+                    "X": 785,
+                    "Y": 422,
+                    "Z": 152,
+                    "W": 53
+                  },
+                  "RenderOpacity": 1,
+                  "Visibility": 0,
+                  "ZOrder": 5,
+                  "bAutoSize": false,
+                  "NormalColor": {
+                    "R": 0,
+                    "G": 0,
+                    "B": 0,
+                    "A": 0
+                  },
+                  "HoveredColor": {
+                    "R": 0.95,
+                    "G": 0.62,
+                    "B": 0.23,
+                    "A": 0.13
+                  },
+                  "PressedColor": {
+                    "R": 0.95,
+                    "G": 0.62,
+                    "B": 0.23,
+                    "A": 0.13
+                  }
+                },
+                "Children": [
+                  {
+                    "Class": "UTextBlock",
+                    "Properties": {
+                      "WidgetName": "SettingsBackLabel",
+                      "AlignmentX": 0,
+                      "AlignmentY": 0,
+                      "Anchors": {
+                        "X": 0,
+                        "Y": 0,
+                        "Z": 0,
+                        "W": 0
+                      },
+                      "Offsets": {
+                        "X": 0,
+                        "Y": 0,
+                        "Z": 152,
+                        "W": 53
+                      },
+                      "RenderOpacity": 1,
+                      "Visibility": 3,
+                      "ZOrder": 2,
+                      "bAutoSize": false,
+                      "Text": "뒤로",
+                      "FontPath": "Engine/Fonts/Pretendard.json",
+                      "FontSize": 25,
+                      "ColorAndOpacity": {
+                        "R": 0.96,
+                        "G": 0.95,
+                        "B": 0.92,
+                        "A": 1
+                      },
+                      "Justification": 1
+                    }
+                  }
+                ]
               }
             ]
           }
