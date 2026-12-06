@@ -29,6 +29,8 @@ private:
 	int32 RightHandBoneIndex = -1;
 	ACharacter* Target = nullptr;
 	float AttackTimer = 0.0f;
+    uint64 MechaAttackId=0;
+    bool bHitMechaThisSwing=false;
 	UPROPERTY(EditAnywhere)
 	int32 Health = 10;
 

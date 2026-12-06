@@ -1,5 +1,9 @@
 #include "EnginePCH.h"
 #include "Gameplay/Actor/ProjectileActor.h"
+#include "Gameplay/Actor/MechaBarrier.h"
+#include "Gameplay/Actor/MechaCharacter.h"
+#include "Components/MechaHealthComponent.h"
+#include "Engine/Level.h"
 #include "Gameplay/Actor/ZombieActor.h"
 #include "GameFramework/Actor/StaticMeshActor.h"
 #include "GameFramework/Actor/DecalActor.h"
@@ -204,6 +208,13 @@ void AProjectileActor::Tick(float DeltaTime)
 void AProjectileActor::HandleProjectileImpact(AActor* OtherActor, const FHitResult& Hit)
 {
 	if (!bInFlight) return;
+    if(auto* Robot=Cast<AMechaCharacter>(OtherActor))if(bHostileToMecha&&Robot!=DamageSource)
+    {
+        FMechaHit Damage;Damage.bRanged=true;Damage.Attacker=DamageSource;Damage.Damage=MechaDamage;
+        Damage.Position=Hit.ImpactPoint;Damage.Direction=ProjectileMovementComponent->Velocity.GetSafeNormal();
+        Damage.Origin=GetActorLocation()-Damage.Direction*.01f;Damage.bHasOrigin=true;
+        Robot->GetMechaHealth()->ReceiveHit(Damage);ReturnToPool();return;
+    }
 	if (AZombieActor* Zombie = Cast<AZombieActor>(OtherActor))
 	{
 		if (!Zombie->IsDead())
@@ -299,4 +310,40 @@ void AProjectileActor::HandleProjectileImpact(AActor* OtherActor, const FHitResu
 		}
 		ReturnToPool();
 	}
+}
+
+void AProjectileActor::SetDamageSource(AActor* Source,float Amount,bool HostileToMecha)
+{
+    DamageSource=Source;MechaDamage=std::isfinite(Amount)&&Amount>0?Amount:25;bHostileToMecha=HostileToMecha;
+}
+bool AProjectileActor::InterceptMechaDefense(const FVector& Start,const FVector& End)
+{
+    if(!bInFlight||!bHostileToMecha)return false;
+    float Fraction;auto* Barrier=AMechaBarrier::Trace(GetWorld(),Start,End,DamageSource,Fraction);
+    AMechaCharacter* Robot=nullptr;const FVector D=End-Start;
+    // Capsule segment distance and entry time, including a projectile starting inside the capsule.
+    for(auto* L:GetWorld()->GetLevels())for(auto* A:L->GetActors())if(auto* M=Cast<AMechaCharacter>(A))
+    {
+        if(M==DamageSource||M->IsMechaDestroyed()||GetWorld()->IsPendingDestroy(M))continue;
+        auto* H=M->GetMechaHealth();const FVector C=M->GetActorLocation();
+        auto Distance=[&](float T){const FVector P=Start+D*T;const float Z=std::clamp(P.Z,C.Z-H->HurtHalfHeight+H->HurtRadius,C.Z+H->HurtHalfHeight-H->HurtRadius);return (P-FVector(C.X,C.Y,Z)).SizeSquared();};
+        float Left=0,Right=Fraction;
+        for(int I=0;I<28;++I){const float A=Left+(Right-Left)/3,B=Right-(Right-Left)/3;if(Distance(A)<Distance(B))Right=B;else Left=A;}
+        float T=(Left+Right)*.5f;const float Radius=H->HurtRadius+GetRootComponent()->GetCollisionRadius();
+        if(Distance(T)>Radius*Radius)continue;
+        Left=0;Right=T;
+        for(int I=0;I<24;++I){const float Mid=(Left+Right)*.5f;if(Distance(Mid)<=Radius*Radius)Right=Mid;else Left=Mid;}
+        if(Right<Fraction){Fraction=Right;Robot=M;Barrier=nullptr;}
+    }
+    if(!Barrier&&!Robot)return false;
+    // Respect blocking world geometry before the selected shield/body contact.
+    const float Length=D.Size();if(Length<1.e-6f)return false;
+    FHitResult Wall;
+    FCollisionQueryParams Query(this);
+    if(DamageSource&&IsValid(DamageSource))for(auto* C:DamageSource->GetComponents())if(auto* P=Cast<UPrimitiveComponent>(C))Query.AddIgnoredComponent(P);
+    if(GetWorld()->RaycastSingle(FRay{Start,D/Length},Wall,Length*Fraction,ECollisionChannel::Weapon,Query))
+        if(!Wall.HitComponent||Wall.HitComponent->GetOwner()!=Robot)return false;
+    FMechaHit Hit;Hit.bRanged=true;Hit.Attacker=DamageSource;Hit.Damage=MechaDamage;Hit.Origin=Start;Hit.bHasOrigin=true;Hit.Position=Start+D*Fraction;Hit.Direction=D/Length;
+    if(Barrier)Barrier->Absorb(Hit);else Robot->GetMechaHealth()->ReceiveHit(Hit);
+    ReturnToPool();return true;
 }

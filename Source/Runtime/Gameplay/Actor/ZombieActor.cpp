@@ -1,5 +1,7 @@
 #include "EnginePCH.h"
 #include "Gameplay/Actor/ZombieActor.h"
+#include "Gameplay/Actor/MechaCharacter.h"
+#include "Components/MechaHealthComponent.h"
 #include "Animation/AnimGraphInstance.h"
 #include "Asset/AssetManager.h"
 #include "Components/CharacterMovementComponent.h"
@@ -84,6 +86,7 @@ void AZombieActor::Tick(float DeltaTime)
 		{
 			if (SwordCandidate->IsDead()) continue;
 		}
+        if(auto* Mecha=Cast<AMechaCharacter>(Candidate))if(Mecha->IsMechaDestroyed())continue;
 		const FVector Difference = Candidate->GetActorLocation() - GetActorLocation();
 		const float DistanceSquared = Difference.SizeSquared();
 		if (DistanceSquared < ClosestSquared)
@@ -109,6 +112,7 @@ void AZombieActor::Tick(float DeltaTime)
 		if (Movement->IsMovingOnGround() && !Movement->IsLaunchActive()) Movement->StopMovementImmediately();
 		if (Anim && AttackTimer <= 0.0f)
 		{
+            bHitMechaThisSwing=false;++MechaAttackId;
 			Anim->RequestAttack();
 			AttackTimer = AttackCooldown;
 		}
@@ -119,6 +123,14 @@ void AZombieActor::Tick(float DeltaTime)
 void AZombieActor::OnRightHandOverlap(UPrimitiveComponent* Self, AActor* OtherActor, UPrimitiveComponent* OtherComponent)
 {
 	if (Self != RightHandHitCapsule || !RightHandHitCapsule->bGenerateOverlapEvents) return;
+    if(auto* Mecha=Cast<AMechaCharacter>(OtherActor))
+    {
+        if(bHitMechaThisSwing||IsDead()||Mecha->IsMechaDestroyed())return;
+        bHitMechaThisSwing=true;
+        FMechaHit Hit;Hit.Attacker=this;Hit.Damage=50;Hit.Origin=GetActorLocation();Hit.bHasOrigin=true;
+        Hit.Position=Self->GetWorldLocation();Hit.Direction=(Mecha->GetActorLocation()-GetActorLocation()).GetSafeNormal();Hit.AttackId=MechaAttackId;
+        Mecha->GetMechaHealth()->ReceiveHit(Hit);return;
+    }
 	if (ATestCharacter* Character = Cast<ATestCharacter>(OtherActor))
 	{
 		Character->ReactToHit();

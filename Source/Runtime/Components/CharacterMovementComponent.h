@@ -155,16 +155,16 @@ protected:
 	bool CanUseCapsuleGeometry() const;
 	float GetStepHeightWorld() const;
 
-	bool SweepGroundCapsule(
+	virtual bool SweepGroundCapsule(
 		const FVector& Start, const FVector& Delta, FHitResult& OutHit) const;
 
-	bool FindGeometryFloor(
+	virtual bool FindGeometryFloor(
 		const FVector& Center, float Distance, FHitResult& OutFloor) const;
 
-	bool MoveWithGeometrySweep(
+	virtual bool MoveWithGeometrySweep(
 		const FVector& Delta, const FRotator& Rotation, FHitResult& OutHit);
 
-	bool TryGeometryStepUp(
+	virtual bool TryGeometryStepUp(
 		const FVector& RemainingHorizontal, const FHitResult& OldFloor,
 		const FRotator& Rotation);
 

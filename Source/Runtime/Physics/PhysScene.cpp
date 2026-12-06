@@ -709,7 +709,8 @@ bool FPhysScene::SweepCharacterCapsule(
 	float HalfHeight,
 	const AActor* IgnoreActor,
 	FHitResult& OutHit,
-	const UPrimitiveComponent* Mover)
+	const UPrimitiveComponent* Mover,
+	bool bComputeMTD)
 {
 	OutHit = FHitResult(1.0f);
 	OutHit.Init(Start, Start + Delta);
@@ -740,7 +741,7 @@ bool FPhysScene::SweepCharacterCapsule(
 	FPhysSceneReadLock Lock(*this);
 	if (!Scene->sweep(
 		Capsule, Pose, Direction, Length, Buffer,
-		PxHitFlag::eDEFAULT, QueryFilter, &Filter)
+		(bComputeMTD ? PxHitFlag::eDEFAULT | PxHitFlag::eMTD : PxHitFlags(PxHitFlag::eDEFAULT)), QueryFilter, &Filter)
 		|| !Buffer.hasBlock)
 	{
 		return false;
@@ -749,6 +750,7 @@ bool FPhysScene::SweepCharacterCapsule(
 	const PxSweepHit& Hit = Buffer.block;
 	OutHit.bBlockingHit = true;
 	OutHit.bStartPenetrating = Hit.hadInitialOverlap();
+	OutHit.PenetrationDepth = OutHit.bStartPenetrating ? std::max(-Hit.distance, 0.0f) : 0.0f;
 	OutHit.Distance = std::clamp(Hit.distance, 0.0f, Length);
 	OutHit.Time = OutHit.Distance / Length;
 	OutHit.Location = Start + Delta * OutHit.Time;

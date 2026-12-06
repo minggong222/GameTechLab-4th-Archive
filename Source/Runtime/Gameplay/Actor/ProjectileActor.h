@@ -20,6 +20,8 @@ public:
 	void Tick(float DeltaTime) override;
 	void Launch(const FVector& Position, const FVector& Direction, bool bUseStaticMesh = false);
 	void ReturnToPool();
+    void SetDamageSource(AActor* Source,float Amount,bool HostileToMecha);
+    bool InterceptMechaDefense(const FVector& Start,const FVector& End);
 	bool IsInFlight() const { return bInFlight; }
 	UStaticMeshComponent* GetStaticMeshComponent() const { return StaticMeshComponent; }
 	UStaticMeshComponent* GetFireBallMeshComponent() const { return FireBallMeshComponent; }
@@ -34,6 +36,9 @@ private:
 	UStaticMeshComponent* FireBallMeshComponent = nullptr;
 	UPointLightComponent* FireBallLightComponent = nullptr;
 	UProjectileMovementComponent* ProjectileMovementComponent = nullptr;
+    AActor* DamageSource=nullptr;
+    float MechaDamage=25;
+    bool bHostileToMecha=false;
 	bool bInFlight = false;
 	float RemainingLife = 0.0f;
 	float LifeTime = 5.0f;
