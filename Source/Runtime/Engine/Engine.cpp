@@ -1,5 +1,6 @@
 #include "EnginePCH.h"
 #include "Engine.h"
+#include "Core/CoreGlobals.h"
 #include "Engine/GameInstance.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/Level.h"
@@ -204,4 +205,9 @@ bool UEngine::LoadMap(FWorldContext& Context, const FString& MapPath)
 void FWorldContext::SetCurrentWorld(UWorld* World)
 {
 	ThisCurrentWorld = World;
+}
+
+void UEngine::RequestQuitGame(UWorld* InWorld)
+{
+	RequestEngineExit("game quit request");
 }

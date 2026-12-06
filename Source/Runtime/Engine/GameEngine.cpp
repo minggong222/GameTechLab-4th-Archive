@@ -178,7 +178,8 @@ void UGameEngine::DispatchInput(FGameViewportClient& Viewport, float DeltaTime)
 		}
 
 		POINT Cursor{};
-		if (World->IsPaused() || ::IsIconic(Window) ||
+		// 일시정지 중에도 UI(일시정지 메뉴)는 커서를 받아야 한다. 게임 입력은 PlayerController가 막는다.
+		if (::IsIconic(Window) ||
 			(PC->IsRightDragLookActive() && !FMouseCapture::IsActive(Window)) ||
 			!::GetCursorPos(&Cursor) || !::ScreenToClient(Window, &Cursor))
 		{

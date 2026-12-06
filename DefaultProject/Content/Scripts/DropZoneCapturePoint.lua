@@ -104,12 +104,14 @@ end
 function BeginPlay()
     progress = 0.0
     started = false
-    completed = false
+    local section = GetGameValue("DropZoneDevPendingSection", 0)
+    completed = section == 4 or section == 5
     SetValue(CONFIG.gameValue, 0)
     SetValue(CONFIG.gameValue .. "Started", 0)
     SetValue("CaptureProgress", 0.0)
     SetValue("CaptureState", 0)
     SetValue("CaptureEnemies", 0)
+    if completed then return end
     CreateRings()
     UpdateRings(0)
 end

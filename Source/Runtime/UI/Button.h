@@ -14,13 +14,16 @@ class UButton : public UPanelWidget
 
 public:
 	std::function<void()> OnClicked;
+	// 메뉴처럼 강조를 스크립트가 직접 그릴 때 쓴다.
+	std::function<void()> OnHovered;
+	std::function<void()> OnUnhovered;
 
 	virtual void Paint(FUIDrawList& DrawList, float ParentOpacity) const override;
 	// 라벨이 클릭을 가져가지 않도록 패널의 히트 테스트 대신 자기 영역만 본다.
 	virtual UWidget* HitTest(float X, float Y) override { return UWidget::HitTest(X, Y); }
 
-	virtual void OnMouseEnter() override { bHovered = true; }
-	virtual void OnMouseLeave() override { bHovered = false; }
+	virtual void OnMouseEnter() override { bHovered = true; if (OnHovered) OnHovered(); }
+	virtual void OnMouseLeave() override { bHovered = false; if (OnUnhovered) OnUnhovered(); }
 	virtual bool OnMouseButtonDown() override { bPressed = true; return true; }
 	virtual void OnMouseButtonUp(bool bInside) override
 	{

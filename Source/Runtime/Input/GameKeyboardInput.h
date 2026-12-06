@@ -12,7 +12,8 @@ void DispatchGameKeyboardInput(TReceiver&& Receive)
 		EKeyCode::Q, EKeyCode::E, EKeyCode::F, EKeyCode::Space, EKeyCode::Shift,
 		EKeyCode::Control, EKeyCode::F2, EKeyCode::F3, EKeyCode::F6, EKeyCode::F7, EKeyCode::F8,
 		EKeyCode::Up, EKeyCode::Down, EKeyCode::Enter, EKeyCode::Tab,
-		EKeyCode::C, EKeyCode::R, EKeyCode::K, EKeyCode::L
+		EKeyCode::C, EKeyCode::R, EKeyCode::K, EKeyCode::L,
+		EKeyCode::F10 // 메뉴 키 (PIE에서는 ESC가 플레이 종료라서)
 	};
 	for (EKeyCode Key : Keys)
 	{

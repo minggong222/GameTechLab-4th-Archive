@@ -16,10 +16,12 @@
 #include "Camera/CameraComponent.h"
 #include "Components/AudioComponent.h"
 #include "Gameplay/TestCharacter.h"
+#include "Gameplay/Actor/EnemySpawner.h"
 #include "Gameplay/Actor/ZombieActor.h"
 #include "Navigation/NavigationSystem.h"
 #include <algorithm>
 #include <cmath>
+#include <tuple>
 
 namespace
 {
@@ -120,6 +122,14 @@ namespace LuaBindingsDetail
 			},
 			"UUID", sol::property([](const FLuaActorRef& Ref) { return Ref.UUID; }),
 			"IsValid", [](const FLuaActorRef& Ref) { return Ref.Get() != nullptr; },
+			"GetEnemySpawnerWaveStatus", [](const FLuaActorRef& Ref)
+			{
+				const AEnemySpawner* Spawner = Cast<AEnemySpawner>(Ref.Get());
+				if (!Spawner)
+					throw sol::error("GetEnemySpawnerWaveStatus requires a valid EnemySpawner.");
+
+				return std::make_tuple(Spawner->GetSpawnedCount(), Spawner->GetAliveCount(), Spawner->TotalSpawnCount);
+			},
 			// 캐릭터 캡슐 반지름(m, 월드 스케일 포함). 캐릭터가 아니면 0
 			"GetCapsuleRadius", [](const FLuaActorRef& Ref)
 			{

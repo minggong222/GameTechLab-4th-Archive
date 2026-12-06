@@ -62,6 +62,10 @@ private:
 	float MouseAxisX = 0.0f;
 	float MouseAxisY = 0.0f;
 	float LookSensitivity = 0.1f;
+public:
+	// 설정 메뉴의 마우스 감도 배율. 레벨이 바뀌어도 유지된다.
+	static inline float LookSensitivityScale = 1.0f;
+private:
 	ECursorMode CursorMode = ECursorMode::Free;
 	EPlayerMouseMode PlayerMouseMode = EPlayerMouseMode::Default;
 	bool bRightDragLookActive = false;

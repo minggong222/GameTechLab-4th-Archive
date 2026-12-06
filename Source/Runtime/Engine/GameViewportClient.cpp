@@ -3,6 +3,7 @@
 #include "Engine/GameViewportClient.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
+#include "Engine/Level.h"
 #include "Engine/GameInstance.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/GameMode.h"
@@ -82,7 +83,7 @@ void FGameViewportClient::DispatchFreeCursorInput(
 	{
 		PC->EndRightDragLook();
 	}
-	else if (bPointerInside && FInputSystem::IsMousePressed(EMouseButton::Right))
+	else if (bPointerInside && !World->IsPaused() && FInputSystem::IsMousePressed(EMouseButton::Right))
 	{
 		if (PC->BeginRightDragLook())
 			UpdateLocalPointer(-1.0f, -1.0f);
@@ -114,8 +115,29 @@ void FGameViewportClient::DispatchFreeCursorInput(
 		PC->ProcessPlayerInput(DeltaTime);
 }
 
+bool FGameViewportClient::OfferMenuKeyToScripts(int32 Key)
+{
+	if (!World) return false;
+	const float KeyCode = static_cast<float>(Key);
+	for (ULevel* Level : World->GetLevels())
+	{
+		if (!Level) continue;
+		const TArray<AActor*> Actors = Level->GetActors();
+		for (AActor* Actor : Actors)
+		{
+			if (Actor && !World->IsPendingDestroy(Actor) && Actor->TryCallScripts("OnMenuKey", KeyCode, 0.0f))
+				return true;
+		}
+	}
+	return false;
+}
+
 bool FGameViewportClient::InputKey(FViewport* Viewport, int32 Key, bool bDown)
 {
+	// ESC(독립 실행) / F10(PIE에서도): 메뉴 스크립트(OnMenuKey)가 받으면 소비한다. 아무도 안 받으면 ESC는 기존처럼 종료.
+	const bool bMenuKey = Key == static_cast<int32>(EKeyCode::Escape) || Key == static_cast<int32>(EKeyCode::F10);
+	if (bDown && bMenuKey && OfferMenuKeyToScripts(Key))
+		return true;
 	if (bDown && Key == static_cast<int32>(EKeyCode::Escape))
 	{
 		bExitRequested = true;

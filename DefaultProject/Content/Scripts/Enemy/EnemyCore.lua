@@ -673,6 +673,7 @@ end
 -- 어그로 중(맞았거나 경보를 받은 뒤 aggroTime)에는 loseRadius 대신 aggroLoseRadius까지 쫓고, 안 보여도 포기하지 않는다.
 function Core.UpdateTarget(dt)
     if Core.IsDead() then return nil end
+    if cfg.passive then return nil end -- 튜토리얼 표적: 대상을 잡지 않고 제자리에 서 있는다
     retargetTimer = retargetTimer - dt
     local aggro = Core.IsAggro()
     local loseRadius = aggro and math.max(cfg.loseRadius, cfg.aggroLoseRadius or 0.0) or cfg.loseRadius

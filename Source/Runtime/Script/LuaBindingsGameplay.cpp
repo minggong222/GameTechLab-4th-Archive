@@ -41,6 +41,8 @@
 #include "Components/ParticleSystemComponent.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/Pawn.h"
+#include "LevelSequence/LevelSequenceActor.h"
+#include "LevelSequence/LevelSequencePlayer.h"
 #include "Render/Material.h"
 #include "Render/MaterialInstance.h"
 #include "Render/LineBatcher.h"
@@ -981,6 +983,53 @@ namespace LuaBindingsDetail
 				Dynamic->setAngularVelocity(physx::PxVec3(Spin.X, Spin.Y, Spin.Z));
 			return FLuaActorRef::Make(Spawned);
 		});
+
+		// PlaySequence("Sequences/X.sequence", { restore = true, rate = 1.0 })
+		// 레벨 시퀀스 액터를 띄우고 바로 재생한다. 돌려받은 액터로 IsSequencePlaying / StopSequence를 부른다.
+		// restore = false면 끝난 뒤에도 마지막 값(검은 화면 페이드 등)을 유지한다.
+		Lua.set_function("PlaySequence",
+			[](sol::this_environment Env, const FString& Path, sol::optional<sol::table> Options) -> sol::optional<FLuaActorRef>
+			{
+				UWorld* World = WorldFromEnv(Env, "PlaySequence");
+				ALevelSequenceActor* Actor = Cast<ALevelSequenceActor>(World->SpawnActorDeferred(ALevelSequenceActor::StaticClass()));
+				if (!Actor)
+					return sol::nullopt;
+				FMovieSceneSequencePlaybackSettings Settings = Actor->MakePlaybackSettings();
+				Settings.bAutoPlay = true;
+				bool bRestore = true;
+				if (Options)
+				{
+					if (sol::optional<bool> Restore = (*Options)["restore"]) bRestore = *Restore;
+					if (sol::optional<float> Rate = (*Options)["rate"]; Rate && *Rate > 0.0f) Settings.PlayRate = *Rate;
+				}
+				Settings.FinishCompletionStateOverride = bRestore
+					? EMovieSceneCompletionModeOverride::ForceRestoreState
+					: EMovieSceneCompletionModeOverride::ForceKeepState;
+				Actor->LevelSequenceAsset = Path;
+				Actor->ApplyPlaybackSettings(Settings);
+				World->FinishSpawningActor(Actor);
+				// 재생 중 스폰한 액터의 BeginPlay는 다음 프레임이라, 경로 오류를 바로 알리려고 플레이어를 먼저 만든다 (BeginPlay가 이어서 Play)
+				Actor->InitializePlayer();
+				if (!Actor->GetSequencePlayer())
+				{
+					Actor->Destroy();
+					throw sol::error("PlaySequence: cannot load " + Path);
+				}
+				return FLuaActorRef::Make(Actor);
+			});
+		Lua.set_function("IsSequencePlaying", [](const FLuaActorRef& Ref)
+			{
+				ALevelSequenceActor* Actor = Cast<ALevelSequenceActor>(Ref.Get());
+				return Actor && Actor->GetSequencePlayer() && Actor->GetSequencePlayer()->IsPlaying();
+			});
+		// 처음 위치로 되돌리며 멈추고(복원 상태 적용) 액터를 지운다
+		Lua.set_function("StopSequence", [](const FLuaActorRef& Ref)
+			{
+				ALevelSequenceActor* Actor = Cast<ALevelSequenceActor>(Ref.Get());
+				if (!Actor) return;
+				if (ULevelSequencePlayer* Player = Actor->GetSequencePlayer()) Player->Stop();
+				Actor->Destroy();
+			});
 
 		// SpawnParticle("Particles/X.particle", location, rotation?, { lifetime = 2.0 })
 		// 파티클 시스템 액터를 띄우고 처음부터 재생한다. lifetime(기본 3초) 뒤에 액터를 지운다.

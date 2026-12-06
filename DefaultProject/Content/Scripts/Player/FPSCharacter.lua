@@ -140,7 +140,7 @@ local aimConfig = {
     minMuzzleDistance = 0.25, -- 완전 조준 시 카메라보다 최소 25cm 앞에 총구를 둔다.
     Vector = {
         autoAlignMuzzle = false, muzzleForward = FVector(1.0, 0.0, 0.0),
-        fov = 35.0, offset = FVector(0.0, -0.12, 0.06), rotation = FRotator(0.0, 0.0, 0.0),
+        fov = 25.0, offset = FVector(0.0, -0.12, 0.09), rotation = FRotator(0.85, 0.0, 0.1),
     },
     M4 = {
         autoAlignMuzzle = false,
@@ -1096,6 +1096,9 @@ local function updateMovement(dt)
     if math.abs(target - state.sprintAlpha) < 0.001 then state.sprintAlpha = target end
     local speed = state.crouching and config.crouchSpeed
         or (IsKeyDown("shift") and config.sprintSpeed or config.walkSpeed)
+    if GetGameValue("DropZoneDevMode", 0) >= 1 then
+        speed = speed * math.max(1, math.min(5, GetGameValue("DropZoneDevSpeed", 3)))
+    end
     obj:SetMaxWalkSpeed(speed * 100.0)
     if state.sliding then
         -- 보행 가속/마찰 대신 속도를 한 프레임 적용한다. 엔진의 벽 충돌과 바닥 판정은 유지한다.
@@ -1208,6 +1211,11 @@ end
 
 function Tick(dt)
     if not ready or dt <= 0.0 then return end
+    -- 컷씬(CinematicPlayer) 중에는 입력·카메라를 멈추고, 끝나면 다시 플레이어 시점을 잡는다
+    if GetGameValue("CinematicActive", 0) > 0 then
+        viewTargetAssigned = false
+        return
+    end
     removeCameraBob()
     removeCameraRecoil()
     updateMovement(dt)

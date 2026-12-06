@@ -63,13 +63,13 @@ void APlayerController::ProcessPlayerInput(float DeltaTime)
 
 
 	
-	PossessedPawn->AddControllerYawInput(MouseAxisX * LookSensitivity);
-	PossessedPawn->AddControllerPitchInput(MouseAxisY * LookSensitivity);
+	PossessedPawn->AddControllerYawInput(MouseAxisX * LookSensitivity * LookSensitivityScale);
+	PossessedPawn->AddControllerPitchInput(MouseAxisY * LookSensitivity * LookSensitivityScale);
 
 	// ControlRotation 업데이트
-	ControlRotation.Yaw += MouseAxisX * LookSensitivity;
+	ControlRotation.Yaw += MouseAxisX * LookSensitivity * LookSensitivityScale;
 	ControlRotation.Pitch = FMath::Clamp(
-		ControlRotation.Pitch + MouseAxisY * LookSensitivity,
+		ControlRotation.Pitch + MouseAxisY * LookSensitivity * LookSensitivityScale,
 		-89.9f, 89.9f);
 
 	MouseAxisX = MouseAxisY = 0.0f;
