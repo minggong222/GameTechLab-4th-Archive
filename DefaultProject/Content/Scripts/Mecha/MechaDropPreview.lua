@@ -292,6 +292,7 @@ StartPreviewCamera=function()
 end
 FinishPreviewCamera=function()
     if not cinematic then return end
+    if previewImpactCount > 0 then SetGameValue("MechaDropMusicReady", 1) end
     local camera,letterbox=cinematic.camera,cinematic.letterbox
     cinematic=nil
     ClearClouds()
