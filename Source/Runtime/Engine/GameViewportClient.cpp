@@ -63,6 +63,27 @@ bool FGameViewportClient::UpdateLocalPointer(float X, float Y)
 	return true;
 }
 
+bool FGameViewportClient::UsesMenuPointer() const
+{
+	return GameInstance && GameInstance->GetValue("MenuCursorActive", 0.0) >= 1.0;
+}
+
+void FGameViewportClient::DispatchMenuPointer(float LocalX, float LocalY)
+{
+	// 메뉴를 열거나 창을 리사이즈한 프레임에도 최신 배치로 히트 테스트한다.
+	ArrangeViewportWidgets();
+	const bool bInside = UpdateLocalPointer(LocalX, LocalY);
+	const int32 Left = static_cast<int32>(EKeyCode::LButton);
+	if (bInside && FInputSystem::IsMousePressed(EMouseButton::Left))
+		HandleUIKey(Left, true);
+	if (FInputSystem::IsMouseReleased(EMouseButton::Left))
+		HandleUIKey(Left, false);
+
+	for (EKeyCode Key : { EKeyCode::Escape, EKeyCode::F10 })
+		if (FInputSystem::IsKeyPressed(Key))
+			OfferMenuKeyToScripts(static_cast<int32>(Key));
+}
+
 void FGameViewportClient::DispatchFreeCursorInput(
 	float LocalX, float LocalY, float DeltaTime)
 {
@@ -517,9 +538,23 @@ void FGameViewportClient::RemoveViewportWidget(UUserWidget* Widget)
 	ViewportWidgets.RemoveAt(Index);
 	Widget->OwningViewport = nullptr;
 
-	// 빠진 트리 안을 가리키고 있을 수 있으니 비운다.
-	HoveredWidget = nullptr;
-	PressedWidget = nullptr;
+	const auto IsOwnedByRemovedWidget = [Widget](UWidget* Target)
+	{
+		for (; Target; Target = Target->GetParent())
+			if (Target == Widget->GetRootWidget()) return true;
+		return false;
+	};
+	if (IsOwnedByRemovedWidget(HoveredWidget))
+	{
+		HoveredWidget->OnMouseLeave();
+		HoveredWidget = nullptr;
+	}
+	if (IsOwnedByRemovedWidget(PressedWidget))
+	{
+		UWidget* Released = PressedWidget;
+		PressedWidget = nullptr;
+		Released->OnMouseButtonUp(false);
+	}
 }
 
 void FGameViewportClient::ClearViewportWidgets()
@@ -540,18 +575,23 @@ void FGameViewportClient::TickUI(float DeltaTime)
 		Widget->Tick(DeltaTime);
 }
 
-void FGameViewportClient::PaintUI(FUIDrawList& DrawList)
+void FGameViewportClient::ArrangeViewportWidgets()
 {
-	DrawList.Reset();
 	if (Width == 0 || Height == 0) return;
 
 	const FUIGeometry Screen{ FUIRect{ 0.0f, 0.0f, static_cast<float>(Width), static_cast<float>(Height) },
 		static_cast<float>(Height) / UIDesignHeight };
 	for (UUserWidget* Widget : ViewportWidgets)
-	{
 		Widget->Arrange(Screen);
+}
+
+void FGameViewportClient::PaintUI(FUIDrawList& DrawList)
+{
+	DrawList.Reset();
+	ArrangeViewportWidgets();
+	if (Width == 0 || Height == 0) return;
+	for (UUserWidget* Widget : ViewportWidgets)
 		Widget->Paint(DrawList, 1.0f);
-	}
 }
 
 UWidget* FGameViewportClient::HitTestUI(float X, float Y) const
@@ -574,7 +614,7 @@ bool FGameViewportClient::HandleUIMouseMove(int32 X, int32 Y)
 		HoveredWidget = Hit;
 		if (HoveredWidget) HoveredWidget->OnMouseEnter();
 	}
-	if (PressedWidget) PressedWidget->OnPointerDrag(static_cast<float>(X));
+	if (PressedWidget && X >= 0 && Y >= 0) PressedWidget->OnPointerDrag(static_cast<float>(X));
 	return false;   // 마우스 이동은 카메라도 써야 하므로 소비하지 않는다
 }
 
@@ -596,9 +636,10 @@ bool FGameViewportClient::HandleUIKey(int32 Key, bool bDown)
 		return false;
 	}
 
-	if (!PressedWidget) return false;
-	PressedWidget->OnMouseButtonUp(PressedWidget->GetCachedRect().Contains(X, Y));
+	UWidget* Released = PressedWidget;
+	if (!Released) return false;
 	PressedWidget = nullptr;
+	Released->OnMouseButtonUp(HitTestUI(X, Y) == Released);
 	return true;
 }
 

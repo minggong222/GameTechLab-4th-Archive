@@ -127,6 +127,7 @@ void UEditorEngine::TickFreeCursorPIEInput(
 	FGameViewportClient& GameViewport, APlayerController& PC, float DeltaTime)
 {
 	bPendingPIEMouseCapture = false;
+	const bool bMenuPointer = GameViewport.UsesMenuPointer();
 
 	const bool bSeparateWindow = IsPIEInWindow();
 	const HWND InputWindow = bSeparateWindow
@@ -188,7 +189,7 @@ void UEditorEngine::TickFreeCursorPIEInput(
 		return;
 	}
 
-	if (FInputSystem::IsKeyPressed(EKeyCode::Escape))
+	if (!bMenuPointer && FInputSystem::IsKeyPressed(EKeyCode::Escape))
 	{
 		ClearGameInput();
 		ImGui::SetKeyOwner(
@@ -207,13 +208,16 @@ void UEditorEngine::TickFreeCursorPIEInput(
 	const bool bReleaseMouse = FInputSystem::IsKeyDown(EKeyCode::Shift) &&
 		FInputSystem::IsKeyPressed(EKeyCode::F1);
 
-	if (bReleaseMouse || bIsPaused || bIsSimulatingInEditor)
+	if (bReleaseMouse || (bIsPaused && !bMenuPointer) || bIsSimulatingInEditor)
 	{
 		ClearGameInput();
 		return;
 	}
 
-	GameViewport.DispatchFreeCursorInput(X, Y, DeltaTime);
+	if (bMenuPointer)
+		GameViewport.DispatchMenuPointer(X, Y);
+	else
+		GameViewport.DispatchFreeCursorInput(X, Y, DeltaTime);
 }
 
 void UEditorEngine::TickPIEInput(float DeltaTime)
@@ -223,7 +227,7 @@ void UEditorEngine::TickPIEInput(float DeltaTime)
 	FGameViewportClient& GameViewport = *Context->GameViewport;
 
 	if (APlayerController* PC = PlayWorld ? PlayWorld->GetPlayerController() : nullptr;
-		PC && PC->UsesFreeCursorInput())
+		PC && (PC->UsesFreeCursorInput() || GameViewport.UsesMenuPointer()))
 	{
 		TickFreeCursorPIEInput(GameViewport, *PC, DeltaTime);
 		return;

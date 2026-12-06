@@ -168,6 +168,18 @@ void UGameEngine::DispatchInput(FGameViewportClient& Viewport, float DeltaTime)
 	UWorld* World = Viewport.GetWorld();
 	APlayerController* PC = World ? World->GetPlayerController() : nullptr;
 
+	if (Viewport.UsesMenuPointer())
+	{
+		const HWND Window = GetEngineLoop().GetMainWindow()->GetHandle();
+		POINT Cursor{};
+		if (::GetForegroundWindow() == Window && !::IsIconic(Window) &&
+			::GetCursorPos(&Cursor) && ::ScreenToClient(Window, &Cursor))
+			Viewport.DispatchMenuPointer(static_cast<float>(Cursor.x), static_cast<float>(Cursor.y));
+		else
+			Viewport.LostFocus();
+		return;
+	}
+
 	if (PC && PC->UsesFreeCursorInput())
 	{
 		const HWND Window = GetEngineLoop().GetMainWindow()->GetHandle();

@@ -9,7 +9,7 @@ local Combat = require("GAS/Combat")
 local EnemyCore = require("Enemy/EnemyCore") -- 총소리 경보(AlertInRadius)만 쓴다
 
 local interactionConfig = {
-    range = 2.5, -- m. 화면 가운데로 바라본 픽업과 상호작용할 수 있는 거리.
+    range = 2.5, -- m. 무기는 플레이어 위치, 회복·탄약은 화면 중앙 레이를 기준으로 한다.
     pickups = { WeaponPickupM4 = "M4", WeaponPickupVector = "Vector" },
     ammoPickupTag = "AmmoPickup",
     medicPickupTag = "MedicPickup",
@@ -332,6 +332,14 @@ end
 local function resetRecoil()
     removeCameraRecoil()
     state.recoilPitch, state.recoilYaw, state.recoilWait = 0.0, 0.0, 0.0
+end
+
+function OnTutorialPickupSkip()
+    removeCameraBob()
+    resetRecoil()
+    state.pitch, state.wallRunLean = 25.0, 0.0
+    state.sliding, state.wallRunning, state.crouchJumpRequested = false, false, false
+    state.slideSprintGrace = 0.0
 end
 
 local function getRecoilLimits(recoil)
@@ -761,6 +769,29 @@ local function dropPrimaryWeapon(id, origin, direction)
     return false
 end
 
+local function findNearbyWeapon(origin)
+    local playerPosition = obj.Location
+    local nearest, nearestId, nearestDistance
+    for tag, weaponId in pairs(interactionConfig.pickups) do
+        if not state.ownedWeapons[weaponId] then
+            for _, pickup in ipairs(FindActorsInRadius(playerPosition, interactionConfig.range, tag)) do
+                if pickup:IsValid() then
+                    local distance = (pickup.Location - playerPosition):Length()
+                    if nearestDistance and distance >= nearestDistance then break end
+                    local reach = pickup.Location - origin
+                    local length = reach:Length()
+                    local obstacle = length > 0.001 and WeaponTrace(origin, reach:Normalize(), length)
+                    if not obstacle or obstacle.Actor == pickup then
+                        nearest, nearestId, nearestDistance = pickup, weaponId, distance
+                        break
+                    end
+                end
+            end
+        end
+    end
+    return nearest, nearestId
+end
+
 local function updateInteraction()
     SetGameValue("PlayerCanInteract", 0)
     if not hasCamera or GetGameValue("PlayerDead", 0) >= 1 then return end
@@ -769,37 +800,33 @@ local function updateInteraction()
     local origin, direction = ScreenToWorldRay(width * 0.5, height * 0.5)
     if not origin or not direction then return end
     local hit = WeaponTrace(origin, direction, interactionConfig.range)
-    local pickup = hit and hit.Actor
-    if not pickup or not pickup:IsValid() then return end
-    if pickup:HasTag(interactionConfig.medicPickupTag) then
+    local aimed = hit and hit.Actor
+    if aimed and aimed:IsValid() and aimed:HasTag(interactionConfig.medicPickupTag) then
         SetGameValue("PlayerCanInteract", 1)
         if IsKeyPressed("E") then
             -- HUD 값만 바꾸지 않고 기존 GAS 회복 경로를 사용한다. MaxHealth 상한은 GAS가 적용한다.
             local amount = math.max(1, GetGameValue("PlayerMaxHealth", 10))
             if Combat.Heal(obj, amount, obj) then
                 SetGameValue("PlayerCanInteract", 0)
-                pickup:Destroy()
+                aimed:Destroy()
                 print("[FPS Medic] 체력 최대 회복")
             end
         end
         return
     end
-    if pickup:HasTag(interactionConfig.ammoPickupTag) then
+    if aimed and aimed:IsValid() and aimed:HasTag(interactionConfig.ammoPickupTag) then
         SetGameValue("PlayerCanInteract", 1)
         if IsKeyPressed("E") then
             state.weaponReserveAmmo.M4, state.weaponReserveAmmo.Vector = ammoConfig.maxReserve, ammoConfig.maxReserve
             SetGameValue("PlayerCanInteract", 0)
-            pickup:Destroy()
+            aimed:Destroy()
             print("[FPS Ammo] M4/Vector 예비탄 각각 " .. ammoConfig.maxReserve .. "발 보충")
         end
         return
     end
     if state.reloading or state.pendingWeapon then return end
-    local weaponId
-    for tag, id in pairs(interactionConfig.pickups) do
-        if pickup:HasTag(tag) then weaponId = id; break end
-    end
-    if not weaponId or state.ownedWeapons[weaponId] then return end
+    local pickup, weaponId = findNearbyWeapon(origin)
+    if not pickup then return end
     SetGameValue("PlayerCanInteract", 1)
     if IsKeyPressed("E") then
         local previous = state.primaryWeapon
