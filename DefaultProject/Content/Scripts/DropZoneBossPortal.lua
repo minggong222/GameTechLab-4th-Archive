@@ -58,6 +58,10 @@ local function Travel()
         sequence = "Sequences/DropZoneBossDepart.sequence",
         duration = 4.6,
         restore = false,
+        cues = {
+            { radio = "cine_depart_1", from = 0.3 },
+            { radio = "cine_depart_2", from = 2.7 },
+        },
         onFinish = function()
             traveling = true
             OpenLevel(CONFIG.level)

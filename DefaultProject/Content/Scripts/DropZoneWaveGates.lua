@@ -1,5 +1,6 @@
 local Tutorial = require("DropZoneTutorial")
 local Developer = require("DropZoneDeveloper")
+local Radio = require("Story/Radio")
 
 local stages = {
     {
@@ -304,6 +305,8 @@ local function beginWave(stage)
     waveNumber = waveNumber + 1
     SetGameValue("DropZoneWaveNumber", waveNumber)
     updateWaveStatus(stage.spawners[waveIndex])
+    -- 무전: <스테이지>_w<번호>_start (Story/StoryLines.lua). 없으면 반복 잡담
+    Radio.Say(string.format("%s_w%d_start", stage.name, waveIndex), "wave_start")
     state = "fighting"
     remaining = pollInterval
 end
@@ -406,6 +409,7 @@ function Tick(dt)
     elseif state == "fighting" and remaining <= 0 then
         remaining = pollInterval
         if updateWaveStatus(stage.spawners[waveIndex]) then
+            Radio.Say(string.format("%s_w%d_clear", stage.name, waveIndex), "wave_clear")
             if waveIndex < #stage.spawners then
                 waveIndex = waveIndex + 1
                 state = "between"

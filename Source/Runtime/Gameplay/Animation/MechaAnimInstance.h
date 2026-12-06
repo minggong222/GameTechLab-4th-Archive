@@ -47,6 +47,9 @@ public:
     uint32 GetSkillTrailKey() const;
     void StopSkill() { SkillId = 0; }
     bool IsSkillPlaying() const { return SkillId > 0 && SkillTime < SkillDuration; }
+    // 지금 재생 중인 스킬 번호(1~3)와 남은 시간. 없으면 0
+    int GetPlayingSkill() const { return IsSkillPlaying() ? SkillId : 0; }
+    float GetSkillRemaining() const { return IsSkillPlaying() ? SkillDuration - SkillTime : 0.0f; }
     bool IsStunPlaying() const { return StunTime < StunDuration; }
     float GetStunAlpha() const;
 protected:

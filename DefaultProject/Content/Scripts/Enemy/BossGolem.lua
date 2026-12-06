@@ -75,6 +75,7 @@ local Ability = require("GAS/Ability")
 local AbilitySystem = require("GAS/AbilitySystem")
 local Combat = require("GAS/Combat")
 local Core = require("Enemy/EnemyCore")
+-- 보스전 무전은 시작(boss_intro)과 사망 때만 나온다 (Story/RadioDirector.lua). 여기서는 보내지 않는다
 Core.ALLOW_SHAKE = true -- 일반 몹은 화면을 흔들지 않는다. 보스는 흔든다
 
 local atan2 = math.atan2 or math.atan

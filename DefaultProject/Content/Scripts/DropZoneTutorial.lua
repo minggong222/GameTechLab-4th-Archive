@@ -1,4 +1,5 @@
 -- 이동 구간에서 조작을 하나씩 안내한다. 조작 수행 여부는 다음 구간 진입을 막지 않는다.
+local Radio = require("Story/Radio")
 local Tutorial = {}
 Tutorial.__index = Tutorial
 
@@ -102,6 +103,8 @@ function Tutorial:UpdateTargetState()
         self.lastTargetLocation = enemy.Location
     elseif self.targetSeen then
         self.killed = true
+        self.killedTime = 0.0
+        Radio.Say("tut_killed")
         self:ShowGun(self.lastTargetLocation or self.gunHome)
         StartCameraShake(0.25)
     end
@@ -340,7 +343,18 @@ function Tutorial:Tick(dt)
 
     local position = player.Location
     if self:Condition("pickedUp") then
+        if not self.saidPickup then
+            self.saidPickup = true
+            Radio.Say("tut_pickedup")
+        end
         self.weaponTime = (self.weaponTime or 0) + dt
+    elseif self.killedTime then
+        -- 표적을 잡고도 한참 총을 안 주우면 한 번 재촉한다
+        self.killedTime = self.killedTime + dt
+        if self.killedTime >= 9.0 and not self.saidNag then
+            self.saidNag = true
+            Radio.Say("tut_pickup_nag")
+        end
     end
     if (self.weaponTime or 0) >= WEAPON_CARD_SECONDS or position.y >= EXIT_Y then
         self:Finish()
@@ -356,6 +370,8 @@ function Tutorial:Tick(dt)
         self.index = index
         self.remaining = DISPLAY_SECONDS
         self.shownTime = 0
+        local shown = prompts[index]
+        if shown and Radio.Has("tut_" .. shown.art) then Radio.Say("tut_" .. shown.art) end
     else
         self.shownTime = (self.shownTime or 0) + dt
         -- 조건이 걸린 카드(사격, 줍기)는 조건이 풀릴 때까지 사라지지 않는다

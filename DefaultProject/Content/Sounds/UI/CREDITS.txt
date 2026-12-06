@@ -1,0 +1,5 @@
+UI sound effects (RadioOpen, RadioClose, ForgeChime, SignalPing)
+
+Processed from Kenney "Sci-fi Sounds" (www.kenney.nl), licensed Creative Commons Zero (CC0):
+http://creativecommons.org/publicdomain/zero/1.0/
+Regenerate with Tools/Story/make_radio_sounds.py --kenney=<folder>.
