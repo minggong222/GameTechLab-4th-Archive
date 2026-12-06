@@ -291,6 +291,14 @@ bool UMechaMovementComponent::TryQuickBoost(const FVector& Direction)
     return true;
 }
 void UMechaMovementComponent::FinishQuickBoost() { bQuickBoosting=false; }
+void UMechaMovementComponent::InterruptBoostsForEmp()
+{
+    FinishQuickBoost();
+    StopAssaultBoost("EMP");
+    bAttackGliding=bBraking=bAscending=bAscendHeld=false;
+    bRiseExhausted=true;
+    if(IsFalling()) Velocity.Z=std::min(Velocity.Z,-8.0f);
+}
 void UMechaMovementComponent::StopMovementImmediately()
 {
     FinishQuickBoost();bAttackGliding=false;bAssaultBoosting=bBraking=bAscending=bAscendHeld=false;

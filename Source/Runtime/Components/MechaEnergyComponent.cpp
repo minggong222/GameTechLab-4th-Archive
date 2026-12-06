@@ -32,6 +32,7 @@ bool UMechaEnergyComponent::TryConsume(float Amount)
 void UMechaEnergyComponent::UpdateEnergy(float DT,bool Ground)
 {
     if (DT<=0 || !std::isfinite(DT)) return;
+    if (bEmpDisabled) { Current=0; return; }
     if (bSpent) { bSpent=false;return; }
     const float RecoveryTime=std::max(0.0f,DT-RechargeWait);
     RechargeWait=std::max(0.0f,RechargeWait-DT);

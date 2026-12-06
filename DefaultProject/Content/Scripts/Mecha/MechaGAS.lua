@@ -522,6 +522,7 @@ local function Knockback(amount, spec)
 end
 
 local function Reset()
+    obj:SetMechaEmpDisabled(false)
     death = nil
     if stun then EndStun(false) end
     SendStun(0)
@@ -536,8 +537,14 @@ local function Reset()
         abilities = ABILITIES,
     })
     asc.mechaStaggerable = true     -- Core.StunMecha(보스 강공격)가 이 ASC에만 기절을 건다
-    asc:On("TagAdded", function(tag) if tag == "State.Stunned" then StartStun() end end)
-    asc:On("TagRemoved", function(tag) if tag == "State.Stunned" then EndStun(true) end end)
+    asc:On("TagAdded", function(tag)
+        if tag == "State.Stunned" then StartStun() end
+        if tag == "State.MechaEmpDisabled" then obj:SetMechaEmpDisabled(true) end
+    end)
+    asc:On("TagRemoved", function(tag)
+        if tag == "State.Stunned" then EndStun(true) end
+        if tag == "State.MechaEmpDisabled" then obj:SetMechaEmpDisabled(false) end
+    end)
     asc:On("AttributeChanged", function(name)
         if name == "Health" or name == "MaxHealth" then Publish() end
     end)
@@ -600,6 +607,7 @@ function Tick(dt)
 end
 
 function EndPlay()
+    obj:SetMechaEmpDisabled(false)
     stun = nil
     if isPlayer then obj:RemoveTag("Player") end
 end

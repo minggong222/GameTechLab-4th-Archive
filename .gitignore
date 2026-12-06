@@ -458,7 +458,12 @@ AGENTS.md
 !Setup/Build/premake5.exe
 /Docs/Runtime/ParticleSystem.md
 Tools/SnowMountain/build_snow_mountain.py
-/Tools
+/Tools/*
+!/Tools/EnemyTest/
+/Tools/EnemyTest/*
+!/Tools/EnemyTest/anim_retarget/
+/Tools/EnemyTest/anim_retarget/*
+!/Tools/EnemyTest/anim_retarget/make_golem_attacks.py
 /Docs/Runtime/UI/JRPG_BattleUI_Timer_Random.md
 
 # All generated projects, headers, caches, user state and packages live here.

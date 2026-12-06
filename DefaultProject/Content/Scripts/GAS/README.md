@@ -138,6 +138,11 @@ Core.StunMecha(actor, seconds)  -- 보스 강공격: 맞은 대상이 메카면 
 | `Cooldown.Boss.Pattern` | 보스 패턴 사이 간격 (BossRobot `GE_BossPatternCooldown`, BossGolem `GE_GolemPatternCooldown`) |
 | `Boss.Phase2` | 보스 2페이즈 (BossRobot `GE_BossPhase2`, BossGolem `GE_GolemPhase2`) |
 | `Boss.Charging` | 골렘이 멀리 있는 대상에게 뛰어가는 중 (`GE_GolemCharge`, MoveSpeed 배율). 패턴을 시작하면 뗀다 |
+| `Ability.Golem.Heavy.AirGrab` / `.EmpRoar` | 전용 AirGrab / EmpRoar 몽타주 대공 잡기·EMP 포효 |
+| `Ability.Golem.ShieldChannel` | 전용 ShieldChannel / ShieldBreak 몽타주 배리어 패턴 |
+| `Cooldown.GolemAirGrab` / `Cooldown.GolemEmpRoar` / `Cooldown.GolemShieldChannel` | 대공 잡기 / EMP / 배리어 개별 쿨다운 |
+| `Boss.ShieldChannel` | 배리어 패턴 중. 몸은 `State.Invulnerable`, 돔 ASC에만 검기 피해를 적용 |
+| `State.MechaEmpDisabled` | `GE_GolemEmpDisruption` 동안 EN 소진·회복/부스트 봉쇄. MechaGAS 태그 추가/제거가 C++ 동기화 |
 | `Ability.Mecha.Melee` / `.ChargeSlash` | 메카 근접 콤보 / 우클릭 차지 베기 (C++ 상태를 따라 켜지고, 도는 동안 `State.Attacking`) |
 | `Ability.Mecha.QuickBoost` / `.Assault` | 메카 퀵 부스트(시작 0.3초 `State.Invulnerable` 회피) / 돌진 (부딪힌 적에게 들이받기 피해·경직) |
 | `Ability.Mecha.Barrier` / `.Landing` | 메카 배리어 전개 / 낙하 착지 충격파 (`Event.Mecha.Landed`로 발동) |
@@ -298,6 +303,16 @@ asc:SendEvent("Event.Parry", payload)  -- triggerEvents = { "Event.Parry" } 인 
 ---
 
 ## 9. 알려진 차이·주의
+
+### 골렘 비행 대응·검기 배리어
+
+- `BossGolem.lua` CONFIG: 체력 180, groggyMax 42. 비행 높이는 지형 레이(160m)와 메카 캡슐 바닥 기준, 공중 2초 또는 높이 7m부터 대공 잡기가 선택 최우선이다. 대공 쿨다운/거리 밖이면 EMP를 우선한다. EMP 뒤에는 대공/내려찍기/돌진으로 이어 친다.
+- `GolemAirGrab`은 예고 시작에 목표를 고정한다. 캡슐은 지상 이동, `SetLift`와 클립 root Z로 메시가 도약한다. 실제 `hand_l` 위치와 캡슐 크기로 잡기 판정 후 `Combat.ApplyDamage` → `Core.StunMecha`가 성공하면 강한 하강 `Launch`를 한다. `State.SuperArmor` 기절 면역과 퀵부스트 무적을 우회하지 않는다.
+- `GolemEmpRoar`는 `IsRaging`을 사용하지 않는다. `GE_GolemEmpDisruption`이 `State.MechaEmpDisabled`를 2.5초 부여한다. 메카 ASC 주인(`MechaGAS.lua`)이 태그 추가/제거에서 `SetMechaEmpDisabled(bool)`로 C++를 동기화한다. `DrainMechaEnergy()`는 EN을 0으로 만들고 퀵/어설트/상승/공격 활공을 끊는다. C++에는 별도 봉쇄 타이머가 없다. 무한 EN 설정도 EMP 봉쇄 중에는 소모/부스트를 허용하지 않는다.
+- 2페이즈부터 고정된 아레나 바닥 + `ceilingHeight`(기본 11m)에 전기장이 생긴다. 캡슐 윗부분이 닿으면 1초 간격으로 `Combat.ApplyDamage`와 `Core.StunMecha`. 근접 경고는 `BossCeilingWarning`을 통해 PlayerHUD 보스 이름에 표시한다. 보스 사망/리로드/EndPlay에 시각 액터와 신호를 정리한다.
+- `ABossShieldDome`은 충돌 없는 절차적 돔/색상/잔여시간/HP 비율 표시만 맡는다. 체력의 단일 주인은 부착 스크립트 `Enemy/BossShield.lua`의 별도 ASC(`Combat.Set.Health/MaxHealth`)다. 골렘의 `OnMechaHit(damage, attacker, direction, position, ranged, attackId)` 래퍼가 배리어 중 피격을 돔으로 전달한다. **`ranged == true`이면서 공격자 ASC의 `mechaStaggerable`이 참인 검기만** `Combat.ApplyDamage`로 돔 HP를 깎는다. 근접·일반 총탄은 이펙트/소리만 나고, 공격자 UUID + attackId로 같은 웨이브 중복을 막는다. 몸은 OwnedTag `State.Invulnerable`로 다른 피해 경로도 막는다.
+- 배리어는 75%·40% 체력 구간마다 한 번 우선 발동하며, 무작위 선택은 2페이즈에 더 잦다. 채널 1.1~7.1초, 폭발 8.0초, 종료 9.4초이며 **재생 속도 1 고정**으로 양 페이즈 모두 6초 대응 시간을 준다. 시작부터 검기가 통한다. HP 7.5(기본 3단계 검기 1회 또는 2단계 2회)를 깨면 전용 ShieldBreak 0.9초 후 기존 GolemGroggy로 이어지고, 실패하면 구형 범위 폭발(비행 대상 포함)이 난다. 성공/취소/사망 모두 돔과 OwnedTag가 정리된다.
+- 새 클립 제작: `python Tools/EnemyTest/anim_retarget/make_golem_attacks.py all` (`numpy` 필요). `airgrab`, `emproar`, `shieldchannel`, `shieldbreak` 개별 선택도 지원한다. 상단 시각 상수와 BossGolem CONFIG를 함께 고친다. 기존 제작 스크립트가 없는 체크아웃에서 복원한 도구이므로 과거 공격 바이너리는 덮어쓰지 않는다.
 
 - 적이 공격 *마무리 동작(recover)* 중에 경직되면 남은 마무리 시간 없이 경직이 풀리는 대로 다시 움직인다 (이전엔 마무리 시간을 다 채웠다). 예고(windup) 중 경직은 이전처럼 `recover`초 동안 멈춘다.
 - `RangedToiletMech`는 좌우 총구 줄이 몸 중심에서 ±0.8m, 탄 판정 반경이 0.6m라 가만히 선 대상은 맞지 않는다 (전환 전부터 있던 동작).
