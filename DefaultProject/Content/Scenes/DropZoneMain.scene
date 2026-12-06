@@ -664646,6 +664646,19 @@
                                 "bHiddenInGame": false,
                                 "bVisible": true
                             }
+                        },
+                        {
+                            "Class": "UAudioComponent",
+                            "Name": "MechaDropSound",
+                            "DefaultSubobjectName": "",
+                            "Parent": "DefaultSceneRoot",
+                            "Properties": {
+                                "SoundPath": "Cinematics/MechaFallV2/MechaDropPreview.wav",
+                                "bAllowSpatialization": false,
+                                "bLooping": false,
+                                "VolumeMultiplier": 0.8,
+                                "bAutoActivate": false
+                            }
                         }
                     ],
                     "Name": "Main_CapturePoint",

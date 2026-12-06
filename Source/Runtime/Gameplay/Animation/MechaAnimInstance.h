@@ -35,6 +35,7 @@ public:
     float GetHitAlpha() const { return HitAlpha; }
     float GetDownAlpha() const { return DownAlpha; }
     // 하늘 강하 자세 (MechaDrop.lua): Fall = 낙하 중 웅크림·팔 벌림, Hero = 착지 직후 넓은 스쿼트로 한 주먹을 땅에 짚는 자세. 0~1 목표값으로 부드럽게 따라간다
+    void SetDropFistsEnabled(bool Enabled) { bDropFistsEnabled=Enabled; }
     void SetDropPose(float Fall, float Hero) { DropFallTarget = std::clamp(Fall, 0.0f, 1.0f); DropHeroTarget = std::clamp(Hero, 0.0f, 1.0f); }
     // 기절 (보스 강공격, MechaGAS.lua → AMechaCharacter::SetMechaStunned): Seconds초 동안 휘청인다.
     // 이미 기절 중이면 길이만 늘리고 다시 움찔한다. 0 이하면 남은 시간을 털고 일어나는 마무리로 줄인다
@@ -65,6 +66,8 @@ private:
     void ApplyMovementPose(FCompactPose& Pose, const TArray<FBoneInfo>& Bones) const;
     // 하늘 강하 자세 (DropFall: V자 팔·한 무릎 든 낙하 / DropHero: 넓게 딛고 주먹으로 땅 짚은 착지). 다른 자세를 다 얹은 뒤 마지막에 덮는다
     void ApplyDropPose(FCompactPose& Pose, const TArray<FBoneInfo>& Bones) const;
+    void ApplyDropFists(FCompactPose& Pose, const TArray<FBoneInfo>& Bones) const;
+    bool bDropFistsEnabled=false;
     // 기절: 맞은 순간 젖혀졌다가 무릎이 꺾여 주저앉듯 숙이고, 골반이 좌우로 흔들리며 고개가 돌고 팔은 축 늘어진다.
     // 끝에서 고개를 털며 일어선다. 발은 IK로 땅에 붙인다. 피격 반응 뒤, 강하 자세 앞에 얹는다
     void ApplyStunPose(FCompactPose& Pose, const TArray<FBoneInfo>& Bones) const;

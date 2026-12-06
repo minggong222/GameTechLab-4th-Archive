@@ -41,6 +41,7 @@ float APlayerController::SetMouseSensitivityScale(float Scale)
 
 void APlayerController::ProcessPlayerInput(float DeltaTime)
 {
+	if (IsCinematicInputBlocked()) { ClearInputState(); return; }
 	if (!PossessedPawn) return;
 	if (!PossessedPawn->IsGameplayInputEnabled())
 	{
@@ -128,7 +129,8 @@ void APlayerController::InputKey(int32 Key, bool bDown)
 	const bool bJustPressed = bDown && !bKeyDown[Key];
 	bKeyDown[Key] = bDown;
 	ACharacter* Character = Cast<ACharacter>(PossessedPawn);
-	const bool bInputAllowed = (!PossessedPawn || PossessedPawn->IsGameplayInputEnabled()) &&
+	const bool bInputAllowed = !IsCinematicInputBlocked() &&
+		(!PossessedPawn || PossessedPawn->IsGameplayInputEnabled()) &&
 		GetWorld() && !GetWorld()->IsPaused() &&
 		(!GetWorld()->GetGameMode() || GetWorld()->GetGameMode()->AllowsPlayerControllerInput());
 	if (bJustPressed && (Key == static_cast<int32>(EKeyCode::K) || Key == static_cast<int32>(EKeyCode::L)))
