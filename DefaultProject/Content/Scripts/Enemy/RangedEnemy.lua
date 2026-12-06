@@ -29,7 +29,10 @@ local CONFIG = {
     spreadDegrees = 15.0,   -- 부채꼴 사이 각도
 
     aimMontage = nil,       -- 조준 시작 몽타주 (선택)
-    fireSound = "Sounds/Weapons_Rifle_Noise-Exterior-Close_01.WAV",
+    fireSound = "Sounds/Enemy/LaserShot.wav",
+    firePitch = 1.0,
+    hitSound = { "Sounds/Enemy/HitMetal1.wav", "Sounds/Enemy/HitMetal2.wav", "Sounds/Enemy/HitMetal3.wav" },
+    deathSound = "Sounds/Enemy/DeathRobot.wav",
     fireFx = nil,           -- 쏠 때 켤 파티클 컴포넌트 이름 (선택)
     deathShake = 0.1,
 }

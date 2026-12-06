@@ -27,7 +27,10 @@ require("Enemy/RangedBrain")({
     impactFx = "Particles/EnemyToiletMechImpact.particle",
     hitParticle = "Particles/BulletHitToiletMech.particle", -- 맞은 자리에 띄운다 (EnemyCore)
     deathParticle = "Particles/EnemyRobotExplosion.particle",
-    fireSound = "Sounds/Weapons_Rifle_Noise-Exterior-Close_01.WAV",
+    fireSound = "Sounds/Enemy/CannonShot.wav",
+    firePitch = 0.85,        -- 이 값이 있으면 사격음 높이를 일제사격(volley)의 pitch 대신 이것으로 쓴다
+    hitSound = { "Sounds/Enemy/HitMetal1.wav", "Sounds/Enemy/HitMetal2.wav", "Sounds/Enemy/HitMetal3.wav" },
+    deathSound = "Sounds/Enemy/DeathRobot.wav",
     fireVolume = 0.4,
 
     animAt = ANIM_AT,

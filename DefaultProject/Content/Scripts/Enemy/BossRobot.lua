@@ -33,15 +33,27 @@ local CONFIG = {
     detectionRadius = 30.0,     -- 이 안에 플레이어가 들어오면 등장 연출을 시작한다
     loseRadius = 80.0,
     ignoreAlerts = true,        -- 총소리·다른 적의 경보로 등장 연출이 먼저 시작되지 않게 한다 (EnemyCore)
+    noticeWhenSeen = false,     -- 화면에 보였다고 등장 연출이 먼저 시작되지 않게 한다 (EnemyCore)
     countKill = false,
     healthKey = "BossHealth",
     poise = 4,                  -- 누적 피해가 이를 넘으면 경직
     hitStun = 0.3,
     knockback = 1.5,
     deathLifeSpan = 10.0,
-    hitShake = 0.05,
+    hitShake = 0.12,
     deathShake = 0.8,
     deathHitStop = 0.25,
+    -- 맞을 때 연출 (EnemyCore): 금속 불꽃, 짧은 히트스톱, 묵직한 금속음
+    hitParticle = "Particles/BulletHitMech.particle",
+    hitParticleExtra = { "Particles/EnemyWarriorImpact.particle", "Particles/HitParticles.particle" },
+    hitParticleOffset = 0.5,
+    hitHitStop = 0.045,
+    hitHitStopCooldown = 0.18,
+    hitHitStopBigDamage = 1.5,
+    hitSound = "Sounds/Enemy/HitHeavyMetal.wav",
+    hitVolume = 0.9,
+    deathSound = "Sounds/Enemy/DeathBoss.wav",
+    deathParticle = "Particles/EnemyRobotExplosion.particle",
 
     introTime = 1.5,            -- 등장 연출 (무적)
     patternCooldown = 1.2,      -- 패턴 사이 최소 간격 (2페이즈는 phase2CooldownScale 배)
@@ -92,7 +104,11 @@ local CONFIG = {
     chargeMontage = nil,
     barrageMontage = nil,
     roarMontage = nil,
-    impactSound = "Sounds/Weapons_Rifle_Noise-Exterior-Close_01.WAV",
+    impactSound = "Sounds/Enemy/HeavyImpact.wav",
+    roarSound = "Sounds/Enemy/BossRoar.wav",           -- 등장·페이즈 전환
+    chargeSound = "Sounds/Enemy/SwingServo.wav",       -- 돌진 시작
+    waveFx = "Particles/EnemySpiderSlam.particle",   -- 바닥을 타고 가는 충격파가 지나가는 자리 (데칼 대신)
+    waveFxInterval = 0.08,
     impactFx = nil,             -- 내려찍기·포격 착탄 때 켤 파티클 컴포넌트 이름
     roarFx = nil,               -- 등장·페이즈 전환 때 켤 파티클 컴포넌트 이름
 }
@@ -166,8 +182,7 @@ local function Impact(center, radius, damage, shake, stun)
     for _, actor in ipairs(Core.DamageInRadius(center, radius, cfg.targetTag, damage, obj)) do
         Core.StunMecha(actor, stun)
     end
-    Core.SpawnGroundDecal(center, radius, 0.4, Core.COLOR_DANGER, Core.RING_TEXTURE, { 0.0, 0.02, 0.1, 0.28 })
-    Core.PlaySound(cfg.impactSound, center, 0.9, 0.6)
+    Core.PlaySound(cfg.impactSound, center, 0.9, 0.95)
     Core.ActivateFx(cfg.impactFx)
     Core.Shake(shake)
 end
@@ -176,12 +191,11 @@ local function Roar(pushPlayers)
     Core.Stop()
     Core.Shake(0.6)
     Core.ActivateFx(cfg.roarFx)
+    Core.PlaySound(cfg.roarSound, obj.Location, 0.9, 1.1)
     Core.Anim("IsRaging")
     Core.PlayMontage(cfg.roarMontage)
-    for i = 1, 3 do
-        Core.SpawnGroundDecal(obj.Location, cfg.phaseShiftPushRadius * i / 3, 0.9, Core.COLOR_WARN, Core.RING_TEXTURE,
-            { 0.15 * (i - 1), 0.05, 0.3, 0.3 })
-    end
+    -- 밀쳐내는 범위는 데칼 대신 충격파 파티클로 보인다
+    Core.SpawnFx("Particles/BoostShockwave.particle", Core.GroundAt(obj.Location) + FVector(0, 0, 0.3), nil, 2.0)
     if pushPlayers then
         for _, actor in ipairs(FindActorsInRadius(obj.Location, cfg.phaseShiftPushRadius, cfg.targetTag)) do
             local away = Core.Horizontal(actor.Location - obj.Location):Normalize()
@@ -264,6 +278,7 @@ local Slam = Ability.Define({
                         damage = 1,
                         lifetime = 2.5,
                         color = Core.COLOR_DANGER,
+                        decal = false, burst = cfg.waveFx, burstInterval = cfg.waveFxInterval, -- 바닥 데칼 대신 흙먼지가 지나간다
                     })
                 end
             end
@@ -297,6 +312,7 @@ local Charge = Ability.Define({
         local windup = Windup(cfg.chargeWindup)
         Core.ShowLineTelegraph(obj.Location, direction, length, cfg.chargeHitRadius * 2.0, windup, Core.COLOR_DANGER)
         Core.PlayMontage(cfg.chargeMontage)
+        Core.PlaySound(cfg.chargeSound, obj.Location, 1.0, 0.75)
         lastPattern = "charge"
         self.data.direction = direction
         self.data.phase = "windup"

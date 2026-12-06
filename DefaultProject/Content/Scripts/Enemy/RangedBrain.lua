@@ -74,6 +74,7 @@ local DEFAULTS = {
     aimMontage = nil,
     fireSound = "Sounds/Weapons_Rifle_Noise-Exterior-Close_01.WAV",
     fireVolume = 0.6,
+    firePitch = nil,        -- 정하면 volley.pitch 대신 이 사격음 높이를 쓴다
     fireFx = nil,
     deathShake = 0.1,
 }
@@ -160,7 +161,8 @@ return function(config)
         for _, muzzle in ipairs(volley.muzzles or { { 1.0, 0.0 } }) do
             Core.SpawnFx(volley.muzzleFx or cfg.muzzleFx, MuzzlePosition(aimDirection, muzzle), aimDirection, 1.5)
         end
-        Core.PlaySound(cfg.fireSound, obj.Location, cfg.fireVolume, volley.pitch or 1.4)
+        Core.PlaySound(cfg.fireSound, obj.Location, cfg.fireVolume,
+            (cfg.firePitch or volley.pitch or 1.4) * (0.95 + 0.1 * math.random()))
         Core.ActivateFx(cfg.fireFx)
     end
 

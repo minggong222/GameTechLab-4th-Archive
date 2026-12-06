@@ -19,4 +19,8 @@ require("Enemy/MeleeBrain")({
     swingShake = 0.06,
     hitParticle = "Particles/BulletHitSpider.particle", -- 맞은 자리에 띄운다 (EnemyCore)
     deathParticle = "Particles/EnemySpiderDeath.particle",
+    hitSound = "Sounds/Enemy/HitFlesh.wav",
+    deathSound = "Sounds/Enemy/DeathCreature.wav",
+    windupSound = "Sounds/Enemy/SpiderAttack.wav",
+    swingSound = "Sounds/Enemy/Swing.wav",
 })
