@@ -24,6 +24,7 @@
 #include "Gameplay/Actor/MechaBarrier.h"
 #include "Components/ParticleSystemComponent.h"
 #include "Particles/ParticleEmitterInstance.h"
+#include "Particles/ParticleRibbonEmitterInstance.h"
 #include "Particles/ParticleHelper.h"
 #include "Render/Material.h"
 #include "Render/RenderResourceManager.h"
@@ -68,6 +69,9 @@ void UMechaCombatComponent::BeginPlay()
     if(auto* FX=UAssetManager::LoadParticleSystem("Particles/MechaChargeSparks1.particle"))ChargeSparks->InitializeSystem(FX);
     ChargeSparks->DeactivateSystem();
     ChargeGlow->SetComponentTickEnabled(false);ChargeSparks->SetComponentTickEnabled(false);
+    SwordTrail=Cast<UParticleSystemComponent>(M->AddComponent(UParticleSystemComponent::StaticClass(),"SwordSwingTrail"));
+    if(auto* FX=UAssetManager::LoadParticleSystem("Particles/MechaSwordSwing.particle"))SwordTrail->InitializeSystem(FX);
+    SwordTrail->SetComponentTickEnabled(false);SwordTrail->DeactivateSystem();
     for(int I=0;I<8;++I)
     {
         FChargeWave W;
@@ -236,8 +240,14 @@ bool UMechaCombatComponent::Start(int Index)
     else {Move->Velocity.X*=.3f;Move->Velocity.Y*=.3f;}
     Message=std::format("{}타 시작",Combo);return true;
 }
-void UMechaCombatComponent::Cancel(const FString& Reason)
+void UMechaCombatComponent::Cancel(const FString& Reason,bool bClearSwordTrail)
 {
+    if(SwordTrail)
+    {
+        SwordTrail->DeactivateSystem();
+        if(bClearSwordTrail)SwordTrail->ResetParticles();
+    }
+    SwordTrailAttackId=0;
     if(IsChargeSkill())ChargeCooldownLeft=std::max(ChargeCooldownLeft,ChargeEvadeCooldown);
     if(DashPhase==1)DashCooldownLeft=std::max(DashCooldownLeft,.5f);
     if(DashPhase){DashPhase=0;Robot()->GetMechaMovement()->Velocity=FVector::ZeroVector;Robot()->GetMechaLockOn()->HoldCamera(.1f);}
@@ -303,11 +313,15 @@ void UMechaCombatComponent::Update(float DT)
 void UMechaCombatComponent::UpdateBlade(float DT)
 {
     auto* M=Robot();if(!M||!Weapon||!std::isfinite(DT)||DT<=0)return;
+    // Own the tick so new samples use the final animated blade pose this frame.
+    if(SwordTrail)SwordTrail->TickComponent(DT);
     auto* Mesh=M->GetSkeletalMeshComponent();auto* Anim=M->GetMechaAnimInstance();
     const int H=Mesh->FindBoneIndex("AR_RightHand");if(H<0)return;
     const FTransform Palm(Mesh->GetBoneWorldMatrix(H));
     const FVector Offset=M->GetActorQuat().RotateVector(GripOffset);
     const FTransform MeshWorld(Mesh->GetWorldMatrix());
+    const bool Teleported=bHasHand&&(MeshWorld.Location-PreviousMeshWorld.Location).Size()>6.f;
+    if(Teleported&&SwordTrail){SwordTrail->ResetParticles();SwordTrailAttackId=0;}
     if(!bHasHand){PreviousHand=Palm.GetLocalMatrix().TransformPosition(GripPoint)+Offset;PreviousMeshWorld=MeshWorld;bHasHand=true;}
     const bool Animated=IsAttacking()&&Anim&&Anim->HasAttackSequence();
     const bool HandDriven=Anim&&Anim->HasAttackSequence();
@@ -351,6 +365,26 @@ void UMechaCombatComponent::UpdateBlade(float DT)
         else Hand=Palm;
         const FQuat Q=BladeRotation(Hand,Time);
         FVector B,T;BladePoints(Hand,Q,B,T);
+        const bool Swing=IsAttacking()&&!IsDashSkill()&&!bCharging&&Time>=Windup&&Time<Windup+Active;
+        if(Swing&&!Teleported&&SwordTrail)
+        {
+            const bool NewTrail=SwordTrailAttackId!=AttackId;
+            if(NewTrail)
+            {
+                SwordTrail->ActivateSystem();SwordTrailAttackId=AttackId;
+                SwordTrailLastTime=-1;SwordTrailSamples=0;
+                SwordTrailColor=bChargeSlash?GetChargeColor():FVector(.55f,.85f,1);
+            }
+            if(Time>SwordTrailLastTime+1e-6f)
+            {
+                const float Life=std::max(.01f,bChargeSlash&&ChargeStage==3?FullChargeTrailLifetime:SwordTrailLifetime);
+                const float Brightness=bChargeSlash&&ChargeStage==3?1.15f:1.f;
+                const FLinearColor Color(SwordTrailColor.X*Brightness,SwordTrailColor.Y*Brightness,SwordTrailColor.Z*Brightness,.8f);
+                for(auto* E:SwordTrail->GetEmitterInstances())
+                    if(static_cast<FParticleRibbonEmitterInstance*>(E)->AddBladeSample(B,T,DT*(1-Alpha),Life,Color,NewTrail))++SwordTrailSamples;
+                SwordTrailLastTime=Time;
+            }
+        }
         if(Animated&&Step==Steps)
         {
             FVector LiveB,LiveT;BladePoints(Palm,BladeRotation(Palm,End),LiveB,LiveT);
@@ -380,6 +414,7 @@ void UMechaCombatComponent::UpdateBlade(float DT)
     LastBase=WeaponWorld.GetLocalMatrix().TransformPosition(BladeLocalStart);
     LastTip=WeaponWorld.GetLocalMatrix().TransformPosition(BladeLocalTip);
     PreviousHand=Grip;PreviousMeshWorld=MeshWorld;
+    if(SwordTrail)SwordTrail->RefreshParticleRenderData();
     if(ChargeGlow && (bCharging||(bChargeSlash&&!bChargeFired)))
     {
         FRotator Look;Look.LookDirection((LastTip-LastBase).GetSafeNormal());
@@ -403,7 +438,7 @@ void UMechaCombatComponent::UpdateBlade(float DT)
     {
         const int Next=Combo==3?1:Combo+1;const bool Continue=!bChargeSlash&&(bAttackHeld||(bQueued&&Combo<3));
         if(Continue){const float Carry=ClockCarry;if(!Start(Next))Cancel("다음 공격 대기");else ClockCarry=Carry;}
-        else Cancel("베기 완료");
+        else Cancel("베기 완료",false);
     }
 }
 void UMechaCombatComponent::ResetTargets()
@@ -437,6 +472,7 @@ TArray<FString> UMechaCombatComponent::GetDebugRows() const
     R.Add(Robot()->GetMechaLockOn()->GetTarget()?"락온 ON | 휠 클릭 해제, 휠 스크롤 전환":"락온 OFF | 휠 클릭");
     R.Add(std::format("우클릭 {}단계 | {} | {:.2f}s / CD {:.1f}s",ChargeStage,bCharging?"충전":bChargeSlash?"발사":"대기",ChargeTime,ChargeCooldownLeft));
     R.Add(std::format("원거리 피격 {}/2 | 검기 폭 {:.2f}m / 사거리 {:.1f}m",ChargeRangedHits,2*ChargeRadius*ChargeSizeScales[ChargeStage-1],ChargeRange*ChargeRangeScales[ChargeStage-1]));
+    R.Add(std::format("검 궤적 {}점 | 관통 {}",GetSwordTrailParticles(),ChargeStage==3?FString("무제한"):std::to_string(std::max(1,int(ChargeTargetLimits[ChargeStage-1])))));
     R.Add(std::format("공격 {}타 | {} | {:.2f}초",Combo,!IsAttacking()?"대기":Elapsed<Windup?"준비":Elapsed<Windup+Active?"판정":"회복",Elapsed));
     if(auto* A=Robot()->GetMechaAnimInstance())R.Add(std::format("B1/B2/B3 ARPG {} | 블렌드 {:.2f} | 샘플 오차 {:.4f}m",A->HasAttackSequence()?"ON":"없음",A->GetAttackBlendWeight(),SampledBladeError));
     int GlowLive=0;if(ChargeGlow)for(const auto* E:ChargeGlow->GetEmitterInstances())GlowLive+=E->ActiveParticles;
@@ -584,7 +620,7 @@ void UMechaCombatComponent::FireChargeWave()
     {
         W.Position=Robot()->GetActorLocation()+FVector(0,0,.5f);W.Direction=Dir;
         W.Remaining=std::max(.1f,ChargeRange*ChargeRangeScales[ChargeStage-1]);W.Radius=std::max(.01f,ChargeRadius*ChargeSizeScales[ChargeStage-1]);
-        W.Damage=ChargeDamage*ChargeDamageScales[ChargeStage-1];W.Limit=std::max(1,int(ChargeTargetLimits[ChargeStage-1]));W.Speed=std::max(.1f,ChargeWaveSpeed);W.Id=AttackId;W.Hit.Reset();
+        W.Damage=ChargeDamage*ChargeDamageScales[ChargeStage-1];W.bUnlimitedPiercing=ChargeStage==3;W.Limit=std::max(1,int(ChargeTargetLimits[ChargeStage-1]));W.Speed=std::max(.1f,ChargeWaveSpeed);W.Id=AttackId;W.Hit.Reset();
         FRotator Rot;Rot.LookDirection(Dir);W.Effect->SetWorldTransform(FTransform(Rot,W.Position,FVector(W.Radius,W.Radius,W.Radius)).GetLocalMatrix(),false);W.Effect->SetTemplate(UAssetManager::LoadParticleSystem(std::format("Particles/MechaChargeWave{}.particle",ChargeStage)));W.Effect->ActivateSystem(true);
         break;
     }
@@ -626,10 +662,11 @@ void UMechaCombatComponent::UpdateWaves(float DT)
         bool Spent=false;
         for(const auto& C:Hits)
         {
+            if(W.Hit.Contains(C.R->GetOwner()))continue;
             FMechaHit Hit;Hit.Attacker=GetOwner();Hit.Damage=W.Damage;Hit.Position=Start+D*C.T;Hit.Direction=W.Direction;Hit.AttackId=W.Id;Hit.Origin=Start;Hit.bHasOrigin=true;Hit.bRanged=true;
             W.Hit.Add(C.R->GetOwner());
             if(C.R->ReceiveHit(Hit)){++HitCount;if(ImpactAudio)ImpactAudio->Play();}
-            if(W.Hit.Num()>=W.Limit){W.Position=Hit.Position;Spent=true;break;}
+            if(!W.bUnlimitedPiercing&&W.Hit.Num()>=W.Limit){W.Position=Hit.Position;Spent=true;break;}
         }
         if(!Spent)W.Position=Start+D;
         if(Barrier&&!Spent)
@@ -642,6 +679,10 @@ void UMechaCombatComponent::UpdateWaves(float DT)
     }
 }
 
+int UMechaCombatComponent::GetSwordTrailParticles() const
+{
+    int Count=0;if(SwordTrail)for(auto* E:SwordTrail->GetEmitterInstances())Count+=E->ActiveParticles;return Count;
+}
 FVector UMechaCombatComponent::GetChargeColor() const
 {
     return ChargeStage==1?FVector(83.f/255,229.f/255,1):ChargeStage==2?FVector(84.f/255,140.f/255,1):FVector(189.f/255,120.f/255,1);

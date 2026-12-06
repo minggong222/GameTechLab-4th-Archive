@@ -52,8 +52,13 @@ public:
     FVector ChargeRangeScales=FVector(1,1.4f,1.8f);
     UPROPERTY(EditAnywhere)
     FVector ChargeSizeScales=FVector(1,1.5f,2.2f);
+    // X/Y limit stages 1/2. Z is ignored: stage 3 always pierces unlimited enemies.
     UPROPERTY(EditAnywhere)
-    FVector ChargeTargetLimits=FVector(1,3,5);
+    FVector ChargeTargetLimits=FVector(1,3,0);
+    UPROPERTY(EditAnywhere)
+    float SwordTrailLifetime=.18f;
+    UPROPERTY(EditAnywhere)
+    float FullChargeTrailLifetime=.24f;
     UPROPERTY(EditAnywhere)
     float DashWindup=.35f;
     UPROPERTY(EditAnywhere)
@@ -87,6 +92,9 @@ public:
     FVector GetLastWaveDirection() const { return LastWaveDirection; }
     FVector GetLastWavePosition() const;
     int GetDashRibbonParticles() const;
+    int GetSwordTrailParticles() const;
+    int GetSwordTrailSamples() const { return SwordTrailSamples; }
+    FVector GetSwordTrailColor() const { return SwordTrailColor; }
     FVector GetDashSparkStats() const;
     float GetDashSparkMaxGap() const { return DashSparkMaxGap; }
     void SetChargeHeld(bool Held);
@@ -121,7 +129,7 @@ public:
     FVector GetBladeTipWorld() const { return LastTip; }
     void Update(float DT);
     void UpdateBlade(float DT);
-    void Cancel(const FString& Reason);
+    void Cancel(const FString& Reason,bool bClearSwordTrail=true);
     bool IsAttacking() const {return Combo>0;}
     bool CanEvade() const {return IsDashSkill()?(DashPhase==1||(DashPhase==3&&DashPhaseTime>=std::max(0.f,DashRecovery-.15f))):(bCharging || !IsAttacking() || Elapsed>=Windup+Active);}
     void DrawDebug(FLineBatcher& Batch) const;
@@ -182,6 +190,7 @@ private:
         FVector Position,Direction;
         float Remaining=0,Radius=0,Damage=0,Speed=0;
         int Limit=0;
+        bool bUnlimitedPiercing=false;
         uint64 Id=0;
         TArray<AActor*> Hit;
         UParticleSystemComponent* Effect=nullptr;
@@ -189,6 +198,11 @@ private:
     TArray<FChargeWave> Waves;
     UParticleSystemComponent* ChargeGlow=nullptr;
     UParticleSystemComponent* ChargeSparks=nullptr;
+    UParticleSystemComponent* SwordTrail=nullptr;
+    uint64 SwordTrailAttackId=0;
+    int SwordTrailSamples=0;
+    float SwordTrailLastTime=-1;
+    FVector SwordTrailColor;
     TArray<FVector> BladeOutline;
     UAudioComponent* ChargeAudio=nullptr;
     UAudioComponent* ChargeStageAudio=nullptr;
