@@ -365,6 +365,7 @@ namespace LuaBindingsDetail
         Actor["ClearMechaChargeScriptInput"]=[MechaOf](const FLuaActorRef& R){MechaOf(R).GetMechaCombat()->ClearChargeScriptInput();};
         Actor["TryMechaDashSlash"]=[MechaOf](const FLuaActorRef& R){return MechaOf(R).TryMechaDashSlash();};
         Actor["GetMechaDashState"]=[MechaOf](const FLuaActorRef& R){auto* C=MechaOf(R).GetMechaCombat();return std::make_tuple(C->GetDashPhase(),C->GetDashCooldown(),C->GetDashDirection(),C->HitCount,C->Elapsed,C->GetDashRibbonParticles());};
+        Actor["GetMechaBoostFXState"]=[MechaOf](const FLuaActorRef& R){auto& M=MechaOf(R);return std::make_tuple(M.GetBoostFXMode(),M.GetBoostFXLiveParticles(),M.GetBoostFXEmittingNozzles(),M.GetBoostFXQuickStarts(),M.GetBoostFXAssaultStarts(),M.IsBoostFXReady());};
         Actor["GetMechaDashFXState"]=[MechaOf](const FLuaActorRef& R){auto* C=MechaOf(R).GetMechaCombat();const auto S=C->GetDashSparkStats();return std::make_tuple(C->GetDashRibbonParticles(),int(S.X),int(S.Y),int(S.Z),C->GetDashSparkMaxGap());};
         Actor["ToggleMechaLockOn"]=[MechaOf](const FLuaActorRef& R){return MechaOf(R).GetMechaLockOn()->Toggle();};
         Actor["SetMechaLockTarget"]=[MechaOf](const FLuaActorRef& R,const FLuaActorRef& T){return MechaOf(R).GetMechaLockOn()->SetTarget(T.Get());};

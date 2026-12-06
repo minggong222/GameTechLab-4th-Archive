@@ -15,6 +15,7 @@ class UMechaMovementDebugWidget;
 class UMechaHUDWidget;
 class UMechaHealthComponent;
 class AMechaBarrier;
+class FMechaBoostEffects;
 
 UCLASS()
 class AMechaCharacter : public ACharacter
@@ -22,6 +23,13 @@ class AMechaCharacter : public ACharacter
     GENERATED_BODY()
 public:
     AMechaCharacter();
+    ~AMechaCharacter() override;
+    int32 GetBoostFXMode() const;
+    int32 GetBoostFXLiveParticles() const;
+    int32 GetBoostFXEmittingNozzles() const;
+    int32 GetBoostFXQuickStarts() const;
+    int32 GetBoostFXAssaultStarts() const;
+    bool IsBoostFXReady() const;
     UMechaHealthComponent* GetMechaHealth() const { return HealthComponent; }
     bool IsMechaDestroyed() const;
     // 기절 (보스 강공격, MechaGAS.lua가 State.Stunned에 맞춰 부른다): Seconds초 동안 이동·공격·부스트·배리어 입력을 막고
@@ -107,7 +115,7 @@ private:
     UAudioComponent* ThrusterAudio = nullptr;
     UAudioComponent* QuickBoostAudio = nullptr;
     UAudioComponent* LandingAudio = nullptr;
-    UParticleSystemComponent* Thruster = nullptr;
+    FMechaBoostEffects* BoostEffects = nullptr;
     float LandingTime = 0.0f;
     FVector MeshRestLocation;
     FRotator MeshTilt;
