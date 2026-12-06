@@ -63,9 +63,17 @@ private:
 	float MouseAxisY = 0.0f;
 	float LookSensitivity = 0.1f;
 public:
-	// 설정 메뉴의 마우스 감도 배율. 레벨이 바뀌어도 유지된다.
-	static inline float LookSensitivityScale = 1.0f;
+	// 프로세스 공용 마우스 감도 배율. 레벨/폰 전환 시 유지하며 디스크 저장은 하지 않는다.
+	static constexpr float MinMouseSensitivityScale = 0.1f;
+	static constexpr float MaxMouseSensitivityScale = 5.0f;
+	static constexpr float DefaultMouseSensitivityScale = 1.0f;
+	static constexpr float MouseSensitivityScaleStep = 0.1f;
+	static float GetMouseSensitivityScale() { return MouseSensitivityScale; }
+	// 유한한 값은 범위로 제한하고 NaN/Inf는 무시한다. 실제 적용된 값을 반환한다.
+	static float SetMouseSensitivityScale(float Scale);
+	static float ResetMouseSensitivityScale() { return SetMouseSensitivityScale(DefaultMouseSensitivityScale); }
 private:
+	static inline float MouseSensitivityScale = DefaultMouseSensitivityScale;
 	ECursorMode CursorMode = ECursorMode::Free;
 	EPlayerMouseMode PlayerMouseMode = EPlayerMouseMode::Default;
 	bool bRightDragLookActive = false;

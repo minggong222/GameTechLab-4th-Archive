@@ -77,6 +77,8 @@ end
 
 local function Die(spec)
     Publish()
+    -- 래그돌 전 FPS 조작/진행 중인 무기 동작을 즉시 정리한다.
+    obj:SendMessage("OnFPSPlayerDead")
     asc:CancelAllAbilities()
     if CONFIG.ragdollOnDeath then
         pcall(function() obj:StartRagdoll() end)

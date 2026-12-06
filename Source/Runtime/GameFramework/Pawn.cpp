@@ -1,6 +1,7 @@
 #include "EnginePCH.h"
 #include "GameFramework/Pawn.h"
 #include "Components/PawnMovementComponent.h"
+#include "GameFramework/PlayerController.h"
 
 APawn::APawn()
 {
@@ -9,6 +10,7 @@ APawn::APawn()
 
 void APawn::AddMovementInput(const FVector& WorldDirection, float ScaleValue)
 {
+	if (!bGameplayInputEnabled) return;
 	if (UPawnMovementComponent* MovementComponent = GetMovementComponent())
 	{
 		MovementComponent->AddInputVector(WorldDirection * ScaleValue);
@@ -16,6 +18,16 @@ void APawn::AddMovementInput(const FVector& WorldDirection, float ScaleValue)
 	else
 	{
 		Internal_AddMovementInput(WorldDirection * ScaleValue);
+	}
+}
+
+void APawn::SetGameplayInputEnabled(bool bEnabled)
+{
+	bGameplayInputEnabled = bEnabled;
+	if (!bEnabled)
+	{
+		ConsumeMovementInputVector();
+		if (Controller) Controller->ClearInputState();
 	}
 }
 
