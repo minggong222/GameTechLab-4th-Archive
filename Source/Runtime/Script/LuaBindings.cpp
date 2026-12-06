@@ -248,6 +248,23 @@ namespace LuaBindingsDetail
 						}
 					};
 				TrackClickBinding(Owner, R);
+			},
+			"BindSliderDrag", [](sol::this_environment Env, const FLuaWidgetRef& R, sol::protected_function Fn)
+			{
+				AActor* Owner = OwnerFromEnv(Env);
+				if (!Owner) throw sol::error("BindSliderDrag needs an Actor script context.");
+				const FLuaActorRef OwnerRef = FLuaActorRef::Make(Owner);
+				DerefWidget<UButton>(R).OnDragFraction = [OwnerRef, Fn](float Fraction)
+				{
+					if (!OwnerRef.Get()) return;
+					sol::protected_function_result Result = Fn(Fraction);
+					if (!Result.valid())
+					{
+						sol::error Err = Result;
+						KRS_LOG(Error, "[Lua] OnDragFraction: {}", Err.what());
+					}
+				};
+				TrackClickBinding(Owner, R);
 			});
 
 		Lua.set_function("CreateWidget", [](sol::this_environment Env, const std::string& Path) -> sol::optional<FLuaWidgetRef>
@@ -349,6 +366,7 @@ namespace FLuaBindings
 				B->OnClicked = nullptr;
 				B->OnHovered = nullptr;
 				B->OnUnhovered = nullptr;
+				B->OnDragFraction = nullptr;
 			}
 			ClickBindings.RemoveAt(i);
 		}

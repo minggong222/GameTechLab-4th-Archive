@@ -704,6 +704,14 @@ namespace LuaBindingsDetail
 			if (USceneComponent* Root = Deref(Ref).GetRootComponent())
 				Root->SetVisibility(bVisible, true);
 		};
+		Actor["StartCorpseDissolve"] = [](const FLuaActorRef& Ref, float Duration)
+		{
+			if (auto* Character = Cast<ACharacter>(&Deref(Ref)))
+			{
+				if (auto* Mesh = Character->GetSkeletalMeshComponent())
+					Mesh->StartPreviewDissolve(Duration, FVector4(0.22f, 0.32f, 0.38f, 1.0f));
+			}
+		};
 		// 루트가 충돌 도형(Character는 캡슐)일 때 그 충돌을 켜고 끈다.
 		Actor["SetCollisionEnabled"] = [](const FLuaActorRef& Ref, bool bEnabled)
 		{

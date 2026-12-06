@@ -1,0 +1,4 @@
+newmtl rock_face_02
+Kd 0.73 0.75 0.77
+map_Kd ../../Textures/DropZone/Industrial/ArenaRock_Color.png
+map_bump ../../Textures/DropZone/Quarry_Normal.png

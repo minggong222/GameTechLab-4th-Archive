@@ -46,6 +46,7 @@ local wallRunConfig = {
     leanBlendSpeed = 10.0, -- 기울기 진입/복귀 보간 속도.
     upwardSpeed = 2.4, -- m/s. 월런 진입 시 위쪽 속도.
     downwardAcceleration = 0.8, -- m/s². 상승 속도를 줄인 뒤 아래로 내려오게 하는 가속도.
+    maxRise = 0.6, -- m. 월런 진입 높이보다 이만큼까지만 올라간다. 0이면 진입 높이 유지, 음수면 제한 없음.
     adhesionSpeed = 1.6, -- m/s. 벽에 붙어 있도록 벽 쪽으로 미는 속도.
 }
 
@@ -259,6 +260,7 @@ local weapons = {
 local state = script_state
 local ready, hasCamera = false, false
 local viewTargetAssigned = false
+local hiddenForDropIntro = false
 local weaponMesh, weaponGraph, weaponMachine = nil, nil, nil
 local cameraComponent = nil
 local muzzleFlash = nil
@@ -828,15 +830,17 @@ local function fire()
     if not canUseWeapon() or state.fireCooldown > 0.0 then return end
     if state.ammo <= 0 then startReload(); return end
 
-    local actorYaw = math.rad(obj.Rotation.yaw)
-    local pitch = math.rad(cameraComponent.Rotation.pitch) -- 화면 흔들림이 반영된 실제 시선 방향.
-    local yaw = actorYaw + math.rad(cameraComponent.Rotation.yaw)
-    local direction = FVector(math.cos(pitch) * math.cos(yaw),
-        math.cos(pitch) * math.sin(yaw), -math.sin(pitch))
+    local width, height = GetViewportSize()
+    local viewOrigin, viewDirection = ScreenToWorldRay(width * 0.5, height * 0.5)
+    if not viewOrigin or not viewDirection then return end
     -- 머즐 플래시와 같은 본/오프셋을 사용해 애니메이션과 스케일까지 적용된 총구에서 발사한다.
     local origin = obj:GetSocketWorldPosition(config.weaponComponentName,
         config.muzzleFlashBone, config.muzzleFlashOffset)
     -- WeaponTrace는 자기 액터를 제외하고 사거리 안에서 처음 막힌 것({ Position, Normal, Distance, Actor })을 반환한다.
+    local aimHit = WeaponTrace(viewOrigin, viewDirection, config.shotRange)
+    local aimPoint = aimHit and aimHit.Position or viewOrigin + viewDirection * config.shotRange
+    local direction = (aimPoint - origin):Normalize()
+    -- 총구가 엄폐물에 가려 있으면 조준점까지 가는 도중 먼저 맞는다.
     local hit = WeaponTrace(origin, direction, config.shotRange)
     local inRange = hit ~= nil
     if hit then spawnBulletDecal(hit) end
@@ -844,7 +848,8 @@ local function fire()
     local damaged = false
     if target and target:IsValid() and target:HasTag(config.targetTag) and Combat.IsAlive(target) then
         -- 맞은 위치를 넘기면 적이 그 자리에 자기 피격 파티클(hitParticle)을 띄운다
-        damaged = Combat.ApplyDamage(obj, target, config.damage, direction, hit.Position) and true or false
+        local quick = GetGameValue("DropZoneQuickMode", 0) >= 1
+        damaged = Combat.ApplyDamage(obj, target, config.damage, direction, hit.Position, quick) == true
     end
     local now = GetTime()
     if now >= (state.nextNoiseTime or 0.0) then
@@ -1038,7 +1043,8 @@ local function updateMovement(dt)
     local jumpPressed = IsKeyPressed("space") and not state.sliding
     if state.sliding then
         state.slideRemaining = state.slideRemaining - dt
-        state.slideSpeed = math.max(slideConfig.endSpeed, state.slideSpeed - slideConfig.deceleration * dt)
+        local multiplier = GetGameValue("DropZoneQuickMode", 0) >= 1 and 4.0 or 1.0
+        state.slideSpeed = math.max(slideConfig.endSpeed * multiplier, state.slideSpeed - slideConfig.deceleration * multiplier * dt)
         if falling or state.slideRemaining <= 0.0 or horizontalSpeed < 0.2 then
             state.sliding = false
             state.slideCooldown = slideConfig.cooldown
@@ -1048,7 +1054,8 @@ local function updateMovement(dt)
         and not jumpPressed and horizontalSpeed > 0.2 then
         state.sliding = true
         state.slideRemaining = slideConfig.duration
-        state.slideSpeed = math.max(slideConfig.startSpeed, state.slideSprintSpeed)
+        local multiplier = GetGameValue("DropZoneQuickMode", 0) >= 1 and 4.0 or 1.0
+        state.slideSpeed = math.max(slideConfig.startSpeed * multiplier, state.slideSprintSpeed)
         state.slideDirection = FVector(velocity.x, velocity.y, 0.0):Normalize()
         state.slideCrouchBlocked = true
         state.crouchJumpRequested = false
@@ -1096,7 +1103,9 @@ local function updateMovement(dt)
     if math.abs(target - state.sprintAlpha) < 0.001 then state.sprintAlpha = target end
     local speed = state.crouching and config.crouchSpeed
         or (IsKeyDown("shift") and config.sprintSpeed or config.walkSpeed)
-    if GetGameValue("DropZoneDevMode", 0) >= 1 then
+    if GetGameValue("DropZoneQuickMode", 0) >= 1 then
+        speed = speed * 4.0
+    elseif GetGameValue("DropZoneDevMode", 0) >= 1 then
         speed = speed * math.max(1, math.min(5, GetGameValue("DropZoneDevSpeed", 3)))
     end
     obj:SetMaxWalkSpeed(speed * 100.0)
@@ -1160,6 +1169,7 @@ local function updateWallRun(dt)
         state.wallRunning, state.wallRunUsed = true, true
         state.wallRunRemaining = wallRunConfig.duration
         state.wallRunElapsed = 0.0
+        state.wallRunStartZ = obj.Location.z
         if wallRunConfig.debug then print("[FPS WallRun] 진입: 공중 캡슐 벽 충돌") end
     end
     state.wallRunRemaining = state.wallRunRemaining - dt
@@ -1187,9 +1197,15 @@ local function updateWallRun(dt)
     -- v(t)=초기 상승 속도-가속도*t. 프레임 중간의 속도로 이동해 포물선 높이를 적분한다.
     local verticalSpeed = wallRunConfig.upwardSpeed
         - wallRunConfig.downwardAcceleration * (state.wallRunElapsed + dt * 0.5)
+    -- 진입 높이 + maxRise에 닿으면 더 오르지 않는다 (높이 조절)
+    if wallRunConfig.maxRise >= 0.0 and state.wallRunStartZ
+        and obj.Location.z - state.wallRunStartZ >= wallRunConfig.maxRise then
+        verticalSpeed = math.min(verticalSpeed, 0.0)
+    end
     state.wallRunElapsed = state.wallRunElapsed + dt
     -- 수직 가속은 Lua에서 계산하고 엔진 중력은 중복 적용하지 않는다. 충돌/착지는 유지한다.
-    obj:OverrideAirVelocity(tangent * (alongWall * wallRunConfig.speed)
+    local multiplier = GetGameValue("DropZoneQuickMode", 0) >= 1 and 4.0 or 1.0
+    obj:OverrideAirVelocity(tangent * (alongWall * wallRunConfig.speed * multiplier)
         - normal * wallRunConfig.adhesionSpeed + FVector(0.0, 0.0, verticalSpeed), 0.0)
 end
 
@@ -1212,8 +1228,18 @@ end
 function Tick(dt)
     if not ready or dt <= 0.0 then return end
     -- 컷씬(CinematicPlayer) 중에는 입력·카메라를 멈추고, 끝나면 다시 플레이어 시점을 잡는다
+    local hideForDropIntro = GetGameValue("DropZoneIntroHideViewModel", 0) > 0
+    if hiddenForDropIntro ~= hideForDropIntro then
+        hiddenForDropIntro = hideForDropIntro
+        obj:SetVisible(not hiddenForDropIntro)
+    end
     if GetGameValue("CinematicActive", 0) > 0 then
         viewTargetAssigned = false
+        -- WASD는 엔진 이동 컴포넌트가 직접 읽으므로 최대 속도를 0으로 묶어 이동을 막는다 (복구는 updateMovement가 매 틱 한다)
+        obj:SetMaxWalkSpeed(0.0)
+        if not obj:IsFalling() then obj:StopMovement() end
+        obj:StopJumping()
+        state.sliding, state.crouchJumpRequested = false, false
         return
     end
     removeCameraBob()

@@ -35,7 +35,9 @@ Combat.Set = Attributes.Define({
     PostExecute = function(asc, attribute, magnitude, spec)
         if attribute == "Damage" then
             if magnitude <= 0 or asc:HasTag("State.Dead") then return end
-            asc:SetBase("Health", asc:GetBase("Health") - magnitude)
+            local quickPlayer = GetGameValue("DropZoneQuickMode", 0) >= 1
+                and asc.owner and asc.owner:IsValid() and asc.owner:HasTag("Player")
+            asc:SetBase("Health", math.max(quickPlayer and 1 or 0, asc:GetBase("Health") - magnitude))
             asc:Emit("Damaged", magnitude, spec)
             if asc:Get("Health") <= 0 and not asc:HasTag("State.Dead") then
                 asc:AddLooseTag("State.Dead")
@@ -62,6 +64,7 @@ Combat.DamageEffect = Effect.Instant({
             magnitude = function(spec)
                 local amount = spec.setByCaller.Damage or 1
                 local scale = spec.source and spec.source:Get("AttackPower", 1) or 1
+                if spec.context.lethal then return spec.target:Get("Health") end
                 return amount * scale
             end,
         },
@@ -103,7 +106,7 @@ Combat.RecoverEffect = Effect.Duration({
 -- ---------- 주고받기 ----------
 
 -- 피해를 준다. instigator는 때린 액터(없으면 nil), direction은 밀려날 방향(선택).
-function Combat.ApplyDamage(instigator, target, amount, direction, hitPoint)
+function Combat.ApplyDamage(instigator, target, amount, direction, hitPoint, lethal)
     if not target or not target:IsValid() then return false end
     amount = tonumber(amount) or 1
     if amount <= 0 then return false end
@@ -113,7 +116,7 @@ function Combat.ApplyDamage(instigator, target, amount, direction, hitPoint)
         local spec = AbilitySystem.MakeSpec(Combat.DamageEffect, sourceAsc, {
             instigator = instigator,
             setByCaller = { Damage = amount },
-            context = { direction = direction, hitPoint = hitPoint },
+            context = { direction = direction, hitPoint = hitPoint, lethal = lethal },
         })
         return targetAsc:ApplyEffectSpec(spec) ~= nil
     end
