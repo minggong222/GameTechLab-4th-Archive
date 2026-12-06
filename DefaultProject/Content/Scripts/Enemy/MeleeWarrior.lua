@@ -22,9 +22,11 @@ require("Enemy/MeleeBrain")({
     swingShake = 0.08,
     hitParticle = "Particles/BulletHitWarrior.particle", -- 맞은 자리에 띄운다 (EnemyCore)
     deathParticle = "Particles/EnemyRobotExplosion.particle",
-    hitSound = { "Sounds/Enemy/HitMetal1.wav", "Sounds/Enemy/HitMetal2.wav", "Sounds/Enemy/HitMetal3.wav" },
+    -- 사운드: 로봇 장갑 피격음, 에너지 칼날 휘두르기, 벨 때 전기 지직
+    hitSound = { "Sounds/Enemy/HitArmor1.wav", "Sounds/Enemy/HitArmor2.wav", "Sounds/Enemy/HitArmor3.wav" },
     deathSound = "Sounds/Enemy/DeathRobot.wav",
-    swingSound = "Sounds/Enemy/SwingServo.wav",
-    impactSound = "Sounds/Enemy/HitHeavyMetal.wav",
+    swingSound = "Sounds/Enemy/SwingBlade.wav",
+    swingSoundLead = 0.22,
+    impactSound = "Sounds/Enemy/BladeImpact.wav",
     ragdollOnDeath = false, -- 래그돌 대신 Death 애니메이션(EnemyWarrior_Armature_Death)으로 뒤로 쓰러진다
 })

@@ -38,6 +38,7 @@ end
 
 local DEFAULTS = {
     maxHealth = 5,
+    mechaDamageTaken = 4.0,     -- 메카에게 맞을 때 받는 피해 배율. 잡몹은 메카 검 한 번(2.5×4=10)에 쓸리게. 보스는 1
     walkSpeed = 400.0,          -- CharacterMovement 단위(cm/s)
     detectionRadius = 25.0,     -- 이 안의 대상만 쫓는다
     loseRadius = 35.0,          -- 쫓던 대상이 이보다 멀어지면 포기
@@ -47,7 +48,7 @@ local DEFAULTS = {
     requireSight = false,       -- true면 벽 너머의 대상은 찾지 않는다 (맞으면 바로 알아챈다)
     closeSenseRadius = 5.0,     -- requireSight여도 이 거리 안이면 보지 않고도 알아챈다
     noticeWhenSeen = true,      -- 플레이어 화면에 보이면(플레이어가 발견하면) 감지 반경·시야와 상관없이 바로 플레이어를 쫓는다
-    noticeWhenSeenRadius = 60.0, -- 그래도 이보다 멀면 화면에 보여도 알아채지 않는다 (m)
+    noticeWhenSeenRadius = 80.0, -- 그래도 이보다 멀면 화면에 보여도 알아채지 않는다 (m)
     memoryTime = 6.0,           -- 대상이 시야에서 사라진 뒤 마지막으로 본 곳을 쫓는 시간 (초)
     eyeHeight = 0.6,            -- 시야 레이를 쏘는 높이 (캡슐 중심 기준, m)
     useNavigation = true,       -- 내비메시가 있으면 경로를 따라 쫓는다. 없으면 벽을 피해 조향한다
@@ -333,6 +334,7 @@ function Core.Setup(config, callbacks)
     }
     for k, v in pairs(cfg.attributes or {}) do values[k] = v end
     asc = AbilitySystem.New(obj, { attributeSet = cfg.attributeSet or Combat.Set, values = values })
+    asc.mechaDamageTaken = cfg.mechaDamageTaken or 1.0 -- 메카에게 맞을 때 받는 피해 배율 (Combat GE_Damage)
     asc:On("AttributeChanged", function(name, value)
         if name == "MoveSpeed" then
             Core.SetWalkSpeed(value)
@@ -460,9 +462,8 @@ Die = function(spec)
     if not ragdoll then
         Core.PlayMontage(cfg.deathMontage)
     end
-    if obj.StartCorpseDissolve then
-        obj:StartCorpseDissolve(0.85)
-    end
+    -- StartCorpseDissolve(메카 낙하 미리보기용 홀로그램 디졸브)는 쓰지 않는다: 원래 텍스처가 빠지고 푸른 반투명 실루엣이 된다.
+    -- 시체는 사망 파티클과 함께 deathLifeSpan(풀에 든 적은 스포너 CorpseTime) 뒤 사라진다.
     Core.PlaySound(cfg.deathSound, obj.Location, cfg.deathVolume or 1.0,
         RandomRange(cfg.deathSoundPitch, { 0.95, 1.05 }))
     Core.ActivateFx(cfg.deathFx)
@@ -518,11 +519,15 @@ OnDamaged = function(amount, spec)
     end
     if cfg.hitParticle then
         -- 맞은 자리에서 때린 쪽으로 튀도록 방향을 뒤집는다 (죽는 타격에도 띄운다)
+        -- 때린 쪽은 공격자 위치로 정한다. 메카 검의 direction은 칼날(손잡이→끝) 방향이라 뒤집히거나 옆을 향할 수 있다.
+        -- 공격자가 없을 때(C++ 총알)만 날아온 방향을 뒤집어 쓴다.
         local facing = nil
-        if direction and direction:Length() > 0.001 then
+        if instigator and instigator:IsValid() and instigator ~= obj then
+            local toward = Horizontal(instigator.Location - obj.Location)
+            if toward:Length() > 0.01 then facing = toward:Normalize() end
+        end
+        if not facing and direction and direction:Length() > 0.001 then
             facing = direction:Normalize() * -1.0
-        elseif instigator and instigator:IsValid() then
-            facing = (instigator.Location - obj.Location):Normalize()
         end
         local at = (spec.context and spec.context.hitPoint) or (obj.Location + FVector(0, 0, 0.3))
         if facing then
@@ -833,9 +838,21 @@ function Core.SpottedByPlayer()
     local player = nil
     pcall(function() player = GetPlayerPawn() end)
     if not player or not IsAlive(player) or not player:HasTag(cfg.targetTag) then return nil end
-    if Core.DistanceTo(player) > (cfg.noticeWhenSeenRadius or 60.0) then return nil end
-    local ok, x, _, visible = pcall(ProjectObjectiveToScreen, obj.Location + FVector(0, 0, cfg.eyeHeight or 0.6))
-    if ok and x and visible then return player end
+    if Core.DistanceTo(player) > (cfg.noticeWhenSeenRadius or 80.0) then return nil end
+    -- 화면 투영의 visible은 카메라에서 쏜 레이가 막히면 false다 (손에 든 무기·다른 적·메시에 자주 막힌다)
+    local x, y, visible = nil, nil, false
+    pcall(function() x, y, visible = ProjectObjectiveToScreen(obj.Location + FVector(0, 0, cfg.eyeHeight or 0.6)) end)
+    if not x then return nil end
+    if visible then return player end
+    -- 화면 범위 안인데 카메라 레이가 무기·다른 물체에 막혔을 수 있다: 플레이어가 이쪽을 보고 있고 벽이 없으면 본 것으로 친다
+    if math.abs(x) <= 1.0 and math.abs(y or 0) <= 1.0 then
+        local toMe = Horizontal(obj.Location - player.Location)
+        local forward = Horizontal(player:GetForwardVector())
+        if toMe:Length() > 0.01 and forward:Length() > 0.01
+            and toMe:Normalize():Dot(forward:Normalize()) > 0.5 and Core.CanSee(player) then
+            return player
+        end
+    end
     return nil
 end
 

@@ -84,6 +84,7 @@ local CONFIG = {
     referenceMeshScale = 0.021, -- 아래 거리 값이 맞춰진 메시 배율. 씬 메시가 크면 그 비율만큼 늘린다
     capsuleScaleMax = 1.8,      -- 몸집이 커지면 캡슐(충돌·피격)도 이 배율까지 같이 키운다 (더 크면 길목에 걸린다)
     maxHealth = 180,
+    mechaDamageTaken = 1.0,     -- 메카 피해 배율 (잡몹 기본 4에서 보스는 그대로)
     walkSpeed = 260.0,
     turnRate = 220.0,
     detectionRadius = 30.0,
@@ -107,9 +108,10 @@ local CONFIG = {
     hitHitStop = 0.045,
     hitHitStopCooldown = 0.18,
     hitHitStopBigDamage = 1.5,
-    hitSound = "Sounds/Enemy/HitStone.wav",
+    -- 돌 몸통(음정 없는 '톡'+자갈) 두 가지 + 녹슨 철 장갑 '텅' 한 가지에서 무작위
+    hitSound = { "Sounds/Enemy/HitStone1.wav", "Sounds/Enemy/HitStone2.wav", "Sounds/Enemy/HitStoneArmor.wav" },
     hitVolume = 0.9,
-    hitSoundPitch = { 0.8, 1.0 },
+    hitSoundPitch = { 0.85, 1.05 },
     deathSound = "Sounds/Enemy/DeathGolem.wav",
     animLock = false,
 
@@ -400,7 +402,8 @@ local CONFIG = {
     dashFx = "Particles/BoostShockwave.particle",        -- 도약·돌진 출발
     waveFx = "Particles/EnemySpiderSlam.particle",       -- 바닥을 타고 가는 충격파가 지나가는 자리 (데칼 대신)
     waveFxInterval = 0.08,
-    swingSound = "Sounds/Enemy/SwingHeavy.wav",
+    swingSound = "Sounds/Enemy/SwingHammer.wav",
+    swingSoundLead = 0.4,       -- 바람 소리가 가장 큰 순간(파일 0.4초)이 타격 순간에 오도록 그만큼 먼저 튼다
     impactFx = nil,
     roarFx = nil,
 }
@@ -725,8 +728,14 @@ local function SweepHit(hit, stun)
 end
 
 -- 망치가 지나간 호를 따라 파티클을 남긴다 (오른쪽 → 왼쪽으로 차례로). 바닥 데칼은 띄우지 않는다
+-- 휘두르는 바람 소리: 타격(At(hitTime))보다 swingSoundLead초 먼저 튼다
+local function ScheduleSwingSound(self, hitTime)
+    self:Delay(math.max(0.0, At(hitTime) - cfg.swingSoundLead), function()
+        Core.PlaySound(cfg.swingSound, obj.Location, 0.9, 0.9 + 0.2 * math.random())
+    end)
+end
+
 local function SwingTrail(hit)
-    Core.PlaySound(cfg.swingSound, obj.Location, 0.9, 0.9 + 0.2 * math.random())
     local reach = hit.forward + hit.radius * 0.6
     local half = math.rad(math.min(170.0, hit.halfAngle))
     local yaw = math.rad(obj.Rotation.yaw)
@@ -823,6 +832,7 @@ local function ScheduleSweepHits(self, hits)
             Core.ShowTelegraph(LocalPoint(hit.forward, 0.0), hit.radius * 0.75, At(cfg.telegraphLead), Core.COLOR_WARN)
         end)
         AddLunge(self, hit)
+        ScheduleSwingSound(self, hit.time)
         self:Delay(At(hit.time), function()
             SwingTrail(hit)
             SweepHit(hit)
@@ -966,6 +976,7 @@ local Sweep = Ability.Define({
             Core.ShowTelegraph(obj.Location, hit.forward + hit.radius * 0.5, At(cfg.telegraphLead + 0.1), Core.COLOR_WARN)
         end)
         AddLunge(self, hit)
+        ScheduleSwingSound(self, hit.time)
         self:Delay(At(hit.time), function()
             SwingTrail(hit)
             SweepHit(hit)
@@ -1180,6 +1191,7 @@ local DashStrike = Ability.Define({
         self:Delay(At(hit.time - cfg.telegraphLead - 0.1), function()
             Core.ShowTelegraph(LocalPoint(hit.forward, 0.0), hit.radius * 0.8, At(cfg.telegraphLead + 0.1), Core.COLOR_DANGER)
         end)
+        ScheduleSwingSound(self, hit.time)
         self:Delay(At(hit.time), function()
             SwingTrail(hit)
             local landed = SweepHit(hit, cfg.mechaStun.dash)

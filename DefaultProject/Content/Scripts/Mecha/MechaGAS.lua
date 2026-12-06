@@ -9,6 +9,7 @@
 -- ===== 피해 주기 =====
 --   메카 검·검기(C++)는 Lua 적이 단 받개(EnemyCore: AddMechaHitReceiver)를 친다 → 적의 OnMechaHit → Combat.ApplyDamage(메카, 적, raw).
 --   GE_Damage가 raw × 메카 AttackPower(CONFIG.attackPower)로 바꾼다. 기본 0.1: 검 한 번 25 → 2.5, 3단 차지 75 → 7.5.
+--   맞는 적 ASC의 mechaDamageTaken(EnemyCore 설정, 잡몹 기본 4, 보스 1)을 더 곱한다: 검 한 번이 잡몹에겐 10이라 한 방에 쓸린다.
 --   AttackPower를 올리는 버프 이펙트를 메카 ASC에 걸면 메카의 모든 공격이 세진다.
 --
 -- ===== 어빌리티 (이름은 프로젝트 전체에서 고유) =====
@@ -583,6 +584,7 @@ local function Reset()
         values = { MaxHealth = CONFIG.maxHealth, Health = CONFIG.maxHealth, AttackPower = CONFIG.attackPower },
         abilities = ABILITIES,
     })
+    asc.isMecha = true              -- GE_Damage가 맞는 쪽의 mechaDamageTaken 배율을 곱한다 (잡몹은 크게, 보스는 1)
     asc.mechaStaggerable = true     -- Core.StunMecha(보스 강공격)가 이 ASC에만 기절을 건다
     asc:On("TagAdded", function(tag)
         if tag == "State.Stunned" then StartStun() end
