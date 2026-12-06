@@ -317,9 +317,18 @@ local MechaLanding = Ability.Define({
             count = count + 1
         end
         self:Delay(CONFIG.landingDamageDelay, function()
+            local kills = 0
             for _, v in ipairs(victims) do
-                if v.enemy:IsValid() then Combat.ApplyDamage(obj, v.enemy, damage * v.falloff, v.away, v.enemy.Location) end
+                if v.enemy:IsValid() and Combat.IsAlive(v.enemy) then
+                    Combat.ApplyDamage(obj, v.enemy, damage * v.falloff, v.away, v.enemy.Location)
+                    if not Combat.IsAlive(v.enemy) then kills = kills + 1 end
+                end
             end
+            -- 웨이브 진행(DropZoneWaveGates)이 읽는다: 강하로 죽은 적은 처치 수에서 빼고, 착지가 끝나면 남은 적을 한 번에 내보낸다
+            pcall(function()
+                SetGameValue("MechaLandingKills", GetGameValue("MechaLandingKills", 0) + kills)
+                SetGameValue("MechaLandingCount", GetGameValue("MechaLandingCount", 0) + 1)
+            end)
             self:End()
         end)
         print(string.format("[MechaGAS] landing impact r=%.1f launched %d", radius, count))

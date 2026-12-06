@@ -31,6 +31,12 @@ local stages = {
                 "Spawner_Capture_Bull_North", "Spawner_Capture_Bull_South", "Spawner_Capture_Bull_East",
                 "Spawner_Captured_Swarm_West", "Spawner_Captured_Swarm_North",
                 "Spawner_Captured_Swarm_South", "Spawner_Captured_Swarm_East",
+                -- 메카 강하(착지 충격파)로 죽은 적은 처치 수에 넣지 않고, 착지가 끝나면 남은 적을 refillSpawners로 한 번에 내보낸다
+                refillAfterMechaLanding = true,
+                refillSpawners = {
+                    "Spawner_Captured_Swarm_West", "Spawner_Captured_Swarm_North",
+                    "Spawner_Captured_Swarm_South", "Spawner_Captured_Swarm_East",
+                },
             },
         },
     },
@@ -66,11 +72,9 @@ local extraSpawners = {
     "Spawner_Captured_PortalRamp", "Spawner_Captured_PortalRampTop", "Spawner_Captured_PortalLanding",
 }
 
-local eliteSpawners = {
-    Spawner_Capture_Bull_North = true,
-    Spawner_Capture_Bull_South = true,
-    Spawner_Capture_Bull_East = true,
-}
+-- 엘리트 줄(HUD Elite)로 따로 셀 스포너. 점령 웨이브는 불과 잡몹을 섞어 한 줄(100마리)로 센다
+--   Spawner_Capture_Bull_*: 웨이브 시작부터 천천히 (불+잡몹 24), Spawner_Captured_Swarm_*: 점령 성공하면 한꺼번에 (잡몹+불 76)
+local eliteSpawners = {}
 local pollInterval = 0.2
 local betweenWaves = 1.2
 local openingDuration = 1.5
@@ -166,9 +170,12 @@ function BeginPlay()
         for waveNumber, names in ipairs(waves) do
             SetGameValue(waveKey(index, waveNumber), 0)
             totalWaves = totalWaves + 1
-            local spawners = {}
+            local spawners = { refill = names.refillAfterMechaLanding == true, excluded = 0 }
+            local refillNames = {}
+            for _, name in ipairs(names.refillSpawners or {}) do refillNames[name] = true end
             for index, name in ipairs(names) do
-                spawners[index] = { actor = requireActor(name), elite = eliteSpawners[name] == true }
+                spawners[index] = { actor = requireActor(name), elite = eliteSpawners[name] == true,
+                    refill = refillNames[name] == true }
             end
             stage.spawners[waveNumber] = spawners
         end
@@ -211,7 +218,46 @@ local function enteredStage(entry)
         and position.z >= -1 and position.z <= entry[5]
 end
 
+-- 메카 강하로 죽은 적을 처치 수에서 빼고, 웨이브를 넘기기 위해 남은 적(100 - 인정된 처치)을 지금 한 번에 내보낸다.
+-- 이미 살아 있는 적 + 새로 만드는 적 = 남은 수. 새 적은 refill 스포너들에 한 마리씩 돌아가며 나눠 섞는다.
+-- 나머지 스포너는 더 만들지 않게 멈춘다 (SpawnRemainingNow(0)).
+local function refillAfterLanding(spawners)
+    spawners.excluded = math.max(0, GetGameValue("MechaLandingKills", 0) - (spawners.landingKillBase or 0))
+    local planned, kills, alive = 0, 0, 0
+    for _, spawner in ipairs(spawners) do
+        local s, a, p = spawner.actor:GetEnemySpawnerWaveStatus()
+        planned, kills, alive = planned + p, kills + math.max(0, math.min(p, s - a)), alive + a
+    end
+    local remaining = math.max(0, planned - (kills - spawners.excluded))
+    local need = math.max(0, remaining - alive)
+    local targets = {}
+    for _, spawner in ipairs(spawners) do
+        if spawner.refill then targets[#targets + 1] = spawner end
+    end
+    if #targets == 0 then targets = spawners end
+    local shares = {}
+    for i = 1, need do
+        local index = (i - 1) % #targets + 1
+        shares[index] = (shares[index] or 0) + 1
+    end
+    local spawned = 0
+    for _, spawner in ipairs(spawners) do
+        local share = 0
+        for index, target in ipairs(targets) do
+            if target == spawner then share = shares[index] or 0 end
+        end
+        spawned = spawned + spawner.actor:SpawnRemainingNow(share)
+    end
+    print(string.format("[DropZoneWaveGates] mecha landing: excluded %d kills, alive %d + spawned %d/%d = remaining %d",
+        spawners.excluded, alive, spawned, need, remaining))
+end
+
 local function updateWaveStatus(spawners)
+    if spawners.refill and not spawners.refilled
+        and GetGameValue("MechaLandingCount", 0) > (spawners.landingCountBase or 0) then
+        spawners.refilled = true
+        refillAfterLanding(spawners)
+    end
     local defeated, total, eliteDefeated, eliteTotal = 0, 0, 0, 0
     local cleared = true
     for _, spawner in ipairs(spawners) do
@@ -226,6 +272,9 @@ local function updateWaveStatus(spawners)
             defeated, total = defeated + kills, total + planned
         end
     end
+    -- 강하로 죽은 적은 처치에서도 전체에서도 뺀다 (그만큼 refill로 더 만들었으므로 전체는 원래 수 그대로)
+    local excluded = spawners.excluded or 0
+    defeated, total = math.max(0, defeated - excluded), math.max(0, total - excluded)
     SetGameValue("DropZoneWaveDefeated", defeated)
     SetGameValue("DropZoneWaveEnemyTotal", total)
     SetGameValue("DropZoneWaveEliteDefeated", eliteDefeated)
@@ -233,19 +282,22 @@ local function updateWaveStatus(spawners)
     return cleared
 end
 
--- 스테이지에 들어갈 수 있게 되면(튜토리얼이 끝났을 때·앞 스테이지 문이 열렸을 때) 그 스테이지의 모든 웨이브 스포너를 켠다.
--- 스포너는 켜지는 순간 TotalSpawnCount만큼 한꺼번에 만든다(ActivationBurstCount): 플레이어가 도착할 때 적이 이미 서 있다.
--- 웨이브 진행(남은 적 표시·다음 웨이브·문 열기)은 그대로 웨이브 순서대로 센다.
+-- 스테이지에 들어갈 수 있게 되면(튜토리얼이 끝났을 때·앞 스테이지 문이 열렸을 때) 그 스테이지의 첫 웨이브 스포너만 미리 켠다.
+-- 스포너는 켜지는 순간 TotalSpawnCount만큼 한꺼번에 만든다(ActivationBurstCount): 플레이어가 도착할 때 첫 웨이브가 이미 서 있다.
+-- 다음 웨이브는 지금 웨이브를 다 잡은 뒤 beginWave가 켠다 (그때 한꺼번에 나온다).
 local function prespawnStage(index)
     local stage = stages[index]
     if not stage or stage.prespawned then return end
     stage.prespawned = true
-    for number in ipairs(stage.spawners) do
-        SetGameValue(waveKey(index, number), 1)
+    if stage.spawners[1] then
+        SetGameValue(waveKey(index, 1), 1)
     end
 end
 
 local function beginWave(stage)
+    local spawners = stage.spawners[waveIndex]
+    spawners.landingKillBase = GetGameValue("MechaLandingKills", 0)
+    spawners.landingCountBase = GetGameValue("MechaLandingCount", 0)
     SetGameValue("DropZoneWaveIntroSeconds", 0)
     SetGameValue(waveKey(stageIndex, waveIndex), 1)
     waveNumber = waveNumber + 1

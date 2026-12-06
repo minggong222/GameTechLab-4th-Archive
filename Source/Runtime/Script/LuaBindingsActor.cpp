@@ -130,6 +130,14 @@ namespace LuaBindingsDetail
 
 				return std::make_tuple(Spawner->GetSpawnedCount(), Spawner->GetAliveCount(), Spawner->TotalSpawnCount);
 			},
+			// 남은 적 Count마리를 지금 한꺼번에 만들고 그 뒤로는 더 만들지 않는다. 실제로 만든 수
+			"SpawnRemainingNow", [](const FLuaActorRef& Ref, int32 Count)
+			{
+				AEnemySpawner* Spawner = Cast<AEnemySpawner>(Ref.Get());
+				if (!Spawner)
+					throw sol::error("SpawnRemainingNow requires a valid EnemySpawner.");
+				return Spawner->SpawnRemainingNow(Count);
+			},
 			// 캐릭터 캡슐 반지름(m, 월드 스케일 포함). 캐릭터가 아니면 0
 			"GetCapsuleRadius", [](const FLuaActorRef& Ref)
 			{
