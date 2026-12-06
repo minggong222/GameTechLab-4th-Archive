@@ -530,13 +530,27 @@ void UCharacterMovementComponent::SafeMoveWithSlide(const FVector& Delta, const 
 	}
 }
 
+std::optional<FVector> UCharacterMovementComponent::GetWallRunSurfaceNormal(const FHitResult& Hit)
+{
+	if (!Hit.bBlockingHit || Hit.bStartPenetrating)
+		return std::nullopt;
+
+	const AActor* Surface = Hit.HitComponent ? Hit.HitComponent->GetOwner() : nullptr;
+	if (Surface && Surface->HasTag("NoWallRun"))
+		return std::nullopt;
+
+	const FVector Normal = Hit.ImpactNormal.GetSafeNormal();
+	if (Normal.SizeSquared() > SMALL_NUMBER && std::abs(Normal.Z) <= 0.3f)
+		return Normal;
+	return std::nullopt;
+}
+
 void UCharacterMovementComponent::RecordAirWallHit(const FHitResult& Hit, const FVector& /*Delta*/)
 {
-	const FVector Normal = Hit.ImpactNormal.GetSafeNormal();
-	if (IsFalling() && Hit.bBlockingHit && !Hit.bStartPenetrating
-		&& Normal.SizeSquared() > SMALL_NUMBER && std::abs(Normal.Z) <= 0.3f)
+	if (!IsFalling()) return;
+	if (const auto Normal = GetWallRunSurfaceNormal(Hit))
 	{
-		AirWallContactNormal = Normal;
+		AirWallContactNormal = *Normal;
 		// Record before collision response removes the velocity into the wall.
 		AirWallContactVelocity = Velocity;
 		AirWallContactForward = UpdatedComponent->GetWorldRotation().Quaternion().GetForwardVector();

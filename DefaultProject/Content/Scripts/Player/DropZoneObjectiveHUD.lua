@@ -50,7 +50,7 @@ local function updateWave()
         parts[index].Visible = index <= math.ceil(wave * PIP_COUNT / total)
     end
     local eliteTotal = GetGameValue("DropZoneWaveEliteTotal")
-    parts.WaveBackground:SetOffsets(0, 0, 580, eliteTotal > 0 and 185 or 144)
+    parts.WaveBackground:SetOffsets(0, 0, 348, eliteTotal > 0 and 111 or 86)
     updateRow("Enemies", GetGameValue("DropZoneWaveDefeated"), GetGameValue("DropZoneWaveEnemyTotal"))
     updateRow("Elite", GetGameValue("DropZoneWaveEliteDefeated"), eliteTotal)
 end

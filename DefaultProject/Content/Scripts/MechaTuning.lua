@@ -32,4 +32,8 @@ return {
     CameraAssaultForwardLag = 2.0, CameraAssaultSideLag = 1.5, CameraAssaultRoll = 5,
     CameraAssaultEnter = 10, CameraAssaultExit = 4,
     CameraDistance = 3.8, CameraHeight = 2.5, CameraFOV = 75,
+    -- Additive FOV in degrees, blur strength in screen units, and response times in seconds.
+    CameraQuickBoostFOV = 9, CameraAssaultLaunchFOV = 11, CameraAssaultCruiseFOV = 6,
+    CameraQuickBoostBlur = 0.055, CameraAssaultLaunchBlur = 0.045, CameraAssaultCruiseBlur = 0.016,
+    CameraBoostViewAttack = 0.08, CameraBoostViewRelease = 0.25, CameraAssaultViewSettle = 0.32,
 }

@@ -41,6 +41,8 @@ local function ensureWidget()
         { action = function() menu:OpenSettings() end },
         { action = function() leave(function() OpenLevel(TITLE_LEVEL) end) end },
         { action = function() leave(QuitGame) end },
+    }, {
+        rowLayout = { x = 104, y = -217.5, step = 165, width = 825, height = 150 },
     })
     return true
 end
@@ -57,6 +59,7 @@ local function openMenu()
 end
 
 function OnMenuKey(key)
+    if GetGameValue("PlayerDead", 0) >= 1 or GetGameValue("DeathMenuActive", 0) >= 1 then return end
     if not open then
         openMenu()
     elseif not menu:Back() then

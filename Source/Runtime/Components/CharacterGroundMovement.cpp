@@ -176,13 +176,9 @@ std::optional<FVector> UCharacterMovementComponent::ProbeCapsuleWall(
     // mistaken for penetration. Keep the same capsule and collision filter as movement.
     constexpr float ContactBackoff = 0.02f;
     const FVector Start = UpdatedComponent->GetWorldLocation() - Horizontal * ContactBackoff;
-    if (!SweepGroundCapsule(Start, Horizontal * (Distance + ContactBackoff), Hit)
-        || Hit.bStartPenetrating || !Hit.bBlockingHit)
+    if (!SweepGroundCapsule(Start, Horizontal * (Distance + ContactBackoff), Hit))
         return std::nullopt;
-    const FVector Normal = Hit.ImpactNormal.GetSafeNormal();
-    if (Normal.SizeSquared() <= SMALL_NUMBER || std::abs(Normal.Z) > 0.3f)
-        return std::nullopt;
-    return Normal;
+    return GetWallRunSurfaceNormal(Hit);
 }
 
 bool UCharacterMovementComponent::MoveWithGeometrySweep(

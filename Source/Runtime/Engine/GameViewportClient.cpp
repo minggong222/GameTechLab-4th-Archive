@@ -139,6 +139,8 @@ void FGameViewportClient::DispatchFreeCursorInput(
 bool FGameViewportClient::OfferMenuKeyToScripts(int32 Key)
 {
 	if (!World) return false;
+	// The controlled mech may have no PauseMenu script. ESC must not quit behind the death screen.
+	if (GameInstance && GameInstance->GetValue("DeathMenuActive", 0.0) >= 1.0) return true;
 	const float KeyCode = static_cast<float>(Key);
 	for (ULevel* Level : World->GetLevels())
 	{
@@ -353,6 +355,7 @@ FSceneView FGameViewportClient::CalcSceneView(const FRect& InViewRect)
 			OutView.OrthoWidth = POV.OrthoWidth;
 			OutView.bIsPerspective = !POV.bIsOrthogonal;
 			OutView.DepthOfField = POV.DepthOfField;
+			OutView.BoostBlur = POV.BoostBlur;
 			OutView.bIsWireframe = false;
 
 			// 프러스텀 후 반환
@@ -402,6 +405,7 @@ FSceneView FGameViewportClient::CalcSceneView(const FRect& InViewRect)
 		OutView.OrthoWidth = CameraComponent->GetOrthoWidth();
 		OutView.bIsPerspective = !CameraComponent->GetIsOrthogonal();
 		OutView.DepthOfField = CameraComponent->GetDepthOfFieldSettings();
+		OutView.BoostBlur = CameraComponent->GetBoostBlur();
 		OutView.bIsWireframe = false;
 	}
 	else

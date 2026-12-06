@@ -32,6 +32,7 @@ struct FSceneView
 	bool bIsWireframe = false;
 	bool bGameView = false;
 	FDepthOfFieldSettings DepthOfField{};
+	FVector BoostBlur = FVector::ZeroVector;
 
 	FLinearColor OverlayColor{ 0.0f, 0.0f, 0.0f, 0.0f };   // rgb = 페이드 색, a = FadeAmount
 	float LetterboxAmount = 0.0f;                        // 0~1 진행도

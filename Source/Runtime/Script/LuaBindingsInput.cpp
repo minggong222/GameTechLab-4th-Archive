@@ -14,6 +14,7 @@
 #include "PHysics/PhysScene.h"
 #include "Components/PrimitiveComponent.h"
 #include "Script/LuaActorRef.h"
+#include <Xinput.h>
 
 namespace
 {
@@ -55,6 +56,31 @@ namespace LuaBindingsDetail
 {
 	void RegisterInput(sol::state& Lua)
 	{
+		// Stateless held values: Lua menus handle edges and their own activation delay.
+		Lua.set_function("GetMenuGamepadState", []() -> std::tuple<bool, bool, bool>
+		{
+			DWORD ForegroundProcess = 0;
+			GetWindowThreadProcessId(GetForegroundWindow(), &ForegroundProcess);
+			if (ForegroundProcess != GetCurrentProcessId()) return { false, false, false };
+			using FReadPad = DWORD(WINAPI*)(DWORD, XINPUT_STATE*);
+			static const FReadPad ReadPad = []() -> FReadPad
+			{
+				HMODULE Module = LoadLibraryW(L"xinput1_4.dll");
+				if (!Module) Module = LoadLibraryW(L"xinput9_1_0.dll");
+				return Module ? reinterpret_cast<FReadPad>(GetProcAddress(Module, "XInputGetState")) : nullptr;
+			}();
+			if (!ReadPad) return { false, false, false };
+			for (DWORD Index = 0; Index < 4; ++Index)
+			{
+				XINPUT_STATE Pad{};
+				if (ReadPad(Index, &Pad) != ERROR_SUCCESS) continue;
+				const WORD Buttons = Pad.Gamepad.wButtons;
+				return { (Buttons & XINPUT_GAMEPAD_DPAD_UP) != 0 || Pad.Gamepad.sThumbLY > 16000,
+					(Buttons & XINPUT_GAMEPAD_DPAD_DOWN) != 0 || Pad.Gamepad.sThumbLY < -16000,
+					(Buttons & XINPUT_GAMEPAD_A) != 0 };
+			}
+			return { false, false, false };
+		});
 		Lua.set_function("IsKeyDown", [](const std::string& K) {
 			return FInputSystem::IsKeyDown(ToKeyCode(K));
 			});

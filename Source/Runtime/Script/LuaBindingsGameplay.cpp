@@ -534,6 +534,11 @@ namespace LuaBindingsDetail
         Actor["SetMechaIntent"] = [MechaOf](const FLuaActorRef& Ref, const FVector& Move, float Yaw) { MechaOf(Ref).SetMechaIntent(Move, Yaw); };
         Actor["ApplyMovementTuning"] = [MechaOf](const FLuaActorRef& Ref, float S, float A, float B, float R) { return MechaOf(Ref).ApplyMovementTuning(S, A, B, R); };
         Actor["ApplyCameraTuning"] = [MechaOf](const FLuaActorRef& Ref, float D, float H, float F) { return MechaOf(Ref).ApplyCameraTuning(D, H, F); };
+        Actor["ApplyBoostViewTuning"] = [MechaOf](const FLuaActorRef& Ref, float QuickFOV, float LaunchFOV, float CruiseFOV,
+            float QuickBlur, float LaunchBlur, float CruiseBlur, float AttackTime, float ReleaseTime, float SettleTime) {
+            return MechaOf(Ref).ApplyBoostViewTuning(QuickFOV, LaunchFOV, CruiseFOV,
+                QuickBlur, LaunchBlur, CruiseBlur, AttackTime, ReleaseTime, SettleTime);
+        };
 
         Actor["ApplyCameraResponseTuning"] = [MechaOf](const FLuaActorRef& Ref, float S, float F, float Front, float Side, float Back, float Vertical, float Blend) {
             return MechaOf(Ref).ApplyCameraResponseTuning(S, F, Front, Side, Back, Vertical, Blend);

@@ -58,7 +58,7 @@ AMechaCharacter::AMechaCharacter()
     CameraComponent = CreateDefaultSubobject<UCameraComponent>("CameraComponent");
     CameraComponent->SetupAttachment(SpringArmComponent);
     CameraComponent->SetExternalInputManaged(true);
-    CameraComponent->SetFieldOfView(75.0f);
+    CameraComponent->SetFieldOfView(BaseCameraFOV);
     ControllerScript = CreateDefaultSubobject<UScriptComponent>("MechaControllerScript");
     // Movement ticks this script explicitly before consuming its command.
     ControllerScript->PrimaryComponentTick.bCanEverTick = false;
@@ -209,7 +209,27 @@ bool AMechaCharacter::ApplyCameraTuning(float Distance, float Height, float FOV)
     if (!std::isfinite(Distance) || !std::isfinite(Height) || !std::isfinite(FOV) || Distance <= 0 || FOV < 30 || FOV > 120) return false;
     SpringArmComponent->TargetArmLength = Distance;
     SpringArmComponent->TargetOffset = FVector(0.0f, 0.0f, Height);
-    CameraComponent->SetFieldOfView(FOV);
+    BaseCameraFOV = FOV;
+    CameraComponent->SetFieldOfView(BaseCameraFOV + BoostFOVOffset);
+    return true;
+}
+bool AMechaCharacter::ApplyBoostViewTuning(float QuickFOV, float LaunchFOV, float CruiseFOV,
+    float QuickBlur, float LaunchBlur, float CruiseBlur, float AttackTime, float ReleaseTime, float SettleTime)
+{
+    const auto InRange = [](float Value, float Min, float Max) { return Value >= Min && Value <= Max; };
+    if (!InRange(QuickFOV, 0.0f, 30.0f) || !InRange(LaunchFOV, 0.0f, 30.0f) || !InRange(CruiseFOV, 0.0f, 30.0f) ||
+        !InRange(QuickBlur, 0.0f, 0.15f) || !InRange(LaunchBlur, 0.0f, 0.15f) || !InRange(CruiseBlur, 0.0f, 0.15f) ||
+        !InRange(AttackTime, 0.01f, 2.0f) || !InRange(ReleaseTime, 0.01f, 2.0f) || !InRange(SettleTime, 0.01f, 2.0f))
+        return false;
+    QuickBoostFOV = QuickFOV;
+    AssaultLaunchFOV = LaunchFOV;
+    AssaultCruiseFOV = CruiseFOV;
+    QuickBoostBlur = QuickBlur;
+    AssaultLaunchBlur = LaunchBlur;
+    AssaultCruiseBlur = CruiseBlur;
+    BoostViewAttack = AttackTime;
+    BoostViewRelease = ReleaseTime;
+    AssaultViewSettle = SettleTime;
     return true;
 }
 void AMechaCharacter::Landed(const FHitResult& Hit)
@@ -240,6 +260,66 @@ void AMechaCharacter::Tick(float DeltaTime)
     // PostPhysics: collect wave, blade and dash results before choosing one sound.
     CombatComponent->UpdateHitFeedback(DeltaTime);
     UpdateMovementPresentation(DeltaTime);
+    UpdateBoostView(DeltaTime, Controlled);
+}
+void AMechaCharacter::UpdateBoostView(float DeltaTime, bool bControlled)
+{
+    if (!bControlled || IsMechaDestroyed())
+    {
+        BoostFOVOffset = 0.0f;
+        AssaultViewTime = 0.0f;
+        BoostBlur = FVector::ZeroVector;
+        CameraComponent->SetFieldOfView(BaseCameraFOV);
+        CameraComponent->SetBoostBlur(BoostBlur);
+        return;
+    }
+    if (DeltaTime <= 0.0f) return;
+
+    const auto* Move = GetMechaMovement();
+    const bool bQuick = Move->IsQuickBoosting();
+    const bool bAssault = Move->IsAssaultBoosting();
+    const auto SmoothStep = [](float T)
+    {
+        T = std::clamp(T, 0.0f, 1.0f);
+        return T * T * (3.0f - 2.0f * T);
+    };
+    float TargetFOV = 0.0f;
+    float TargetBlur = 0.0f;
+    float ReferenceSpeed = 1.0f;
+    if (bAssault)
+    {
+        const float Settle = SmoothStep(AssaultViewTime / AssaultViewSettle);
+        TargetFOV = FMath::Lerp(AssaultLaunchFOV, AssaultCruiseFOV, Settle);
+        TargetBlur = FMath::Lerp(AssaultLaunchBlur, AssaultCruiseBlur, Settle);
+        ReferenceSpeed = Move->GetAssaultSpeed();
+        AssaultViewTime = std::min(AssaultViewTime + DeltaTime, AssaultViewSettle);
+    }
+    else
+    {
+        AssaultViewTime = 0.0f;
+    }
+    if (bQuick)
+    {
+        const float Remaining = Move->GetQuickBoostRemaining() / Move->GetQuickBoostDuration();
+        const float Pulse = SmoothStep(Remaining / 0.60f);
+        TargetFOV = std::max(TargetFOV, FMath::Lerp(TargetFOV, QuickBoostFOV, Pulse));
+        TargetBlur = std::max(TargetBlur, FMath::Lerp(TargetBlur, QuickBoostBlur, Pulse));
+        ReferenceSpeed = Move->CruiseSpeed * CmToWorld;
+    }
+
+    const FVector Velocity = Move->Velocity;
+    const float SpeedWeight = SmoothStep(Velocity.Size() / std::max(ReferenceSpeed * 0.65f, 0.01f));
+    const FVector BlurTarget = Velocity.GetSafeNormal() * (TargetBlur * SpeedWeight);
+    const auto ResponseAlpha = [DeltaTime](float Time) { return 1.0f - std::exp(-3.0f * DeltaTime / Time); };
+    BoostFOVOffset = FMath::Lerp(BoostFOVOffset, TargetFOV,
+        ResponseAlpha(TargetFOV > BoostFOVOffset ? BoostViewAttack : BoostViewRelease));
+    // Reduce the smear quickly when collision cuts speed, even during an active boost.
+    const float BlurResponse = bQuick || bAssault ? BoostViewAttack : BoostViewRelease;
+    BoostBlur += (BlurTarget - BoostBlur) * ResponseAlpha(BlurResponse);
+    if (BoostFOVOffset < 0.01f) BoostFOVOffset = 0.0f;
+    if (BoostBlur.SizeSquared() < 0.00000025f) BoostBlur = FVector::ZeroVector;
+    CameraComponent->SetFieldOfView(BaseCameraFOV + BoostFOVOffset);
+    CameraComponent->SetBoostBlur(BoostBlur);
 }
 void AMechaCharacter::UpdateMovementPresentation(float DeltaTime)
 {

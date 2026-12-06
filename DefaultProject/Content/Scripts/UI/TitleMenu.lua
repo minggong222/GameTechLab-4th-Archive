@@ -2,6 +2,7 @@
 -- 마우스(호버·클릭) + 키보드(W/S·↑↓ 이동, ENTER/SPACE 선택, ESC 뒤로).
 
 local Menu = require("UI/MenuCommon")
+local Session = require("UI/GameSession")
 
 local WIDGET_PATH = "Content/UI/TitleMenu.widget"
 local FADE_IN, FADE_OUT = 0.9, 0.45
@@ -31,9 +32,6 @@ function BeginPlay()
 
     menu = Menu.new(widget, {
         { action = function()
-            SetGameValue("DropZoneIntroPlayed", 0)
-            SetGameValue("DropZoneTutorialPlayed", 0)
-            SetGameValue("DropZoneQuickMode", GetGameValue("DropZoneQuickModeSetting", 0))
             leave("DropZoneMain")
         end },
         { action = function() menu:OpenSettings() end },
@@ -73,7 +71,9 @@ function Tick(dt)
         if leaveTime >= FADE_OUT and leaveTarget then
             local target = leaveTarget
             leaveTarget = nil
-            if target == "quit" then QuitGame() else OpenLevel(target) end
+            if target == "quit" then QuitGame()
+            elseif target == "DropZoneMain" then Session.Start()
+            else OpenLevel(target) end
         end
         return
     end

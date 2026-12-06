@@ -678407,7 +678407,7 @@
                     "ParentComponent": "",
                     "Properties": {
                         "ScriptPath": "",
-                        "Tags": "",
+                        "Tags": "NoWallRun",
                         "bActorEnableCollision": true
                     },
                     "RootComponentName": "DefaultSceneRoot"
