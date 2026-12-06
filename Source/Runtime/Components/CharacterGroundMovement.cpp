@@ -91,7 +91,49 @@ bool UCharacterMovementComponent::SweepGroundCapsule(
         Start, Delta,
         Capsule->GetScaledCapsuleRadius() - SweepInset,
         Capsule->GetScaledCapsuleHalfHeight() - SweepInset,
-        GetOwner(), OutHit, Capsule);
+        GetOwner(), OutHit, Capsule, true);
+}
+
+bool UCharacterMovementComponent::ResolveGeometryPenetration(const FHitResult& InitialHit)
+{
+    if (!InitialHit.bStartPenetrating || !CanUseCapsuleGeometry())
+        return false;
+
+    // Solve shallow overlaps at seams before committing a position. Multiple
+    // planes may overlap at a ramp edge; a single normal is not always enough.
+    constexpr float MaxRecoveryDistance = 0.2f;
+    constexpr int32 MaxRecoveryIterations = 6;
+    const FVector Original = UpdatedComponent->GetWorldLocation();
+    FVector Candidate = Original;
+    FHitResult Hit = InitialHit;
+    float TotalAdjustment = 0.0f;
+    for (int32 Attempt = 0; Attempt < MaxRecoveryIterations; ++Attempt)
+    {
+        if (!std::isfinite(Hit.PenetrationDepth) || Hit.PenetrationDepth < 0.0f)
+            return false;
+        const FVector Normal = Hit.Normal.GetSafeNormal();
+        if (!std::isfinite(Normal.X) || !std::isfinite(Normal.Y) || !std::isfinite(Normal.Z)
+            || Normal.SizeSquared() <= SMALL_NUMBER)
+            return false;
+        const FVector Adjustment = ConstrainDirectionToPlane(
+            Normal * (Hit.PenetrationDepth + MoveStopDistance));
+        TotalAdjustment += Adjustment.Size();
+        if (Adjustment.SizeSquared() <= SMALL_NUMBER || TotalAdjustment > MaxRecoveryDistance)
+            return false;
+        Candidate += Adjustment;
+
+        FHitResult Check;
+        const bool bBlocked = SweepGroundCapsule(Candidate, Normal * GroundClearance, Check);
+        if (!bBlocked || !Check.bStartPenetrating)
+        {
+            // Only the resolved endpoint is committed; failed attempts leave
+            // the character at its original position rather than teleporting it.
+            return MoveUpdatedComponent(Candidate - Original,
+                UpdatedComponent->GetWorldRotation(), false, nullptr);
+        }
+        Hit = Check;
+    }
+    return false;
 }
 
 bool UCharacterMovementComponent::FindGeometryFloor(
@@ -133,8 +175,14 @@ bool UCharacterMovementComponent::MoveWithGeometrySweep(
         return true;
     }
 
-    const FVector Start = UpdatedComponent->GetWorldLocation();
-    if (!SweepGroundCapsule(Start, Delta, OutHit))
+    FVector Start = UpdatedComponent->GetWorldLocation();
+    bool bBlocked = SweepGroundCapsule(Start, Delta, OutHit);
+    if (bBlocked && OutHit.bStartPenetrating && ResolveGeometryPenetration(OutHit))
+    {
+        Start = UpdatedComponent->GetWorldLocation();
+        bBlocked = SweepGroundCapsule(Start, Delta, OutHit);
+    }
+    if (!bBlocked)
     {
         MoveUpdatedComponent(Delta, Rotation, false, nullptr);
         return true;
@@ -192,7 +240,8 @@ bool UCharacterMovementComponent::TryGeometryStepUp(
 
     const float Rise =
         FloorHeightAt(LandingFloor, Forward) - FloorHeightAt(OldFloor, Start);
-    if (Rise <= StepHeightTolerance || Rise > StepHeight + StepHeightTolerance)
+    // A zero-height seam is also a valid crossing, not an invalid stair.
+    if (Rise < -GroundClearance || Rise > StepHeight + StepHeightTolerance)
         return false;
 
     const float Down = std::max(0.0f, LandingFloor.Distance - GroundClearance);
@@ -209,10 +258,18 @@ void UCharacterMovementComponent::MoveAlongGeometryFloor(
     if (HorizontalDelta.SizeSquared() <= SMALL_NUMBER)
         return;
 
-    const FVector Start = UpdatedComponent->GetWorldLocation();
+    FVector Start = UpdatedComponent->GetWorldLocation();
     FHitResult Floor;
-    const bool bHasFloor = FindGeometryFloor(
+    bool bHasFloor = FindGeometryFloor(
         Start, GetStepHeightWorld() + GroundClearance * 2.0f, Floor);
+    if (!bHasFloor && Floor.bStartPenetrating && ResolveGeometryPenetration(Floor))
+    {
+        Start = UpdatedComponent->GetWorldLocation();
+        bHasFloor = FindGeometryFloor(Start, GetStepHeightWorld() + GroundClearance * 2.0f, Floor);
+    }
+
+    bool bHasMovementFloor = bHasFloor;
+    FVector MovementFloorNormal = bHasFloor ? Floor.ImpactNormal : FVector(0.0f, 0.0f, 1.0f);
 
     const FVector Delta = bHasFloor
         ? AlongFloor(HorizontalDelta, Floor.ImpactNormal)
@@ -227,10 +284,14 @@ void UCharacterMovementComponent::MoveAlongGeometryFloor(
 
     FVector Remaining = HorizontalDelta * (1.0f - Hit.Time);
 
-    // 평면에서 램프를 처음 만난 경우, 남은 이동을 새 표면에 맞춤
-    if (IsWalkable(Hit) && Remaining.SizeSquared() > SMALL_NUMBER)
+    // Recompute against each new walkable plane, including ramp -> flat.
+    // Keep this plane for the final slide instead of reusing the old ramp.
+    for (int32 Attempt = 0; Attempt < 3 && IsWalkable(Hit)
+        && Remaining.SizeSquared() > SMALL_NUMBER; ++Attempt)
     {
-        const FVector RampDelta = AlongFloor(Remaining, Hit.ImpactNormal);
+        MovementFloorNormal = Hit.ImpactNormal;
+        bHasMovementFloor = true;
+        const FVector RampDelta = AlongFloor(Remaining, MovementFloorNormal);
         if (MoveWithGeometrySweep(RampDelta, Rotation, Hit))
             return;
 
@@ -253,8 +314,8 @@ void UCharacterMovementComponent::MoveAlongGeometryFloor(
     if (InwardDelta < 0.0f)
         Remaining -= WallNormal * InwardDelta;
 
-    const FVector SlideDelta = bHasFloor
-        ? AlongFloor(Remaining, Floor.ImpactNormal)
+    const FVector SlideDelta = bHasMovementFloor
+        ? AlongFloor(Remaining, MovementFloorNormal)
         : Remaining;
 
     FHitResult SlideHit;
@@ -263,11 +324,16 @@ void UCharacterMovementComponent::MoveAlongGeometryFloor(
 
 void UCharacterMovementComponent::MaintainGeometryFloor()
 {
-    const FVector Center = UpdatedComponent->GetWorldLocation();
+    FVector Center = UpdatedComponent->GetWorldLocation();
     FHitResult Floor;
 
-    if (!FindGeometryFloor(
-        Center, GetStepHeightWorld() + GroundClearance * 2.0f, Floor))
+    bool bHasFloor = FindGeometryFloor(Center, GetStepHeightWorld() + GroundClearance * 2.0f, Floor);
+    if (!bHasFloor && Floor.bStartPenetrating && ResolveGeometryPenetration(Floor))
+    {
+        Center = UpdatedComponent->GetWorldLocation();
+        bHasFloor = FindGeometryFloor(Center, GetStepHeightWorld() + GroundClearance * 2.0f, Floor);
+    }
+    if (!bHasFloor)
     {
         if (GravityScale > 0.0f)
         {
