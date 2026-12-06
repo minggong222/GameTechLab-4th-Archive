@@ -83,6 +83,11 @@ public:
 	// 바닥에 있을 때만 JumpZVelocity로 위로 띄우고 Falling으로 바꾼다. 뛰었으면 true
 	bool DoJump();
 	void StopJumping();
+	void SetCapsuleAirCollisionEnabled(bool bEnabled) { bUseCapsuleAirCollision = bEnabled; }
+	std::optional<FVector> GetAirWallContactNormal() const { return AirWallContactNormal; }
+	FVector GetAirWallContactVelocity() const { return AirWallContactVelocity; }
+	FVector GetAirWallContactForward() const { return AirWallContactForward; }
+	std::optional<FVector> ProbeCapsuleWall(const FVector& Direction, float Distance) const;
 	// One movement update only; retains walking collision and floor handling.
 	void OverrideGroundVelocity(const FVector& InVelocity) { GroundVelocityOverride = FVector(InVelocity.X, InVelocity.Y, 0.0f); }
 	// One airborne movement update; collision, landing and ceiling handling remain active.
@@ -100,6 +105,11 @@ public:
 	bool IsWalkable(const FHitResult& Hit) const;
 
 protected:
+	bool bUseCapsuleAirCollision = false;
+	std::optional<FVector> AirWallContactNormal;
+	FVector AirWallContactVelocity = FVector::ZeroVector;
+	FVector AirWallContactForward = FVector::ZeroVector;
+	void RecordAirWallHit(const FHitResult& Hit, const FVector& Delta);
 	std::optional<FVector> GroundVelocityOverride;
 	std::optional<FVector> AirVelocityOverride;
 	float AirOverrideGravityScale = 1.0f;
@@ -142,6 +152,7 @@ protected:
 	FRotator ComputeOrientToMovementRotation(const FRotator& CurrentRotation) const;
 
 	bool UsesPhysXGroundMovement() const;
+	bool CanUseCapsuleGeometry() const;
 	float GetStepHeightWorld() const;
 
 	bool SweepGroundCapsule(

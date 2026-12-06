@@ -9,14 +9,17 @@ local Combat = require("GAS/Combat")
 
 local wallRunConfig = {
     enabled = true,
-    speed = 6.5, -- m/s. 벽을 따라 달리는 속도.
-    duration = 1.5, -- 초. 한 번의 달리기 점프마다 한 번만 발동한다.
-    contactDistance = 0.65, -- m. 캡슐 중심에서 벽까지 허용하는 거리.
+    debug = true, -- 진입/해제 사유를 로그에 기록한다.
+    speed = 8.5, -- m/s. W를 누르면 진입 시 결정한 벽 평행 방향으로 달린다.
+    duration = 1.0, -- 초. 착지하기 전까지 한 번만 발동한다.
+    contactProbeDistance = 0.08, -- m. 월런 유지 중 캡슐 표면에서 벽 쪽으로 검사하는 거리.
     maxNormalZ = 0.2, -- 수직에 가까운 벽만 허용한다. 바닥/경사면 제외.
-    gravityScale = 0.15,
-    maxFallSpeed = 1.5, -- m/s. 월런 중 최대 하강 속도.
-    initialVerticalSpeed = 0.4, -- 진입 시 위쪽 속도.
-    adhesionSpeed = 0.8, -- m/s. 벽에 붙어 있도록 벽 쪽으로 미는 속도.
+    turnBlendSpeed = 16.0, -- 시선 회전 보간 속도. 작을수록 천천히 벽 평행 방향을 바라본다.
+    leanAngle = -10.0, -- 도. 월런 중 벽 쪽으로 기울이는 액터 Roll 각도.
+    leanBlendSpeed = 10.0, -- 기울기 진입/복귀 보간 속도.
+    upwardSpeed = 2.4, -- m/s. 월런 진입 시 위쪽 속도.
+    downwardAcceleration = 0.8, -- m/s². 상승 속도를 줄인 뒤 아래로 내려오게 하는 가속도.
+    adhesionSpeed = 1.6, -- m/s. 벽에 붙어 있도록 벽 쪽으로 미는 속도.
 }
 
 local slideConfig = {
@@ -307,7 +310,7 @@ local function updateCamera()
     if not hasCamera or not cameraComponent:IsValid() then return end
     local rotation = obj.Rotation
     state.pitch = clamp(state.pitch + rotation.pitch, -config.maxPitch, config.maxPitch)
-    obj.Rotation = FRotator(0.0, rotation.yaw, 0.0)
+    obj.Rotation = FRotator(0.0, rotation.yaw, rotation.roll)
     -- 보행 흔들림은 별도로 더하고 빼므로 기준 위치/회전에 누적되지 않는다.
     local cameraRotation = cameraComponent.Rotation
     -- 엔진 Pitch는 음수일 때 위를 향한다. 실제 적용한 양만 기억해 다음 프레임에 제거한다.
@@ -723,9 +726,10 @@ local function initialize()
     state.sliding, state.slideRemaining, state.slideCooldown = false, 0.0, 0.0
     state.slideCrouchBlocked, state.slideDirection = false, nil
     state.slideSprintGrace, state.slideSprintSpeed = 0.0, 0.0
-    state.wallRunning, state.wallRunArmed, state.wallRunWasFalling = false, false, false
+    state.wallRunning, state.wallRunUsed = false, false
     state.wallRunRemaining, state.wallRunWarned = 0.0, false
     state.wallRunDirection, state.wallRunNormal = nil, nil
+    state.wallRunLean = 0.0
     state.sprinting, state.sprintAlpha = false, 0.0
     state.fireCooldown = math.max(0.0, tonumber(state.fireCooldown) or 0.0)
     state.reloadRemaining = math.max(0.0, tonumber(state.reloadRemaining) or 0.0)
@@ -750,6 +754,9 @@ local function initialize()
     state.crouching = obj:GetCapsuleHalfHeight() < state.standingCapsuleHalfHeight - 0.0001
     state.crouchJumpRequested = false
     obj:SetJumpZVelocity(config.jumpSpeed * 100.0)
+    if obj.SetCapsuleAirCollisionEnabled then
+        obj:SetCapsuleAirCollisionEnabled(wallRunConfig.enabled)
+    end
     cameraComponent = GetComponentByName(config.cameraComponentName)
         or GetComponentByName("CameraComponent")
     hasCamera = obj:HasComponent("UCameraComponent")
@@ -771,7 +778,7 @@ local function initialize()
     ready = equipWeapon(initialWeapon)
     print("[FPS] WASD: 이동 / 마우스: 시점 / Shift: 달리기")
     print("[FPS] 달리는 중 Ctrl: 슬라이딩 / 일정 시간 후 자동으로 일어서기")
-    print("[FPS] 달리면서 점프 후 벽 접촉: 월런 (일정 시간 후 해제)")
+    print("[FPS] 공중에서 벽 접촉: 월런 / W: 벽 평행 방향으로 달리기")
     print("[FPS] 좌클릭: 사격 (M4는 누르고 있으면 연사) / R: 재장전 / H: 무기 넣기·꺼내기")
     print("[FPS] 1: M4 (30발) / 2: Mark23 (12발)")
     print("[FPS] Ctrl 유지: 웅크리기 / Space: 점프 (놓으면 상승 단축)")
@@ -848,10 +855,6 @@ local function updateMovement(dt)
     -- 웅크린 상태에서 점프해도 순간적으로 높이를 바꾸지 않고, 일어선 뒤 점프한다.
     if state.crouchJumpRequested and not state.crouching then
         state.crouchJumpRequested = false
-        if wallRunConfig.enabled and (state.sprinting or state.slideSprintGrace > 0.0) then
-            state.wallRunArmed = true
-            state.wallRunDirection = FVector(velocity.x, velocity.y, 0.0):Normalize()
-        end
         obj:Jump()
     end
     if IsKeyReleased("space") then obj:StopJumping() end
@@ -880,61 +883,104 @@ end
 local function updateWallRun(dt)
     local falling = obj:IsFalling()
     if not falling then
-        if state.wallRunWasFalling then state.wallRunArmed = false end
-        state.wallRunning, state.wallRunWasFalling = false, false
+        state.wallRunning, state.wallRunUsed = false, false
         return
     end
-    state.wallRunWasFalling = true
-    if not wallRunConfig.enabled or state.sliding or IsKeyDown("ctrl") then
-        state.wallRunning, state.wallRunArmed = false, false
+    if not wallRunConfig.enabled then
+        state.wallRunning = false
         return
     end
-    if not state.wallRunning and not state.wallRunArmed then return end
+    if not state.wallRunning and state.wallRunUsed then return end
     -- 이전 실행 파일에서도 새 바인딩 부재로 다른 플레이어 Tick이 중단되지 않도록 한다.
-    if not obj.OverrideAirVelocity then
+    if not obj.OverrideAirVelocity or not obj.GetAirWallContact or not obj.ProbeCapsuleWall
+        or not obj.FaceHorizontalDirection or not obj.SetCapsuleAirCollisionEnabled then
         if not state.wallRunWarned then
-            print("[FPS] 월런은 OverrideAirVelocity API가 포함된 실행 파일이 필요합니다.")
+            print("[FPS] 월런은 SetCapsuleAirCollisionEnabled를 포함한 최신 캡슐 충돌 API가 필요합니다. 실행 파일을 다시 빌드하세요.")
             state.wallRunWarned = true
         end
-        state.wallRunning, state.wallRunArmed = false, false
+        state.wallRunning = false
         return
     end
-    local direction = state.wallRunDirection
-    if not direction or direction:Length() < 0.001 then return end
-    local side = FVector(-direction.y, direction.x, 0.0)
-    local probes = state.wallRunning and { -state.wallRunNormal }
-        or { side, -side, direction }
-    local wall, nearest = nil, wallRunConfig.contactDistance
-    for _, probe in ipairs(probes) do
-        -- Visibility 레이로 자기 액터를 제외하고 벽의 거리와 법선을 확인한다.
-        local position, normal = Raycast(obj.Location, probe)
-        if position and normal and math.abs(normal.z) <= wallRunConfig.maxNormalZ then
-            local distance = (position - obj.Location):Length()
-            if distance <= nearest then wall, nearest = normal:Normalize(), distance end
-        end
+    -- 공중에서 실제 캡슐이 벽에 닿으면 진입한다. 속도/시선 각도로 제한하지 않는다.
+    -- 유지 검사는 같은 캡슐 크기로 벽 쪽을 짧게 스윕한다. 근처 벽 레이는 사용하지 않는다.
+    local wall, contact
+    if state.wallRunning then
+        wall = obj:ProbeCapsuleWall(-state.wallRunNormal, wallRunConfig.contactProbeDistance)
+    else
+        contact = obj:GetAirWallContact()
+        wall = contact and contact.Normal
     end
+    if wall and math.abs(wall.z) > wallRunConfig.maxNormalZ then wall = nil end
     if not wall then
-        if state.wallRunning then state.wallRunArmed = false end
+        if state.wallRunning and wallRunConfig.debug then print("[FPS WallRun] 종료: 캡슐 벽 접촉 유지 실패") end
         state.wallRunning = false
         return
     end
     if not state.wallRunning then
-        state.wallRunning, state.wallRunArmed = true, false
+        local velocity = FVector(contact.Velocity.x, contact.Velocity.y, 0.0)
+        local normal = FVector(wall.x, wall.y, 0.0):Normalize()
+        local parallel = velocity - normal * velocity:Dot(normal)
+        -- 저속/정면 충돌도 허용한다. 이동 성분이 없으면 시선, 마지막으로 벽의 접선으로 방향을 정한다.
+        if parallel:Length() < 0.001 then
+            local forward = FVector(contact.Forward.x, contact.Forward.y, 0.0)
+            parallel = forward - normal * forward:Dot(normal)
+            if parallel:Length() < 0.001 then
+                parallel = FVector(-normal.y, normal.x, 0.0)
+                local right = FVector(-forward.y, forward.x, 0.0)
+                if parallel:Dot(right) < 0.0 then parallel = -parallel end
+            end
+        end
+        state.wallRunDirection = parallel:Normalize()
+        state.wallRunning, state.wallRunUsed = true, true
         state.wallRunRemaining = wallRunConfig.duration
-        state.wallRunVerticalSpeed = wallRunConfig.initialVerticalSpeed
+        state.wallRunElapsed = 0.0
+        if wallRunConfig.debug then print("[FPS WallRun] 진입: 공중 캡슐 벽 충돌") end
     end
     state.wallRunRemaining = state.wallRunRemaining - dt
-    if state.wallRunRemaining <= 0.0 then state.wallRunning = false; return end
+    if state.wallRunRemaining <= 0.0 then
+        state.wallRunning = false
+        if wallRunConfig.debug then print("[FPS WallRun] 종료: 지속 시간 만료") end
+        return
+    end
     local normal = FVector(wall.x, wall.y, 0.0):Normalize()
-    local tangent = direction - normal * direction:Dot(normal)
-    -- 정면 충돌이면 벽의 오른쪽 방향으로 이어서 달린다.
-    if tangent:Length() < 0.01 then tangent = FVector(-normal.y, normal.x, 0.0) end
+    local tangent = state.wallRunDirection - normal * state.wallRunDirection:Dot(normal)
+    if tangent:Length() < 0.001 then state.wallRunning = false; return end
     tangent = tangent:Normalize()
-    state.wallRunDirection, state.wallRunNormal = tangent, normal
-    state.wallRunVerticalSpeed = math.max(-wallRunConfig.maxFallSpeed,
-        math.min(state.wallRunVerticalSpeed, obj.Velocity.z))
-    obj:OverrideAirVelocity(tangent * wallRunConfig.speed - normal * wallRunConfig.adhesionSpeed
-        + FVector(0.0, 0.0, state.wallRunVerticalSpeed), wallRunConfig.gravityScale)
+    state.wallRunDirection = tangent
+    state.wallRunNormal = normal
+    -- 각도 경계를 넘어도 짧은 방향으로 부드럽게 회전한다. 이동 방향은 tangent로 유지한다.
+    local targetRotation = FRotator()
+    targetRotation:LookDirection(tangent)
+    local yaw = obj.Rotation.yaw
+    local deltaYaw = (targetRotation.yaw - yaw + 180.0) % 360.0 - 180.0
+    local turnBlend = 1.0 - math.exp(-math.max(0.0, wallRunConfig.turnBlendSpeed) * dt)
+    local blendedYaw = math.rad(yaw + deltaYaw * turnBlend)
+    -- 몸과 컨트롤러의 Yaw를 같은 보간 결과로 맞춘다.
+    obj:FaceHorizontalDirection(FVector(math.cos(blendedYaw), math.sin(blendedYaw), 0.0))
+    local alongWall = IsKeyDown("W") and 1.0 or 0.0
+    -- v(t)=초기 상승 속도-가속도*t. 프레임 중간의 속도로 이동해 포물선 높이를 적분한다.
+    local verticalSpeed = wallRunConfig.upwardSpeed
+        - wallRunConfig.downwardAcceleration * (state.wallRunElapsed + dt * 0.5)
+    state.wallRunElapsed = state.wallRunElapsed + dt
+    -- 수직 가속은 Lua에서 계산하고 엔진 중력은 중복 적용하지 않는다. 충돌/착지는 유지한다.
+    obj:OverrideAirVelocity(tangent * (alongWall * wallRunConfig.speed)
+        - normal * wallRunConfig.adhesionSpeed + FVector(0.0, 0.0, verticalSpeed), 0.0)
+end
+
+local function updateWallRunLean(dt)
+    local rotation = obj.Rotation
+    local target = 0.0
+    if state.wallRunning and state.wallRunNormal then
+        local yaw = math.rad(rotation.yaw)
+        local right = FVector(-math.sin(yaw), math.cos(yaw), 0.0)
+        -- 법선은 벽 바깥을 향한다. 오른쪽 벽이면 음수, 왼쪽 벽이면 양수 Roll.
+        target = clamp(state.wallRunNormal:Dot(right), -1.0, 1.0) * wallRunConfig.leanAngle
+    end
+    local blend = 1.0 - math.exp(-math.max(0.0, wallRunConfig.leanBlendSpeed) * dt)
+    state.wallRunLean = (state.wallRunLean or 0.0) + (target - (state.wallRunLean or 0.0)) * blend
+    if math.abs(target - state.wallRunLean) < 0.001 then state.wallRunLean = target end
+    -- 캡슐 스윕은 엔진에서 수직으로 유지하고, 액터/자식 카메라와 팔에는 Roll을 적용한다.
+    obj.Rotation = FRotator(rotation.pitch, rotation.yaw, state.wallRunLean)
 end
 
 function Tick(dt)
@@ -943,6 +989,7 @@ function Tick(dt)
     removeCameraRecoil()
     updateMovement(dt)
     updateWallRun(dt)
+    updateWallRunLean(dt)
     updateRecoil(dt)
     updateCamera()
     updateAim(dt)
@@ -957,7 +1004,11 @@ end
 
 function EndPlay()
     clearBulletDecals()
-    state.wallRunning, state.wallRunArmed = false, false
+    state.wallRunLean = 0.0
+    local rotation = obj.Rotation
+    obj.Rotation = FRotator(rotation.pitch, rotation.yaw, 0.0)
+    if obj.SetCapsuleAirCollisionEnabled then obj:SetCapsuleAirCollisionEnabled(false) end
+    state.wallRunning, state.wallRunUsed = false, false
     state.sliding, state.slideCrouchBlocked = false, false
     state.slideSprintGrace, state.slideSprintSpeed = 0.0, 0.0
     state.sprinting, state.sprintAlpha = false, 0.0

@@ -396,6 +396,48 @@ namespace LuaBindingsDetail
 			MovementOf(Ref, "OverrideGroundVelocity").OverrideGroundVelocity(Velocity);
 		};
 		Actor["IsOnGround"] = [](const FLuaActorRef& Ref) { return MovementOf(Ref, "IsOnGround").IsMovingOnGround(); };
+		Actor["SetCapsuleAirCollisionEnabled"] = [](const FLuaActorRef& Ref, bool Enabled)
+		{
+			MovementOf(Ref, "SetCapsuleAirCollisionEnabled").SetCapsuleAirCollisionEnabled(Enabled);
+		};
+		Actor["GetAirWallContactNormal"] = [](const FLuaActorRef& Ref) -> sol::optional<FVector>
+		{
+			const auto Normal = MovementOf(Ref, "GetAirWallContactNormal").GetAirWallContactNormal();
+			if (Normal) return *Normal;
+			return {};
+		};
+		Actor["GetAirWallContact"] = [](const FLuaActorRef& Ref, sol::this_state State) -> sol::object
+		{
+			sol::state_view LuaState(State);
+			const auto& Movement = MovementOf(Ref, "GetAirWallContact");
+			const auto Normal = Movement.GetAirWallContactNormal();
+			if (!Normal) return sol::make_object(LuaState, sol::lua_nil);
+			sol::table Contact = LuaState.create_table();
+			Contact["Normal"] = *Normal;
+			Contact["Velocity"] = Movement.GetAirWallContactVelocity();
+			Contact["Forward"] = Movement.GetAirWallContactForward();
+			return sol::make_object(LuaState, Contact);
+		};
+		Actor["FaceHorizontalDirection"] = [](const FLuaActorRef& Ref, const FVector& Direction)
+		{
+			if (!std::isfinite(Direction.X) || !std::isfinite(Direction.Y))
+				throw sol::error("FaceHorizontalDirection: invalid direction.");
+			if (Direction.X * Direction.X + Direction.Y * Direction.Y <= 1.e-8f) return;
+			ACharacter& Character = CharacterOf(Ref, "FaceHorizontalDirection");
+			FRotator Rotation = Character.GetActorRotation();
+			Rotation.Yaw = std::atan2(Direction.Y, Direction.X) * 180.0f / 3.14159265358979323846f;
+			if (auto* Root = Character.GetRootComponent()) Root->SetWorldRotation(Rotation, false);
+			if (auto* Controller = Character.GetController()) Controller->ControlRotation.Yaw = Rotation.Yaw;
+		};
+		Actor["ProbeCapsuleWall"] = [](const FLuaActorRef& Ref, const FVector& Direction, float Distance) -> sol::optional<FVector>
+		{
+			if (!std::isfinite(Direction.X) || !std::isfinite(Direction.Y)
+				|| !std::isfinite(Distance) || Distance <= 0.0f)
+				throw sol::error("ProbeCapsuleWall: invalid direction or distance.");
+			const auto Normal = MovementOf(Ref, "ProbeCapsuleWall").ProbeCapsuleWall(Direction, Distance);
+			if (Normal) return *Normal;
+			return {};
+		};
 		Actor["OverrideAirVelocity"] = [](const FLuaActorRef& Ref, const FVector& Velocity, float GravityScale)
 		{
 			if (!std::isfinite(Velocity.X) || !std::isfinite(Velocity.Y) || !std::isfinite(Velocity.Z)
