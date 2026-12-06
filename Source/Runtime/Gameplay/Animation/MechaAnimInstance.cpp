@@ -66,6 +66,7 @@ void UMechaAnimInstance::NativeInitializeAnimation()
     AttackTime = AttackWeight = AttackCombatTime = 0.0f;
     AttackIndex=PreviousIndex=0;LastAttackId=0;
     LastHitCount=0;HitTime=10.0f;HitStrength=HitAlpha=DownAlpha=HeadHitAlpha=0.0f;HitDirection=FVector::ZeroVector;
+    StunTime=StunDuration=0.0f;StunJoltTime=10.0f;
     HitAmplitude=HitSide=1.0f;HitVariant=HitRecoil;LastHitVariant=-1;
     MovementPose.SetNumBones(0);
     AttackSequence = UAssetManager::LoadAnimSequence("Animations/Mecha/ARPG_Attack_ComboB1.anim.bin");
@@ -137,6 +138,8 @@ void UMechaAnimInstance::NativeUpdateAnimation(float DeltaTime)
         Ease(DropHero, DropHeroTarget, 22.0f, 1.6f);
         HeroTime = DropHeroTarget > 0.5f ? HeroTime + LastDelta : 10.0f;
     }
+    if (StunTime < StunDuration) StunTime = std::min(StunDuration, StunTime + LastDelta);
+    StunJoltTime += LastDelta;
     if (auto* Mecha = Cast<AMechaCharacter>(TryGetPawnOwner()))
     {
         const auto Q = Mecha->GetActorQuat();
@@ -224,6 +227,7 @@ void UMechaAnimInstance::NativeEvaluateAnimation(FPoseContext& Output)
     BlendAttackPose(Output.Pose, Bones, AttackTime, AttackWeight, AttackCombatTime);
     if(AC6Weight<=0) ApplyMovementPose(Output.Pose, Bones);
     ApplyHitReaction(Output.Pose, Bones);
+    ApplyStunPose(Output.Pose, Bones);
     ApplyDropPose(Output.Pose, Bones);
 }
 
@@ -412,147 +416,305 @@ namespace
         }
         return FQuat::MakeFromAxisAngle(Axis.GetSafeNormal(), std::acos(D));
     }
+    float Smooth01(float V) { V = std::clamp(V, 0.0f, 1.0f); return V * V * (3.0f - 2.0f * V); }
+    FQuat AxisAngle(const FVector& Axis, float Degrees) { return FQuat::MakeFromAxisAngle(Axis, FMath::DegreesToRadians(Degrees)); }
+
+    // 절차적 자세 도우미 (강하·기절 자세). 축은 바인드 자세에서 뽑는다: 발끝 방향 = 앞(F), 왼다리 → 오른다리 = 오른쪽(R), 위(U).
+    // 길이 단위는 바인드 자세 기준 (키 ~2m = 200). 모든 목표는 컴포넌트 공간
+    struct FPoseRig
+    {
+        FCompactPose& Pose;
+        const TArray<FBoneInfo>& Bones;
+        TArray<FMatrix> Reference;
+        FVector F, R, U = FVector(0, 0, 1);
+        int Root = -1, Hip = -1, Neck = -1;
+
+        FPoseRig(FCompactPose& InPose, const TArray<FBoneInfo>& InBones) : Pose(InPose), Bones(InBones)
+        {
+            FCompactPose RefPose; RefPose.ResetToRefPose(Bones);
+            Reference = Components(RefPose, Bones);
+            Root = Bone(Bones, "Root"); Hip = Bone(Bones, "BD_Hips"); Neck = Bone(Bones, "HD_Neck");
+            const int LUp = Bone(Bones, "LG_LeftUpLeg"), RUp = Bone(Bones, "LG_RightUpLeg");
+            const int RFoot = Bone(Bones, "LG_RightFoot"), RToe = Bone(Bones, "LG_RightToeBase");
+            if (Root < 0 || Hip < 0 || Neck < 0 || LUp < 0 || RUp < 0 || RFoot < 0 || RToe < 0) { Root = -1; return; }
+            F = RefLoc(RToe) - RefLoc(RFoot); F.Z = 0.0f; F = F.GetSafeNormal();
+            R = RefLoc(RUp) - RefLoc(LUp); R.Z = 0.0f; R = R.GetSafeNormal();
+        }
+        bool IsValid() const { return Root >= 0; }
+        static FVector Loc(const FMatrix& M) { return FTransform(M).Location; }
+        FVector RefLoc(int Index) const { return Loc(Reference[Index]); }
+        FVector Dir(float Fw, float Rt, float Up) const { return (F * Fw + R * Rt + U * Up).GetSafeNormal(); }
+        FVector Point(float Fw, float Rt, float Up) const { return F * Fw + R * Rt + U * Up; }
+        TArray<FMatrix> World() const { return Components(Pose, Bones); }
+        void SetWorld(int Index, const FTransform& Target, const TArray<FMatrix>& InWorld)
+        {
+            const int Parent = Bones[Index].ParentIndex;
+            Pose[Index] = Parent >= 0 ? Target.GetRelativeTransform(FTransform(InWorld[Parent])) : Target;
+        }
+        // Index 마디가 Child 쪽으로 Desired 방향을 가리키게 Weight만큼 돌린다
+        void Aim(int Index, int Child, const FVector& Desired, float Weight)
+        {
+            if (Weight <= 0.001f) return;
+            const auto W = World();
+            FTransform Target(W[Index]);
+            const FVector Current = (Loc(W[Child]) - Target.Location).GetSafeNormal();
+            const FQuat Q = FMath::Slerp(FQuat::Identity(), Between(Current, Desired.GetSafeNormal()), std::min(Weight, 1.0f)).Normalized();
+            Target.Rotation = (Q * Target.Rotation).Normalized();
+            SetWorld(Index, Target, W);
+        }
+        // Index 마디의 로컬 축 LocalAxis가 Desired 방향을 가리키게 Weight만큼 돌린다 (손에 쥔 칼날 방향 등)
+        void AimAxis(int Index, const FVector& LocalAxis, const FVector& Desired, float Weight)
+        {
+            if (Weight <= 0.001f) return;
+            const auto W = World();
+            FTransform Target(W[Index]);
+            const FVector Current = Target.Rotation.RotateVector(LocalAxis).GetSafeNormal();
+            const FQuat Q = FMath::Slerp(FQuat::Identity(), Between(Current, Desired.GetSafeNormal()), std::min(Weight, 1.0f)).Normalized();
+            Target.Rotation = (Q * Target.Rotation).Normalized();
+            SetWorld(Index, Target, W);
+        }
+        // 두 마디 IK: Upper(어깨·고관절)에서 Lower(팔꿈치·무릎)를 거쳐 End(손목·발목)가 Goal에 닿게. Pole 쪽으로 관절이 꺾인다
+        void TwoBone(int Upper, int Lower, int End, const FVector& Goal, const FVector& Pole)
+        {
+            const float L1 = (RefLoc(Lower) - RefLoc(Upper)).Size();
+            const float L2 = (RefLoc(End) - RefLoc(Lower)).Size();
+            const auto W = World();
+            const FVector A = Loc(W[Upper]);
+            FVector ToGoal = Goal - A;
+            const float D = std::clamp(ToGoal.Size(), std::abs(L1 - L2) + 0.5f, L1 + L2 - 0.5f);
+            ToGoal = ToGoal.GetSafeNormal();
+            const float Along = (L1 * L1 - L2 * L2 + D * D) / (2.0f * D);
+            const float Height = std::sqrt(std::max(L1 * L1 - Along * Along, 0.0f));
+            FVector Side = Pole - ToGoal * Pole.Dot(ToGoal);
+            Side = Side.SizeSquared() > 1e-6f ? Side.GetSafeNormal() : U;
+            const FVector Joint = A + ToGoal * Along + Side * Height;
+            const FVector EndPoint = A + ToGoal * D;
+            Aim(Upper, Lower, Joint - A, 1.0f);
+            Aim(Lower, End, EndPoint - Joint, 1.0f);
+        }
+        // 상체 가지(몸통·양팔·머리)는 따로 떨어진 가지라 같은 골반 축으로 함께 돌린다. 머리는 Head만큼 더
+        void RotateUpper(const FQuat& Body, const FQuat& Head)
+        {
+            const auto W = World();
+            const FVector Pivot = Loc(W[Hip]);
+            for (const char* Name : { "BD_Hips", "AL_Spine2", "AR_Spine2", "HD_Neck" })
+            {
+                const int Index = Bone(Bones, Name);
+                if (Index < 0) continue;
+                FTransform Target(W[Index]);
+                Target.Location = Pivot + Body.RotateVector(Target.Location - Pivot);
+                Target.Rotation = ((Index == Neck ? Head * Body : Body) * Target.Rotation).Normalized();
+                SetWorld(Index, Target, W);
+            }
+        }
+        // 앞으로 LeanDegrees 숙이고, 고개는 LookDegrees만큼 다시 든다
+        void LeanBody(float LeanDegrees, float LookDegrees)
+        {
+            const FVector Axis = U.Cross(F).GetSafeNormal();
+            RotateUpper(AxisAngle(Axis, LeanDegrees), AxisAngle(Axis, -LookDegrees));
+        }
+        // 몸 전체(골반)를 컴포넌트 공간에서 옮긴다
+        void MoveRoot(const FVector& Delta)
+        {
+            const auto W = World();
+            const int Parent = Bones[Root].ParentIndex;
+            Pose[Root].Location += Parent >= 0 ? W[Parent].Inverse().TransformVector(Delta) : Delta;
+        }
+    };
 }
 
 void UMechaAnimInstance::ApplyDropPose(FCompactPose& Pose, const TArray<FBoneInfo>& Bones) const
 {
-    auto Smooth = [](float V) { V = std::clamp(V, 0.0f, 1.0f); return V * V * (3.0f - 2.0f * V); };
-    const float Fall = Smooth(DropFall), Hero = Smooth(DropHero);
+    const float Fall = Smooth01(DropFall), Hero = Smooth01(DropHero);
     if (Fall <= 0.001f && Hero <= 0.001f) return;
-    const int Root = Bone(Bones, "Root"), Hip = Bone(Bones, "BD_Hips"), Neck = Bone(Bones, "HD_Neck");
+    FPoseRig Rig(Pose, Bones);
+    if (!Rig.IsValid()) return;
     const int LUp = Bone(Bones, "LG_LeftUpLeg"), LKnee = Bone(Bones, "LG_LeftLeg"), LFoot = Bone(Bones, "LG_LeftFoot"), LToe = Bone(Bones, "LG_LeftToeBase");
     const int RUp = Bone(Bones, "LG_RightUpLeg"), RKnee = Bone(Bones, "LG_RightLeg"), RFoot = Bone(Bones, "LG_RightFoot"), RToe = Bone(Bones, "LG_RightToeBase");
     const int LArm = Bone(Bones, "AL_LeftArm"), LFore = Bone(Bones, "AL_LeftForeArm"), LHand = Bone(Bones, "AL_LeftHand"), LFinger = Bone(Bones, "AL_LeftHandMiddle1");
     const int RArm = Bone(Bones, "AR_RightArm"), RFore = Bone(Bones, "AR_RightForeArm"), RHand = Bone(Bones, "AR_RightHand");
-    for (int I : { Root, Hip, Neck, LUp, LKnee, LFoot, LToe, RUp, RKnee, RFoot, RToe, LArm, LFore, LHand, LFinger, RArm, RFore, RHand }) if (I < 0) return;
-    auto Loc = [](const FMatrix& M) { return FTransform(M).Location; };
-    FCompactPose RefPose; RefPose.ResetToRefPose(Bones);
-    const auto Reference = Components(RefPose, Bones);
-    // 축은 바인드 자세에서 뽑는다 (발끝 방향 = 앞, 왼다리 → 오른다리 = 오른쪽). 길이 단위는 바인드 자세 기준 (키 ~2m = 200)
-    FVector F = Loc(Reference[RToe]) - Loc(Reference[RFoot]); F.Z = 0.0f; F = F.GetSafeNormal();
-    FVector R = Loc(Reference[RUp]) - Loc(Reference[LUp]); R.Z = 0.0f; R = R.GetSafeNormal();
-    const FVector U(0, 0, 1);
-    auto Dir = [&](float Fw, float Rt, float Up) { return (F * Fw + R * Rt + U * Up).GetSafeNormal(); };
-    auto Point = [&](float Fw, float Rt, float Up) { return F * Fw + R * Rt + U * Up; };
-    auto SetWorld = [&](int Index, const FTransform& Target, const TArray<FMatrix>& World)
-    {
-        const int Parent = Bones[Index].ParentIndex;
-        Pose[Index] = Parent >= 0 ? Target.GetRelativeTransform(FTransform(World[Parent])) : Target;
-    };
-    // Index 마디가 Child 쪽으로 Desired 방향을 가리키게 Weight만큼 돌린다
-    auto Aim = [&](int Index, int Child, const FVector& Desired, float Weight)
-    {
-        if (Weight <= 0.001f) return;
-        const auto World = Components(Pose, Bones);
-        FTransform Target(World[Index]);
-        const FVector Current = (Loc(World[Child]) - Target.Location).GetSafeNormal();
-        const FQuat Q = FMath::Slerp(FQuat::Identity(), Between(Current, Desired.GetSafeNormal()), Weight).Normalized();
-        Target.Rotation = (Q * Target.Rotation).Normalized();
-        SetWorld(Index, Target, World);
-    };
-    // 두 마디 IK: Upper(어깨·고관절)에서 Lower(팔꿈치·무릎)를 거쳐 End(손목·발목)가 Goal에 닿게. Pole 쪽으로 관절이 꺾인다
-    auto TwoBone = [&](int Upper, int Lower, int End, const FVector& Goal, const FVector& Pole)
-    {
-        const float L1 = (Loc(Reference[Lower]) - Loc(Reference[Upper])).Size();
-        const float L2 = (Loc(Reference[End]) - Loc(Reference[Lower])).Size();
-        const auto World = Components(Pose, Bones);
-        const FVector A = Loc(World[Upper]);
-        FVector ToGoal = Goal - A;
-        const float D = std::clamp(ToGoal.Size(), std::abs(L1 - L2) + 0.5f, L1 + L2 - 0.5f);
-        ToGoal = ToGoal.GetSafeNormal();
-        const float Along = (L1 * L1 - L2 * L2 + D * D) / (2.0f * D);
-        const float Height = std::sqrt(std::max(L1 * L1 - Along * Along, 0.0f));
-        FVector Side = Pole - ToGoal * Pole.Dot(ToGoal);
-        Side = Side.SizeSquared() > 1e-6f ? Side.GetSafeNormal() : U;
-        const FVector Joint = A + ToGoal * Along + Side * Height;
-        const FVector EndPoint = A + ToGoal * D;
-        Aim(Upper, Lower, Joint - A, 1.0f);
-        Aim(Lower, End, EndPoint - Joint, 1.0f);
-    };
-    // 상체 가지(몸통·양팔·머리)를 골반 축으로 숙이고, 고개는 Look만큼 다시 든다
-    auto LeanBody = [&](float LeanDegrees, float LookDegrees)
-    {
-        const auto World = Components(Pose, Bones);
-        const FVector Pivot = Loc(World[Hip]);
-        const FVector Axis = U.Cross(F).GetSafeNormal();
-        const FQuat Lean = FQuat::MakeFromAxisAngle(Axis, FMath::DegreesToRadians(LeanDegrees));
-        const FQuat Look = FQuat::MakeFromAxisAngle(Axis, FMath::DegreesToRadians(-LookDegrees));
-        for (const char* Name : { "BD_Hips", "AL_Spine2", "AR_Spine2", "HD_Neck" })
-        {
-            const int Index = Bone(Bones, Name);
-            if (Index < 0) continue;
-            FTransform Target(World[Index]);
-            Target.Location = Pivot + Lean.RotateVector(Target.Location - Pivot);
-            Target.Rotation = ((Index == Neck ? Look * Lean : Lean) * Target.Rotation).Normalized();
-            SetWorld(Index, Target, World);
-        }
-    };
+    for (int I : { LUp, LKnee, LFoot, LToe, RUp, RKnee, RFoot, RToe, LArm, LFore, LHand, LFinger, RArm, RFore, RHand }) if (I < 0) return;
+    auto Loc = &FPoseRig::Loc;
+    auto Dir = [&](float Fw, float Rt, float Up) { return Rig.Dir(Fw, Rt, Up); };
+    auto Point = [&](float Fw, float Rt, float Up) { return Rig.Point(Fw, Rt, Up); };
+    const FVector U = Rig.U;
 
     if (Fall > 0.001f)
     {
         // 낙하: 두 팔을 V자로 치켜들고, 오른다리는 곧게 뻗고 왼무릎은 들어 올린다 (몸은 살짝 젖힌다)
-        LeanBody(-8.0f * Fall, -6.0f * Fall);
-        Aim(LArm, LFore, Dir(0.15f, -0.7f, 0.8f), Fall);
-        Aim(LFore, LHand, Dir(0.2f, -0.35f, 1.0f), Fall);
-        Aim(RArm, RFore, Dir(0.15f, 0.7f, 0.8f), Fall);
-        Aim(RFore, RHand, Dir(0.2f, 0.35f, 1.0f), Fall);
-        Aim(RUp, RKnee, Dir(-0.08f, 0.08f, -1.0f), Fall);
-        Aim(RKnee, RFoot, Dir(-0.2f, 0.0f, -1.0f), Fall);
-        Aim(RFoot, RToe, Dir(0.7f, 0.0f, -1.0f), Fall);
-        Aim(LUp, LKnee, Dir(0.8f, -0.12f, -0.6f), Fall);
-        Aim(LKnee, LFoot, Dir(-0.15f, 0.0f, -1.0f), Fall);
+        Rig.LeanBody(-8.0f * Fall, -6.0f * Fall);
+        Rig.Aim(LArm, LFore, Dir(0.15f, -0.7f, 0.8f), Fall);
+        Rig.Aim(LFore, LHand, Dir(0.2f, -0.35f, 1.0f), Fall);
+        Rig.Aim(RArm, RFore, Dir(0.15f, 0.7f, 0.8f), Fall);
+        Rig.Aim(RFore, RHand, Dir(0.2f, 0.35f, 1.0f), Fall);
+        Rig.Aim(RUp, RKnee, Dir(-0.08f, 0.08f, -1.0f), Fall);
+        Rig.Aim(RKnee, RFoot, Dir(-0.2f, 0.0f, -1.0f), Fall);
+        Rig.Aim(RFoot, RToe, Dir(0.7f, 0.0f, -1.0f), Fall);
+        Rig.Aim(LUp, LKnee, Dir(0.8f, -0.12f, -0.6f), Fall);
+        Rig.Aim(LKnee, LFoot, Dir(-0.15f, 0.0f, -1.0f), Fall);
     }
     if (Hero <= 0.001f) return;
 
     // 착지 (레퍼런스: 타이탄 낙하): 오른발을 넓게 내딛고 왼무릎을 땅에 꿇은 깊은 자세, 상체를 숙여 왼주먹으로 몸 앞 땅을 짚고,
     // 칼 든 오른팔은 옆으로 내린다. 골반을 내린 뒤 다리는 땅에 맞춰 잡는다. 착지 직후 0.6초는 더 깊게 눌렸다 버틴다
     const float Impact = HeroTime < 0.6f ? (1.0f - HeroTime / 0.6f) * (1.0f - HeroTime / 0.6f) : 0.0f;
-    const float AnkleZ = Loc(Reference[RFoot]).Z;
-    const FVector RestRight = Loc(Reference[RFoot]);
-    {
-        // 골반 내리기
-        const auto World = Components(Pose, Bones);
-        const int Parent = Bones[Root].ParentIndex;
-        const FVector Down(0, 0, -(66.0f + 8.0f * Impact) * Hero);
-        Pose[Root].Location += Parent >= 0 ? World[Parent].Inverse().TransformVector(Down) : Down;
-    }
-    LeanBody((52.0f + 10.0f * Impact) * Hero, 44.0f * Hero);
+    const float AnkleZ = Rig.RefLoc(RFoot).Z;
+    const FVector RestRight = Rig.RefLoc(RFoot);
+    Rig.MoveRoot(FVector(0, 0, -(66.0f + 8.0f * Impact) * Hero));   // 골반 내리기
+    Rig.LeanBody((52.0f + 10.0f * Impact) * Hero, 44.0f * Hero);
     // 오른다리: 바깥 앞으로 넓게 내딛어 발바닥을 땅에 붙이고 무릎은 바깥으로 꺾는다 (IK로 발을 고정)
     auto Lerp = [&](const FVector& X, const FVector& Y) { return X + (Y - X) * Hero; };
-    TwoBone(RUp, RKnee, RFoot, Lerp(RestRight, Point(26.0f, 44.0f, AnkleZ)), Dir(0.7f, 0.7f, 0.1f));
-    Aim(RFoot, RToe, Point(18.0f, 7.0f, -16.0f), Hero);  // 발바닥은 평평하게, 발끝은 살짝 바깥
+    Rig.TwoBone(RUp, RKnee, RFoot, Lerp(RestRight, Point(26.0f, 44.0f, AnkleZ)), Dir(0.7f, 0.7f, 0.1f));
+    Rig.Aim(RFoot, RToe, Point(18.0f, 7.0f, -16.0f), Hero);  // 발바닥은 평평하게, 발끝은 살짝 바깥
     // 왼다리: 무릎을 땅에 꿇는다. 허벅지 길이로 무릎이 땅 높이에 오는 자리를 구하고, 정강이·발등은 뒤로 눕힌다
     {
-        const auto World = Components(Pose, Bones);
+        const auto World = Rig.World();
         const FVector A = Loc(World[LUp]);
-        const float L1 = (Loc(Reference[LKnee]) - Loc(Reference[LUp])).Size();
-        const float KneeZ = Loc(Reference[LToe]).Z * 1.6f;
+        const float L1 = (Rig.RefLoc(LKnee) - Rig.RefLoc(LUp)).Size();
+        const float KneeZ = Rig.RefLoc(LToe).Z * 1.6f;
         const float Drop = std::max(A.Z - KneeZ, 0.0f);
         const float Reach = std::sqrt(std::max(L1 * L1 - Drop * Drop, 0.0f));
         const FVector Knee = A + Dir(-0.35f, -0.94f, 0.0f) * Reach - U * std::min(Drop, L1);
-        Aim(LUp, LKnee, Knee - A, Hero);
-        Aim(LKnee, LFoot, Dir(-1.0f, -0.1f, -0.1f), Hero);
-        Aim(LFoot, LToe, Dir(-1.0f, 0.0f, -0.4f), Hero);
+        Rig.Aim(LUp, LKnee, Knee - A, Hero);
+        Rig.Aim(LKnee, LFoot, Dir(-1.0f, -0.1f, -0.1f), Hero);
+        Rig.Aim(LFoot, LToe, Dir(-1.0f, 0.0f, -0.4f), Hero);
     }
     // 왼팔: 몸 앞 가운데 땅을 주먹으로 짚는다 (팔꿈치는 바깥 뒤로). 주먹은 아래로
     {
-        const auto World = Components(Pose, Bones);
+        const auto World = Rig.World();
         const FVector Wrist = Loc(World[LHand]);
         const FVector Ground = Point(50.0f, -6.0f, AnkleZ - 4.0f);
-        TwoBone(LArm, LFore, LHand, Wrist + (Ground - Wrist) * Hero, Dir(-0.3f, -1.0f, 0.4f));
-        Aim(LHand, LFinger, Dir(0.25f, 0.0f, -1.0f), Hero);
+        Rig.TwoBone(LArm, LFore, LHand, Wrist + (Ground - Wrist) * Hero, Dir(-0.3f, -1.0f, 0.4f));
+        Rig.Aim(LHand, LFinger, Dir(0.25f, 0.0f, -1.0f), Hero);
     }
     // 오른팔(칼): 위팔은 옆으로 수평에 가깝게 벌리고 아래팔은 아래 앞으로 늘어뜨린다
-    Aim(RArm, RFore, Dir(-0.15f, 1.0f, -0.25f), Hero);
-    Aim(RFore, RHand, Dir(-0.25f, 0.45f, -1.0f), Hero);
+    Rig.Aim(RArm, RFore, Dir(-0.15f, 1.0f, -0.25f), Hero);
+    Rig.Aim(RFore, RHand, Dir(-0.25f, 0.45f, -1.0f), Hero);
     {
         // 칼날은 손 회전을 따라간다: 손목을 아래팔 축으로 비틀어 칼날이 몸 앞을 가로지르지 않고 옆 뒤로 향하게
-        const auto World = Components(Pose, Bones);
+        const auto World = Rig.World();
         FTransform Target(World[RHand]);
         const FVector Axis = (Target.Location - Loc(World[RFore])).GetSafeNormal();
-        Target.Rotation = (FQuat::MakeFromAxisAngle(Axis, FMath::DegreesToRadians(160.0f * Hero)) * Target.Rotation).Normalized();
-        SetWorld(RHand, Target, World);
+        Target.Rotation = (AxisAngle(Axis, 160.0f * Hero) * Target.Rotation).Normalized();
+        Rig.SetWorld(RHand, Target, World);
     }
+}
+
+void UMechaAnimInstance::StartStun(float Seconds)
+{
+    if (!std::isfinite(Seconds)) return;
+    if (Seconds <= 0.0f)
+    {
+        // 남은 시간을 털고 일어나는 마무리 길이로 줄인다
+        if (IsStunPlaying()) StunDuration = std::min(StunDuration, StunTime + StunRecover);
+        return;
+    }
+    StunJoltTime = 0.0f;   // 맞을 때마다 다시 움찔
+    if (IsStunPlaying())
+    {
+        StunDuration = std::max(StunDuration, StunTime + Seconds);
+        return;
+    }
+    StunTime = 0.0f;
+    StunDuration = Seconds;
+    StunRecover = std::clamp(Seconds * 0.4f, 0.2f, 0.5f);
+    StunSide = (NextRandom() & 1u) ? 1.0f : -1.0f;
+}
+
+float UMechaAnimInstance::GetStunAlpha() const
+{
+    if (!IsStunPlaying()) return 0.0f;
+    return Smooth01(StunTime / 0.15f) * Smooth01((StunDuration - StunTime) / StunRecover);
+}
+
+void UMechaAnimInstance::ApplyStunPose(FCompactPose& Pose, const TArray<FBoneInfo>& Bones) const
+{
+    if (!IsStunPlaying()) return;
+    const float Alive = 1.0f - DownAlpha;   // 파괴되면 주저앉는 자세에 넘긴다
+    const float T = StunTime, Remaining = StunDuration - StunTime;
+    const float Out = Smooth01(Remaining / StunRecover) * Alive;
+    // 주저앉기: 감쇠 스프링으로 0.3초쯤 살짝 더 꺾였다가 자리 잡는다
+    const float X = T / 0.5f;
+    const float Slump = std::clamp(1.0f - std::exp(-4.0f * X) * std::cos(5.0f * X), 0.0f, 1.15f) * Out;
+    // 휘청임은 주저앉은 뒤에 커진다
+    const float Sway = Smooth01((T - 0.3f) / 0.6f) * Out;
+    // 맞은 순간 뒤로 젖혀지는 움찔 (다시 맞으면 또). 빠르게 젖히고 천천히 돌아온다. 머리는 조금 늦게
+    auto Pulse = [](float Time, float Length)
+    {
+        if (Time < 0.0f || Time >= Length) return 0.0f;
+        const float V = Time / Length;
+        return 1.4f * std::sin(3.14159265f * std::sqrt(V)) * (1.0f - V);
+    };
+    const float Jolt = Pulse(StunJoltTime, 0.4f) * Alive;
+    const float HeadJolt = Pulse(StunJoltTime - 0.06f, 0.45f) * Alive;
+    // 털고 일어나기: 마무리 동안 고개를 빠르게 좌우로 턴다
+    const float RecoverU = std::clamp(1.0f - Remaining / StunRecover, 0.0f, 1.0f);
+    const float ShakeOff = std::sin(3.14159265f * RecoverU) * Alive;
+    if (Slump <= 0.001f && Sway <= 0.001f && Jolt <= 0.001f && ShakeOff <= 0.001f) return;
+
+    FPoseRig Rig(Pose, Bones);
+    if (!Rig.IsValid()) return;
+    const int LUp = Bone(Bones, "LG_LeftUpLeg"), LKnee = Bone(Bones, "LG_LeftLeg"), LFoot = Bone(Bones, "LG_LeftFoot");
+    const int RUp = Bone(Bones, "LG_RightUpLeg"), RKnee = Bone(Bones, "LG_RightLeg"), RFoot = Bone(Bones, "LG_RightFoot");
+    const int LArm = Bone(Bones, "AL_LeftArm"), LFore = Bone(Bones, "AL_LeftForeArm"), LHand = Bone(Bones, "AL_LeftHand");
+    const int RArm = Bone(Bones, "AR_RightArm"), RFore = Bone(Bones, "AR_RightForeArm"), RHand = Bone(Bones, "AR_RightHand");
+    for (int I : { LUp, LKnee, LFoot, RUp, RKnee, RFoot, LArm, LFore, LHand, RArm, RFore, RHand }) if (I < 0) return;
+
+    const float S = StunSide;                       // 처음 흔들리는 쪽 (기절마다 랜덤)
+    const float Phase = 2.0f * 3.14159265f * 0.8f * T;  // 0.8Hz로 크게 휘청인다
+    const float SwayX = std::sin(Phase);
+    const float Bob = 0.5f + 0.5f * std::sin(2.0f * Phase);   // 흔들릴 때마다 무릎이 한 번씩 더 꺾인다
+
+    // 발은 지금 자리에 둔다: 골반을 옮긴 뒤 IK로 되돌린다
+    const auto Before = Rig.World();
+    const FTransform LFootW(Before[LFoot]), RFootW(Before[RFoot]);
+
+    // 골반: 무릎을 굽혀 내려앉고, 좌우로 쏠리며 위아래로 출렁인다. 움찔할 때는 뒤로 밀리며 살짝 뜬다
+    Rig.MoveRoot(Rig.Point(-9.0f * Jolt + 5.0f * Slump, 8.0f * S * SwayX * Sway, -(38.0f * Slump + 6.0f * Sway * Bob) + 3.0f * Jolt));
+
+    // 상체: 고꾸라지듯 앞으로 숙이고(움찔 땐 뒤로 젖힘), 골반 반대쪽으로 기울며 비틀린다
+    const FVector Pitch = Rig.U.Cross(Rig.F).GetSafeNormal();
+    const float Lean = 34.0f * Slump - 20.0f * Jolt + 3.0f * Sway * std::sin(2.0f * Phase + 0.6f);
+    const float Roll = 9.0f * S * Sway * std::sin(Phase - 0.45f);
+    const float Twist = 7.0f * S * Sway * std::sin(0.5f * Phase + 1.1f);
+    const FQuat Body = (AxisAngle(Rig.U, Twist) * AxisAngle(Rig.F, Roll) * AxisAngle(Pitch, Lean)).Normalized();
+    // 머리: 힘없이 떨궈져 몸보다 늦게 원을 그리며 돌고, 움찔할 땐 채찍처럼 뒤로 꺾인다. 마무리에서 좌우로 턴다
+    const float HeadPitch = 20.0f * Slump + 6.0f * Sway * std::cos(Phase - 1.0f) - 26.0f * HeadJolt;
+    const float HeadRoll = 15.0f * S * Sway * std::sin(Phase - 1.0f);
+    const float HeadYaw = 10.0f * S * Sway * std::sin(0.5f * Phase - 0.3f) + 22.0f * ShakeOff * std::sin(T * 2.0f * 3.14159265f * 5.5f);
+    const FQuat Head = (AxisAngle(Rig.U, HeadYaw) * AxisAngle(Rig.F, HeadRoll) * AxisAngle(Pitch, HeadPitch)).Normalized();
+    Rig.RotateUpper(Body, Head);
+
+    // 다리: 발은 그 자리, 무릎은 힘이 빠져 안쪽으로 모인다. 발바닥 각도는 그대로
+    const float Knock = 0.3f * std::min(Slump, 1.0f);
+    Rig.TwoBone(LUp, LKnee, LFoot, LFootW.Location, Rig.Dir(1.0f, Knock, 0.05f));
+    Rig.TwoBone(RUp, RKnee, RFoot, RFootW.Location, Rig.Dir(1.0f, -Knock, 0.05f));
+    {
+        const auto W = Rig.World();
+        FTransform L(W[LFoot]); L.Rotation = LFootW.Rotation; Rig.SetWorld(LFoot, L, W);
+        FTransform R(W[RFoot]); R.Rotation = RFootW.Rotation; Rig.SetWorld(RFoot, R, W);
+    }
+
+    // 팔: 힘이 빠져 아래로 늘어지고, 몸이 흔들린 만큼 늦게 시계추처럼 흔들린다. 움찔하면 양옆으로 퍼진다
+    const float Hang = 0.85f * std::min(Slump, 1.0f);
+    const float SwingF = 0.28f * Sway * std::sin(Phase - 1.5f);
+    const float SwingR = 0.22f * S * Sway * std::sin(Phase - 1.2f);
+    Rig.Aim(LArm, LFore, Rig.Dir(0.22f + SwingF, -0.3f + SwingR, -1.0f), Hang);
+    Rig.Aim(LFore, LHand, Rig.Dir(0.45f + 1.4f * SwingF, -0.1f + SwingR, -1.0f), 0.85f * Hang);
+    Rig.Aim(RArm, RFore, Rig.Dir(0.3f + SwingF, 0.32f + SwingR, -1.0f), Hang);
+    Rig.Aim(RFore, RHand, Rig.Dir(0.6f + SwingF, 0.15f + SwingR, -1.0f), 0.85f * Hang);
+    // 칼은 힘없이 쥐어 칼끝이 앞 바닥에 끌린다 (칼날 축 = 손 로컬 -Y, Animations/Mecha/BladeGrip.json의 BladeAxis)
+    Rig.AimAxis(RHand, FVector(-0.017f, -0.994f, -0.108f), Rig.Dir(0.8f + 0.5f * SwingF, 0.3f + SwingR, -0.5f), 0.9f * Hang);
+    Rig.Aim(LArm, LFore, Rig.Dir(-0.25f, -1.0f, 0.35f), 0.7f * Jolt);
+    Rig.Aim(RArm, RFore, Rig.Dir(-0.25f, 1.0f, 0.35f), 0.7f * Jolt);
+    // 회로가 튄 듯 가끔 아래팔이 움찔거린다
+    auto Twitch = [&](float Offset)
+    {
+        const float V = std::max(0.0f, std::sin(T * 23.0f + Offset) * std::sin(T * 7.3f + 2.0f * Offset));
+        return V * V * V * Sway;
+    };
+    Rig.Aim(LFore, LHand, Rig.Dir(0.3f, -0.8f, -0.4f), 0.35f * Twitch(0.0f));
+    Rig.Aim(RFore, RHand, Rig.Dir(0.6f, 0.8f, -0.4f), 0.35f * Twitch(1.7f));
 }
 
 void UMechaAnimInstance::ApplyMovementPose(FCompactPose& Pose, const TArray<FBoneInfo>& Bones) const

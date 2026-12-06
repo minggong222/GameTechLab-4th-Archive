@@ -190,7 +190,7 @@ end
 local function StartWarning()
     phase, timer = "warn", 0.0
     local ground = EnemyCore.GroundAt(obj.Location + CONFIG.landOffset)
-    EnemyCore.ShowTelegraph(ground, CONFIG.impactRadius, CONFIG.warnTime + CONFIG.fallTime, CONFIG.ringColor)
+    EnemyCore.ShowTelegraph(ground, CONFIG.impactRadius, CONFIG.warnTime + CONFIG.fallTime, CONFIG.ringColor, true) -- 착지 지점 표시 (공격 예고 아님)
     landing = ground
     StartCinematic(ground)
     print("[MechaDrop] incoming at " .. tostring(ground))
@@ -249,12 +249,12 @@ local function Land()
     -- 한쪽 무릎을 꿇고 손을 짚은 채 버텼다가 일어선다
     pcall(function() mecha:SetMechaDropPose(0.0, 1.0) end)
     heroTimer = CONFIG.heroHold
-    pcall(function() StartCameraShake(CONFIG.impactShake) end)
+    if CONFIG.impactShake > 0.0 then pcall(function() StartCameraShake(CONFIG.impactShake) end) end
     local ground = landing - FVector(0, 0, HalfHeight())
     for _, path in ipairs(CONFIG.impactParticles) do EnemyCore.SpawnFx(path, ground + FVector(0, 0, 0.2), nil, 4.0) end
     EnemyCore.SpawnGroundDecal(ground, 5.0, 8.0, { 0.05, 0.04, 0.03, 0.85 }, EnemyCore.ORB_TEXTURE, { 0.0, 0.05, 6.0, 1.8 })
     for _, ring in ipairs(CONFIG.dustRings) do After(ring.delay, function() DustRing(ground, ring) end) end
-    After(0.3, function() pcall(function() StartCameraShake(CONFIG.impactShake * 0.5) end) end)
+    if CONFIG.impactShake > 0.0 then After(0.3, function() pcall(function() StartCameraShake(CONFIG.impactShake * 0.5) end) end) end
     -- 착지 충격파(적 날려 보내기·피해)는 메카 ASC의 어빌리티(MechaLanding)가 준다
     if mecha:SendMessage("MechaLanded", CONFIG.impactRadius, CONFIG.impactDamage) == nil then
         print("[MechaDrop] mecha has no MechaGAS script (landing impact skipped)")

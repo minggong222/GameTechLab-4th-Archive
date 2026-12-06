@@ -65,7 +65,7 @@ local DEFAULTS = {
     attackPower = 1,            -- 주는 피해 배율 (AttackPower 어트리뷰트)
     attributeSet = nil,         -- 어트리뷰트 셋 (기본 Combat.Set). 보스처럼 어트리뷰트를 더할 때
     attributes = nil,           -- 어트리뷰트 셋의 초기값을 더 덮는다 (예: { WindupScale = 1 })
-    deathLifeSpan = 5.0,        -- 죽고 나서 이 시간 뒤 액터를 지운다
+    deathLifeSpan = 2.0,        -- 죽고 나서 이 시간 뒤 액터를 지운다 (풀에 든 적은 스포너 CorpseTime)
     countKill = true,           -- 죽을 때 EnemyKilled 값을 올릴지 (보스는 false)
     healthKey = nil,            -- 체력 비율을 써 둘 게임 값 이름 (선택)
     animLock = false,           -- true면 공격·피격 애니메이션 재생 중엔 이동·회전하지 않는다 (일반 적 두뇌가 켠다. 보스는 패턴 중 이동하므로 끔)
@@ -80,7 +80,7 @@ local DEFAULTS = {
     hitParticle = nil,          -- 피해를 받을 때마다 맞은 자리(spec.context.hitPoint, 없으면 몸 가운데)에 띄울 파티클 에셋 경로 (선택)
     hitParticleOffset = 0.4,    -- 맞은 자리에서 때린 쪽으로 이만큼(m) 당겨 띄운다. 총알은 몸 속 뼈 바디에 맞아서 그대로 두면 메시에 가려 안 보인다
                                 -- 그래도 캡슐 바깥(때린 쪽)까지는 꺼내서 띄운다 (큰 적은 메시가 두꺼워 0.4m로는 묻힌다)
-    deathParticleLifetime = 4.0, -- deathParticle 액터를 지우기까지의 시간 (초). 연기 파티클 수명보다 길어야 끝까지 보인다
+    deathParticleLifetime = 2.0, -- deathParticle 액터를 지우기까지의 시간 (초). 연기 파티클 수명(~1.1초)보다 길어야 끝까지 보인다
     deathParticle = nil,        -- 죽을 때 몸 위치에 띄울 파티클 에셋 경로 (선택, 예: "Particles/EnemyRobotExplosion.particle")
     hitShake = 0.0,             -- 맞을 때 카메라 흔들림 세기. 0이면 안 흔든다
     deathShake = 0.0,
@@ -196,8 +196,11 @@ function Core.ActivateFx(componentName)
     end)
 end
 
+-- 일반 몹(피격·사망·공격)은 화면을 흔들지 않는다: 보스 스크립트만 require 뒤 Core.ALLOW_SHAKE = true로 켠다 (require는 스크립트마다 사본).
+-- 플레이어·메카·점령·포털 흔들림은 각자 StartCameraShake를 직접 불러서 이 스위치와 상관없다
+Core.ALLOW_SHAKE = false
 function Core.Shake(scale)
-    if scale and scale > 0.0 then pcall(function() StartCameraShake(scale) end) end
+    if Core.ALLOW_SHAKE and scale and scale > 0.0 then pcall(function() StartCameraShake(scale) end) end
 end
 
 function Core.HitStop(duration, dilation)
@@ -233,8 +236,13 @@ function Core.SpawnGroundDecal(center, radius, lifetime, color, texture, fade)
     return decal
 end
 
+-- 공격 예고 데칼(ShowTelegraph / ShowLineTelegraph)을 띄울지. 지금은 끈다 (공격 방향을 바닥에 보여 주지 않는다).
+-- 공격이 아닌 표시(메카 강하 착지 지점 등)는 force = true로 부르면 계속 뜬다
+Core.SHOW_ATTACK_TELEGRAPHS = false
+
 -- 원형 공격 예고: 바깥 고리(범위)와 안에서 커지는 고리(남은 시간)를 함께 보여 준다.
-function Core.ShowTelegraph(center, radius, duration, color)
+function Core.ShowTelegraph(center, radius, duration, color, force)
+    if not Core.SHOW_ATTACK_TELEGRAPHS and not force then return end
     color = color or Core.COLOR_DANGER
     Core.SpawnGroundDecal(center, radius, duration, color, Core.RING_TEXTURE, { 0.0, 0.1, duration - 0.1, 0.0 })
     -- 커지는 안쪽 고리: 단계별로 작은 고리를 띄워 차오르는 느낌을 낸다
@@ -248,7 +256,8 @@ function Core.ShowTelegraph(center, radius, duration, color)
 end
 
 -- 직선 공격 예고: 시작점에서 방향으로 length만큼 작은 고리를 늘어놓는다.
-function Core.ShowLineTelegraph(from, direction, length, width, duration, color)
+function Core.ShowLineTelegraph(from, direction, length, width, duration, color, force)
+    if not Core.SHOW_ATTACK_TELEGRAPHS and not force then return end
     direction = Horizontal(direction):Normalize()
     local count = math.max(2, math.floor(length / (width * 1.2)))
     for i = 0, count do
@@ -423,7 +432,7 @@ Die = function(spec)
     end
     Core.PlaySound(cfg.deathSound)
     Core.ActivateFx(cfg.deathFx)
-    Core.SpawnFx(cfg.deathParticle, obj.Location, nil, cfg.deathParticleLifetime or 4.0)
+    Core.SpawnFx(cfg.deathParticle, obj.Location, nil, cfg.deathParticleLifetime or 2.0)
     Core.Shake(cfg.deathShake)
     Core.HitStop(cfg.deathHitStop)
 
@@ -560,6 +569,16 @@ function Core.DamageInRadius(center, radius, tag, amount, instigator, height)
         end
     end
     return hit
+end
+
+-- 보스 강공격에 맞은 메카를 seconds초 기절시킨다 (Combat.StunEffect → State.Stunned).
+-- 메카 ASC(Mecha/MechaGAS.lua)만 mechaStaggerable = true라 다른 대상(맨몸 플레이어·적)은 그대로 둔다.
+-- 기절이 끝난 메카는 잠시 State.SuperArmor라 연달아 묶이지 않는다. 피해가 들어간 대상에만 부른다
+function Core.StunMecha(target, seconds)
+    if not target or not target:IsValid() or not seconds or seconds <= 0 then return false end
+    local targetAsc = AbilitySystem.Find(target)
+    if not targetAsc or not targetAsc.mechaStaggerable or targetAsc:HasTag("State.Dead") then return false end
+    return targetAsc:ApplyEffectToSelf(Combat.StunEffect, { setByCaller = { Duration = seconds } }) ~= nil
 end
 
 -- 플레이어의 기존 C++ 총알(ProjectileActor)은 Lua 적을 모르므로, 물리 충돌(OnHit)로 들어온 총알을 피해로 바꾼다.

@@ -73,6 +73,7 @@ Combat.IsAlive(actor)
 -- 범위 공격 (바닥 원기둥 판정, 예고 데칼과 일치)
 local Core = require("Enemy/EnemyCore")
 Core.DamageInRadius(center, radius, "Enemy", amount, obj)  -- 맞은 액터 목록
+Core.StunMecha(actor, seconds)  -- 보스 강공격: 맞은 대상이 메카면 seconds초 기절 (4-1). 피해가 들어간 대상에만 부른다
 ```
 
 - 대상에 ASC가 있으면 `GE_Damage`를 적용하고, 없으면 예전 `OnDamage` 메시지로 대신 보낸다.
@@ -108,6 +109,8 @@ Core.DamageInRadius(center, radius, "Enemy", amount, obj)  -- 맞은 액터 목�
 - 피격 애니메이션은 C++ `UMechaAnimInstance`가 맡는다: 체력 컴포넌트의 `HitCount/LastDamage/LastDirection`을 보고 맞을 때마다 변형 하나를 고른다 — 뒤로 젖힘 / 몸통 비틀림(맞은 어깨가 밀리고 머리가 반대로) / 무릎 꺾임(앞으로 접힘) / 크게 휘청(강타 전용, 머리가 늦게 꺾이고 팔을 허우적댐). 같은 변형은 연달아 나오지 않고 세기는 피격마다 0.85~1.15배로 흔들린다 (C++ 피해 90 이상이 최대). 파괴되면 주저앉는다. Lua 쪽은 할 일이 없다 (`ApplyMechaPointDamage`를 거치면 저절로 나온다).
 - 강공격(한 번에 GAS 체력 `knockbackFrom` 이상)에 맞으면 `MechaGAS.lua`가 때린 쪽 반대로 `obj:Launch` 해서 밀려난다. 벽을 등지고 밀려 카메라가 몸 안까지 당겨지면 C++ `UMechaSpringArmComponent`가 그동안 메카 메시(무기 포함)를 숨긴다 (파괴된 뒤에는 숨기지 않는다).
 - 파괴되면(`Died`) `MechaGAS.lua`가 파괴 연출을 돌린다: 관절(`CONFIG.deathPops`)에서 작은 폭발이 이어지고 `deathBlastAt`초에 큰 폭발·충격파·그을음 자국·화면 흔들림·히트스톱, 그 뒤 잔해에서 불꽃이 잠시 튄다. 몸은 C++ 파괴 자세(주저앉음)로 남는다. 조종 중이던 메카면 잔해 둘레 8방향을 `Raycast`로 재서 가장 트인 쪽에 카메라(`ACameraActor`)를 띄워 `SetViewTargetWithBlend`로 넘긴다 (이 엔진의 `FRotator` 피치는 +가 아래).
+- **보스 강공격 기절**: 보스가 강공격으로 메카를 맞히면 `Core.StunMecha(actor, seconds)`가 `GE_Stun`(State.Stunned)을 건다. 메카 ASC에만 `mechaStaggerable = true`가 있어서 맨몸 플레이어·적에게는 안 걸린다. 길이는 보스 설정에 있다: 골렘 `cfg.mechaStun`(발 구르기 0.8 / 내려찍기 1.4 / 도약 1.8 / 돌진 끝 휘두르기 1.2 / 회전 0.9 / 파운드 1.2 / 2연속 2타 1.5), 로봇 보스 `slamMechaStun` 1.3 / `chargeMechaStun` 1.1. 잔타(콤보·잽·쓸기·충격파·포격)는 기절시키지 않는다.
+  `MechaGAS.lua`는 State.Stunned가 붙으면 C++ `obj:SetMechaStunned(남은 시간)`을 부른다. C++가 그동안 이동·공격·충전·부스트·배리어 입력을 막고, 하던 공격·돌진·상승을 끊고, `UMechaAnimInstance` 기절 애니메이션을 튼다: 맞는 순간 뒤로 젖혀짐 → 무릎이 꺾여 앞으로 숙임 → 골반이 좌우로 쏠리며 고개가 돌고 팔과 칼이 늘어짐(칼끝이 바닥에 끌림, 발은 IK로 고정) → 고개를 털며 일어남. 기절하는 동안 몸 곳곳에서 불꽃이 튄다. 기절 중 또 맞아 길어지면 늘린 시간을 다시 보낸다. 풀리면 `CONFIG.stunGuard`(1.5초) 동안 `GE_MechaStunGuard`(State.SuperArmor)가 걸려 연달아 기절하지 않는다. 남은 기절 시간은 `obj:GetMechaStunRemaining()`.
 - **피격 판정은 몸 크기를 본다**: `Core.FindInCylinder`(→ `Core.DamageInRadius`, 지면 발사체, 보스 부채꼴·회전)는 대상 캡슐이 기준 몸(반지름 0.5, 절반 높이 1.0)보다 큰 만큼 판정을 넓힌다 (`Core.BodyExtra(actor)`). 플레이어 판정은 그대로이고 메카(0.85 / 2.0)는 몸 가장자리·다리에 닿아도 맞는다. 적 공격 판정을 새로 짤 때도 `Core.FindInCylinder`나 `Core.BodyExtra`를 쓴다.
 
 ---
@@ -121,7 +124,7 @@ Core.DamageInRadius(center, radius, "Enemy", amount, obj)  -- 맞은 액터 목�
 | `State.Dead` | 죽음. 피해·회복·대부분의 어빌리티를 막음 |
 | `State.Invulnerable` | 무적. 피해를 막음 (플레이어 피격 직후, 보스 등장·전환 연출) |
 | `State.Stunned` | 경직 (`GE_Stun`). 이동·발동을 막고 `cancelOnTags`로 공격을 끊음 |
-| `State.SuperArmor` | 경직 면역 (`GE_Stun`이 안 걸림). 보스 돌진 중, 골렘 망치 내리치는 순간·도약 강타·회전 중·발 구르기 직전 |
+| `State.SuperArmor` | 경직 면역 (`GE_Stun`이 안 걸림). 보스 돌진 중, 골렘 망치 내리치는 순간·도약 강타·회전 중·발 구르기 직전, 메카 기절이 풀린 직후(`GE_MechaStunGuard`) |
 | `State.Recovering` | 공격이 끊긴 뒤/패턴 뒤 잠시 멈춤 (`GE_Recover`) |
 | `State.Attacking` | 공격 어빌리티가 도는 동안 (activationOwnedTags) |
 | `State.Groggy` | 보스 기절(그로기) 중 (`GolemGroggy`). 다른 패턴·페이즈 전환을 막음. 함께 `State.SuperArmor`가 붙어 경직이 기절 몽타주를 끊지 않음 |
@@ -270,6 +273,8 @@ asc:On("Died", function(spec) end)
 asc:On("AttributeChanged", function(name, new, old) end)
 asc:On("TagAdded", function(tag) end)
 asc:RegisterCue("Cue.Hit", function(spec, event) Core.Shake(0.1) end)  -- 피격 연출
+-- 주의: Core.Shake는 보스 스크립트(Core.ALLOW_SHAKE = true)에서만 흔든다. 공격 예고 데칼(Core.ShowTelegraph/ShowLineTelegraph)은
+-- Core.SHOW_ATTACK_TELEGRAPHS = false라 꺼져 있다 (공격이 아닌 표시는 마지막 인자 force = true)
 asc:SendEvent("Event.Parry", payload)  -- triggerEvents = { "Event.Parry" } 인 어빌리티가 발동
 ```
 

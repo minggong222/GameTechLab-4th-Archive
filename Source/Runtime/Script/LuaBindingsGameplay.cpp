@@ -419,6 +419,17 @@ namespace LuaBindingsDetail
             Pose->SetDropPose(Fall,Hero);
             return true;
         };
+        // 기절 (MechaGAS.lua가 State.Stunned에 맞춰 부른다): seconds초 입력을 막고 기절 애니메이션. 0이면 풀고 털고 일어난다
+        Actor["SetMechaStunned"]=[MechaOf](const FLuaActorRef& R,float Seconds)
+        {
+            MechaOf(R).SetMechaStunned(Seconds);
+            return true;
+        };
+        // 남은 기절 시간 (초, 0이면 기절 아님)
+        Actor["GetMechaStunRemaining"]=[MechaOf](const FLuaActorRef& R)
+        {
+            return MechaOf(R).GetMechaStunRemaining();
+        };
         // 메카 공격·스킬 상태 (GAS 어빌리티가 따라간다): attacking, combo, chargeSkill, bladeActive, quickBoosting, assaulting, destroyed
         // 이름 주의: 아래 디버그 패널용 GetMechaCombatState(Combo, Elapsed, ...)와 겹치면 뒤에 등록된 쪽이 덮어쓴다
         Actor["GetMechaGASState"]=[MechaOf](const FLuaActorRef& R)

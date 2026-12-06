@@ -409,10 +409,10 @@
               "Data": {
                 "Properties": {
                   "Lifetime": {
-                    "Constant": 1.8,
+                    "Constant": 0.9,
                     "CurveKeys": [],
-                    "MaxValue": 1.8,
-                    "MinValue": 1.2,
+                    "MaxValue": 0.9,
+                    "MinValue": 0.6,
                     "Mode": "Uniform"
                   },
                   "bEnabled": true
@@ -972,10 +972,10 @@
               "Data": {
                 "Properties": {
                   "Lifetime": {
-                    "Constant": 2.6,
+                    "Constant": 1.1,
                     "CurveKeys": [],
-                    "MaxValue": 2.6,
-                    "MinValue": 1.8,
+                    "MaxValue": 1.1,
+                    "MinValue": 0.8,
                     "Mode": "Uniform"
                   },
                   "bEnabled": true

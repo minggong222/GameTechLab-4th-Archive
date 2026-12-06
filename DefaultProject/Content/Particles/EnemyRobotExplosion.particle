@@ -909,10 +909,10 @@
               "Data": {
                 "Properties": {
                   "Lifetime": {
-                    "Constant": 3.0,
+                    "Constant": 1.1,
                     "CurveKeys": [],
-                    "MaxValue": 3.0,
-                    "MinValue": 2.2,
+                    "MaxValue": 1.1,
+                    "MinValue": 0.8,
                     "Mode": "Uniform"
                   },
                   "bEnabled": true

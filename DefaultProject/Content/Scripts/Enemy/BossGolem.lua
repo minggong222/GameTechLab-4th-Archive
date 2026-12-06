@@ -60,6 +60,7 @@ local Ability = require("GAS/Ability")
 local AbilitySystem = require("GAS/AbilitySystem")
 local Combat = require("GAS/Combat")
 local Core = require("Enemy/EnemyCore")
+Core.ALLOW_SHAKE = true -- 일반 몹은 화면을 흔들지 않는다. 보스는 흔든다
 
 local atan2 = math.atan2 or math.atan
 
@@ -324,6 +325,17 @@ local CONFIG = {
     groggyDecayRate = 2.0,      -- 초당 이만큼 줄어든다
     groggyLockout = 8.0,        -- 일어난 뒤 게이지가 쌓이지 않는 시간
     groggyShake = 0.5,
+
+    -- 메카 기절 (초). 강공격에 맞은 메카가 휘청이며 조작이 잠긴다 (Core.StunMecha). 잔타(콤보·잽·쓸기·충격파)는 안 묶는다
+    mechaStun = {
+        stomp = 0.8,
+        slam = 1.4,
+        leap = 1.8,
+        dash = 1.2,             -- 돌진 끝 휘두르기 (몸통 박치기는 기절 없음)
+        spin = 0.9,
+        pound = 1.2,
+        double = 1.5,           -- 2연속 내려찍기의 2타 (1타는 기절 없음)
+    },
 
     impactSound = "Sounds/Weapons_Rifle_Noise-Exterior-Close_01.WAV",
     swingFx = "Particles/EnemyWarriorSlash.particle",   -- 휘두른 호를 따라
@@ -608,8 +620,9 @@ local function StopMontage(blendOut)
 end
 
 -- 원 판정 + 데칼·소리·흔들림. 맞힌 대상이 있으면 true
-local function Impact(center, radius, damage, shake)
+local function Impact(center, radius, damage, shake, stun)
     local hits = Core.DamageInRadius(center, radius, cfg.targetTag, damage, obj)
+    for _, actor in ipairs(hits) do Core.StunMecha(actor, stun) end
     Core.SpawnGroundDecal(center, radius, 0.45, Core.COLOR_DANGER, Core.RING_TEXTURE, { 0.0, 0.02, 0.1, 0.3 })
     Core.PlaySound(cfg.impactSound, center, 1.0, 0.5)
     Core.ActivateFx(cfg.impactFx)
@@ -620,7 +633,7 @@ local function Impact(center, radius, damage, shake)
 end
 
 -- 앞쪽 부채꼴(반지름 radius, 반각 halfAngle도) 안의 대상에게 피해. 부채꼴 원점은 몸 중심
-local function SweepHit(hit)
+local function SweepHit(hit, stun)
     local forward = Forward()
     local center = obj.Location
     local landed = false
@@ -634,6 +647,7 @@ local function SweepHit(hit)
             or offset:Normalize():Dot(forward) >= math.cos(math.min(math.pi, math.rad(hit.halfAngle) + widen))
         if inside and actor:IsValid() then
             if Combat.ApplyDamage(obj, actor, hit.damage, forward) then
+                Core.StunMecha(actor, stun)
                 Core.Shake(0.15 * hit.damage)
                 landed = true
             end
@@ -923,7 +937,7 @@ local Stomp = Ability.Define({
         self:Delay(impact, function()
             self:RemoveOwnedTag("State.SuperArmor")
             local center = obj.Location
-            local hit = Impact(center, cfg.stompRadius, cfg.stompDamage, cfg.stompShake)
+            local hit = Impact(center, cfg.stompRadius, cfg.stompDamage, cfg.stompShake, cfg.mechaStun.stomp)
             -- 맞았든 아니든 원 안의 대상은 밀어낸다
             for _, actor in ipairs(Core.FindInCylinder(center, cfg.stompRadius, cfg.targetTag)) do
                 local away = Core.Horizontal(actor.Location - center)
@@ -969,7 +983,7 @@ local Slam = Ability.Define({
         self:Delay(impact, function()
             self:RemoveOwnedTag("State.SuperArmor")
             self.data.struck = true
-            NoteDodge(wasInside, Impact(center, cfg.slamRadius, cfg.slamDamage, cfg.slamShake))
+            NoteDodge(wasInside, Impact(center, cfg.slamRadius, cfg.slamDamage, cfg.slamShake, cfg.mechaStun.slam))
             if IsPhase2() then RingWave(center, cfg.slamWaveBolts, cfg.slamWaveSpeed, cfg.slamRadius * 0.6) end
         end)
         self:Delay(At(cfg.slamLand), function() Core.Stop() end)
@@ -1045,7 +1059,7 @@ local Leap = Ability.Define({
             Core.Stop()
         end)
         self:Delay(impact, function()
-            NoteDodge(wasInside, Impact(center, cfg.leapRadius, cfg.leapDamage, cfg.leapShake))
+            NoteDodge(wasInside, Impact(center, cfg.leapRadius, cfg.leapDamage, cfg.leapShake, cfg.mechaStun.leap))
             Core.SpawnFx(cfg.smashFx, Core.GroundAt(center) + FVector(0.0, 0.0, 0.3), nil, 2.0)
             Core.SpawnFx(cfg.dashFx, Core.GroundAt(center) + FVector(0.0, 0.0, 0.3), nil, 1.5)
             if IsPhase2() then RingWave(center, cfg.leapWaveBolts, cfg.leapWaveSpeed, cfg.leapRadius * 0.6) end
@@ -1103,7 +1117,7 @@ local DashStrike = Ability.Define({
         end)
         self:Delay(At(hit.time), function()
             SwingTrail(hit)
-            local landed = SweepHit(hit)
+            local landed = SweepHit(hit, cfg.mechaStun.dash)
             Core.SpawnFx(cfg.smashFx, Core.GroundAt(LocalPoint(hit.forward + hit.radius * 0.4, 0.0)) + FVector(0, 0, 0.3), nil, 2.0)
             Core.Shake(0.4)
             Core.HitStop(0.06)
@@ -1195,6 +1209,7 @@ local Spin = Ability.Define({
                     self.data.hit[key] = true
                     local away = Core.Horizontal(actor.Location - obj.Location):Normalize()
                     if Combat.ApplyDamage(obj, actor, cfg.spinDamage, away) then
+                        Core.StunMecha(actor, cfg.mechaStun.spin)
                         Core.Shake(0.3)
                         Core.HitStop(0.05)
                         Landed()
@@ -1256,7 +1271,7 @@ local Pound = Ability.Define({
             self:RemoveOwnedTag("State.SuperArmor")
             self.data.struck = true
             local center = self.data.center or LocalPoint(cfg.poundForward, cfg.poundRight)
-            Impact(center, cfg.poundRadius, cfg.poundDamage, cfg.poundShake)
+            Impact(center, cfg.poundRadius, cfg.poundDamage, cfg.poundShake, cfg.mechaStun.pound)
             for _, direction in ipairs(self.data.directions or { Forward() }) do
                 Core.FireGroundProjectile({
                     from = center + direction * 1.0,
@@ -1318,7 +1333,7 @@ local DoublePound = Ability.Define({
             self:RemoveOwnedTag("State.SuperArmor")
             self.data.struck = true
             local center2 = self.data.center2
-            NoteDodge(self.data.wasInside, Impact(center2, h2.radius, h2.damage, cfg.doubleShake))
+            NoteDodge(self.data.wasInside, Impact(center2, h2.radius, h2.damage, cfg.doubleShake, cfg.mechaStun.double))
             if IsPhase2() then RingWave(center2, cfg.doubleWaveBolts, cfg.doubleWaveSpeed, h2.radius * 0.6) end
         end)
         ChainAt(self, "double", cfg.doubleChainAt)

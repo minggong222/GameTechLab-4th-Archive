@@ -24,6 +24,14 @@
 --   조종 중인 폰일 때만 "Player" 태그를 달고 PlayerHealth / PlayerMaxHealth / PlayerDead를 쓴다
 --   (떨어져 내려와 타기 전의 빈 메카를 적이 노리지 않게). 죽으면 "GameFlow" 액터에 OnPlayerDead를 보낸다.
 --
+-- ===== 기절 (보스 강공격) =====
+--   보스 강공격(골렘 내려찍기·도약·돌진 끝 휘두르기 등, 로봇 보스 내려찍기·돌진)이 맞으면 Core.StunMecha가 GE_Stun(State.Stunned)을 건다.
+--   ASC에 mechaStaggerable = true를 달아 두어 그 함수가 메카만 고른다.
+--   State.Stunned가 붙으면 C++ SetMechaStunned(남은 시간): 이동·공격·부스트·배리어 입력이 잠기고 하던 공격·돌진이 끊기며
+--   기절 애니메이션(움찔 → 무릎 꺾여 숙임 → 휘청 → 고개 털고 일어남)이 돈다. 몸 곳곳에서 불꽃이 튄다.
+--   기절 중 또 맞아 길어지면 C++에도 늘린 시간을 다시 보낸다. 풀리면 CONFIG.stunGuard초 GE_MechaStunGuard(State.SuperArmor)라
+--   연달아 묶이지 않는다 (GE_Stun은 State.SuperArmor에 막힌다).
+--
 -- ===== 파괴 연출 =====
 --   죽으면 몸 곳곳(관절)에서 작은 폭발이 이어지다가(CONFIG.deathPops) deathBlastAt초에 큰 폭발 + 충격파 + 그을음 자국,
 --   그 뒤 잔해에서 연기·불꽃이 잠시 튄다. 몸은 C++ 피격 애니메이션의 파괴 자세(주저앉음)로 남는다.
@@ -33,6 +41,7 @@ local AbilitySystem = require("GAS/AbilitySystem")
 local Attributes = require("GAS/Attributes")
 local Ability = require("GAS/Ability")
 local Combat = require("GAS/Combat")
+local Effect = require("GAS/Effect")
 local EnemyCore = require("Enemy/EnemyCore")   -- 파티클·바닥 자국 도우미만 쓴다
 
 local CONFIG = {
@@ -52,11 +61,21 @@ local CONFIG = {
     landingLaunchUp = 0.8,      -- 날아가는 방향의 위쪽 성분 (수평 1 기준)
     landingDamageDelay = 0.35,  -- 날아오른 뒤 피해 (죽으면 공중에서 래그돌)
     hitShake = 0.2,
+    assaultShake = 0.25,        -- 돌진으로 적을 들이받을 때 흔들림
     hitStop = 0.04,
     knockbackFrom = 2.0,        -- 한 번에 이만큼 이상 잃으면 (보스 강공격) 맞은 방향으로 밀려난다
     knockbackPower = 3.0,       -- Launch 세기 = knockbackPower + 잃은 체력 × knockbackPerDamage (최대 knockbackMax)
     knockbackPerDamage = 0.7,   -- 보스 강타(3)에 1m 남짓. 더 세면 벽을 등졌을 때 카메라가 메카 안으로 들어간다
     knockbackMax = 6.0,
+
+    -- 기절 (보스 강공격). 길이는 보스 스크립트가 정한다 (BossGolem cfg.mechaStun, BossRobot slamMechaStun/chargeMechaStun)
+    stunGuard = 1.5,            -- 기절이 풀린 뒤 다시 기절하지 않는 시간
+    stunStartFx = { "Particles/EnemyDroneImpact.particle", "Particles/BulletHitMech.particle" },
+    stunSparkFx = "Particles/BulletHitMech.particle",   -- 기절 중 몸 곳곳에서 튀는 불꽃
+    stunSparkInterval = 0.28,
+    stunSparkBones = { "HD_Neck", "BD_Spine2", "AL_LeftArm", "AR_RightArm", "AL_LeftForeArm", "AR_RightForeArm" },
+    stunShake = 0.35,
+    stunHitStop = 0.08,
 
     -- 파괴 연출 (시각은 죽은 뒤 초)
     deathPops = {               -- 관절에서 터지는 작은 폭발
@@ -92,6 +111,15 @@ local hitId = 0
 local state = {}                -- 이번 Tick의 C++ 메카 상태
 local death                     -- 파괴 연출 진행 { time, pop, blasted, smoke }
 local deathCam                  -- 파괴 때 띄운 카메라 액터
+local stun                      -- 기절 중 { sent = C++에 보낸 남은 시간, spark = 다음 불꽃까지 }
+
+-- 기절이 풀린 뒤 잠깐 State.SuperArmor (GE_Stun이 막힌다)
+local StunGuardEffect = Effect.Duration({
+    name = "GE_MechaStunGuard",
+    duration = { setByCaller = "Duration", default = 1.5 },
+    grantedTags = { "State.SuperArmor" },
+    applicationBlocked = { "State.Dead" },
+})
 
 -- ---------- C++ 체력과 맞추기 ----------
 
@@ -233,7 +261,7 @@ local MechaAssault = Ability.Define({
                 local direction = Horizontal(enemy.Location - obj.Location):Normalize()
                 if Combat.ApplyDamage(obj, enemy, CONFIG.ramDamage, direction, enemy.Location) then
                     self:ApplyEffectToTarget(enemy, Combat.StunEffect, { setByCaller = { Duration = CONFIG.ramStun } })
-                    pcall(function() StartCameraShake(0.25) end)
+                    if CONFIG.assaultShake > 0.0 then pcall(function() StartCameraShake(CONFIG.assaultShake) end) end
                 end
             end
         end
@@ -344,7 +372,7 @@ local function Sound(location, volume, pitch)
 end
 
 local function Shake(scale)
-    if isPlayer then pcall(function() StartCameraShake(scale) end) end
+    if isPlayer and scale > 0.0 then pcall(function() StartCameraShake(scale) end) end
 end
 
 -- 조종석 카메라는 벽을 등지면 몸 안에 있어 폭발이 화면을 덮는다: 잔해 둘레에서 가장 트인 쪽으로 물러난 카메라로 바꾼다
@@ -423,7 +451,50 @@ local function UpdateDeath(dt)
     if death.time >= CONFIG.deathSmokeUntil and death.blasted then death = nil end
 end
 
+-- ---------- 기절 ----------
+
+local function SendStun(seconds)
+    pcall(function() obj:SetMechaStunned(seconds) end)
+end
+
+local function StartStun()
+    if stun or not asc or asc:HasTag("State.Dead") then return end
+    local remaining = asc:GetTimeRemaining("State.Stunned")
+    stun = { sent = remaining, spark = 0.12 }
+    SendStun(remaining)
+    local head = BonePosition("HD_Neck")
+    for _, path in ipairs(CONFIG.stunStartFx) do EnemyCore.SpawnFx(path, head, nil, 1.5) end
+    Sound(head, 0.7, 1.6)
+    Shake(CONFIG.stunShake)
+    if isPlayer then pcall(function() StartHitStop(CONFIG.stunHitStop, 0.05) end) end
+    print(string.format("[MechaGAS] stunned %.2fs", remaining))
+end
+
+local function EndStun(guard)
+    if not stun then return end
+    stun = nil
+    SendStun(0)
+    if guard and asc and not asc:HasTag("State.Dead") then
+        asc:ApplyEffectToSelf(StunGuardEffect, { setByCaller = { Duration = CONFIG.stunGuard } })
+    end
+end
+
+local function UpdateStun(dt)
+    if not stun then return end
+    -- 기절 중 또 맞아 길어졌으면 C++에도 늘린다 (애니메이션이 다시 움찔한다)
+    local remaining = asc:GetTimeRemaining("State.Stunned")
+    if remaining > stun.sent + 0.05 then SendStun(remaining) end
+    stun.sent = remaining
+    stun.spark = stun.spark - dt
+    if stun.spark <= 0.0 then
+        stun.spark = CONFIG.stunSparkInterval * (0.6 + 0.8 * math.random())
+        local bones = CONFIG.stunSparkBones
+        EnemyCore.SpawnFx(CONFIG.stunSparkFx, BonePosition(bones[math.random(#bones)]), nil, 1.0)
+    end
+end
+
 local function Die(spec)
+    EndStun(false)
     death = { time = 0.0, pop = 1, blasted = false, smoke = 0.0 }
     StartDeathCamera()
     asc:CancelAllAbilities()
@@ -452,6 +523,8 @@ end
 
 local function Reset()
     death = nil
+    if stun then EndStun(false) end
+    SendStun(0)
     StopDeathCamera()
     isPlayer = false
     lastSpec = nil
@@ -462,6 +535,9 @@ local function Reset()
         values = { MaxHealth = CONFIG.maxHealth, Health = CONFIG.maxHealth, AttackPower = CONFIG.attackPower },
         abilities = ABILITIES,
     })
+    asc.mechaStaggerable = true     -- Core.StunMecha(보스 강공격)가 이 ASC에만 기절을 건다
+    asc:On("TagAdded", function(tag) if tag == "State.Stunned" then StartStun() end end)
+    asc:On("TagRemoved", function(tag) if tag == "State.Stunned" then EndStun(true) end end)
     asc:On("AttributeChanged", function(name)
         if name == "Health" or name == "MaxHealth" then Publish() end
     end)
@@ -475,7 +551,7 @@ local function Reset()
     asc:On("Died", Die)
     asc:RegisterCue("Cue.Hit", function()
         if not isPlayer then return end
-        pcall(function() StartCameraShake(CONFIG.hitShake) end)
+        if CONFIG.hitShake > 0.0 then pcall(function() StartCameraShake(CONFIG.hitShake) end) end
         pcall(function() StartHitStop(CONFIG.hitStop, 0.05) end)
     end)
     Sync()
@@ -518,10 +594,12 @@ function Tick(dt)
         Mirror("Ability.Mecha.Melee", state.attacking and not state.chargeSkill)
         Mirror("Ability.Mecha.QuickBoost", state.quickBoosting)
         Mirror("Ability.Mecha.Assault", state.assaulting)
+        UpdateStun(dt)
     end
     asc:Tick(dt)
 end
 
 function EndPlay()
+    stun = nil
     if isPlayer then obj:RemoveTag("Player") end
 end
