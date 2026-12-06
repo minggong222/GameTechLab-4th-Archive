@@ -140,7 +140,7 @@ local aimConfig = {
     minMuzzleDistance = 0.25, -- 완전 조준 시 카메라보다 최소 25cm 앞에 총구를 둔다.
     Vector = {
         autoAlignMuzzle = false, muzzleForward = FVector(1.0, 0.0, 0.0),
-        fov = 35.0, offset = FVector(0.0, -0.12, 0.06), rotation = FRotator(0.0, 0.0, 0.0),
+        fov = 25.0, offset = FVector(0.0, -0.12, 0.09), rotation = FRotator(0.85, 0.0, 0.1),
     },
     M4 = {
         autoAlignMuzzle = false,

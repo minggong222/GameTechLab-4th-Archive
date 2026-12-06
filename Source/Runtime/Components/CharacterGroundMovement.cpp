@@ -32,6 +32,21 @@ namespace
             / Normal.Z);
     }
 
+    FVector KeepAscentOutsideRamp(const FVector& Move, const FVector& Normal)
+    {
+        const FVector HorizontalNormal = HorizontalPart(Normal);
+        const float HorizontalLengthSq = HorizontalNormal.SizeSquared();
+        const float IntoSurface = Move.Dot(Normal);
+        // Leave a small separating component so a tangent takeoff does not
+        // remain glued to the ramp as gravity and air input are applied.
+        const float Separation = std::max(0.0f, Move.Z * Normal.Z * 0.1f);
+        if (IntoSurface >= Separation || HorizontalLengthSq <= SMALL_NUMBER)
+            return Move;
+        // Keep jump height unchanged. Slow only the uphill horizontal component
+        // when it would otherwise carry the capsule back into its takeoff ramp.
+        return Move - HorizontalNormal * ((IntoSurface - Separation) / HorizontalLengthSq);
+    }
+
     float FloorHeightAt(const FHitResult& Floor, const FVector& XY)
     {
         const FVector Offset = XY - Floor.ImpactPoint;
@@ -91,7 +106,49 @@ bool UCharacterMovementComponent::SweepGroundCapsule(
         Start, Delta,
         Capsule->GetScaledCapsuleRadius() - SweepInset,
         Capsule->GetScaledCapsuleHalfHeight() - SweepInset,
-        GetOwner(), OutHit, Capsule);
+        GetOwner(), OutHit, Capsule, true);
+}
+
+bool UCharacterMovementComponent::ResolveGeometryPenetration(const FHitResult& InitialHit)
+{
+    if (!InitialHit.bStartPenetrating || !CanUseCapsuleGeometry())
+        return false;
+
+    // Solve shallow overlaps at seams before committing a position. Multiple
+    // planes may overlap at a ramp edge; a single normal is not always enough.
+    constexpr float MaxRecoveryDistance = 0.2f;
+    constexpr int32 MaxRecoveryIterations = 6;
+    const FVector Original = UpdatedComponent->GetWorldLocation();
+    FVector Candidate = Original;
+    FHitResult Hit = InitialHit;
+    float TotalAdjustment = 0.0f;
+    for (int32 Attempt = 0; Attempt < MaxRecoveryIterations; ++Attempt)
+    {
+        if (!std::isfinite(Hit.PenetrationDepth) || Hit.PenetrationDepth < 0.0f)
+            return false;
+        const FVector Normal = Hit.Normal.GetSafeNormal();
+        if (!std::isfinite(Normal.X) || !std::isfinite(Normal.Y) || !std::isfinite(Normal.Z)
+            || Normal.SizeSquared() <= SMALL_NUMBER)
+            return false;
+        const FVector Adjustment = ConstrainDirectionToPlane(
+            Normal * (Hit.PenetrationDepth + MoveStopDistance));
+        TotalAdjustment += Adjustment.Size();
+        if (Adjustment.SizeSquared() <= SMALL_NUMBER || TotalAdjustment > MaxRecoveryDistance)
+            return false;
+        Candidate += Adjustment;
+
+        FHitResult Check;
+        const bool bBlocked = SweepGroundCapsule(Candidate, Normal * GroundClearance, Check);
+        if (!bBlocked || !Check.bStartPenetrating)
+        {
+            // Only the resolved endpoint is committed; failed attempts leave
+            // the character at its original position rather than teleporting it.
+            return MoveUpdatedComponent(Candidate - Original,
+                UpdatedComponent->GetWorldRotation(), false, nullptr);
+        }
+        Hit = Check;
+    }
+    return false;
 }
 
 bool UCharacterMovementComponent::FindGeometryFloor(
@@ -133,8 +190,14 @@ bool UCharacterMovementComponent::MoveWithGeometrySweep(
         return true;
     }
 
-    const FVector Start = UpdatedComponent->GetWorldLocation();
-    if (!SweepGroundCapsule(Start, Delta, OutHit))
+    FVector Start = UpdatedComponent->GetWorldLocation();
+    bool bBlocked = SweepGroundCapsule(Start, Delta, OutHit);
+    if (bBlocked && OutHit.bStartPenetrating && ResolveGeometryPenetration(OutHit))
+    {
+        Start = UpdatedComponent->GetWorldLocation();
+        bBlocked = SweepGroundCapsule(Start, Delta, OutHit);
+    }
+    if (!bBlocked)
     {
         MoveUpdatedComponent(Delta, Rotation, false, nullptr);
         return true;
@@ -192,7 +255,8 @@ bool UCharacterMovementComponent::TryGeometryStepUp(
 
     const float Rise =
         FloorHeightAt(LandingFloor, Forward) - FloorHeightAt(OldFloor, Start);
-    if (Rise <= StepHeightTolerance || Rise > StepHeight + StepHeightTolerance)
+    // A zero-height seam is also a valid crossing, not an invalid stair.
+    if (Rise < -GroundClearance || Rise > StepHeight + StepHeightTolerance)
         return false;
 
     const float Down = std::max(0.0f, LandingFloor.Distance - GroundClearance);
@@ -209,10 +273,18 @@ void UCharacterMovementComponent::MoveAlongGeometryFloor(
     if (HorizontalDelta.SizeSquared() <= SMALL_NUMBER)
         return;
 
-    const FVector Start = UpdatedComponent->GetWorldLocation();
+    FVector Start = UpdatedComponent->GetWorldLocation();
     FHitResult Floor;
-    const bool bHasFloor = FindGeometryFloor(
+    bool bHasFloor = FindGeometryFloor(
         Start, GetStepHeightWorld() + GroundClearance * 2.0f, Floor);
+    if (!bHasFloor && Floor.bStartPenetrating && ResolveGeometryPenetration(Floor))
+    {
+        Start = UpdatedComponent->GetWorldLocation();
+        bHasFloor = FindGeometryFloor(Start, GetStepHeightWorld() + GroundClearance * 2.0f, Floor);
+    }
+
+    bool bHasMovementFloor = bHasFloor;
+    FVector MovementFloorNormal = bHasFloor ? Floor.ImpactNormal : FVector(0.0f, 0.0f, 1.0f);
 
     const FVector Delta = bHasFloor
         ? AlongFloor(HorizontalDelta, Floor.ImpactNormal)
@@ -227,10 +299,14 @@ void UCharacterMovementComponent::MoveAlongGeometryFloor(
 
     FVector Remaining = HorizontalDelta * (1.0f - Hit.Time);
 
-    // 평면에서 램프를 처음 만난 경우, 남은 이동을 새 표면에 맞춤
-    if (IsWalkable(Hit) && Remaining.SizeSquared() > SMALL_NUMBER)
+    // Recompute against each new walkable plane, including ramp -> flat.
+    // Keep this plane for the final slide instead of reusing the old ramp.
+    for (int32 Attempt = 0; Attempt < 3 && IsWalkable(Hit)
+        && Remaining.SizeSquared() > SMALL_NUMBER; ++Attempt)
     {
-        const FVector RampDelta = AlongFloor(Remaining, Hit.ImpactNormal);
+        MovementFloorNormal = Hit.ImpactNormal;
+        bHasMovementFloor = true;
+        const FVector RampDelta = AlongFloor(Remaining, MovementFloorNormal);
         if (MoveWithGeometrySweep(RampDelta, Rotation, Hit))
             return;
 
@@ -253,8 +329,8 @@ void UCharacterMovementComponent::MoveAlongGeometryFloor(
     if (InwardDelta < 0.0f)
         Remaining -= WallNormal * InwardDelta;
 
-    const FVector SlideDelta = bHasFloor
-        ? AlongFloor(Remaining, Floor.ImpactNormal)
+    const FVector SlideDelta = bHasMovementFloor
+        ? AlongFloor(Remaining, MovementFloorNormal)
         : Remaining;
 
     FHitResult SlideHit;
@@ -263,11 +339,16 @@ void UCharacterMovementComponent::MoveAlongGeometryFloor(
 
 void UCharacterMovementComponent::MaintainGeometryFloor()
 {
-    const FVector Center = UpdatedComponent->GetWorldLocation();
+    FVector Center = UpdatedComponent->GetWorldLocation();
     FHitResult Floor;
 
-    if (!FindGeometryFloor(
-        Center, GetStepHeightWorld() + GroundClearance * 2.0f, Floor))
+    bool bHasFloor = FindGeometryFloor(Center, GetStepHeightWorld() + GroundClearance * 2.0f, Floor);
+    if (!bHasFloor && Floor.bStartPenetrating && ResolveGeometryPenetration(Floor))
+    {
+        Center = UpdatedComponent->GetWorldLocation();
+        bHasFloor = FindGeometryFloor(Center, GetStepHeightWorld() + GroundClearance * 2.0f, Floor);
+    }
+    if (!bHasFloor)
     {
         if (GravityScale > 0.0f)
         {
@@ -290,32 +371,44 @@ void UCharacterMovementComponent::MaintainGeometryFloor()
 void UCharacterMovementComponent::MoveInAirWithGeometry(
     const FVector& Delta, const FRotator& Rotation)
 {
-    FHitResult Hit;
-    if (MoveWithGeometrySweep(Delta, Rotation, Hit))
-        return;
-
-    if (Delta.Z < 0.0f && Hit.Normal.Z > SMALL_NUMBER && IsWalkable(Hit))
+    FVector Remaining = Delta;
+    // A takeoff ramp can be followed immediately by a second floor plane.
+    // Consume the remaining movement after each collision, not just the first.
+    constexpr int32 MaxAirMoveIterations = 4;
+    for (int32 Attempt = 0; Attempt < MaxAirMoveIterations
+        && Remaining.SizeSquared() > SMALL_NUMBER; ++Attempt)
     {
-        ProcessLanded(Hit);
-        return;
-    }
+        FHitResult Hit;
+        if (MoveWithGeometrySweep(Remaining, Rotation, Hit))
+            return;
+        // MoveWithGeometrySweep already attempts bounded MTD recovery.
+        if (Hit.bStartPenetrating)
+            return;
 
-    const float InwardSpeed = Velocity.Dot(Hit.Normal);
-    if (InwardSpeed < 0.0f)
-        Velocity -= Hit.Normal * InwardSpeed;
+        if (Remaining.Z < 0.0f && Hit.Normal.Z > SMALL_NUMBER && IsWalkable(Hit))
+        {
+            ProcessLanded(Hit);
+            return;
+        }
 
-    if (Hit.bStartPenetrating)
-        return;
-
-    FVector Slide = ComputeSlideVector(Delta, 1.0f - Hit.Time, Hit.Normal, Hit);
-    if (Delta.Z <= 0.0f)
-        Slide.Z = std::min(0.0f, Slide.Z);
-
-    FHitResult SlideHit;
-    if (!MoveWithGeometrySweep(Slide, Rotation, SlideHit)
-        && Slide.Z < 0.0f && SlideHit.Normal.Z > SMALL_NUMBER
-        && IsWalkable(SlideHit))
-    {
-        ProcessLanded(SlideHit);
+        const FVector Normal = Hit.Normal.GetSafeNormal();
+        if (Normal.SizeSquared() <= SMALL_NUMBER)
+            return;
+        const float RemainingTime = std::clamp(1.0f - Hit.Time, 0.0f, 1.0f);
+        if (Remaining.Z > 0.0f && Velocity.Z > 0.0f && IsWalkable(Hit))
+        {
+            Velocity = KeepAscentOutsideRamp(Velocity, Normal);
+            Remaining = KeepAscentOutsideRamp(Remaining * RemainingTime, Normal);
+        }
+        else
+        {
+            // Walls and ceilings still block their normal velocity component.
+            const float InwardSpeed = Velocity.Dot(Normal);
+            if (InwardSpeed < 0.0f)
+                Velocity -= Normal * InwardSpeed;
+            Remaining = ComputeSlideVector(Remaining, RemainingTime, Normal, Hit);
+            if (Delta.Z <= 0.0f)
+                Remaining.Z = std::min(0.0f, Remaining.Z);
+        }
     }
 }
