@@ -156,7 +156,7 @@ local aimConfig = {
     minMuzzleDistance = 0.25, -- 완전 조준 시 카메라보다 최소 25cm 앞에 총구를 둔다.
     Vector = {
         autoAlignMuzzle = false, muzzleForward = FVector(1.0, 0.0, 0.0),
-        fov = 25.0, offset = FVector(0.0, -0.12, 0.09), rotation = FRotator(0.85, 0.0, 0.1),
+        fov = 25.0, offset = FVector(0.0, -0.12, 0.1), rotation = FRotator(0.8, 0.0, 0.1),
     },
     M4 = {
         autoAlignMuzzle = false,
@@ -243,7 +243,7 @@ local recoilConfig = {
 
 local weapons = {
     Vector = {
-        name = "Vector", meshAsset = "FBX/Vector/Vector.fbx.bin", magazineSize = 25,
+        name = "Vector", meshAsset = "FBX/Vector/Vector.fbx.bin", magazineSize = 20,
         weaponForwardOffset = 0.45, weaponVerticalOffset = -1.6, -- Vector 평상시 팔 위치(m).
         animationFolder = "Content/FBX/Vector/", reloadDuration = 1.5, fireInterval = 0.06,
         automatic = true, damage = 1, hudId = 3,
