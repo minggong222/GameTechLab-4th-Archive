@@ -40,15 +40,15 @@ local DEFAULTS = {
     maxHealth = 5,
     mechaDamageTaken = 4.0,     -- 메카에게 맞을 때 받는 피해 배율. 잡몹은 메카 검 한 번(2.5×4=10)에 쓸리게. 보스는 1
     walkSpeed = 400.0,          -- CharacterMovement 단위(cm/s)
-    detectionRadius = 25.0,     -- 이 안의 대상만 쫓는다
-    loseRadius = 35.0,          -- 쫓던 대상이 이보다 멀어지면 포기
+    detectionRadius = 40.0,     -- 이 안의 대상만 쫓는다
+    loseRadius = 60.0,          -- 쫓던 대상이 이보다 멀어지면 포기
     targetTag = "Player",
     retargetInterval = 0.5,     -- 대상을 다시 찾는 간격 (초)
     -- 인지·이동 (Core.UpdateTarget / Core.ChaseTo). 일반 적 두뇌(MeleeBrain·RangedBrain)가 켠다
     requireSight = false,       -- true면 벽 너머의 대상은 찾지 않는다 (맞으면 바로 알아챈다)
-    closeSenseRadius = 5.0,     -- requireSight여도 이 거리 안이면 보지 않고도 알아챈다
+    closeSenseRadius = 10.0,     -- requireSight여도 이 거리 안이면 보지 않고도 알아챈다
     noticeWhenSeen = true,      -- 플레이어 화면에 보이면(플레이어가 발견하면) 감지 반경·시야와 상관없이 바로 플레이어를 쫓는다
-    noticeWhenSeenRadius = 80.0, -- 그래도 이보다 멀면 화면에 보여도 알아채지 않는다 (m)
+    noticeWhenSeenRadius = 100.0, -- 그래도 이보다 멀면 화면에 보여도 알아채지 않는다 (m)
     memoryTime = 6.0,           -- 대상이 시야에서 사라진 뒤 마지막으로 본 곳을 쫓는 시간 (초)
     eyeHeight = 0.6,            -- 시야 레이를 쏘는 높이 (캡슐 중심 기준, m)
     useNavigation = true,       -- 내비메시가 있으면 경로를 따라 쫓는다. 없으면 벽을 피해 조향한다
@@ -838,7 +838,7 @@ function Core.SpottedByPlayer()
     local player = nil
     pcall(function() player = GetPlayerPawn() end)
     if not player or not IsAlive(player) or not player:HasTag(cfg.targetTag) then return nil end
-    if Core.DistanceTo(player) > (cfg.noticeWhenSeenRadius or 80.0) then return nil end
+    if Core.DistanceTo(player) > (cfg.noticeWhenSeenRadius or 100.0) then return nil end
     -- 화면 투영의 visible은 카메라에서 쏜 레이가 막히면 false다 (손에 든 무기·다른 적·메시에 자주 막힌다)
     local x, y, visible = nil, nil, false
     pcall(function() x, y, visible = ProjectObjectiveToScreen(obj.Location + FVector(0, 0, cfg.eyeHeight or 0.6)) end)

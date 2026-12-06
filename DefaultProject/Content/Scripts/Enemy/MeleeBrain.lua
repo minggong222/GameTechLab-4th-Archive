@@ -24,8 +24,8 @@ local DEFAULTS = {
     surroundRadius = 10.0,      -- 대상이 이 거리 안이면 대상 주변에 자기 자리를 맡아 둘러싸고 때린다 (아래 "포위")
     maxHealth = 5,
     walkSpeed = 400.0,
-    detectionRadius = 35.0,     -- 보이면 이 거리에서 알아챈다 (맞거나 경보를 받으면 더 멀리서도: EnemyCore aggro)
-    loseRadius = 45.0,
+    detectionRadius = 50.0,     -- 보이면 이 거리에서 알아챈다 (맞거나 경보를 받으면 더 멀리서도: EnemyCore aggro)
+    loseRadius = 65.0,
 
     attackRange = 1.6,      -- 대상이 이 거리 안이면 공격을 시작한다
     attackReach = 1.0,      -- 몸 앞 이 거리 지점을 중심으로

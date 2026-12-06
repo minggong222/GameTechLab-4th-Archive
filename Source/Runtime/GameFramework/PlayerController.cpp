@@ -1,4 +1,6 @@
 #include "EnginePCH.h"
+#include "Gameplay/Actor/MechaCharacter.h"
+#include "Components/MechaLockOnComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/Character.h"
@@ -42,15 +44,17 @@ float APlayerController::SetMouseSensitivityScale(float Scale)
 void APlayerController::ProcessPlayerInput(float DeltaTime)
 {
 	if (IsCinematicInputBlocked()) { ClearInputState(); return; }
-	if (!PossessedPawn) return;
+	if (!PossessedPawn) { MouseWheelAxis=0; return; }
 	if (!PossessedPawn->IsGameplayInputEnabled())
 	{
-		MouseAxisX = MouseAxisY = 0.0f;
+		MouseAxisX = MouseAxisY = MouseWheelAxis = 0.0f;
+        if(auto* M=Cast<AMechaCharacter>(PossessedPawn))M->GetMechaLockOn()->ResetWheelInput();
 		return;
 	}
 	if (GetWorld() && GetWorld()->GetGameMode() && !GetWorld()->GetGameMode()->AllowsPlayerControllerInput())
 	{
-		MouseAxisX = MouseAxisY = 0.0f;
+		MouseAxisX = MouseAxisY = MouseWheelAxis = 0.0f;
+        if(auto* M=Cast<AMechaCharacter>(PossessedPawn))M->GetMechaLockOn()->ResetWheelInput();
 		return;
 	}
 	const float Forward = static_cast<float>(bKeyDown[static_cast<int32>(EKeyCode::W)]) -
@@ -78,6 +82,10 @@ void APlayerController::ProcessPlayerInput(float DeltaTime)
 
 
 	
+	if(auto* Mecha=Cast<AMechaCharacter>(PossessedPawn))Mecha->GetMechaLockOn()->HandleWheelInput(MouseWheelAxis);
+    MouseWheelAxis=0;
+	if(auto* Mecha=Cast<AMechaCharacter>(PossessedPawn))
+		if(!UsesFreeCursorInput()&&Mecha->GetMechaLockOn()->HandleLookInput(MouseAxisX,MouseAxisY,DeltaTime))MouseAxisX=MouseAxisY=0;
 	const float MouseSensitivity = LookSensitivity * GetMouseSensitivityScale();
 	PossessedPawn->AddControllerYawInput(MouseAxisX * MouseSensitivity);
 	PossessedPawn->AddControllerPitchInput(MouseAxisY * MouseSensitivity);
@@ -243,6 +251,16 @@ void APlayerController::InputKey(int32 Key, bool bDown)
 
 void APlayerController::InputAxis(EGameInputAxis Axis, float Delta)
 {
+	if (Axis==EGameInputAxis::MouseWheel)
+    {
+        if(auto* M=Cast<AMechaCharacter>(PossessedPawn))
+        {
+            if(!IsCinematicInputBlocked()&&PossessedPawn->IsGameplayInputEnabled()&&!UsesFreeCursorInput()&&std::isfinite(Delta))
+                MouseWheelAxis=std::clamp(MouseWheelAxis+Delta,-120000.f,120000.f);
+            else {MouseWheelAxis=0;M->GetMechaLockOn()->ResetWheelInput();}
+        }
+        return;
+    }
 	if (PossessedPawn && !PossessedPawn->IsGameplayInputEnabled()) return;
 	if (UsesFreeCursorInput() && !bRightDragLookActive) return;
 	if (Axis == EGameInputAxis::MouseX) MouseAxisX += Delta;
@@ -259,7 +277,8 @@ void APlayerController::ClearInputState()
 		PossessedPawn->ConsumeMovementInputVector();
 	}
 	std::memset(bKeyDown, 0, sizeof(bKeyDown));
-	MouseAxisX = MouseAxisY = 0.0f;
+	MouseAxisX = MouseAxisY = MouseWheelAxis = 0.0f;
+    if(auto* M=Cast<AMechaCharacter>(PossessedPawn))M->GetMechaLockOn()->ResetWheelInput();
 }
 void APlayerController::SpawnPlayerCameraManager()
 {

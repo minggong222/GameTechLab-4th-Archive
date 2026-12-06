@@ -74,6 +74,8 @@ public:
 	// 생성만 멈춘다. 살아 있는 파티클은 수명이 끝날 때까지 계속 갱신
 	void DeactivateSystem();
 	void ResetParticles();
+	// Publish explicit emitter samples added after the component's simulation tick.
+	void RefreshParticleRenderData() { SendRenderDynamicData(); }
 
 	void TickComponent(float DeltaTime) override;
 
