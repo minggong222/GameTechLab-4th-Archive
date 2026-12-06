@@ -201,6 +201,18 @@ namespace LuaBindingsDetail
 					}
 					return Follower->RequestMoveTo(Request);
 				}),
+			"IsNavigationMoving", [](const FLuaActorRef& Ref)
+			{
+				auto* Character = Cast<ACharacter>(Ref.Get());
+				auto* Follower = Character ? Character->GetPathFollowingComponent() : nullptr;
+				return Follower && Follower->GetMoveState() == ENavMoveState::Following;
+			},
+			"IsNavigationBlocked", [](const FLuaActorRef& Ref)
+			{
+				auto* Character = Cast<ACharacter>(Ref.Get());
+				auto* Follower = Character ? Character->GetPathFollowingComponent() : nullptr;
+				return Follower && Follower->GetMoveState() == ENavMoveState::Blocked;
+			},
 			"CancelNavigationMove", [](const FLuaActorRef& Ref)
 			{
 				if (auto* Character = Cast<ACharacter>(Ref.Get()))

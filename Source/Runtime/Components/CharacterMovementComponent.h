@@ -88,6 +88,8 @@ public:
 	FVector GetAirWallContactVelocity() const { return AirWallContactVelocity; }
 	FVector GetAirWallContactForward() const { return AirWallContactForward; }
 	std::optional<FVector> ProbeCapsuleWall(const FVector& Direction, float Distance) const;
+	// Walking clearance, including other characters; ignores walkable floors and low steps.
+	std::optional<FVector> ProbeMovementObstacle(const FVector& Direction, float Distance) const;
 	// One movement update only; retains walking collision and floor handling.
 	void OverrideGroundVelocity(const FVector& InVelocity) { GroundVelocityOverride = FVector(InVelocity.X, InVelocity.Y, 0.0f); }
 	// One airborne movement update; collision, landing and ceiling handling remain active.

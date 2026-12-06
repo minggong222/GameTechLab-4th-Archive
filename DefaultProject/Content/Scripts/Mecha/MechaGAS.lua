@@ -359,7 +359,7 @@ local MechaLanding = Ability.Define({
                     if not Combat.IsAlive(v.enemy) then kills = kills + 1 end
                 end
             end
-            -- 웨이브 진행(DropZoneWaveGates)이 읽는다: 강하로 죽은 적은 처치 수에서 빼고, 착지가 끝나면 남은 적을 한 번에 내보낸다
+            -- 웨이브 진행(DropZoneWaveGates)이 읽는다: 강하 처치는 제외하고, 착지 피해 처리와 메카 탑승이 끝난 뒤 새 적을 내보낸다.
             pcall(function()
                 SetGameValue("MechaLandingKills", GetGameValue("MechaLandingKills", 0) + kills)
                 SetGameValue("MechaLandingCount", GetGameValue("MechaLandingCount", 0) + 1)

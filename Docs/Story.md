@@ -349,6 +349,10 @@ python Tools/Story/retime_sequence.py DropZoneDrop "0:0,3.4:4.2,3.9:7.4,5.75:10.
 | `Scripts/Story/VoiceLines.lua` | 자동 생성. 음성 길이 목록. `RadioDirector`가 자막을 띄울 때 같이 재생한다 |
 
 - 음성이 자막 시간보다 길면 자막을 그만큼 더 띄운다.
+- 음량: 음성 파일은 평균 -9.5dB로 크게 만든다 (튀는 피크는 부드럽게 누른다). 총소리에 묻히지 않게 하려는 것이다.
+  - 엔진 믹서(`Source/Runtime/Audio/AudioDevice.cpp`)가 대사 외 모든 소리(효과음·음악·UI)를 늘 `EffectsGain`(0.7, 약 -3dB)으로 줄이고,
+    대사가 나오는 동안에는 `DialogueDuckTarget`(0.25, 약 -12dB)까지 더 줄인다. 무전 음성은 대사 채널로 나와서 줄지 않는다.
+  - 이미 만든 파일의 크기만 다시 맞추려면 `python Tools/Story/make_voice_lines.py --relevel` (TTS를 부르지 않는다).
 - 음성은 StoryRadio 액터의 대사 채널(`EnsureDialogueAudio` / `PlayDialogueClip`)로 튼다. 말하는 동안 다른 소리가 줄어든다(덕킹).
 - 무전이 지워지거나 컷씬을 건너뛰면 음성도 멈춘다 (`StopAudio`).
 - `voiceFiles = { { 경로, 초 } }`가 있는 줄은 TTS 대신 그 파일을 튼다 (메카 AI). `make_voice_lines.py`는 그 줄을 건너뛴다.
