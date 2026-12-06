@@ -513,6 +513,7 @@ void AEnemySpawner::FinishWaking(FPooledEnemy& Entry, ACharacter* Enemy)
 	}
 	if (USkeletalMeshComponent* Mesh = Enemy->GetSkeletalMeshComponent())
 	{
+		Mesh->ResetPreviewDissolve();
 		if (Entry.bMeshResponsesSaved)
 			Mesh->SetCollisionResponseToChannels(Entry.MeshResponses);
 	}

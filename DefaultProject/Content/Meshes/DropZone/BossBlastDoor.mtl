@@ -1,0 +1,41 @@
+newmtl M_sf-base-blast-door-kit_multi-slide-blast-Art
+Kd 0.760 0.760 0.720
+map_Kd ../../Textures/DropZone/BlastDoors/art_BaseColor.png
+
+newmtl M_sf-base-blast-door-kit_multi-slide-blast-Light
+Kd 1.000 0.530 0.120
+
+newmtl M_sf-base-blast-door-kit_multi-slide-blast-control
+Kd 0.520 0.550 0.560
+map_Kd ../../Textures/DropZone/BlastDoors/control_BaseColor.png
+map_bump ../../Textures/DropZone/BlastDoors/control_Normal.png
+
+newmtl M_sf-base-blast-door-kit_multi-slide-blast-edge
+Kd 0.32 0.34 0.35
+map_Kd ../../Textures/DropZone/BlastDoors/edge_BaseColor.png
+map_bump ../../Textures/DropZone/BlastDoors/edge_Normal.png
+
+newmtl M_sf-base-blast-door-kit_multi-slide-blast-frame
+Kd 0.24 0.26 0.28
+map_Kd ../../Textures/DropZone/BlastDoors/frame_BaseColor.png
+map_bump ../../Textures/DropZone/BlastDoors/frame_Normal.png
+
+newmtl M_sf-base-blast-door-kit_multi-slide-blast-hazard
+Kd 0.820 0.730 0.550
+map_Kd ../../Textures/DropZone/BlastDoors/hazard_BaseColor.png
+
+newmtl M_sf-base-blast-door-kit_multi-slide-blast-leaf
+Kd 0.34 0.36 0.38
+map_Kd ../../Textures/DropZone/BlastDoors/leaf_BaseColor.png
+map_bump ../../Textures/DropZone/BlastDoors/leaf_Normal.png
+
+newmtl M_sf-base-blast-door-kit_multi-slide-blast-shell
+Kd 0.30 0.33 0.34
+map_Kd ../../Textures/DropZone/BlastDoors/shell_BaseColor.png
+map_bump ../../Textures/DropZone/BlastDoors/shell_Normal.png
+
+newmtl M_sf-base-blast-door-kit_multi-slide-blast-stripe
+Kd 0.820 0.730 0.550
+map_Kd ../../Textures/DropZone/BlastDoors/stripe_BaseColor.png
+map_bump ../../Textures/DropZone/BlastDoors/stripe_Normal.png
+

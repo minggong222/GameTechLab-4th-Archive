@@ -1,0 +1,20 @@
+newmtl M_sf-mecha-hangar-gantry-kit_stairs-deck
+Kd 0.640 0.670 0.700
+map_Kd ../../Textures/DropZone/Expansion/Gantry/deck_BaseColor.png
+map_bump ../../Textures/DropZone/Expansion/Gantry/deck_Normal.png
+
+newmtl M_sf-mecha-hangar-gantry-kit_stairs-frame
+Kd 0.640 0.670 0.700
+map_Kd ../../Textures/DropZone/Expansion/Gantry/frame_BaseColor.png
+map_bump ../../Textures/DropZone/Expansion/Gantry/frame_Normal.png
+
+newmtl M_sf-mecha-hangar-gantry-kit_stairs-hazard
+Kd 0.920 0.780 0.420
+map_Kd ../../Textures/DropZone/Expansion/Gantry/hazard_BaseColor.png
+map_bump ../../Textures/DropZone/Expansion/Gantry/hazard_Normal.png
+
+newmtl M_sf-mecha-hangar-gantry-kit_stairs-metal
+Kd 0.860 0.750 0.470
+map_Kd ../../Textures/DropZone/Expansion/Gantry/metal_BaseColor.png
+map_bump ../../Textures/DropZone/Expansion/Gantry/metal_Normal.png
+

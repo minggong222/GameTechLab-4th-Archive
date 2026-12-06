@@ -2,6 +2,11 @@
 #include "MechaHealthComponent.h"
 #include "MechaCombatComponent.h"
 #include "Gameplay/Actor/MechaCharacter.h"
+#include "Engine/GameInstance.h"
+#include "Engine/GameplayStatics.h"
+#include "Engine/World.h"
+#include "GameFramework/Pawn.h"
+#include "GameFramework/PlayerController.h"
 #include <algorithm>
 #include <cmath>
 UMechaHealthComponent::UMechaHealthComponent()
@@ -22,6 +27,14 @@ bool UMechaHealthComponent::Repair(float Amount)
 bool UMechaHealthComponent::ReceiveHit(const FMechaHit& Hit)
 {
     if(!Super::ReceiveHit(Hit))return false;
+    UWorld* World = GetWorld();
+    const UGameInstance* Game = UGameplayStatics::GetGameInstance(World);
+    APlayerController* Controller = World ? World->GetPlayerController() : nullptr;
+    if (Game && Controller && Controller->GetPawn() == GetOwner()
+        && Game->GetValue("DropZoneQuickMode", 0.0) >= 1.0)
+    {
+        Health = std::max(1.0f, Health);
+    }
     if(auto* M=Cast<AMechaCharacter>(GetOwner()))M->GetMechaCombat()->NotifyChargeHit(Hit.bRanged);
     if(IsDestroyed())
     {

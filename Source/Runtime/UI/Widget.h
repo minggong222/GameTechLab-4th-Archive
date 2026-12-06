@@ -54,6 +54,7 @@ public:
 	// true를 돌려주면 이 위젯이 버튼을 잡는다 (뗄 때 OnMouseButtonUp이 온다).
 	virtual bool OnMouseButtonDown() { return false; }
 	virtual void OnMouseButtonUp(bool bInside) {}
+	virtual void OnPointerDrag(float X) {}
 
 	// 속성을 불러온 직후 (2단계). 경로 문자열로 폰트·텍스처를 다시 찾는 데 쓴다.
 	virtual void OnLoaded() {}

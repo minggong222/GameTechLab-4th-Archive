@@ -460,6 +460,9 @@ Die = function(spec)
     if not ragdoll then
         Core.PlayMontage(cfg.deathMontage)
     end
+    if obj.StartCorpseDissolve then
+        obj:StartCorpseDissolve(0.85)
+    end
     Core.PlaySound(cfg.deathSound, obj.Location, cfg.deathVolume or 1.0,
         RandomRange(cfg.deathSoundPitch, { 0.95, 1.05 }))
     Core.ActivateFx(cfg.deathFx)

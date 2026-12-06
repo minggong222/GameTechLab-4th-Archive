@@ -147,7 +147,8 @@ function Tick(dt)
             state = 2
         else
             local rate = math.max(0.0, 1.0 - enemiesInside * CONFIG.contestSlow) / CONFIG.captureTime
-            progress = math.min(1.0, progress + rate * dt)
+            local multiplier = GetGameValue("DropZoneQuickMode", 0) >= 1 and 3.0 or 1.0
+            progress = math.min(1.0, progress + rate * multiplier * dt)
             state = 1
         end
     elseif started then

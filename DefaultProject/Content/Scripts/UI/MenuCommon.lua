@@ -16,6 +16,27 @@ local DISABLED = { 0.34, 0.34, 0.35 }
 
 local SENS_MIN, SENS_MAX, SENS_STEP = 0.2, 3.0, 0.1
 local VOL_STEP = 0.1
+local SLIDER_X, SLIDER_WIDTH = 456, 348
+local SLIDER_THUMB_W, SLIDER_THUMB_H = 28.5, 40.5
+local PANEL_WIDTH = 1000
+
+local function clampFraction(value)
+    return math.max(0, math.min(1, value))
+end
+
+local function sensitivityFraction(value)
+    if value <= 1 then return (value - SENS_MIN) / (1 - SENS_MIN) * 0.5 end
+    return 0.5 + (value - 1) / (SENS_MAX - 1) * 0.5
+end
+
+local function sensitivityAt(fraction)
+    if fraction <= 0.5 then return SENS_MIN + (1 - SENS_MIN) * fraction * 2 end
+    return 1 + (SENS_MAX - 1) * (fraction - 0.5) * 2
+end
+
+local function rounded(value, step)
+    return math.floor(value / step + 0.5) * step
+end
 
 local function isEnabled(item)
     if type(item.enabled) == "function" then return item.enabled() end
@@ -37,7 +58,8 @@ function Menu.new(widget, items, options)
     }, Menu)
 
     for _, name in ipairs({ "MenuGroup", "SettingsGroup", "RowGlow", "Underline", "Hint",
-        "SensValue", "VolValue", "SensDown", "SensUp", "VolDown", "VolUp", "SettingsBack" }) do
+        "SensValue", "SensSlider", "SensFill", "SensThumb", "VolValue", "VolSlider", "VolFill", "VolThumb",
+        "QuickModeToggle", "QuickModeCheck", "SettingsBack" }) do
         self.parts[name] = widget:Find(name)
     end
 
@@ -59,15 +81,46 @@ function Menu.new(widget, items, options)
     -- BindClick은 호출한 함수의 스크립트 환경(_ENV)이 필요하다. 전역을 안 쓰는 지역 함수 안에서 부르면
     -- 환경이 없어 실패하므로 여기(Menu.new 본문)에서 직접 부른다.
     local settingsButtons = {
-        SensDown = function() self:AdjustSensitivity(-SENS_STEP) end,
-        SensUp = function() self:AdjustSensitivity(SENS_STEP) end,
-        VolDown = function() self:AdjustVolume(-VOL_STEP) end,
-        VolUp = function() self:AdjustVolume(VOL_STEP) end,
+        QuickModeToggle = function()
+            local enabled = GetGameValue("DropZoneQuickModeSetting", 0) >= 1
+            SetGameValue("DropZoneQuickModeSetting", enabled and 0 or 1)
+            self:RefreshSettings()
+        end,
         SettingsBack = function() self:CloseSettings() end,
     }
     for name, fn in pairs(settingsButtons) do
         local button = self.parts[name]
         if button then button:BindClick(fn) end
+    end
+
+    local sliders = {
+        SensSlider = function(fraction)
+            SetMouseSensitivityScale(rounded(sensitivityAt(fraction), SENS_STEP))
+        end,
+        VolSlider = function(fraction)
+            SetMasterVolume(rounded(fraction, VOL_STEP))
+        end,
+    }
+    for name, setter in pairs(sliders) do
+        local button = self.parts[name]
+        local function change(fraction)
+            if not self.settingsOpen then return end
+            setter(clampFraction(fraction))
+            self:RefreshSettings()
+        end
+        if button and button.BindSliderDrag then
+            button:BindSliderDrag(change)
+        elseif button then
+            -- 기존 실행 파일에서도 트랙을 클릭하면 해당 위치로 이동한다.
+            button:BindClick(function()
+                local x = GetMousePosition()
+                local width, height = GetViewportSize()
+                local scale = height / 1080
+                if scale <= 0 then return end
+                local start = width * 0.5 + (SLIDER_X - PANEL_WIDTH * 0.5) * scale
+                change((x - start) / (SLIDER_WIDTH * scale))
+            end)
+        end
     end
 
     self:Reset()
@@ -156,22 +209,25 @@ function Menu:CloseSettings()
     self:Refresh()
 end
 
+local function drawSlider(parts, name, y, value, fraction)
+    local label, fill, thumb = parts[name .. "Value"], parts[name .. "Fill"], parts[name .. "Thumb"]
+    if label then label:SetText(value) end
+    if not fill or not thumb then return end
+    local width = SLIDER_WIDTH * clampFraction(fraction)
+    fill:SetOffsets(SLIDER_X, y - 4.5, width, 9)
+    fill.Visibility = width > 0 and 3 or 1
+    thumb:SetOffsets(SLIDER_X + width - SLIDER_THUMB_W * 0.5, y - SLIDER_THUMB_H * 0.5,
+        SLIDER_THUMB_W, SLIDER_THUMB_H)
+end
+
 function Menu:RefreshSettings()
-    local sens, vol = self.parts.SensValue, self.parts.VolValue
-    if sens then sens:SetText(string.format("%.1f", GetMouseSensitivityScale())) end
-    if vol then vol:SetText(string.format("%d%%", math.floor(GetMasterVolume() * 100 + 0.5))) end
-end
-
-function Menu:AdjustSensitivity(delta)
-    local value = math.floor((GetMouseSensitivityScale() + delta) * 10 + 0.5) / 10
-    SetMouseSensitivityScale(math.max(SENS_MIN, math.min(SENS_MAX, value)))
-    self:RefreshSettings()
-end
-
-function Menu:AdjustVolume(delta)
-    local value = math.floor((GetMasterVolume() + delta) * 10 + 0.5) / 10
-    SetMasterVolume(math.max(0.0, math.min(1.0, value)))
-    self:RefreshSettings()
+    local sens, vol = GetMouseSensitivityScale(), GetMasterVolume()
+    drawSlider(self.parts, "Sens", 167, string.format("%.1f", sens), sensitivityFraction(sens))
+    drawSlider(self.parts, "Vol", 265, string.format("%d%%", math.floor(vol * 100 + 0.5)), vol)
+    local quick = self.parts.QuickModeCheck
+    if quick then
+        quick.Visibility = GetGameValue("DropZoneQuickModeSetting", 0) >= 1 and 3 or 1
+    end
 end
 
 return Menu
