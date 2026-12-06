@@ -5,22 +5,10 @@
                 "Instance": {
                     "ParameterOverrides": [
                         {
-                            "Name": "Texture0",
-                            "ScalarValue": 0.0,
-                            "TexturePath": "FBX/Mark23/Textures/Hand_D.png",
-                            "Type": 2,
-                            "VectorValue": {
-                                "W": 0.0,
-                                "X": 0.0,
-                                "Y": 0.0,
-                                "Z": 0.0
-                            }
-                        },
-                        {
-                            "Name": "Texture1",
-                            "ScalarValue": 0.0,
-                            "TexturePath": "C:/JUNGLE/Week15/Techlab4_Week15_Team2/DefaultProject/Content/FBX/M4/Textures/Hand_N.png",
-                            "Type": 2,
+                            "Name": "SpecularFactor",
+                            "ScalarValue": 0.10000000149011612,
+                            "TexturePath": "",
+                            "Type": 0,
                             "VectorValue": {
                                 "W": 0.0,
                                 "X": 0.0,
@@ -34,22 +22,10 @@
                         "Instance": {
                             "ParameterOverrides": [
                                 {
-                                    "Name": "Texture0",
-                                    "ScalarValue": 0.0,
+                                    "Name": "Shininess",
+                                    "ScalarValue": 8.0,
                                     "TexturePath": "",
-                                    "Type": 2,
-                                    "VectorValue": {
-                                        "W": 0.0,
-                                        "X": 0.0,
-                                        "Y": 0.0,
-                                        "Z": 0.0
-                                    }
-                                },
-                                {
-                                    "Name": "Texture1",
-                                    "ScalarValue": 0.0,
-                                    "TexturePath": "",
-                                    "Type": 2,
+                                    "Type": 0,
                                     "VectorValue": {
                                         "W": 0.0,
                                         "X": 0.0,
@@ -58,7 +34,71 @@
                                     }
                                 }
                             ],
-                            "Parent": "DefaultMaterial",
+                            "Parent": "",
+                            "ParentMaterial": {
+                                "Instance": {
+                                    "ParameterOverrides": [
+                                        {
+                                            "Name": "Texture0",
+                                            "ScalarValue": 0.0,
+                                            "TexturePath": "FBX/Mark23/Textures/Hand_D.png",
+                                            "Type": 2,
+                                            "VectorValue": {
+                                                "W": 0.0,
+                                                "X": 0.0,
+                                                "Y": 0.0,
+                                                "Z": 0.0
+                                            }
+                                        },
+                                        {
+                                            "Name": "Texture1",
+                                            "ScalarValue": 0.0,
+                                            "TexturePath": "C:/JUNGLE/Week15/Techlab4_Week15_Team2/DefaultProject/Content/FBX/M4/Textures/Hand_N.png",
+                                            "Type": 2,
+                                            "VectorValue": {
+                                                "W": 0.0,
+                                                "X": 0.0,
+                                                "Y": 0.0,
+                                                "Z": 0.0
+                                            }
+                                        }
+                                    ],
+                                    "Parent": "",
+                                    "ParentMaterial": {
+                                        "Instance": {
+                                            "ParameterOverrides": [
+                                                {
+                                                    "Name": "Texture0",
+                                                    "ScalarValue": 0.0,
+                                                    "TexturePath": "",
+                                                    "Type": 2,
+                                                    "VectorValue": {
+                                                        "W": 0.0,
+                                                        "X": 0.0,
+                                                        "Y": 0.0,
+                                                        "Z": 0.0
+                                                    }
+                                                },
+                                                {
+                                                    "Name": "Texture1",
+                                                    "ScalarValue": 0.0,
+                                                    "TexturePath": "",
+                                                    "Type": 2,
+                                                    "VectorValue": {
+                                                        "W": 0.0,
+                                                        "X": 0.0,
+                                                        "Y": 0.0,
+                                                        "Z": 0.0
+                                                    }
+                                                }
+                                            ],
+                                            "Parent": "DefaultMaterial",
+                                            "Properties": {}
+                                        }
+                                    },
+                                    "Properties": {}
+                                }
+                            },
                             "Properties": {}
                         }
                     },
@@ -72,22 +112,10 @@
                 "Instance": {
                     "ParameterOverrides": [
                         {
-                            "Name": "Texture0",
-                            "ScalarValue": 0.0,
-                            "TexturePath": "C:/JUNGLE/Week15/Techlab4_Week15_Team2/DefaultProject/Content/FBX/M4/Textures/Glove_D.png",
-                            "Type": 2,
-                            "VectorValue": {
-                                "W": 0.0,
-                                "X": 0.0,
-                                "Y": 0.0,
-                                "Z": 0.0
-                            }
-                        },
-                        {
-                            "Name": "Texture1",
-                            "ScalarValue": 0.0,
-                            "TexturePath": "C:/JUNGLE/Week15/Techlab4_Week15_Team2/DefaultProject/Content/FBX/M4/Textures/Glove_N.png",
-                            "Type": 2,
+                            "Name": "SpecularFactor",
+                            "ScalarValue": 0.10000000149011612,
+                            "TexturePath": "",
+                            "Type": 0,
                             "VectorValue": {
                                 "W": 0.0,
                                 "X": 0.0,
@@ -101,22 +129,10 @@
                         "Instance": {
                             "ParameterOverrides": [
                                 {
-                                    "Name": "Texture0",
-                                    "ScalarValue": 0.0,
+                                    "Name": "Shininess",
+                                    "ScalarValue": 4.0,
                                     "TexturePath": "",
-                                    "Type": 2,
-                                    "VectorValue": {
-                                        "W": 0.0,
-                                        "X": 0.0,
-                                        "Y": 0.0,
-                                        "Z": 0.0
-                                    }
-                                },
-                                {
-                                    "Name": "Texture1",
-                                    "ScalarValue": 0.0,
-                                    "TexturePath": "",
-                                    "Type": 2,
+                                    "Type": 0,
                                     "VectorValue": {
                                         "W": 0.0,
                                         "X": 0.0,
@@ -125,7 +141,71 @@
                                     }
                                 }
                             ],
-                            "Parent": "DefaultMaterial",
+                            "Parent": "",
+                            "ParentMaterial": {
+                                "Instance": {
+                                    "ParameterOverrides": [
+                                        {
+                                            "Name": "Texture0",
+                                            "ScalarValue": 0.0,
+                                            "TexturePath": "C:/JUNGLE/Week15/Techlab4_Week15_Team2/DefaultProject/Content/FBX/M4/Textures/Glove_D.png",
+                                            "Type": 2,
+                                            "VectorValue": {
+                                                "W": 0.0,
+                                                "X": 0.0,
+                                                "Y": 0.0,
+                                                "Z": 0.0
+                                            }
+                                        },
+                                        {
+                                            "Name": "Texture1",
+                                            "ScalarValue": 0.0,
+                                            "TexturePath": "C:/JUNGLE/Week15/Techlab4_Week15_Team2/DefaultProject/Content/FBX/M4/Textures/Glove_N.png",
+                                            "Type": 2,
+                                            "VectorValue": {
+                                                "W": 0.0,
+                                                "X": 0.0,
+                                                "Y": 0.0,
+                                                "Z": 0.0
+                                            }
+                                        }
+                                    ],
+                                    "Parent": "",
+                                    "ParentMaterial": {
+                                        "Instance": {
+                                            "ParameterOverrides": [
+                                                {
+                                                    "Name": "Texture0",
+                                                    "ScalarValue": 0.0,
+                                                    "TexturePath": "",
+                                                    "Type": 2,
+                                                    "VectorValue": {
+                                                        "W": 0.0,
+                                                        "X": 0.0,
+                                                        "Y": 0.0,
+                                                        "Z": 0.0
+                                                    }
+                                                },
+                                                {
+                                                    "Name": "Texture1",
+                                                    "ScalarValue": 0.0,
+                                                    "TexturePath": "",
+                                                    "Type": 2,
+                                                    "VectorValue": {
+                                                        "W": 0.0,
+                                                        "X": 0.0,
+                                                        "Y": 0.0,
+                                                        "Z": 0.0
+                                                    }
+                                                }
+                                            ],
+                                            "Parent": "DefaultMaterial",
+                                            "Properties": {}
+                                        }
+                                    },
+                                    "Properties": {}
+                                }
+                            },
                             "Properties": {}
                         }
                     },
@@ -474,22 +554,10 @@
                 "Instance": {
                     "ParameterOverrides": [
                         {
-                            "Name": "Texture0",
-                            "ScalarValue": 0.0,
-                            "TexturePath": "C:/JUNGLE/Week15/Techlab4_Week15_Team2/DefaultProject/Content/FBX/M4/Textures/M4_D.png",
-                            "Type": 2,
-                            "VectorValue": {
-                                "W": 0.0,
-                                "X": 0.0,
-                                "Y": 0.0,
-                                "Z": 0.0
-                            }
-                        },
-                        {
-                            "Name": "Texture1",
-                            "ScalarValue": 0.0,
-                            "TexturePath": "C:/JUNGLE/Week15/Techlab4_Week15_Team2/DefaultProject/Content/FBX/M4/Textures/M4_N.png",
-                            "Type": 2,
+                            "Name": "SpecularFactor",
+                            "ScalarValue": 0.10000000149011612,
+                            "TexturePath": "",
+                            "Type": 0,
                             "VectorValue": {
                                 "W": 0.0,
                                 "X": 0.0,
@@ -505,7 +573,7 @@
                                 {
                                     "Name": "Texture0",
                                     "ScalarValue": 0.0,
-                                    "TexturePath": "",
+                                    "TexturePath": "C:/JUNGLE/Week15/Techlab4_Week15_Team2/DefaultProject/Content/FBX/M4/Textures/M4_D.png",
                                     "Type": 2,
                                     "VectorValue": {
                                         "W": 0.0,
@@ -517,7 +585,7 @@
                                 {
                                     "Name": "Texture1",
                                     "ScalarValue": 0.0,
-                                    "TexturePath": "",
+                                    "TexturePath": "C:/JUNGLE/Week15/Techlab4_Week15_Team2/DefaultProject/Content/FBX/M4/Textures/M4_N.png",
                                     "Type": 2,
                                     "VectorValue": {
                                         "W": 0.0,
@@ -527,7 +595,39 @@
                                     }
                                 }
                             ],
-                            "Parent": "DefaultMaterial",
+                            "Parent": "",
+                            "ParentMaterial": {
+                                "Instance": {
+                                    "ParameterOverrides": [
+                                        {
+                                            "Name": "Texture0",
+                                            "ScalarValue": 0.0,
+                                            "TexturePath": "",
+                                            "Type": 2,
+                                            "VectorValue": {
+                                                "W": 0.0,
+                                                "X": 0.0,
+                                                "Y": 0.0,
+                                                "Z": 0.0
+                                            }
+                                        },
+                                        {
+                                            "Name": "Texture1",
+                                            "ScalarValue": 0.0,
+                                            "TexturePath": "",
+                                            "Type": 2,
+                                            "VectorValue": {
+                                                "W": 0.0,
+                                                "X": 0.0,
+                                                "Y": 0.0,
+                                                "Z": 0.0
+                                            }
+                                        }
+                                    ],
+                                    "Parent": "DefaultMaterial",
+                                    "Properties": {}
+                                }
+                            },
                             "Properties": {}
                         }
                     },
