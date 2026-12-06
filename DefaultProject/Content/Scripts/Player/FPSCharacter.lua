@@ -26,6 +26,19 @@ local weaponSoundConfig = {
     Vector = { Equip = "Content/Sounds/vector_equip.mp3", Shoot = "Content/Sounds/vector_fire.mp3", Reload = "Content/Sounds/vector_reload.mp3" },
 }
 
+-- 한 걸음당 이동 거리(m). 기본 속도에서 걷기 약 0.46초, 달리기 약 0.32초 간격.
+local footstepConfig = {
+    enabled = true,
+    sounds = {
+        "Content/Sounds/footstep1.mp3",
+        "Content/Sounds/footstep2.mp3",
+        "Content/Sounds/footstep3.mp3",
+    },
+    minSpeed = 0.15,
+    walkStride = 1.6, sprintStride = 1.9, crouchStride = 1.2,
+    walkVolume = 0.65, sprintVolume = 0.8, crouchVolume = 0.4,
+}
+
 local dropConfig = {
     forwardDistance = 0.8, sideDistance = 0.65, heightOffset = 0.05, -- 생성 위치(m).
     forwardSpeed = 3.0, upwardSpeed = 0.2, -- 던지는 속도(m/s).
@@ -38,14 +51,15 @@ local wallRunConfig = {
     enabled = true,
     debug = true, -- 진입/해제 사유를 로그에 기록한다.
     speed = 8.5, -- m/s. W를 누르면 진입 시 결정한 벽 평행 방향으로 달린다.
-    duration = 1.0, -- 초. 착지하기 전까지 한 번만 발동한다.
+    duration = 0.6, -- 초. 착지하기 전까지 한 번만 발동한다.
+    cooldown = 1.0, -- 종료 후 재사용 대기 시간(초). 착지해도 초기화하지 않는다.
     contactProbeDistance = 0.08, -- m. 월런 유지 중 캡슐 표면에서 벽 쪽으로 검사하는 거리.
     maxNormalZ = 0.2, -- 수직에 가까운 벽만 허용한다. 바닥/경사면 제외.
     turnBlendSpeed = 16.0, -- 시선 회전 보간 속도. 작을수록 천천히 벽 평행 방향을 바라본다.
     leanAngle = -10.0, -- 도. 월런 중 벽 쪽으로 기울이는 액터 Roll 각도.
     leanBlendSpeed = 10.0, -- 기울기 진입/복귀 보간 속도.
-    upwardSpeed = 2.4, -- m/s. 월런 진입 시 위쪽 속도.
-    downwardAcceleration = 0.8, -- m/s². 상승 속도를 줄인 뒤 아래로 내려오게 하는 가속도.
+    upwardSpeed = 1.2, -- m/s. 월런 진입 시 위쪽 속도.
+    downwardAcceleration = 1.6, -- m/s². 상승 속도를 줄인 뒤 아래로 내려오게 하는 가속도.
     maxRise = 0.6, -- m. 월런 진입 높이보다 이만큼까지만 올라간다. 0이면 진입 높이 유지, 음수면 제한 없음.
     adhesionSpeed = 1.6, -- m/s. 벽에 붙어 있도록 벽 쪽으로 미는 속도.
 }
@@ -63,6 +77,7 @@ local slideConfig = {
 }
 
 local config = {
+    maxShotsPerTick = 4, -- 긴 프레임 지연 뒤 한꺼번에 처리할 연사 발수 상한.
     -- 총소리: 쏘면 이 반경 안의 적이 플레이어 위치를 알아채고 쫓아온다 (EnemyCore 어그로). 탄착점 주변도 알아챈다
     shotNoiseRadius = 30.0,
     impactNoiseRadius = 8.0,
@@ -419,6 +434,55 @@ local function updateWalkBob(dt)
     updateWeaponTransform()
 end
 
+local function playFootstep(volume)
+    local path = footstepConfig.sounds[math.random(#footstepConfig.sounds)]
+    local ok, message = pcall(function() PlaySound2D(path, volume, 1.0) end)
+    if not ok and not state.footstepSoundWarned then
+        state.footstepSoundWarned = true
+        print("[FPS Footstep] " .. path .. ": " .. tostring(message))
+    end
+end
+
+local function updateFootsteps(dt)
+    local falling = obj:IsFalling()
+    local landed = state.footstepWasFalling == true and not falling
+    state.footstepWasFalling = falling
+    if landed and footstepConfig.enabled and not state.dead then
+        local volume = state.crouching and footstepConfig.crouchVolume
+            or (state.sprinting and footstepConfig.sprintVolume or footstepConfig.walkVolume)
+        playFootstep(volume)
+        -- 착지를 한 걸음으로 세고 다음 걸음부터 다시 누적한다. 같은 프레임 중복 재생 방지.
+        state.footstepProgress = 0.0
+        return
+    end
+    local velocity = obj.Velocity
+    local speed = math.sqrt(velocity.x * velocity.x + velocity.y * velocity.y)
+    if state.wallRunning and state.wallRunDirection then
+        -- 벽에 붙이는 속도는 걸음으로 세지 않고 벽을 따라 이동한 속도만 사용한다.
+        local direction = state.wallRunDirection
+        speed = math.abs(velocity.x * direction.x + velocity.y * direction.y)
+    end
+    if not footstepConfig.enabled or state.dead or (falling and not state.wallRunning)
+        or state.sliding or speed < footstepConfig.minSpeed then
+        state.footstepProgress = 0.0
+        return
+    end
+    local stride, volume = footstepConfig.walkStride, footstepConfig.walkVolume
+    if state.wallRunning then
+        stride, volume = footstepConfig.sprintStride, footstepConfig.sprintVolume
+    elseif state.crouching then
+        stride, volume = footstepConfig.crouchStride, footstepConfig.crouchVolume
+    elseif state.sprinting then
+        stride, volume = footstepConfig.sprintStride, footstepConfig.sprintVolume
+    end
+    -- 실제 수평 속도에 비례해 주기를 진행한다. 달리기 가속/감속에도 자연스럽게 맞춘다.
+    local progress = (state.footstepProgress or 0.0) + speed * dt / stride
+    state.footstepProgress = progress % 1.0
+    if progress < 1.0 then return end
+    -- 긴 프레임에서 여러 걸음을 지나도 한 번만 재생해 소리가 겹치는 것을 막는다.
+    playFootstep(volume)
+end
+
 local function addShotRecoil()
     local recoil = recoilConfig[state.weaponId] or recoilConfig.M4
     local limits = getRecoilLimits(recoil)
@@ -436,6 +500,7 @@ local function addShotRecoil()
 end
 
 local function completeReload()
+    if state.dead then return end
     local loaded = math.min(math.max(0, config.magazineSize - state.ammo), getReserveAmmo(state.weaponId))
     state.ammo = state.ammo + loaded
     if state.weaponId ~= "Mark23" then
@@ -660,6 +725,7 @@ local function requestWeapon(id)
 end
 
 local function canUseWeapon()
+    if state.dead or GetGameValue("PlayerDead", 0) >= 1 then return false end
     if not hasCamera or not state.weaponEquipped or state.reloading or state.pendingWeapon then return false end
     if not graphAvailable() then return true end
     local current = weaponMachine.CurrentState
@@ -849,7 +915,10 @@ local function fire()
     if target and target:IsValid() and target:HasTag(config.targetTag) and Combat.IsAlive(target) then
         -- 맞은 위치를 넘기면 적이 그 자리에 자기 피격 파티클(hitParticle)을 띄운다
         local quick = GetGameValue("DropZoneQuickMode", 0) >= 1
-        damaged = Combat.ApplyDamage(obj, target, config.damage, direction, hit.Position, quick) == true
+        damaged = Combat.ApplyDamage(obj, target, config.damage, direction, hit.Position, quick) and true or false
+        if damaged then
+            SetGameValue("PlayerHitSequence", GetGameValue("PlayerHitSequence", 0) + 1)
+        end
     end
     local now = GetTime()
     if now >= (state.nextNoiseTime or 0.0) then
@@ -858,7 +927,7 @@ local function fire()
         if inRange then EnemyCore.AlertInRadius(hit.Position, config.impactNoiseRadius, obj, 0) end
     end
     state.ammo = state.ammo - 1
-    state.fireCooldown = config.fireInterval
+    state.fireCooldown = state.fireCooldown + config.fireInterval
     ejectCasing()
     addShotRecoil()
     if graphAvailable() then
@@ -871,13 +940,24 @@ local function fire()
         config.name, damaged and "DAMAGE" or (inRange and "HIT" or "MISS"), state.ammo, config.magazineSize,
         damaged and (" -> " .. target.Name) or ""))
     if state.ammo == 0 then startReload() end
+    return true
 end
 
 local function updateWeapon(dt)
+    if state.dead then return end
     if IsKeyPressed("1") and state.primaryWeapon then requestWeapon(state.primaryWeapon) end
     if IsKeyPressed("2") then requestWeapon("Mark23") end
     local animated = graphAvailable()
-    state.fireCooldown = math.max(0.0, state.fireCooldown - dt)
+    local held = config.automatic and IsLeftMouseButtonDown()
+    local firing = held and canUseWeapon() and not state.sprinting and not state.sliding
+        and (state.sprintAlpha or 0.0) <= sprintConfig.fireReadyThreshold
+    -- 계속 연사 중일 때만 초과 시간을 보존한다. 대기/장전/새 클릭은 발사를 적립하지 않는다.
+    if firing and state.triggerHeld then
+        state.fireCooldown = state.fireCooldown - dt
+    else
+        state.fireCooldown = math.max(0.0, state.fireCooldown - dt)
+    end
+    state.triggerHeld = firing
     if state.pendingWeapon and (not animated or weaponMachine.CurrentState == "Hidden") then
         equipWeapon(state.pendingWeapon)
         return
@@ -899,7 +979,17 @@ local function updateWeapon(dt)
         print(state.weaponEquipped and "[FPS Gun] 무기 꺼내기" or "[FPS Gun] 무기 넣기")
     end
     if IsKeyPressed("R") and canUseWeapon() then startReload() end
-    if IsLeftMouseButtonPressed() or (config.automatic and IsLeftMouseButtonDown()) then fire() end
+    if IsLeftMouseButtonPressed() or held then
+        local shots = 0
+        repeat
+            if not fire() then break end
+            shots = shots + 1
+        until not config.automatic or state.fireCooldown > 0.0 or shots >= config.maxShotsPerTick
+        -- 상한을 넘은 밀린 발사는 버린다. 다음 프레임에도 연속 폭발하지 않게 한다.
+        if shots >= config.maxShotsPerTick and state.fireCooldown <= 0.0 then
+            state.fireCooldown = config.fireInterval
+        end
+    end
 end
 
 local function publishHud()
@@ -922,6 +1012,12 @@ end
 
 local function initialize()
     ready = false
+    state.footstepProgress, state.footstepSoundWarned = 0.0, false
+    state.footstepWasFalling = nil
+    state.dead = GetGameValue("PlayerDead", 0) >= 1
+    state.deathCleaned = false
+    state.triggerHeld = false
+    if obj.SetGameplayInputEnabled then obj:SetGameplayInputEnabled(not state.dead) end
     clearBulletDecals()
     state.bulletDecalWarned = false
     hasCamera, viewTargetAssigned = false, false
@@ -952,6 +1048,7 @@ local function initialize()
     state.slideCrouchBlocked, state.slideDirection = false, nil
     state.slideSprintGrace, state.slideSprintSpeed = 0.0, 0.0
     state.wallRunning, state.wallRunUsed = false, false
+    state.wallRunCooldown = 0.0
     state.wallRunRemaining, state.wallRunWarned = 0.0, false
     state.wallRunDirection, state.wallRunNormal = nil, nil
     state.wallRunLean = 0.0
@@ -1011,6 +1108,7 @@ local function initialize()
 end
 
 function BeginPlay()
+    SetGameValue("PlayerHitSequence", 0)
     state.weaponReserveAmmo = { M4 = ammoConfig.maxReserve, Vector = ammoConfig.maxReserve }
     state.primaryWeapon = nil
     state.ownedWeapons = { M4 = false, Mark23 = true, Vector = false }
@@ -1115,17 +1213,27 @@ local function updateMovement(dt)
     end
 end
 
+local function endWallRun()
+    if state.wallRunning then
+        state.wallRunCooldown = math.max(state.wallRunCooldown or 0.0, wallRunConfig.cooldown)
+    end
+    state.wallRunning = false
+    state.wallRunRemaining = 0.0
+end
+
 local function updateWallRun(dt)
+    state.wallRunCooldown = math.max(0.0, (state.wallRunCooldown or 0.0) - dt)
     local falling = obj:IsFalling()
     if not falling then
-        state.wallRunning, state.wallRunUsed = false, false
+        endWallRun()
+        state.wallRunUsed = false
         return
     end
     if not wallRunConfig.enabled then
-        state.wallRunning = false
+        endWallRun()
         return
     end
-    if not state.wallRunning and state.wallRunUsed then return end
+    if not state.wallRunning and (state.wallRunUsed or state.wallRunCooldown > 0.0) then return end
     -- 이전 실행 파일에서도 새 바인딩 부재로 다른 플레이어 Tick이 중단되지 않도록 한다.
     if not obj.OverrideAirVelocity or not obj.GetAirWallContact or not obj.ProbeCapsuleWall
         or not obj.FaceHorizontalDirection or not obj.SetCapsuleAirCollisionEnabled then
@@ -1133,7 +1241,7 @@ local function updateWallRun(dt)
             print("[FPS] 월런은 SetCapsuleAirCollisionEnabled를 포함한 최신 캡슐 충돌 API가 필요합니다. 실행 파일을 다시 빌드하세요.")
             state.wallRunWarned = true
         end
-        state.wallRunning = false
+        endWallRun()
         return
     end
     -- 공중에서 실제 캡슐이 벽에 닿으면 진입한다. 속도/시선 각도로 제한하지 않는다.
@@ -1148,7 +1256,7 @@ local function updateWallRun(dt)
     if wall and math.abs(wall.z) > wallRunConfig.maxNormalZ then wall = nil end
     if not wall then
         if state.wallRunning and wallRunConfig.debug then print("[FPS WallRun] 종료: 캡슐 벽 접촉 유지 실패") end
-        state.wallRunning = false
+        endWallRun()
         return
     end
     if not state.wallRunning then
@@ -1174,13 +1282,13 @@ local function updateWallRun(dt)
     end
     state.wallRunRemaining = state.wallRunRemaining - dt
     if state.wallRunRemaining <= 0.0 then
-        state.wallRunning = false
+        endWallRun()
         if wallRunConfig.debug then print("[FPS WallRun] 종료: 지속 시간 만료") end
         return
     end
     local normal = FVector(wall.x, wall.y, 0.0):Normalize()
     local tangent = state.wallRunDirection - normal * state.wallRunDirection:Dot(normal)
-    if tangent:Length() < 0.001 then state.wallRunning = false; return end
+    if tangent:Length() < 0.001 then endWallRun(); return end
     tangent = tangent:Normalize()
     state.wallRunDirection = tangent
     state.wallRunNormal = normal
@@ -1225,7 +1333,47 @@ local function updateWallRunLean(dt)
     obj.Rotation = FRotator(rotation.pitch, rotation.yaw, state.wallRunLean)
 end
 
+function OnFPSPlayerDead()
+    if state.dead and state.deathCleaned then return end
+    state.dead, state.deathCleaned = true, true
+    state.footstepProgress = 0.0
+    state.footstepWasFalling = nil
+    state.triggerHeld = false
+    if obj.SetGameplayInputEnabled then obj:SetGameplayInputEnabled(false) end
+    obj:StopJumping()
+    obj:StopMovement()
+    state.sliding, state.wallRunning, state.sprinting = false, false, false
+    state.slideRemaining, state.wallRunRemaining, state.sprintAlpha = 0.0, 0.0, 0.0
+    state.crouchJumpRequested = false
+    state.pendingWeapon, state.reloading, state.reloadRemaining = nil, false, 0.0
+    state.weaponEquipped, state.aiming, state.aimAlpha = false, false, 0.0
+    removeCameraBob()
+    resetRecoil()
+    state.wallRunLean = 0.0
+    local rotation = obj.Rotation
+    obj.Rotation = FRotator(rotation.pitch, rotation.yaw, 0.0)
+    if obj.SetCapsuleAirCollisionEnabled then obj:SetCapsuleAirCollisionEnabled(false) end
+    if hasCamera and cameraComponent and cameraComponent:IsValid() then
+        cameraComponent.FieldOfView = aimConfig.normalFOV
+    end
+    if muzzleFlash and muzzleFlash:IsValid() then muzzleFlash:Deactivate() end
+    if weaponGraph and weaponGraph:IsValid() then weaponGraph:Reset() end
+    weaponGraph, weaponMachine = nil, nil
+    SetGameValue("PlayerCanInteract", 0)
+    publishHud()
+end
+
 function Tick(dt)
+    if GetGameValue("PlayerDead", 0) >= 1 then
+        OnFPSPlayerDead()
+        return
+    end
+    -- 새 플레이/체력 스크립트 초기화가 FPS 초기화보다 늦어도 입력 잠금이 남지 않는다.
+    if state.dead then
+        state.dead = false
+        if obj.SetGameplayInputEnabled then obj:SetGameplayInputEnabled(true) end
+    end
+    state.deathCleaned = false
     if not ready or dt <= 0.0 then return end
     -- 컷씬(CinematicPlayer) 중에는 입력·카메라를 멈추고, 끝나면 다시 플레이어 시점을 잡는다
     local hideForDropIntro = GetGameValue("DropZoneIntroHideViewModel", 0) > 0
@@ -1234,6 +1382,8 @@ function Tick(dt)
         obj:SetVisible(not hiddenForDropIntro)
     end
     if GetGameValue("CinematicActive", 0) > 0 then
+        state.footstepProgress = 0.0
+        state.footstepWasFalling = nil
         viewTargetAssigned = false
         -- WASD는 엔진 이동 컴포넌트가 직접 읽으므로 최대 속도를 0으로 묶어 이동을 막는다 (복구는 updateMovement가 매 틱 한다)
         obj:SetMaxWalkSpeed(0.0)
@@ -1247,6 +1397,7 @@ function Tick(dt)
     updateMovement(dt)
     updateWallRun(dt)
     updateWallRunLean(dt)
+    updateFootsteps(dt)
     updateRecoil(dt)
     updateCamera()
     updateAim(dt)

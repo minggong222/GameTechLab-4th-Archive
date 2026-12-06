@@ -13,6 +13,16 @@
 --   강  회전 후려치기 GolemSpin       망치를 뒤로 감았다가 한 바퀴 돌며 휘두른다 (0.60~1.10초, 망치가 지나가는 각도로 판정)
 --   강  지면 충격파 GolemPound       제자리에서 찍어 대상 쪽으로 바닥을 타고 가는 충격파 3줄(2페이즈 5줄)을 보낸다 (1.02초)
 --   강  2연속 내려찍기 GolemDoublePound 앞 오른쪽을 한 번 찍고, 다시 겨눠 정면을 크게 한 번 더 (0.72 / 1.52초)
+--   강  대공 잡기 GolemAirGrab: 몽타주를 airGrabSpeed배로 빠르게 돌린다. 예고·도약 내내 대상의 3D 속도로 잡는 순간 위치를
+--       내다보며 따라가고(airGrabLead), 손 판정은 airGrabCatch 앞뒤 창(airGrabCatchWindow) 동안 계속 본다.
+--       그냥 움직이기만 하면 잡힌다. 잡기 직전 급격히 방향을 꺾거나 내려와야 피한다. 헛잡으면 긴 빈틈.
+--   강  EMP GolemEmpRoar: 전용 EmpRoar 몽타주 1.25초에 메카 EN 소진·2.5초 부스트 봉쇄. IsRaging과 별개.
+--   특  검기 배리어 GolemShieldChannel: 전용 시작/버티기/완성 클립 + ShieldBreak. 검기만 별도 ASC에 피해.
+--       보이는 모양은 보스 메시를 그대로 감싸는 보라색 막 (ConfigureBossShieldShell). 판정은 몸 전체(형태 무관).
+--   2페이즈 천장: 아레나 바닥 + ceilingHeight부터 주기 감전 (전깃줄·전기 아크는 ABossShieldDome 천장 모드, 감전 순간 낙뢰).
+--       비행 누적 시간/높이에 최우선 대공 대응.
+--   GAS 추가: Ability.Golem.Heavy.AirGrab / .EmpRoar, Ability.Golem.ShieldChannel,
+--     Boss.ShieldChannel + State.Invulnerable(배리어), State.MechaEmpDisabled(GE_GolemEmpDisruption).
 --
 -- 두뇌 (단조롭지 않게, 플레이어를 읽고 대응한다):
 --   대상 읽기   속도(내다보기), 평균 거리(멀리서 쏘는지), 뒤·옆에 붙은 시간, 바짝 붙은 시간, 다가오는/멀어지는 속도,
@@ -48,11 +58,16 @@
 --               약 Ability.Golem.Light.*  GolemComboLight(.Combo) GolemQuickJab(.Jab) GolemSweep(.Sweep) GolemStomp(.Stomp)
 --               강 Ability.Golem.Heavy.*  GolemHammerSlam(.Slam) GolemLeapSmash(.Leap) GolemSpin(.Spin) GolemPound(.Pound)
 --                                         GolemDoublePound(.DoublePound) GolemDashStrike(.Dash) — 각자 쿨다운 Cooldown.<이름>
+--                                         GolemAirGrab(.AirGrab) GolemEmpRoar(.EmpRoar) — 비행 대응 최우선
+--               특 GolemShieldChannel (Ability.Golem.ShieldChannel, Boss.ShieldChannel + State.Invulnerable)
+--               돔 Enemy/BossShield.lua의 별도 ASC: 검기만 Combat.ApplyDamage로 Health를 깎는다
 --               GolemGroggy      (Ability.Boss.Groggy, State.Groggy + State.SuperArmor 동안 다른 패턴 금지)
 --   이펙트      GE_GolemPhase2 (무한): Boss.Phase2, MoveSpeed ×1.2, AnimRate ×1.15, CooldownScale ×0.7
 --               GE_GolemPatternCooldown: 패턴 사이 간격 (Cooldown.Boss.Pattern)
 --               GE_GolemCharge (무한, 켜고 끈다): Boss.Charging, MoveSpeed ×chargeSpeedScale (멀리서 뛰어 다가갈 때)
--- 새 클립은 Tools/EnemyTest/anim_retarget/make_golem_attacks.py가 굽는다 (pound / double / stomp / spin).
+--               GE_GolemEmpDisruption (2.5초): 메카 State.MechaEmpDisabled, MechaGAS가 C++ EN/부스트 동기화
+-- 새 도구 Tools/EnemyTest/anim_retarget/make_golem_attacks.py: airgrab / emproar / shieldchannel / shieldbreak.
+-- 과거 제작 도구가 없는 체크아웃에서 복원했다. 기존 공격 클립 바이너리는 변경하지 않는다.
 
 local Attributes = require("GAS/Attributes")
 local Effect = require("GAS/Effect")
@@ -60,6 +75,7 @@ local Ability = require("GAS/Ability")
 local AbilitySystem = require("GAS/AbilitySystem")
 local Combat = require("GAS/Combat")
 local Core = require("Enemy/EnemyCore")
+Core.ALLOW_SHAKE = true -- 일반 몹은 화면을 흔들지 않는다. 보스는 흔든다
 
 local atan2 = math.atan2 or math.atan
 
@@ -67,12 +83,13 @@ local CONFIG = {
     meshName = "SkeletalMeshComponent",
     referenceMeshScale = 0.021, -- 아래 거리 값이 맞춰진 메시 배율. 씬 메시가 크면 그 비율만큼 늘린다
     capsuleScaleMax = 1.8,      -- 몸집이 커지면 캡슐(충돌·피격)도 이 배율까지 같이 키운다 (더 크면 길목에 걸린다)
-    maxHealth = 60,
+    maxHealth = 180,
     walkSpeed = 260.0,
     turnRate = 220.0,
     detectionRadius = 30.0,
     loseRadius = 80.0,
     ignoreAlerts = true,
+    noticeWhenSeen = false,     -- 화면에 보였다고 등장 연출이 먼저 시작되지 않게 한다 (EnemyCore)
     countKill = false,
     healthKey = "BossHealth",
     poise = 5,
@@ -80,9 +97,20 @@ local CONFIG = {
     knockback = 0.0,            -- 거대한 몸이 밀려나면 어색하다
     deathLifeSpan = 12.0,
     ragdollOnDeath = false,     -- 래그돌 없이 애님 블루프린트 Death 상태(Death1)로 쓰러진다
-    hitShake = 0.05,
+    hitShake = 0.12,
     deathShake = 0.9,
     deathHitStop = 0.25,
+    -- 맞을 때 연출 (EnemyCore): 돌 파편 + 불꽃, 짧은 히트스톱, 돌 깨지는 소리
+    hitParticle = "Particles/EnemyWarriorImpact.particle",
+    hitParticleExtra = { "Particles/BulletHitMech.particle", "Particles/HitParticles.particle" },
+    hitParticleOffset = 0.6,
+    hitHitStop = 0.045,
+    hitHitStopCooldown = 0.18,
+    hitHitStopBigDamage = 1.5,
+    hitSound = "Sounds/Enemy/HitStone.wav",
+    hitVolume = 0.9,
+    hitSoundPitch = { 0.8, 1.0 },
+    deathSound = "Sounds/Enemy/DeathGolem.wav",
     animLock = false,
 
     introTime = 1.6,
@@ -318,18 +346,61 @@ local CONFIG = {
     groggyMontage = "Animations/GolemGroggy.animmontage",
     groggyLength = 6.0,         -- 몽타주 길이 (무릎 꿇기 1.0초 + 버티기 3.6초 + 일어나기 1.4초)
     groggyRecoverAt = 4.6,      -- 이때 일어나기 시작한다 (HUD 기절 표시도 여기서 끝)
-    groggyMax = 14,             -- 이만큼 피해가 쌓이면 기절
-    groggyHeavyScale = 2.0,     -- 강공격 중에 맞힌 피해 배율 (빈틈을 노리면 빨리 찬다)
-    groggyDecayDelay = 3.0,     -- 이 시간 동안 안 맞으면
-    groggyDecayRate = 2.0,      -- 초당 이만큼 줄어든다
-    groggyLockout = 8.0,        -- 일어난 뒤 게이지가 쌓이지 않는 시간
+    groggyMax = 75,             -- 너무 자주 쓰러져서 42 → 75
+    groggyHeavyScale = 1.5,     -- 강공격 중에 맞힌 피해 배율 (빈틈을 노리면 빨리 찬다)
+    groggyDecayDelay = 2.5,     -- 이 시간 동안 안 맞으면
+    groggyDecayRate = 9.0,      -- 초당 줄어드는 양
+    groggyLockout = 14.0,       -- 일어난 뒤 게이지가 쌓이지 않는 시간
     groggyShake = 0.5,
 
-    impactSound = "Sounds/Weapons_Rifle_Noise-Exterior-Close_01.WAV",
+    -- 메카 기절 (초). 강공격에 맞은 메카가 휘청이며 조작이 잠긴다 (Core.StunMecha). 잔타(콤보·잽·쓸기·충격파)는 안 묶는다
+    mechaStun = {
+        airgrab = 2.6,
+        ceiling = 0.35,
+        shield = 2.0,
+        stomp = 0.8,
+        slam = 1.4,
+        leap = 1.8,
+        dash = 1.2,             -- 돌진 끝 휘두르기 (몸통 박치기는 기절 없음)
+        spin = 0.9,
+        pound = 1.2,
+        double = 1.5,           -- 2연속 내려찍기의 2타 (1타는 기절 없음)
+    },
+
+    -- 신규 클립 시각: make_golem_attacks.py의 AIRGRAB_*/EMP_*/SHIELD_*와 함께 조정한다.
+    airGrabMontage = "Animations/GolemAirGrab.animmontage",
+    airGrabTriggerTime = 2.0, airGrabTriggerHeight = 7.0, airGrabMinHeight = 1.2,
+    airGrabTakeoff = 0.60, airGrabCatch = 1.08, airGrabLand = 1.65, airGrabLength = 4.2,
+    airGrabSpeed = 1.6,             -- 몽타주 배속 (위 시각은 몽타주 기준). 예고 0.38초, 손이 닿기까지 0.68초
+    airGrabLead = 1.0,              -- 잡는 순간까지 남은 시간 x 대상 속도만큼 앞을 노린다
+    airGrabMaxLead = 14.0,          -- 내다보는 거리 상한 (m)
+    airGrabVelocitySmoothing = 0.08,
+    airGrabCatchWindow = { -0.10, 0.16 }, -- airGrabCatch 앞뒤로 손 판정을 계속 보는 구간 (몽타주 초)
+    airGrabRange = 23.0, airGrabTravelMax = 26.0, airGrabHeightMax = 24.0,
+    airGrabHandHeight = 4.0, airGrabRadius = 2.8, airGrabDamage = 6,
+    airGrabLaunchDown = 34.0, airGrabLaunchForward = 0.75,
+    airGrabCooldown = 10.0, airGrabRecover = 0.5, airGrabMissRecover = 1.3,
+    empMontage = "Animations/GolemEmpRoar.animmontage",
+    empRelease = 1.25, empLength = 3.2, empRadius = 28.0, empCooldown = 14.0, empDisable = 2.5,
+    ceilingHeight = 13.0, ceilingRadius = 48.0, ceilingInterval = 1.0,
+    ceilingDamage = 1.5, ceilingWarnDistance = 2.5, ceilingFxInterval = 0.65,
+    shieldMontage = "Animations/GolemShieldChannel.animmontage",
+    shieldBreakMontage = "Animations/GolemShieldBreak.animmontage",
+    shieldHoldFrom = 1.1, shieldHoldTo = 7.1, shieldExplosionAt = 8.0, shieldLength = 9.4,
+    shieldSpeed = 1.3,          -- 배리어 몽타주 배속. 위 시각은 몽타주 기준: 버티기 6초 → 약 4.6초
+    shieldBreakLength = 0.9, shieldHealth = 7.5, shieldRadius = 6.0, -- 3단계 검기 1회 또는 2단계 2회
+    shieldExplosionRadius = 28.0, shieldDamage = 8, shieldPush = 18.0,
+    shieldCooldown = 28.0, shieldPhase2Cooldown = 19.0, shieldThresholds = { 0.75, 0.40 },
+    electricFx = "Particles/EnemyDroneCharge.particle",
+    sparkFx = "Particles/BulletHitMech.particle",
+    impactSound = "Sounds/Enemy/HeavyImpact.wav",
+    roarSound = "Sounds/Enemy/BossRoar.wav",            -- EMP·배리어·낚아채기 도약 같은 큰 기술의 시작
     swingFx = "Particles/EnemyWarriorSlash.particle",   -- 휘두른 호를 따라
     smashFx = "Particles/EnemyToiletMechSmash.particle", -- 도약·돌진 착지
     dashFx = "Particles/BoostShockwave.particle",        -- 도약·돌진 출발
-    swingSound = nil,
+    waveFx = "Particles/EnemySpiderSlam.particle",       -- 바닥을 타고 가는 충격파가 지나가는 자리 (데칼 대신)
+    waveFxInterval = 0.08,
+    swingSound = "Sounds/Enemy/SwingHeavy.wav",
     impactFx = nil,
     roarFx = nil,
 }
@@ -345,6 +416,7 @@ local SCALED_KEYS = {
     "spinRange", "spinRadius",
     "poundMin", "poundMax", "poundForward", "poundRight", "poundRadius", "poundWaveLength", "poundWaveRadius",
     "doubleRange",
+    "airGrabHandHeight", "airGrabRadius", "shieldRadius",
 }
 -- 판정 표 (하나 또는 목록): forward / right / radius / lunge를 늘린다
 local SCALED_HITS = { "comboHits", "jabHits", "sweepHit", "dashHit", "doubleHit1", "doubleHit2" }
@@ -364,6 +436,8 @@ local brain         -- 패턴 기록, 대상 읽기, 간보기 상태
 local mesh          -- 도약 때 띄우는 메시 컴포넌트
 local meshBase      -- 메시 기본 상대 위치
 local capsuleBase   -- 씬에 놓인 캡슐 { radius, halfHeight, meshZ } (처음 한 번 읽는다)
+local shieldDome, ceilingVisual
+local arenaCenter, ceilingClock, ceilingFxClock
 
 local PATTERN_BLOCKED = { "State.Dead", "State.Stunned", "State.Recovering", "Cooldown.Boss.Pattern" }
 
@@ -389,6 +463,12 @@ local ChargeEffect = Effect.Infinite({
     modifiers = {
         { attribute = "MoveSpeed", op = "Multiply", magnitude = function() return cfg.chargeSpeedScale end },
     },
+})
+
+local EmpDisruption = Effect.Duration({
+    name = "GE_GolemEmpDisruption", duration = { setByCaller = "Duration", default = 2.5 },
+    grantedTags = { "State.MechaEmpDisabled" }, applicationBlocked = { "State.Dead", "State.Invulnerable" },
+    stackLimit = 1,
 })
 
 -- ---------- 공용 ----------
@@ -607,11 +687,11 @@ local function StopMontage(blendOut)
     end)
 end
 
--- 원 판정 + 데칼·소리·흔들림. 맞힌 대상이 있으면 true
-local function Impact(center, radius, damage, shake)
+-- 원 판정 + 소리·흔들림 (공격 자리에 바닥 데칼은 띄우지 않는다). 맞힌 대상이 있으면 true
+local function Impact(center, radius, damage, shake, stun)
     local hits = Core.DamageInRadius(center, radius, cfg.targetTag, damage, obj)
-    Core.SpawnGroundDecal(center, radius, 0.45, Core.COLOR_DANGER, Core.RING_TEXTURE, { 0.0, 0.02, 0.1, 0.3 })
-    Core.PlaySound(cfg.impactSound, center, 1.0, 0.5)
+    for _, actor in ipairs(hits) do Core.StunMecha(actor, stun) end
+    Core.PlaySound(cfg.impactSound, center, 1.0, 0.9)
     Core.ActivateFx(cfg.impactFx)
     Core.Shake(shake)
     Core.HitStop(0.07)
@@ -620,7 +700,7 @@ local function Impact(center, radius, damage, shake)
 end
 
 -- 앞쪽 부채꼴(반지름 radius, 반각 halfAngle도) 안의 대상에게 피해. 부채꼴 원점은 몸 중심
-local function SweepHit(hit)
+local function SweepHit(hit, stun)
     local forward = Forward()
     local center = obj.Location
     local landed = false
@@ -634,6 +714,7 @@ local function SweepHit(hit)
             or offset:Normalize():Dot(forward) >= math.cos(math.min(math.pi, math.rad(hit.halfAngle) + widen))
         if inside and actor:IsValid() then
             if Combat.ApplyDamage(obj, actor, hit.damage, forward) then
+                Core.StunMecha(actor, stun)
                 Core.Shake(0.15 * hit.damage)
                 landed = true
             end
@@ -643,8 +724,9 @@ local function SweepHit(hit)
     return landed
 end
 
--- 망치가 지나간 호를 따라 바닥 자국과 파티클을 남긴다 (오른쪽 → 왼쪽으로 차례로)
+-- 망치가 지나간 호를 따라 파티클을 남긴다 (오른쪽 → 왼쪽으로 차례로). 바닥 데칼은 띄우지 않는다
 local function SwingTrail(hit)
+    Core.PlaySound(cfg.swingSound, obj.Location, 0.9, 0.9 + 0.2 * math.random())
     local reach = hit.forward + hit.radius * 0.6
     local half = math.rad(math.min(170.0, hit.halfAngle))
     local yaw = math.rad(obj.Rotation.yaw)
@@ -652,8 +734,6 @@ local function SwingTrail(hit)
     for i = 0, count - 1 do
         local a = yaw + half - 2.0 * half * i / (count - 1)
         local point = obj.Location + FVector(math.cos(a), math.sin(a), 0.0) * reach
-        Core.SpawnGroundDecal(point, hit.radius * 0.22, 0.6, Core.COLOR_WARN, Core.RING_TEXTURE,
-            { 0.025 * i, 0.03, 0.2, 0.3 })
         if i % 2 == 0 then
             Core.SpawnFx(cfg.swingFx, Core.GroundAt(point) + FVector(0.0, 0.0, 1.0),
                 FVector(-math.sin(a), math.cos(a), 0.0) * -1.0, 1.0)
@@ -697,6 +777,7 @@ local function RingWave(center, count, speed, startRadius)
             damage = 1,
             lifetime = 2.5,
             color = Core.COLOR_DANGER,
+            decal = false, burst = cfg.waveFx, burstInterval = cfg.waveFxInterval, -- 바닥 데칼 대신 흙먼지가 지나간다
         })
     end
 end
@@ -708,10 +789,8 @@ local function Roar(pushPlayers)
     Core.Shake(0.6)
     Core.ActivateFx(cfg.roarFx)
     Core.Anim("IsRaging")
-    for i = 1, 3 do
-        Core.SpawnGroundDecal(obj.Location, cfg.phaseShiftPushRadius * i / 3, 0.9, Core.COLOR_WARN, Core.RING_TEXTURE,
-            { 0.15 * (i - 1), 0.05, 0.3, 0.3 })
-    end
+    -- 밀쳐내는 범위는 데칼 대신 충격파 파티클로 보인다
+    Core.SpawnFx(cfg.dashFx, Core.GroundAt(obj.Location) + FVector(0, 0, 0.3), nil, 2.0)
     if pushPlayers then
         for _, actor in ipairs(FindActorsInRadius(obj.Location, cfg.phaseShiftPushRadius, cfg.targetTag)) do
             local away = Core.Horizontal(actor.Location - obj.Location):Normalize()
@@ -923,7 +1002,7 @@ local Stomp = Ability.Define({
         self:Delay(impact, function()
             self:RemoveOwnedTag("State.SuperArmor")
             local center = obj.Location
-            local hit = Impact(center, cfg.stompRadius, cfg.stompDamage, cfg.stompShake)
+            local hit = Impact(center, cfg.stompRadius, cfg.stompDamage, cfg.stompShake, cfg.mechaStun.stomp)
             -- 맞았든 아니든 원 안의 대상은 밀어낸다
             for _, actor in ipairs(Core.FindInCylinder(center, cfg.stompRadius, cfg.targetTag)) do
                 local away = Core.Horizontal(actor.Location - center)
@@ -969,7 +1048,7 @@ local Slam = Ability.Define({
         self:Delay(impact, function()
             self:RemoveOwnedTag("State.SuperArmor")
             self.data.struck = true
-            NoteDodge(wasInside, Impact(center, cfg.slamRadius, cfg.slamDamage, cfg.slamShake))
+            NoteDodge(wasInside, Impact(center, cfg.slamRadius, cfg.slamDamage, cfg.slamShake, cfg.mechaStun.slam))
             if IsPhase2() then RingWave(center, cfg.slamWaveBolts, cfg.slamWaveSpeed, cfg.slamRadius * 0.6) end
         end)
         self:Delay(At(cfg.slamLand), function() Core.Stop() end)
@@ -1045,7 +1124,7 @@ local Leap = Ability.Define({
             Core.Stop()
         end)
         self:Delay(impact, function()
-            NoteDodge(wasInside, Impact(center, cfg.leapRadius, cfg.leapDamage, cfg.leapShake))
+            NoteDodge(wasInside, Impact(center, cfg.leapRadius, cfg.leapDamage, cfg.leapShake, cfg.mechaStun.leap))
             Core.SpawnFx(cfg.smashFx, Core.GroundAt(center) + FVector(0.0, 0.0, 0.3), nil, 2.0)
             Core.SpawnFx(cfg.dashFx, Core.GroundAt(center) + FVector(0.0, 0.0, 0.3), nil, 1.5)
             if IsPhase2() then RingWave(center, cfg.leapWaveBolts, cfg.leapWaveSpeed, cfg.leapRadius * 0.6) end
@@ -1103,7 +1182,7 @@ local DashStrike = Ability.Define({
         end)
         self:Delay(At(hit.time), function()
             SwingTrail(hit)
-            local landed = SweepHit(hit)
+            local landed = SweepHit(hit, cfg.mechaStun.dash)
             Core.SpawnFx(cfg.smashFx, Core.GroundAt(LocalPoint(hit.forward + hit.radius * 0.4, 0.0)) + FVector(0, 0, 0.3), nil, 2.0)
             Core.Shake(0.4)
             Core.HitStop(0.06)
@@ -1195,6 +1274,7 @@ local Spin = Ability.Define({
                     self.data.hit[key] = true
                     local away = Core.Horizontal(actor.Location - obj.Location):Normalize()
                     if Combat.ApplyDamage(obj, actor, cfg.spinDamage, away) then
+                        Core.StunMecha(actor, cfg.mechaStun.spin)
                         Core.Shake(0.3)
                         Core.HitStop(0.05)
                         Landed()
@@ -1256,7 +1336,7 @@ local Pound = Ability.Define({
             self:RemoveOwnedTag("State.SuperArmor")
             self.data.struck = true
             local center = self.data.center or LocalPoint(cfg.poundForward, cfg.poundRight)
-            Impact(center, cfg.poundRadius, cfg.poundDamage, cfg.poundShake)
+            Impact(center, cfg.poundRadius, cfg.poundDamage, cfg.poundShake, cfg.mechaStun.pound)
             for _, direction in ipairs(self.data.directions or { Forward() }) do
                 Core.FireGroundProjectile({
                     from = center + direction * 1.0,
@@ -1266,6 +1346,7 @@ local Pound = Ability.Define({
                     damage = cfg.poundWaveDamage,
                     lifetime = cfg.poundWaveLength / cfg.poundWaveSpeed,
                     color = Core.COLOR_DANGER,
+                    decal = false, burst = cfg.waveFx, burstInterval = cfg.waveFxInterval, -- 바닥 데칼 대신 흙먼지가 지나간다
                 })
             end
         end)
@@ -1318,7 +1399,7 @@ local DoublePound = Ability.Define({
             self:RemoveOwnedTag("State.SuperArmor")
             self.data.struck = true
             local center2 = self.data.center2
-            NoteDodge(self.data.wasInside, Impact(center2, h2.radius, h2.damage, cfg.doubleShake))
+            NoteDodge(self.data.wasInside, Impact(center2, h2.radius, h2.damage, cfg.doubleShake, cfg.mechaStun.double))
             if IsPhase2() then RingWave(center2, cfg.doubleWaveBolts, cfg.doubleWaveSpeed, h2.radius * 0.6) end
         end)
         ChainAt(self, "double", cfg.doubleChainAt)
@@ -1337,6 +1418,294 @@ local DoublePound = Ability.Define({
         OnInterrupted(self, cancelled, 0.4)
     end,
 })
+
+-- ---------- 새 몽타주 패턴: 대공 / EMP / 검기 배리어 ----------
+local function MechaAsc(actor)
+    if not actor or not actor:IsValid() then return nil end
+    local targetAsc = AbilitySystem.Find(actor)
+    if targetAsc and targetAsc.mechaStaggerable and not targetAsc:HasTag("State.Dead") then return targetAsc end
+end
+
+local function AirHeight(actor)
+    if not MechaAsc(actor) then return 0 end
+    local hit = RaycastGround(actor.Location + FVector(0, 0, 0.5), FVector(0, 0, -1), 160)
+    local ground = hit and hit.Position or arenaCenter
+    return math.max(0, actor.Location.z - actor:GetCapsuleHalfHeight() - ground.z)
+end
+
+local function DestroyShield()
+    if shieldDome and shieldDome:IsValid() then shieldDome:Destroy() end
+    shieldDome = nil
+    SetGameValue("BossShield", 0)
+end
+
+local function ClearFlightVisuals()
+    DestroyShield()
+    if ceilingVisual and ceilingVisual:IsValid() then ceilingVisual:Destroy() end
+    ceilingVisual = nil
+    SetGameValue("BossCeilingWarning", 0)
+    SetGameValue("BossCeilingActive", 0)
+end
+
+local function GrabRate() return Rate() * cfg.airGrabSpeed end
+local function GrabAt(seconds) return seconds / GrabRate() end
+
+-- 대상이 seconds초 뒤 있을 곳 (3D, 공중 기동 포함)
+local function GrabAim(data, seconds)
+    local target = data.target
+    local offset = data.vel * (math.max(0, seconds) * cfg.airGrabLead)
+    local length = offset:Length()
+    if length > cfg.airGrabMaxLead then offset = offset * (cfg.airGrabMaxLead / length) end
+    return target.Location + offset
+end
+
+local function GrabTryCatch(self)
+    local target = self.data.target
+    if not MechaAsc(target) then return end
+    local hand = obj:GetSocketWorldPosition(cfg.meshName, "hand_l", FVector(0, 0, 0))
+    local extraRadius, extraHeight = Core.BodyExtra(target)
+    local delta = target.Location - hand
+    local radius = cfg.airGrabRadius + (extraRadius or 0)
+    if Core.Horizontal(delta):Length() > radius or math.abs(delta.z) > radius + (extraHeight or 0) then return end
+    if not Combat.ApplyDamage(obj, target, cfg.airGrabDamage, FVector(0, 0, -1), hand) then return end
+    self.data.hit = true
+    if Core.StunMecha(target, cfg.mechaStun.airgrab) then
+        -- 보스의 지상 캡슐 밖으로 비스듬히 내리꽂아, 보이지 않는 캡슐 위에 착지하지 않게 한다.
+        target:Launch((Forward() * cfg.airGrabLaunchForward + FVector(0, 0, -1)):Normalize(), cfg.airGrabLaunchDown)
+    end
+    Core.SpawnFx(cfg.sparkFx, hand, nil, 0.8)
+    Landed()
+end
+
+local AirGrab = Ability.Define({
+    name = "GolemAirGrab", tags = { "Ability.Golem.Heavy.AirGrab" },
+    activationBlocked = PATTERN_BLOCKED, activationOwnedTags = { "State.Attacking", "State.SuperArmor" },
+    cancelOnTags = { "State.Dead" }, cooldown = function() return cfg.airGrabCooldown end,
+    OnActivate = function(self, targetActor)
+        self.data.target = targetActor
+        self.data.origin = obj.Location
+        self.data.lastPos = targetActor.Location
+        self.data.vel = brain.read.vel
+        -- 예고·도약 내내 잡는 순간의 위치를 내다보며 겨눈다 (OnTick). 처음 겨눔은 지금 속도 기준.
+        self.data.aim = GrabAim(self.data, GrabAt(cfg.airGrabCatch))
+        self.data.height = 1.5
+        Core.FaceLocation(self.data.aim, true)
+        PlayMontage(cfg.airGrabMontage)
+        SetMontageRate(GrabRate())
+        Core.SpawnFx(cfg.electricFx, LocalPoint(0, 0) + FVector(0, 0, 2 * cfg.bodyScale), nil, GrabAt(cfg.airGrabTakeoff))
+        Core.PlaySound(cfg.roarSound, obj.Location, 0.8, 1.15)
+        self:Delay(GrabAt(cfg.airGrabTakeoff), function()
+            Core.SpawnFx(cfg.dashFx, Core.GroundAt(obj.Location), nil, 1)
+        end)
+        self:Delay(GrabAt(cfg.airGrabCatch + cfg.airGrabCatchWindow[2]) + 0.01, function()
+            Core.Log("airgrab " .. (self.data.hit and "caught" or "miss"))
+        end)
+        self:Delay(GrabAt(cfg.airGrabLand), function()
+            Core.Stop(); SetLift(0)
+            Core.SpawnFx(cfg.smashFx, Core.GroundAt(obj.Location) + Forward() * cfg.airGrabHandHeight * 0.4, nil, 2)
+            Core.Shake(self.data.hit and 0.9 or 0.45)
+            Core.PlaySound(cfg.impactSound, obj.Location, 1, 0.85)
+        end)
+        self:Delay(GrabAt(cfg.airGrabLength), function()
+            Recover(self.data.hit and cfg.airGrabRecover or cfg.airGrabMissRecover)
+            self:End()
+        end)
+    end,
+    OnTick = function(self, dt)
+        local t = self.elapsed * GrabRate()
+        local data = self.data
+        -- 대상 3D 속도 (수직 기동까지 읽는다)
+        if data.target and data.target:IsValid() and dt and dt > 0 then
+            local pos = data.target.Location
+            local v = (pos - data.lastPos) * (1 / dt)
+            if v:Length() < 60 then
+                data.vel = data.vel + (v - data.vel) * (1 - math.exp(-dt / cfg.airGrabVelocitySmoothing))
+            end
+            data.lastPos = pos
+            if t < cfg.airGrabCatch then
+                data.aim = GrabAim(data, (cfg.airGrabCatch - t) / GrabRate())
+                data.height = Clamp(data.aim.z - Core.GroundAt(data.origin).z - cfg.airGrabHandHeight, 1.5, cfg.airGrabHeightMax)
+                Core.FaceLocation(data.aim, true)
+            end
+        end
+        if not data.hit and t >= cfg.airGrabCatch + cfg.airGrabCatchWindow[1]
+            and t <= cfg.airGrabCatch + cfg.airGrabCatchWindow[2] then
+            GrabTryCatch(self)
+        end
+        if t >= cfg.airGrabTakeoff and t < cfg.airGrabLand then
+            -- 목표를 향한 캡슐은 바닥에서 이동, 메시만 클립 포물선 + SetLift로 높이를 낸다.
+            local u = Clamp((t - cfg.airGrabTakeoff) / (cfg.airGrabCatch - cfg.airGrabTakeoff), 0, 1)
+            local reach = Core.Horizontal(data.aim - data.origin)
+            if reach:Length() > cfg.airGrabTravelMax then reach = reach * (cfg.airGrabTravelMax / reach:Length()) end
+            local want = data.origin + reach * u
+            SetVelocity(Core.Horizontal(want - obj.Location) * 18)
+            local lift = t <= cfg.airGrabCatch and (1 - (1 - u)^2) or
+                math.max(0, 1 - ((t - cfg.airGrabCatch) / (cfg.airGrabLand - cfg.airGrabCatch))^2)
+            -- 클립 root 자체의 0.5m 포물선은 높이 예산에서 제외한다.
+            SetLift(math.max(0, data.height - 0.5 * cfg.bodyScale) * lift)
+        end
+    end,
+    OnEnd = function(self, cancelled)
+        SetLift(0); Core.Stop()
+        if cancelled then StopMontage(0.15) end
+    end,
+})
+
+local EmpRoar = Ability.Define({
+    name = "GolemEmpRoar", tags = { "Ability.Golem.Heavy.EmpRoar" },
+    activationBlocked = PATTERN_BLOCKED, activationOwnedTags = { "State.Attacking", "State.SuperArmor" },
+    cancelOnTags = { "State.Dead" }, cooldown = function() return cfg.empCooldown end,
+    OnActivate = function(self, targetActor)
+        self.data.target = targetActor; self.data.spark = 0
+        PlayMontage(cfg.empMontage)
+        Core.PlaySound(cfg.roarSound, obj.Location, 0.9, 1.0)
+        self:Delay(At(cfg.empRelease), function()
+            obj:DisruptMechaBarriersInRadius(obj.Location, cfg.empRadius)
+            for _, actor in ipairs(FindActorsInRadius(obj.Location, cfg.empRadius + 3, cfg.targetTag)) do
+                local targetAsc = MechaAsc(actor)
+                if targetAsc and (actor.Location - obj.Location):Length() <= cfg.empRadius + actor:GetCapsuleRadius() then
+                    if targetAsc:ApplyEffectToSelf(EmpDisruption, { setByCaller = { Duration = cfg.empDisable } }) then
+                        actor:DrainMechaEnergy()
+                        Core.SpawnFx(cfg.sparkFx, actor.Location, nil, 1)
+                        Core.Log("EMP drained " .. actor.Name)
+                    end
+                end
+            end
+            Core.SpawnFx(cfg.dashFx, obj.Location + FVector(0, 0, 3 * cfg.bodyScale), nil, 2)
+            Core.Shake(0.7); Core.PlaySound(cfg.impactSound, obj.Location, 1, 0.75)
+        end)
+        ChainAt(self, "emp", cfg.empLength - 0.25)
+        FinishAfter(self, cfg.empLength, 0.25)
+    end,
+    OnTick = function(self, dt)
+        if self.elapsed * Rate() > cfg.empRelease then return end
+        self.data.spark = self.data.spark - dt
+        if self.data.spark <= 0 then
+            self.data.spark = 0.13
+            local center = obj.Location + FVector(0, 0, 2.5 * cfg.bodyScale)
+            Core.SpawnFx(cfg.electricFx, center + Right() * (math.sin(self.elapsed * 28) * cfg.bodyScale), nil, 0.45)
+        end
+    end,
+    OnEnd = function(self, cancelled) if cancelled then StopMontage(0.15) end end,
+})
+
+local ShieldChannel = Ability.Define({
+    name = "GolemShieldChannel", tags = { "Ability.Golem.ShieldChannel" },
+    activationBlocked = PATTERN_BLOCKED,
+    activationOwnedTags = { "State.Attacking", "State.SuperArmor", "State.Invulnerable", "Boss.ShieldChannel" },
+    cancelOnTags = { "State.Dead" },
+    cooldown = function() return IsPhase2() and cfg.shieldPhase2Cooldown or cfg.shieldCooldown end,
+    OnActivate = function(self)
+        DestroyShield()
+        PlayMontage(cfg.shieldMontage)
+        -- 고정 배속(shieldSpeed): 2페이즈도 검기를 쏠 실제 시간은 같다 (약 4.6초).
+        SetMontageRate(cfg.shieldSpeed)
+        self.data.phase = "channel"
+        shieldDome = SpawnActor("ABossShieldDome", Core.GroundAt(obj.Location), FRotator(),
+            { args = { maxHealth = cfg.shieldHealth } })
+        if not shieldDome then self:Cancel(); return end
+        self.data.dome = shieldDome
+        -- 반구 대신 보스 메시를 그대로 감싸는 보라색 막으로 보인다 (판정은 그대로 몸 전체).
+        pcall(function() shieldDome:ConfigureBossShieldShell(obj, cfg.meshName) end)
+        SetGameValue("BossShield", 1)
+        Core.PlaySound(cfg.roarSound, obj.Location, 0.85, 0.9)
+        self:Delay(cfg.shieldHoldFrom / cfg.shieldSpeed, function()
+            Core.SpawnFx(cfg.smashFx, Core.GroundAt(obj.Location), nil, 1.2)
+        end)
+        self:Delay(cfg.shieldHoldTo / cfg.shieldSpeed, function()
+            if self.data.phase ~= "channel" then return end
+            self.data.phase = "complete"
+            DestroyShield() -- 파괴 판정 종료. 대폭발 준비 동작까지 몸 무적을 유지한다.
+            Core.Log("shield charged")
+        end)
+        self:Delay(cfg.shieldExplosionAt / cfg.shieldSpeed, function()
+            if self.data.phase ~= "complete" then return end
+            local center = Core.GroundAt(obj.Location)
+            -- 구형 판정: 비행 중에도 폭발 범위 안이면 맞는다.
+            for _, actor in ipairs(FindActorsInRadius(center, cfg.shieldExplosionRadius + 3, cfg.targetTag)) do
+                if (actor.Location - center):Length() <= cfg.shieldExplosionRadius + actor:GetCapsuleRadius() then
+                    local direction = (actor.Location - center):Normalize()
+                    if Combat.ApplyDamage(obj, actor, cfg.shieldDamage, direction, actor.Location) then
+                        Core.StunMecha(actor, cfg.mechaStun.shield)
+                        actor:Launch((direction + FVector(0, 0, 0.25)):Normalize(), cfg.shieldPush)
+                        Landed()
+                    end
+                end
+            end
+            Core.SpawnFx("Particles/EnemyRobotExplosion.particle", center, nil, 2)
+            Core.SpawnFx(cfg.dashFx, center, nil, 2)
+            Core.Shake(1); Core.PlaySound(cfg.impactSound, center, 1, 0.7)
+            Core.Log("shield explosion")
+        end)
+        self:Delay(cfg.shieldLength / cfg.shieldSpeed, function()
+            if self.data.phase ~= "broken" then Recover(0.7); self:End() end
+        end)
+    end,
+    OnTick = function(self)
+        if self.data.phase ~= "channel" then return end
+        local dome = self.data.dome
+        local shieldAsc = dome and dome:IsValid() and AbilitySystem.Find(dome)
+        if not shieldAsc then self:Cancel(); return end
+        local fraction = shieldAsc:Get("Health") / shieldAsc:Get("MaxHealth")
+        if fraction <= 0 then
+            self.data.phase = "broken"
+            DestroyShield()
+            SetGameValue("BossShield", 0)
+            Core.SpawnFx("Particles/EnemyDroneOrbBurst.particle", obj.Location + FVector(0, 0, 3), nil, 2)
+            Core.SpawnFx(cfg.dashFx, Core.GroundAt(obj.Location), nil, 1)
+            Core.PlayMontage(cfg.shieldBreakMontage, 1)
+            Core.Shake(0.65)
+            Core.Log("shield broken")
+            self:Delay(cfg.shieldBreakLength, function()
+                self:End()
+                asc:TryActivate("Ability.Boss.Groggy")
+            end)
+        else
+            dome:UpdateBossShieldDome(cfg.shieldRadius, fraction, math.max(0, cfg.shieldHoldTo / cfg.shieldSpeed - self.elapsed), false)
+        end
+    end,
+    OnEnd = function(self, cancelled)
+        DestroyShield()
+        if cancelled then StopMontage(0.15) end
+    end,
+})
+
+-- 고정 아레나 기준. 보스가 도약해도 천장은 움직이지 않는다.
+local function UpdateCeiling(dt)
+    if not IsPhase2() then return end
+    ceilingClock = ceilingClock - dt
+    ceilingFxClock = ceilingFxClock - dt
+    SetGameValue("BossCeilingActive", 1)
+    local z = arenaCenter.z + cfg.ceilingHeight
+    if not ceilingVisual or not ceilingVisual:IsValid() then
+        ceilingVisual = SpawnActor("ABossShieldDome", arenaCenter + FVector(0, 0, cfg.ceilingHeight), FRotator())
+        if ceilingVisual then ceilingVisual:ConfigureBossCeilingField(cfg.ceilingRadius) end
+    end
+    -- 전깃줄·아크 깜빡임은 ABossShieldDome 천장 모드가 그린다. 여기서는 경고 스파크 주기만 센다.
+    if ceilingFxClock <= 0 then ceilingFxClock = cfg.ceilingFxInterval end
+    local warn = false
+    for _, actor in ipairs(GetActorsWithTag(cfg.targetTag)) do
+        if MechaAsc(actor) and Core.Horizontal(actor.Location - arenaCenter):Length() <= cfg.ceilingRadius then
+            local top = actor.Location.z + actor:GetCapsuleHalfHeight()
+            if top >= z - cfg.ceilingWarnDistance then
+                warn = true
+                if ceilingFxClock == cfg.ceilingFxInterval then Core.SpawnFx(cfg.sparkFx, actor.Location + FVector(0, 0, 1.5), nil, 0.8) end
+            end
+            if ceilingClock <= 0 and top >= z then
+                if Combat.ApplyDamage(obj, actor, cfg.ceilingDamage, FVector(0, 0, -1), actor.Location) then
+                    Core.StunMecha(actor, cfg.mechaStun.ceiling)
+                    if ceilingVisual and ceilingVisual:IsValid() then
+                        pcall(function() ceilingVisual:StrikeBossCeiling(actor.Location) end)
+                    end
+                    Core.SpawnFx(cfg.sparkFx, actor.Location + FVector(0, 0, 1.5), nil, 0.8)
+                    Core.Log("ceiling shock " .. actor.Name)
+                end
+            end
+        end
+    end
+    SetGameValue("BossCeilingWarning", warn and 1 or 0)
+    if ceilingClock <= 0 then ceilingClock = cfg.ceilingInterval end
+end
 
 -- ---------- 어빌리티: 기절 (그로기) ----------
 -- 하던 패턴을 끊고 무릎을 꿇는다. 도는 동안 State.Groggy(다른 패턴·페이즈 전환 금지) + State.SuperArmor(경직이 몽타주를 끊지 않게).
@@ -1365,7 +1734,7 @@ local Groggy = Ability.Define({
         StopMontage(0.1)
         Core.PlayMontage(cfg.groggyMontage, 1.0)
         Core.Shake(cfg.groggyShake)
-        Core.SpawnGroundDecal(obj.Location, 3.5 * cfg.bodyScale, 0.8, Core.COLOR_WARN, Core.RING_TEXTURE, { 0.0, 0.05, 0.25, 0.3 })
+        Core.SpawnFx(cfg.smashFx, Core.GroundAt(obj.Location), nil, 1.5)
         SetGameValue("BossStunned", 1)
         self:Delay(cfg.groggyRecoverAt, function() SetGameValue("BossStunned", 0) end)
         self:Delay(cfg.groggyLength, function()
@@ -1427,6 +1796,11 @@ end
 -- front: 대상이 앞쪽 frontAngle 안에 있어야 쓴다. min/max: 거리(m). cooldown: 개별 쿨다운 태그
 
 local PATTERNS = {
+    airgrab = { tag = "Ability.Golem.Heavy.AirGrab", heavy = true, cooldown = "Cooldown.GolemAirGrab",
+        max = function() return cfg.airGrabRange end },
+    emp = { tag = "Ability.Golem.Heavy.EmpRoar", heavy = true, cooldown = "Cooldown.GolemEmpRoar",
+        max = function() return cfg.empRadius end },
+    shield = { tag = "Ability.Golem.ShieldChannel", heavy = true, cooldown = "Cooldown.GolemShieldChannel" },
     combo = { tag = "Ability.Golem.Light.Combo", heavy = false, front = true, max = function() return cfg.comboRange end },
     jab = { tag = "Ability.Golem.Light.Jab", heavy = false, front = true, max = function() return cfg.jabRange end },
     sweep = { tag = "Ability.Golem.Light.Sweep", heavy = false, max = function() return cfg.sweepRange end },
@@ -1445,7 +1819,7 @@ local PATTERNS = {
     dash = { tag = "Ability.Golem.Heavy.Dash", heavy = true, cooldown = "Cooldown.GolemDashStrike",
         min = function() return cfg.dashMin end, max = function() return cfg.dashMax end },
 }
-local PATTERN_ORDER = { "combo", "jab", "sweep", "stomp", "slam", "leap", "spin", "pound", "double", "dash" }
+local PATTERN_ORDER = { "combo", "jab", "sweep", "stomp", "slam", "leap", "spin", "pound", "double", "dash", "emp", "shield" }
 
 local function Available(name, ignoreCooldown)
     local p = PATTERNS[name]
@@ -1462,6 +1836,8 @@ local function Weights()
     local a = Aggression()
     local w = {}
     local base = {
+        emp = (brain.airTime or 0) > 0.5 and 3.5 or 0.12,
+        shield = IsPhase2() and 0.9 or 0.12,
         combo = 1.0,
         jab = 0.7,
         sweep = 0.45,
@@ -1561,6 +1937,10 @@ end
 local function Behind(r) return r.angle > cfg.behindAngle end
 local function Hugging(r) return r.dist < cfg.hugDistance + 0.3 end
 local FOLLOW_UPS = {
+    emp = {
+        { "airgrab", function() return brain.airHeight > cfg.airGrabMinHeight end, 4.0 },
+        { "slam", nil, 2.0 }, { "dash", nil, 1.5 }, { "pound", nil, 1.0 },
+    },
     combo = {
         { "slam", function(r) return r.dist > cfg.comboRange * 0.85 end, 1.0 },     -- 물러나면 뛰어든다
         { "dash", function(r) return r.dist > cfg.dashMin end, 1.0 },
@@ -1655,6 +2035,17 @@ end
 
 local function ChoosePattern(targetActor)
     if asc:HasTag("Cooldown.Boss.Pattern") then return false end
+    local airborne = brain.airHeight > cfg.airGrabMinHeight
+    local punish = airborne and (brain.airTime >= cfg.airGrabTriggerTime or brain.airHeight >= cfg.airGrabTriggerHeight)
+    if punish then
+        if Available("airgrab") and StartPattern("airgrab", targetActor, false) then return true end
+        if Available("emp") and StartPattern("emp", targetActor, false) then return true end
+    end
+    for i, threshold in ipairs(cfg.shieldThresholds) do
+        if Core.GetHealthRatio() <= threshold and not brain.shieldUsed[i] and Available("shield") then
+            if StartPattern("shield", targetActor, false) then brain.shieldUsed[i] = true; return true end
+        end
+    end
     local weights = Weights()
     local total = 0.0
     for _, w in pairs(weights) do total = total + w end
@@ -1721,6 +2112,7 @@ end
 -- ---------- 사망·리셋 ----------
 
 local function OnBossDeath()
+    ClearFlightVisuals()
     StopMontage(0.1)
     SetGameValue("BossStunned", 0)
     SetGameValue("BossGroggy", 0)
@@ -1794,6 +2186,8 @@ local function FitCapsule(k)
 end
 
 local function Reset()
+    obj:AddTag("Boss")
+    ClearFlightVisuals()
     if mesh and meshBase then SetLift(0.0) end
     mesh = GetComponentByName(CONFIG.meshName)
     local k = BodyScale()
@@ -1816,18 +2210,21 @@ local function Reset()
     })
     asc = Core.GetAbilitySystem()
     Core.Log(string.format("body scale %.2f", cfg.bodyScale))
-    for _, def in ipairs({ Intro, PhaseShift, Combo, Jab, Sweep, Stomp, Slam, Leap, DashStrike, Spin, Pound, DoublePound, Groggy }) do
+    for _, def in ipairs({ Intro, PhaseShift, Combo, Jab, Sweep, Stomp, Slam, Leap, DashStrike, Spin, Pound, DoublePound, Groggy,
+        AirGrab, EmpRoar, ShieldChannel }) do
         asc:GiveAbility(def)
     end
     started = false
     brain = { last = nil, prev = nil, lightStreak = 0, heavyStreak = 0, chain = 0, stalkTime = 0.0, stalkSide = 1,
-        read = NewRead(),
+        read = NewRead(), airTime = 0, airHeight = 0, airTarget = nil, shieldUsed = {},
         groggy = 0.0, groggyIdle = 0.0, groggyLock = 0.0, groggyPending = false, groggyShown = nil }
     StopMontage(0.0)
     SetGroggyValue(0.0)
     SetGameValue("BossStunned", 0)
     SetGameValue("BossDead", 0)
     SetGameValue("BossActive", 0)
+    arenaCenter = Core.GroundAt(obj.Location)
+    ceilingClock, ceilingFxClock = cfg.ceilingInterval, 0
 end
 
 -- ---------- 엔진 콜백 ----------
@@ -1843,6 +2240,9 @@ end
 function Tick(dt)
     Core.Tick(dt)
     if Core.IsDead() then return end
+    -- 맞아도 밀리지 않는다: 경직·기절 클립(GetHit1 등)의 루트 모션이 몸을 뒤로 끌지 않게
+    -- 그동안 매 프레임 지상 속도를 0으로 덮는다 (덮어쓰기는 프레임마다 풀리고, 루트 모션을 버린다).
+    if asc:HasTag("State.Stunned") or asc:HasTag("State.Groggy") then SetVelocity(FVector(0, 0, 0)) end
 
     if not started then
         if Core.UpdateTarget(dt) then
@@ -1853,6 +2253,11 @@ function Tick(dt)
     end
     UpdateGroggy(dt)
     UpdateRead(Core.GetTarget(), dt)
+    local airTarget = Core.GetTarget()
+    if airTarget ~= brain.airTarget then brain.airTime = 0; brain.airTarget = airTarget end
+    brain.airHeight = airTarget and AirHeight(airTarget) or 0
+    brain.airTime = brain.airHeight > cfg.airGrabMinHeight and (brain.airTime + dt) or 0
+    UpdateCeiling(dt)
     if Core.IsBusy() then return end
 
     local targetActor = Core.UpdateTarget(dt)
@@ -1861,7 +2266,7 @@ function Tick(dt)
         Core.Stop()
         return
     end
-    if brain.stalkTime > 0.0 then
+    if brain.stalkTime > 0.0 and brain.airHeight <= cfg.airGrabMinHeight then
         Stalk(targetActor, dt)
         return
     end
@@ -1870,3 +2275,14 @@ function Tick(dt)
 end
 
 Core.InstallMessages()
+local NormalMechaHit = OnMechaHit
+function OnMechaHit(damage, attacker, direction, position, ranged, attackId)
+    if asc and asc:HasTag("Boss.ShieldChannel") then
+        if shieldDome and shieldDome:IsValid() then
+            return shieldDome:SendMessage("OnBossShieldHit", damage, attacker, direction, position, ranged, attackId)
+        end
+        return true
+    end
+    return NormalMechaHit(damage, attacker, direction, position, ranged, attackId)
+end
+function EndPlay() ClearFlightVisuals() end

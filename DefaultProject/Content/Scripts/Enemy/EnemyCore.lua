@@ -46,6 +46,8 @@ local DEFAULTS = {
     -- 인지·이동 (Core.UpdateTarget / Core.ChaseTo). 일반 적 두뇌(MeleeBrain·RangedBrain)가 켠다
     requireSight = false,       -- true면 벽 너머의 대상은 찾지 않는다 (맞으면 바로 알아챈다)
     closeSenseRadius = 5.0,     -- requireSight여도 이 거리 안이면 보지 않고도 알아챈다
+    noticeWhenSeen = true,      -- 플레이어 화면에 보이면(플레이어가 발견하면) 감지 반경·시야와 상관없이 바로 플레이어를 쫓는다
+    noticeWhenSeenRadius = 60.0, -- 그래도 이보다 멀면 화면에 보여도 알아채지 않는다 (m)
     memoryTime = 6.0,           -- 대상이 시야에서 사라진 뒤 마지막으로 본 곳을 쫓는 시간 (초)
     eyeHeight = 0.6,            -- 시야 레이를 쏘는 높이 (캡슐 중심 기준, m)
     useNavigation = true,       -- 내비메시가 있으면 경로를 따라 쫓는다. 없으면 벽을 피해 조향한다
@@ -65,7 +67,7 @@ local DEFAULTS = {
     attackPower = 1,            -- 주는 피해 배율 (AttackPower 어트리뷰트)
     attributeSet = nil,         -- 어트리뷰트 셋 (기본 Combat.Set). 보스처럼 어트리뷰트를 더할 때
     attributes = nil,           -- 어트리뷰트 셋의 초기값을 더 덮는다 (예: { WindupScale = 1 })
-    deathLifeSpan = 5.0,        -- 죽고 나서 이 시간 뒤 액터를 지운다
+    deathLifeSpan = 2.0,        -- 죽고 나서 이 시간 뒤 액터를 지운다 (풀에 든 적은 스포너 CorpseTime)
     countKill = true,           -- 죽을 때 EnemyKilled 값을 올릴지 (보스는 false)
     healthKey = nil,            -- 체력 비율을 써 둘 게임 값 이름 (선택)
     animLock = false,           -- true면 공격·피격 애니메이션 재생 중엔 이동·회전하지 않는다 (일반 적 두뇌가 켠다. 보스는 패턴 중 이동하므로 끔)
@@ -73,18 +75,27 @@ local DEFAULTS = {
     hitMontage = nil,           -- 피격 몽타주 경로 (선택)
     deathMontage = nil,         -- 래그돌이 안 될 때 쓸 사망 몽타주 경로 (선택)
     ragdollOnDeath = true,      -- false면 래그돌 없이 애님 블루프린트의 Death 상태(IsDead) 애니메이션으로 쓰러진다
-    hitSound = nil,             -- 피격 사운드 경로 (선택)
-    deathSound = nil,           -- 사망 사운드 경로 (선택)
+    hitSound = nil,             -- 피격 사운드 경로, 또는 경로 목록 (하나를 무작위로 고른다) (선택)
+    hitVolume = 1.0,
+    hitSoundPitch = nil,        -- 피격음 높이: 숫자 또는 { 최소, 최대 } (기본 { 0.9, 1.12 }에서 무작위)
+    hitSoundCooldown = 0.07,    -- 피격음 최소 간격 (초). 연사에 맞을 때 소리가 겹쳐 뭉개지지 않게
+    deathSound = nil,           -- 사망 사운드 경로 또는 목록 (선택)
+    deathVolume = 1.0,
     hitFx = nil,                -- 맞을 때 켤, 이 액터에 붙은 파티클 컴포넌트 이름 (선택, 에디터에서 붙인다)
     deathFx = nil,              -- 죽을 때 켤 파티클 컴포넌트 이름 (선택)
     hitParticle = nil,          -- 피해를 받을 때마다 맞은 자리(spec.context.hitPoint, 없으면 몸 가운데)에 띄울 파티클 에셋 경로 (선택)
     hitParticleOffset = 0.4,    -- 맞은 자리에서 때린 쪽으로 이만큼(m) 당겨 띄운다. 총알은 몸 속 뼈 바디에 맞아서 그대로 두면 메시에 가려 안 보인다
                                 -- 그래도 캡슐 바깥(때린 쪽)까지는 꺼내서 띄운다 (큰 적은 메시가 두꺼워 0.4m로는 묻힌다)
-    deathParticleLifetime = 4.0, -- deathParticle 액터를 지우기까지의 시간 (초). 연기 파티클 수명보다 길어야 끝까지 보인다
+    deathParticleLifetime = 2.0, -- deathParticle 액터를 지우기까지의 시간 (초). 연기 파티클 수명(~1.1초)보다 길어야 끝까지 보인다
     deathParticle = nil,        -- 죽을 때 몸 위치에 띄울 파티클 에셋 경로 (선택, 예: "Particles/EnemyRobotExplosion.particle")
     hitShake = 0.0,             -- 맞을 때 카메라 흔들림 세기. 0이면 안 흔든다
     deathShake = 0.0,
     deathHitStop = 0.0,         -- 죽을 때 히트스톱 시간 (초)
+    hitParticleExtra = nil,     -- hitParticle과 같은 자리에 같이 띄울 파티클 경로 목록 (선택)
+    hitHitStop = 0.0,           -- 맞을 때 히트스톱 시간 (초). 0이면 안 멈춘다
+    hitHitStopCooldown = 0.2,   -- 피격 히트스톱 최소 간격 (초)
+    hitHitStopDilation = 0.08,  -- 히트스톱 동안 시간 배율
+    hitHitStopBigDamage = nil,  -- 이 피해 이상이면 히트스톱을 두 배로 (검·검기 같은 큰 한 방)
 }
 
 -- 예고·발사체 데칼 텍스처
@@ -183,6 +194,11 @@ end
 
 function Core.PlaySound(path, location, volume, pitch)
     if not path then return end
+    -- 경로 목록을 주면 그중 하나를 고른다 (같은 소리 반복이 덜 거슬리도록)
+    if type(path) == "table" then
+        if #path == 0 then return end
+        path = path[math.random(#path)]
+    end
     -- 엔진 함수는 부른 스크립트의 environment로 액터를 찾으므로 pcall에 직접 넘기지 말고 함수로 감싼다
     pcall(function() PlaySoundAtLocation(path, location or obj.Location, volume or 1.0, pitch or 1.0) end)
 end
@@ -196,12 +212,25 @@ function Core.ActivateFx(componentName)
     end)
 end
 
+-- 일반 몹(피격·사망·공격)은 화면을 흔들지 않는다: 보스 스크립트만 require 뒤 Core.ALLOW_SHAKE = true로 켠다 (require는 스크립트마다 사본).
+-- 플레이어·메카·점령·포털 흔들림은 각자 StartCameraShake를 직접 불러서 이 스위치와 상관없다
+Core.ALLOW_SHAKE = false
 function Core.Shake(scale)
-    if scale and scale > 0.0 then pcall(function() StartCameraShake(scale) end) end
+    if Core.ALLOW_SHAKE and scale and scale > 0.0 then pcall(function() StartCameraShake(scale) end) end
 end
 
 function Core.HitStop(duration, dilation)
     if duration and duration > 0.0 then pcall(function() StartHitStop(duration, dilation or 0.05) end) end
+end
+
+-- 피격 연출 쿨다운용 시계 (Core.Tick이 올린다). 연사 무기에 맞을 때 소리·히트스톱이 겹쳐 터지지 않게 한다
+local feelClock = 0.0
+local nextHitSoundAt = 0.0
+local nextHitStopAt = 0.0
+local function RandomRange(range, default)
+    if type(range) == "number" then return range end
+    range = range or default
+    return range[1] + (range[2] - range[1]) * math.random()
 end
 
 local function GroundAt(location)
@@ -233,8 +262,13 @@ function Core.SpawnGroundDecal(center, radius, lifetime, color, texture, fade)
     return decal
 end
 
+-- 공격 예고 데칼(ShowTelegraph / ShowLineTelegraph)을 띄울지. 지금은 끈다 (공격 방향을 바닥에 보여 주지 않는다).
+-- 공격이 아닌 표시(메카 강하 착지 지점 등)는 force = true로 부르면 계속 뜬다
+Core.SHOW_ATTACK_TELEGRAPHS = false
+
 -- 원형 공격 예고: 바깥 고리(범위)와 안에서 커지는 고리(남은 시간)를 함께 보여 준다.
-function Core.ShowTelegraph(center, radius, duration, color)
+function Core.ShowTelegraph(center, radius, duration, color, force)
+    if not Core.SHOW_ATTACK_TELEGRAPHS and not force then return end
     color = color or Core.COLOR_DANGER
     Core.SpawnGroundDecal(center, radius, duration, color, Core.RING_TEXTURE, { 0.0, 0.1, duration - 0.1, 0.0 })
     -- 커지는 안쪽 고리: 단계별로 작은 고리를 띄워 차오르는 느낌을 낸다
@@ -248,7 +282,8 @@ function Core.ShowTelegraph(center, radius, duration, color)
 end
 
 -- 직선 공격 예고: 시작점에서 방향으로 length만큼 작은 고리를 늘어놓는다.
-function Core.ShowLineTelegraph(from, direction, length, width, duration, color)
+function Core.ShowLineTelegraph(from, direction, length, width, duration, color, force)
+    if not Core.SHOW_ATTACK_TELEGRAPHS and not force then return end
     direction = Horizontal(direction):Normalize()
     local count = math.max(2, math.floor(length / (width * 1.2)))
     for i = 0, count do
@@ -309,7 +344,11 @@ function Core.Setup(config, callbacks)
     asc:On("Died", Die)
     -- 피격 연출 (GE_Damage의 Cue.Hit). 죽는 타격에도 나온다
     asc:RegisterCue("Cue.Hit", function()
-        Core.PlaySound(cfg.hitSound)
+        if cfg.hitSound and feelClock >= nextHitSoundAt then
+            nextHitSoundAt = feelClock + (cfg.hitSoundCooldown or 0.07)
+            Core.PlaySound(cfg.hitSound, obj.Location, cfg.hitVolume or 1.0,
+                RandomRange(cfg.hitSoundPitch, { 0.9, 1.12 }))
+        end
         Core.ActivateFx(cfg.hitFx)
         Core.Shake(cfg.hitShake)
     end)
@@ -424,9 +463,10 @@ Die = function(spec)
     if obj.StartCorpseDissolve then
         obj:StartCorpseDissolve(0.85)
     end
-    Core.PlaySound(cfg.deathSound)
+    Core.PlaySound(cfg.deathSound, obj.Location, cfg.deathVolume or 1.0,
+        RandomRange(cfg.deathSoundPitch, { 0.95, 1.05 }))
     Core.ActivateFx(cfg.deathFx)
-    Core.SpawnFx(cfg.deathParticle, obj.Location, nil, cfg.deathParticleLifetime or 4.0)
+    Core.SpawnFx(cfg.deathParticle, obj.Location, nil, cfg.deathParticleLifetime or 2.0)
     Core.Shake(cfg.deathShake)
     Core.HitStop(cfg.deathHitStop)
 
@@ -501,6 +541,16 @@ OnDamaged = function(amount, spec)
             end
         end
         Core.SpawnFx(cfg.hitParticle, at, facing, 1.5)
+        -- 덧붙이는 파티클 (보스처럼 맞을 때 더 화려해야 하는 적)
+        for _, extra in ipairs(cfg.hitParticleExtra or {}) do
+            Core.SpawnFx(extra, at, facing, 1.5)
+        end
+    end
+    -- 타격감: 짧은 히트스톱. 연사로 계속 멈추지 않도록 hitHitStopCooldown마다 한 번만
+    if cfg.hitHitStop and cfg.hitHitStop > 0.0 and feelClock >= nextHitStopAt then
+        nextHitStopAt = feelClock + (cfg.hitHitStopCooldown or 0.2)
+        local big = cfg.hitHitStopBigDamage and amount >= cfg.hitHitStopBigDamage
+        Core.HitStop(big and cfg.hitHitStop * 2.0 or cfg.hitHitStop, cfg.hitHitStopDilation or 0.08)
     end
     if asc:Get("Health") <= 0 then return end
 
@@ -525,6 +575,10 @@ local BODY_RADIUS, BODY_HALF_HEIGHT = 0.5, 1.0
 local bodyExtra = {}   -- UUID → { 반지름 추가, 높이 추가 }
 
 local function BodyExtra(actor)
+    if actor:HasTag("MechaBarrier") then
+        local _, radius = actor:GetMechaBarrierGeometry()
+        return math.max(0, radius - BODY_RADIUS), math.max(0, radius - BODY_HALF_HEIGHT)
+    end
     local cached = bodyExtra[actor.UUID]
     if cached then return cached[1], cached[2] end
     local radius, halfHeight = BODY_RADIUS, BODY_HALF_HEIGHT
@@ -547,6 +601,26 @@ function Core.FindInCylinder(center, radius, tag, height)
             result[#result + 1] = actor
         end
     end
+    -- A shield is an attackable surface, even when the robot is beyond melee range.
+    -- Replace protected bodies so one area hit cannot damage both body and shield.
+    if cfg and tag == cfg.targetTag then
+        local fields, blocked = {}, {}
+        for _, field in ipairs(GetActorsWithTag("MechaBarrier")) do
+            local owner = field:GetMechaBarrierOwner()
+            if owner and owner:IsValid() and owner:HasTag(tag) then
+                local protecting = obj:GetProtectingMechaBarrier(owner)
+                if protecting and protecting:IsValid() and protecting.UUID == field.UUID
+                    and field:OverlapsMechaBarrierAttack(center, radius, height) then
+                    fields[#fields + 1] = field
+                    blocked[owner.UUID] = true
+                end
+            end
+        end
+        local filtered = {}
+        for _, actor in ipairs(result) do if not blocked[actor.UUID] then filtered[#filtered + 1] = actor end end
+        for _, field in ipairs(fields) do filtered[#filtered + 1] = field end
+        return filtered
+    end
     return result
 end
 
@@ -563,6 +637,16 @@ function Core.DamageInRadius(center, radius, tag, amount, instigator, height)
         end
     end
     return hit
+end
+
+-- 보스 강공격에 맞은 메카를 seconds초 기절시킨다 (Combat.StunEffect → State.Stunned).
+-- 메카 ASC(Mecha/MechaGAS.lua)만 mechaStaggerable = true라 다른 대상(맨몸 플레이어·적)은 그대로 둔다.
+-- 기절이 끝난 메카는 잠시 State.SuperArmor라 연달아 묶이지 않는다. 피해가 들어간 대상에만 부른다
+function Core.StunMecha(target, seconds)
+    if not target or not target:IsValid() or not seconds or seconds <= 0 then return false end
+    local targetAsc = AbilitySystem.Find(target)
+    if not targetAsc or not targetAsc.mechaStaggerable or targetAsc:HasTag("State.Dead") then return false end
+    return targetAsc:ApplyEffectToSelf(Combat.StunEffect, { setByCaller = { Duration = seconds } }) ~= nil
 end
 
 -- 플레이어의 기존 C++ 총알(ProjectileActor)은 Lua 적을 모르므로, 물리 충돌(OnHit)로 들어온 총알을 피해로 바꾼다.
@@ -587,17 +671,33 @@ end
 -- ---------- 지면 발사체 ----------
 -- 바닥을 미끄러지는 데칼 구체. 이 적의 Tick(Core.Tick)이 움직이고 판정한다.
 -- spec = { from, direction, speed, radius, damage, lifetime, color, texture }
+--   decal = false면 바닥 데칼 없이 움직인다. 이때는 burst(파티클 경로)를 burstInterval초마다 지나가는 자리에 터뜨려 보이게 한다
 function Core.FireGroundProjectile(spec)
     local direction = Horizontal(spec.direction):Normalize()
     if direction:Length() <= 0.0 then return end
+    local position = spec.from
+    if spec.aimPoint then
+        position = FVector(spec.from.x, spec.from.y, GroundAt(spec.from).z + (spec.trailHeight or 0.8))
+        local delta = spec.aimPoint - position
+        local horizontal = Horizontal(delta):Length()
+        direction = horizontal > 0.01 and FVector(direction.x, direction.y, delta.z / horizontal):Normalize()
+            or delta:Normalize()
+    end
     local lifetime = spec.lifetime or 3.0
     local radius = spec.radius or 0.6
-    local decal = Core.SpawnGroundDecal(spec.from, radius, lifetime + 0.2, spec.color or Core.COLOR_BOLT,
-        spec.texture or Core.ORB_TEXTURE, { 0.0, 0.05, lifetime + 0.2, 0.0 })
-    if not decal then return end
+    local decal = nil
+    if spec.decal ~= false then
+        decal = Core.SpawnGroundDecal(spec.from, radius, lifetime + 0.2, spec.color or Core.COLOR_BOLT,
+            spec.texture or Core.ORB_TEXTURE, { 0.0, 0.05, lifetime + 0.2, 0.0 })
+        if not decal then return end
+    end
     projectiles[#projectiles + 1] = {
         decal = decal,
-        position = spec.from,
+        position = position,
+        airborne = spec.aimPoint ~= nil,
+        burst = spec.burst,
+        burstInterval = spec.burstInterval or 0.1,
+        burstTimer = 0.0,
         direction = direction,
         speed = spec.speed or 8.0,
         radius = radius,
@@ -622,6 +722,7 @@ end
 local function UpdateProjectiles(dt)
     for i = #projectiles, 1, -1 do
         local p = projectiles[i]
+        local start = p.airborne and p.position or FVector(p.position.x, p.position.y, p.groundZ + 1.0)
         p.remaining = p.remaining - dt
         p.position = p.position + p.direction * (p.speed * dt)
         -- 바닥 높이는 가끔만 다시 잰다
@@ -630,21 +731,34 @@ local function UpdateProjectiles(dt)
             p.groundTimer = 0.1
             p.groundZ = GroundAt(p.position).z
         end
-        local alive = p.remaining > 0.0 and p.decal:IsValid()
+        local alive = p.remaining > 0.0 and (not p.decal or p.decal:IsValid())
         if alive then
-            p.decal.Location = FVector(p.position.x, p.position.y, p.groundZ + 0.5)
-            if p.trail and p.trail:IsValid() then
-                p.trail.Location = FVector(p.position.x, p.position.y, p.groundZ + p.trailHeight)
+            if p.decal then p.decal.Location = FVector(p.position.x, p.position.y, p.groundZ + 0.5) end
+            if p.burst then
+                p.burstTimer = p.burstTimer - dt
+                if p.burstTimer <= 0.0 then
+                    p.burstTimer = p.burstInterval
+                    Core.SpawnFx(p.burst, FVector(p.position.x, p.position.y, p.groundZ + 0.2), p.direction, 1.2)
+                end
             end
-            local probe = FVector(p.position.x, p.position.y, p.groundZ + 1.0)
-            if #Core.DamageInRadius(probe, p.radius + 0.3, cfg.targetTag, p.damage, obj, 2.0) > 0 then
+            if p.trail and p.trail:IsValid() then
+                p.trail.Location = p.airborne and p.position or FVector(p.position.x, p.position.y, p.groundZ + p.trailHeight)
+            end
+            local probe = p.airborne and p.position or FVector(p.position.x, p.position.y, p.groundZ + 1.0)
+            local field, contact = obj:TraceMechaBarrier(start, probe)
+            if field and field:IsValid() then
+                Combat.ApplyDamage(obj, field, p.damage, p.direction, contact)
+                alive = false
+                Core.SpawnFx(p.impact, contact, p.direction, 1.5)
+            elseif #Core.DamageInRadius(probe, p.radius + 0.3, cfg.targetTag, p.damage, obj, p.airborne and p.radius or 2.0) > 0 then
                 alive = false
                 Core.SpawnFx(p.impact, FVector(p.position.x, p.position.y, p.groundZ + p.trailHeight), p.direction, 1.5)
             end
         end
-        -- 궤적 파티클은 멈춘 자리에서 남은 입자만 사라지고, lifetime이 지나면 지워진다
+        -- 피격·수명 종료 시 탄과 궤적을 함께 제거한다.
         if not alive then
-            if p.decal:IsValid() then p.decal:Destroy() end
+            if p.decal and p.decal:IsValid() then p.decal:Destroy() end
+            if p.trail and p.trail:IsValid() then p.trail:Destroy() end
             table.remove(projectiles, i)
         end
     end
@@ -655,7 +769,7 @@ end
 -- 살아 있는 가장 가까운 대상을 고른다. chaseForever(기본)면 찾은 대상은 죽을 때까지 놓지 않는다.
 -- chaseForever = false면 쫓던 대상은 loseRadius까지 유지한다.
 -- 어그로 중(맞았거나 경보를 받은 뒤 aggroTime)에는 loseRadius 대신 aggroLoseRadius까지 쫓고, 안 보여도 포기하지 않는다.
-function Core.UpdateTarget(dt)
+local function UpdatePlayerTarget(dt)
     if Core.IsDead() then return nil end
     if cfg.passive then return nil end -- 튜토리얼 표적: 대상을 잡지 않고 제자리에 서 있는다
     retargetTimer = retargetTimer - dt
@@ -690,6 +804,14 @@ function Core.UpdateTarget(dt)
     if target or retargetTimer > 0.0 then return target end
 
     retargetTimer = cfg.retargetInterval
+    -- 플레이어가 이 적을 발견하면(화면 안 + 카메라에서 가려지지 않음) 이 적도 플레이어를 알아챈다.
+    -- 주변 적에게 경보는 퍼뜨리지 않는다: 화면에 들어온 적만 하나씩 반응한다.
+    local spotter = Core.SpottedByPlayer()
+    if spotter then
+        target = spotter
+        Core.NoteSeen(spotter)
+        return target
+    end
     for _, actor in ipairs(FindActorsInRadius(obj.Location, cfg.detectionRadius, cfg.targetTag)) do
         if actor.UUID ~= obj.UUID and IsAlive(actor) then
             if not cfg.requireSight or Core.DistanceTo(actor) <= cfg.closeSenseRadius or Core.CanSee(actor) then
@@ -703,7 +825,33 @@ function Core.UpdateTarget(dt)
     return target
 end
 
+-- 조종 중인 플레이어 폰의 카메라 화면에 이 적이 보이면 그 폰을, 아니면 nil.
+-- ProjectObjectiveToScreen이 화면 안인지와 카메라→적 Visibility 레이(벽에 가려졌는지)를 함께 본다.
+-- 적 캡슐·메시는 Visibility를 무시하므로 다른 적 뒤에 있어도 가려진 것으로 치지 않는다.
+function Core.SpottedByPlayer()
+    if not cfg.noticeWhenSeen then return nil end
+    local player = nil
+    pcall(function() player = GetPlayerPawn() end)
+    if not player or not IsAlive(player) or not player:HasTag(cfg.targetTag) then return nil end
+    if Core.DistanceTo(player) > (cfg.noticeWhenSeenRadius or 60.0) then return nil end
+    local ok, x, _, visible = pcall(ProjectObjectiveToScreen, obj.Location + FVector(0, 0, cfg.eyeHeight or 0.6))
+    if ok and x and visible then return player end
+    return nil
+end
+
 -- ---------- 어그로·경보 ----------
+function Core.BarrierFor(actor)
+    if not actor or not actor:IsValid() then return nil end
+    if actor:HasTag("MechaBarrier") then return Combat.IsAlive(actor) and actor or nil end
+    local field = obj:GetProtectingMechaBarrier(actor)
+    return field and field:IsValid() and field or nil
+end
+
+function Core.UpdateTarget(dt)
+    local player = UpdatePlayerTarget(dt)
+    return Core.BarrierFor(player) or player
+end
+
 -- Core.Aggro(actor, seconds)        : actor를 대상으로 삼고 seconds 동안 위치를 안다
 -- Core.IsAggro()                    : 어그로 중인지
 -- Core.AlertNearby(actor, hops)     : 이 적 주변(alertRadius)의 다른 적에게 OnAlert를 보낸다 (2초에 한 번)
@@ -749,11 +897,18 @@ end
 
 -- 대상을 어디로 쫓을지: 보이거나 어그로 중이면 지금 위치, 아니면 마지막으로 본 곳
 function Core.ChaseGoal(actor)
+    local field = Core.BarrierFor(actor)
+    if field then local _, _, point = field:GetMechaBarrierContact(obj, 0.15); return point end
     if cfg.chaseForever or Core.CanSee(actor) or Core.IsAggro() then return actor.Location end
     return lastSeenLocation or actor.Location
 end
 
 function Core.DistanceTo(actor)
+    local field = Core.BarrierFor(actor)
+    if field then
+        local _, gap = field:GetMechaBarrierContact(obj, 0.15)
+        return gap + math.min(0.5, obj:GetCapsuleRadius())
+    end
     return Horizontal(actor.Location - obj.Location):Length()
 end
 
@@ -866,6 +1021,7 @@ function Core.CanSee(actor)
 
     local eye = obj.Location + FVector(0, 0, cfg.eyeHeight or 0.6)
     local goal = actor.Location + FVector(0, 0, 0.5)
+    if actor:HasTag("MechaBarrier") then goal = actor:GetMechaBarrierContact(obj, 0.15) end
     local toGoal = goal - eye
     local distance = toGoal:Length()
     local visible = true
@@ -1005,6 +1161,11 @@ Core.CancelNavigation = CancelNav
 -- location 쪽으로 쫓아간다. direct=true면 (보이고 가까울 때) 경로 없이 바로 다가간다.
 -- 내비 경로를 따라가면 true, 조향(경로 없음·실패)이면 false를 돌려준다
 function Core.ChaseTo(location, dt, direct, scale)
+    local field = Core.BarrierFor(target)
+    if field and field:OverlapsMechaBarrierAttack(location, 0, 0) then
+        local _, _, point = field:GetMechaBarrierContact(obj, 0.15)
+        location = point
+    end
     dt = dt or 0.016
     UpdateSeparation(dt)
     local desired = Horizontal(location - obj.Location)
@@ -1066,7 +1227,7 @@ end
 
 -- ASC(이펙트 시간·어빌리티)·경직 저항·발사체를 갱신한다. 각 적의 Tick 맨 앞에서 부른다 (죽은 뒤에도 불러도 된다).
 function Core.Tick(dt)
-    if dt and dt > 0.0 then frameDt = math.min(dt, 0.1) end
+    if dt and dt > 0.0 then frameDt = math.min(dt, 0.1); feelClock = feelClock + dt end
     if asc then asc:Tick(dt) end
     -- 동작 중에는 남은 속도로 미끄러지며 이동 방향으로 도는 것도 막는다
     if asc and not asc:HasTag("State.Dead") and Core.IsAnimLocked() then Core.Stop() end

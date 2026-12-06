@@ -114,7 +114,7 @@ public:
 	bool bUsePooling = true;
 	// 풀링할 때 시체(래그돌·사망 애니메이션)를 남겨 두는 시간 (초). 그 뒤 숨겨서 풀에 넣는다
 	UPROPERTY(EditAnywhere, meta=(ClampMin=0.5, Delta=0.5))
-	float CorpseTime = 4.0f;
+	float CorpseTime = 2.0f;
 	// 풀링할 때 플레이 시작과 함께 숨긴 채 미리 만들어 둘 수 (메시·애님 로드와 액터 생성을 전투 중이 아니라 시작할 때 한다).
 	// -1이면 max(MaxAlive, ActivationBurstCount) - InitialSpawnCount (MaxAlive가 0이면 SpawnPerInterval 대신). 0이면 미리 만들지 않는다
 	UPROPERTY(EditAnywhere, meta=(ClampMin=-1, ClampMax=100))

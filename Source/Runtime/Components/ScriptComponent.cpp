@@ -86,7 +86,7 @@ void UScriptComponent::StopScript()
 	if (!Instance)
 		return;
 
-	Instance->Call("EndPlay");
+	Instance->CallEndPlay();
 	delete Instance;
 	Instance = nullptr;
 }

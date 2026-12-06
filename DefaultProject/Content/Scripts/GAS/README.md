@@ -73,6 +73,7 @@ Combat.IsAlive(actor)
 -- 범위 공격 (바닥 원기둥 판정, 예고 데칼과 일치)
 local Core = require("Enemy/EnemyCore")
 Core.DamageInRadius(center, radius, "Enemy", amount, obj)  -- 맞은 액터 목록
+Core.StunMecha(actor, seconds)  -- 보스 강공격: 맞은 대상이 메카면 seconds초 기절 (4-1). 피해가 들어간 대상에만 부른다
 ```
 
 - 대상에 ASC가 있으면 `GE_Damage`를 적용하고, 없으면 예전 `OnDamage` 메시지로 대신 보낸다.
@@ -81,6 +82,9 @@ Core.DamageInRadius(center, radius, "Enemy", amount, obj)  -- 맞은 액터 목�
 - 들어가면 대상 ASC에서 `Damaged(amount, spec)` 이벤트가 나가고, 체력이 0이 되면 `State.Dead` 태그가 붙으며 `Died(spec)` 이벤트가 나간다.
   - `spec.instigator`: 때린 액터, `spec.context.direction`: 밀 방향, `spec.context.hitPoint`: 맞은 위치(없을 수 있음), `spec.source`: 시전자 ASC(없을 수 있음)
 - 적 설정 `hitParticle`이 있으면 피해를 받을 때마다 `hitPoint`(없으면 몸 가운데)에 그 파티클을 띄운다 (EnemyCore). 적마다 `Particles/BulletHit*.particle`을 쓴다. 맞은 자리는 몸 속 뼈 바디라서, 때린 쪽으로 `hitParticleOffset`(0.4m)만큼, 그리고 최소한 캡슐 바깥까지 꺼내서 띄운다 (메시에 가려지지 않게).
+- 타격감 옵션 (EnemyCore): `hitParticleExtra`(같은 자리에 같이 띄울 파티클 목록), `hitHitStop`(맞을 때 히트스톱 초, `hitHitStopCooldown`마다 한 번만, `hitHitStopBigDamage` 이상이면 두 배). 보스(골렘·로봇)가 쓴다.
+- 사운드 (EnemyCore·MeleeBrain·RangedBrain): `hitSound`·`deathSound`·`swingSound`·`windupSound`·`impactSound`는 경로 하나 또는 목록(무작위로 고름)이다. 피격음은 `hitSoundCooldown`(0.07초)보다 자주 안 나고 높이는 `hitSoundPitch` 범위(기본 0.9~1.12)에서 무작위다. 원거리 사격음 높이는 `firePitch`가 있으면 volley의 `pitch` 대신 쓴다. 적 전용 효과음은 `Content/Sounds/Enemy/`에 있고 `Tools/EnemyTest/make_enemy_sounds.py`로 다시 만든다.
+- `Core.FireGroundProjectile`에 `decal = false`를 주면 바닥 데칼 없이 `burst` 파티클을 `burstInterval`마다 지나간 자리에 남긴다. 보스의 충격파가 이렇게 쓴다 (보스 공격 자리에는 데칼을 안 남긴다).
 - 예전 메시지 호환 (`Combat.InstallMessages`가 등록):
   - `OnDamage(amount, instigator, direction)` → GE_Damage, `IsDead()` → State.Dead, `Heal(amount)` → GE_Heal, `GetAbilitySystem()` → ASC
   - 적은 `Core.InstallMessages()`가 위 4개 + `OnHit(other)`(기존 C++ 총알 → 피해)를 등록한다.
@@ -108,6 +112,8 @@ Core.DamageInRadius(center, radius, "Enemy", amount, obj)  -- 맞은 액터 목�
 - 피격 애니메이션은 C++ `UMechaAnimInstance`가 맡는다: 체력 컴포넌트의 `HitCount/LastDamage/LastDirection`을 보고 맞을 때마다 변형 하나를 고른다 — 뒤로 젖힘 / 몸통 비틀림(맞은 어깨가 밀리고 머리가 반대로) / 무릎 꺾임(앞으로 접힘) / 크게 휘청(강타 전용, 머리가 늦게 꺾이고 팔을 허우적댐). 같은 변형은 연달아 나오지 않고 세기는 피격마다 0.85~1.15배로 흔들린다 (C++ 피해 90 이상이 최대). 파괴되면 주저앉는다. Lua 쪽은 할 일이 없다 (`ApplyMechaPointDamage`를 거치면 저절로 나온다).
 - 강공격(한 번에 GAS 체력 `knockbackFrom` 이상)에 맞으면 `MechaGAS.lua`가 때린 쪽 반대로 `obj:Launch` 해서 밀려난다. 벽을 등지고 밀려 카메라가 몸 안까지 당겨지면 C++ `UMechaSpringArmComponent`가 그동안 메카 메시(무기 포함)를 숨긴다 (파괴된 뒤에는 숨기지 않는다).
 - 파괴되면(`Died`) `MechaGAS.lua`가 파괴 연출을 돌린다: 관절(`CONFIG.deathPops`)에서 작은 폭발이 이어지고 `deathBlastAt`초에 큰 폭발·충격파·그을음 자국·화면 흔들림·히트스톱, 그 뒤 잔해에서 불꽃이 잠시 튄다. 몸은 C++ 파괴 자세(주저앉음)로 남는다. 조종 중이던 메카면 잔해 둘레 8방향을 `Raycast`로 재서 가장 트인 쪽에 카메라(`ACameraActor`)를 띄워 `SetViewTargetWithBlend`로 넘긴다 (이 엔진의 `FRotator` 피치는 +가 아래).
+- **보스 강공격 기절**: 보스가 강공격으로 메카를 맞히면 `Core.StunMecha(actor, seconds)`가 `GE_Stun`(State.Stunned)을 건다. 메카 ASC에만 `mechaStaggerable = true`가 있어서 맨몸 플레이어·적에게는 안 걸린다. 길이는 보스 설정에 있다: 골렘 `cfg.mechaStun`(발 구르기 0.8 / 내려찍기 1.4 / 도약 1.8 / 돌진 끝 휘두르기 1.2 / 회전 0.9 / 파운드 1.2 / 2연속 2타 1.5), 로봇 보스 `slamMechaStun` 1.3 / `chargeMechaStun` 1.1. 잔타(콤보·잽·쓸기·충격파·포격)는 기절시키지 않는다.
+  `MechaGAS.lua`는 State.Stunned가 붙으면 C++ `obj:SetMechaStunned(남은 시간)`을 부른다. C++가 그동안 이동·공격·충전·부스트·배리어 입력을 막고, 하던 공격·돌진·상승을 끊고, `UMechaAnimInstance` 기절 애니메이션을 튼다: 맞는 순간 뒤로 젖혀짐 → 무릎이 꺾여 앞으로 숙임 → 골반이 좌우로 쏠리며 고개가 돌고 팔과 칼이 늘어짐(칼끝이 바닥에 끌림, 발은 IK로 고정) → 고개를 털며 일어남. 기절하는 동안 몸 곳곳에서 불꽃이 튄다. 기절 중 또 맞아 길어지면 늘린 시간을 다시 보낸다. 풀리면 `CONFIG.stunGuard`(1.5초) 동안 `GE_MechaStunGuard`(State.SuperArmor)가 걸려 연달아 기절하지 않는다. 남은 기절 시간은 `obj:GetMechaStunRemaining()`.
 - **피격 판정은 몸 크기를 본다**: `Core.FindInCylinder`(→ `Core.DamageInRadius`, 지면 발사체, 보스 부채꼴·회전)는 대상 캡슐이 기준 몸(반지름 0.5, 절반 높이 1.0)보다 큰 만큼 판정을 넓힌다 (`Core.BodyExtra(actor)`). 플레이어 판정은 그대로이고 메카(0.85 / 2.0)는 몸 가장자리·다리에 닿아도 맞는다. 적 공격 판정을 새로 짤 때도 `Core.FindInCylinder`나 `Core.BodyExtra`를 쓴다.
 
 ---
@@ -121,7 +127,7 @@ Core.DamageInRadius(center, radius, "Enemy", amount, obj)  -- 맞은 액터 목�
 | `State.Dead` | 죽음. 피해·회복·대부분의 어빌리티를 막음 |
 | `State.Invulnerable` | 무적. 피해를 막음 (플레이어 피격 직후, 보스 등장·전환 연출) |
 | `State.Stunned` | 경직 (`GE_Stun`). 이동·발동을 막고 `cancelOnTags`로 공격을 끊음 |
-| `State.SuperArmor` | 경직 면역 (`GE_Stun`이 안 걸림). 보스 돌진 중, 골렘 망치 내리치는 순간·도약 강타·회전 중·발 구르기 직전 |
+| `State.SuperArmor` | 경직 면역 (`GE_Stun`이 안 걸림). 보스 돌진 중, 골렘 망치 내리치는 순간·도약 강타·회전 중·발 구르기 직전, 메카 기절이 풀린 직후(`GE_MechaStunGuard`) |
 | `State.Recovering` | 공격이 끊긴 뒤/패턴 뒤 잠시 멈춤 (`GE_Recover`) |
 | `State.Attacking` | 공격 어빌리티가 도는 동안 (activationOwnedTags) |
 | `State.Groggy` | 보스 기절(그로기) 중 (`GolemGroggy`). 다른 패턴·페이즈 전환을 막음. 함께 `State.SuperArmor`가 붙어 경직이 기절 몽타주를 끊지 않음 |
@@ -135,6 +141,11 @@ Core.DamageInRadius(center, radius, "Enemy", amount, obj)  -- 맞은 액터 목�
 | `Cooldown.Boss.Pattern` | 보스 패턴 사이 간격 (BossRobot `GE_BossPatternCooldown`, BossGolem `GE_GolemPatternCooldown`) |
 | `Boss.Phase2` | 보스 2페이즈 (BossRobot `GE_BossPhase2`, BossGolem `GE_GolemPhase2`) |
 | `Boss.Charging` | 골렘이 멀리 있는 대상에게 뛰어가는 중 (`GE_GolemCharge`, MoveSpeed 배율). 패턴을 시작하면 뗀다 |
+| `Ability.Golem.Heavy.AirGrab` / `.EmpRoar` | 전용 AirGrab / EmpRoar 몽타주 대공 잡기·EMP 포효 |
+| `Ability.Golem.ShieldChannel` | 전용 ShieldChannel / ShieldBreak 몽타주 배리어 패턴 |
+| `Cooldown.GolemAirGrab` / `Cooldown.GolemEmpRoar` / `Cooldown.GolemShieldChannel` | 대공 잡기 / EMP / 배리어 개별 쿨다운 |
+| `Boss.ShieldChannel` | 배리어 패턴 중. 몸은 `State.Invulnerable`, 돔 ASC에만 검기 피해를 적용 |
+| `State.MechaEmpDisabled` | `GE_GolemEmpDisruption` 동안 EN 소진·회복/부스트 봉쇄. MechaGAS 태그 추가/제거가 C++ 동기화 |
 | `Ability.Mecha.Melee` / `.ChargeSlash` | 메카 근접 콤보 / 우클릭 차지 베기 (C++ 상태를 따라 켜지고, 도는 동안 `State.Attacking`) |
 | `Ability.Mecha.QuickBoost` / `.Assault` | 메카 퀵 부스트(시작 0.3초 `State.Invulnerable` 회피) / 돌진 (부딪힌 적에게 들이받기 피해·경직) |
 | `Ability.Mecha.Barrier` / `.Landing` | 메카 배리어 전개 / 낙하 착지 충격파 (`Event.Mecha.Landed`로 발동) |
@@ -232,6 +243,7 @@ asc:TryActivate("Ability.Attack.Spin")        -- 성공하면 인스턴스, 실�
     - `EnemySpawner`가 만든 적은 캡슐 object type이 `Destructible`(스포너 적 전용으로 씀)이고 서로 `Ignore`라 몸으로 막지 않는다 (C++ 캐릭터 이동 스윕이 양쪽 response를 본다). 좁은 통로에서 서로 끼지 않고, 간격은 위의 분리 힘과 포위 슬롯이 맡는다. 플레이어·벽·총알에는 그대로 막힌다.
     - 경로 이동 중 1.5초 넘게 거의 못 움직이면(다른 적·소품에 막힘) 1초 동안 조향으로 빠져나왔다가 다시 경로를 찾는다.
     - **점령·몰려오는 적**: `DropZoneCapturePoint.lua`(점령 지점)가 다 차면 `SetGameValue("DropZoneCaptured", 1)`을 켠다. `EnemySpawner`의 `ActivationGameValue`가 이 이름이면 그때 깨어나고, `ActivationBurstCount`만큼 한꺼번에 만든다. `bHuntPlayer`를 켠 스포너의 적은 액터 태그 `"Hunt"`가 붙어, `Core.UpdateTarget`이 감지 없이 바로 플레이어를 대상으로 삼는다 (GAS 태그가 아니라 액터 태그다). 테스트는 PIE 중 콘솔 `SetGameValue DropZoneCaptured 1`.
+    - **플레이어가 발견하면 인지**: 설정 `noticeWhenSeen`(기본 true)이면 `Core.UpdateTarget`이 대상을 찾을 때(`retargetInterval`마다) `Core.SpottedByPlayer()`를 먼저 본다. 조종 중인 플레이어 폰의 카메라 화면 안에 적이 들어오고 벽에 가려지지 않았으면(`ProjectObjectiveToScreen`), `detectionRadius`·`requireSight`와 상관없이 그 플레이어를 대상으로 잡는다. `noticeWhenSeenRadius`(60m)보다 멀면 무시한다. 경보는 퍼뜨리지 않는다. 보스(골렘·로봇)는 등장 연출 때문에 `noticeWhenSeen = false`다.
     - **끝까지 추적**: 설정 `chaseForever`(기본 true)면 한 번 찾은 대상은 죽을 때까지 놓지 않는다. 멀어지거나(`loseRadius`) 시야에서 사라져도(`memoryTime`) 포기하지 않고, `Core.ChaseGoal`은 마지막으로 본 곳 대신 대상의 지금 위치를 준다. false면 아래 규칙대로 놓친다.
     - **어그로·경보**: 맞거나 경보를 받으면 `Core.Aggro`로 `aggroTime`(15초) 동안 대상의 지금 위치를 알고 쫓는다. 그동안은 시야·`memoryTime`을 무시하고 `loseRadius` 대신 `aggroLoseRadius`(80m)까지 쫓는다 (멀리서 쏴도 반응한다). 쫓을 곳은 `Core.ChaseGoal(actor)` (보이거나 어그로면 지금 위치, 아니면 마지막으로 본 곳).
       - 대상을 처음 찾거나 맞으면 `alertRadius`(15m) 안의 다른 적에게 `OnAlert(instigator, hops)` 메시지를 보낸다 (`Core.AlertNearby`, 2초에 한 번). 받은 적이 대상이 없었고 `hops`가 남았으면 한 번 더 퍼뜨린다.
@@ -270,6 +282,8 @@ asc:On("Died", function(spec) end)
 asc:On("AttributeChanged", function(name, new, old) end)
 asc:On("TagAdded", function(tag) end)
 asc:RegisterCue("Cue.Hit", function(spec, event) Core.Shake(0.1) end)  -- 피격 연출
+-- 주의: Core.Shake는 보스 스크립트(Core.ALLOW_SHAKE = true)에서만 흔든다. 공격 예고 데칼(Core.ShowTelegraph/ShowLineTelegraph)은
+-- Core.SHOW_ATTACK_TELEGRAPHS = false라 꺼져 있다 (공격이 아닌 표시는 마지막 인자 force = true)
 asc:SendEvent("Event.Parry", payload)  -- triggerEvents = { "Event.Parry" } 인 어빌리티가 발동
 ```
 
@@ -293,6 +307,16 @@ asc:SendEvent("Event.Parry", payload)  -- triggerEvents = { "Event.Parry" } 인 
 ---
 
 ## 9. 알려진 차이·주의
+
+### 골렘 비행 대응·검기 배리어
+
+- `BossGolem.lua` CONFIG: 체력 180, groggyMax 75. 비행 높이는 지형 레이(160m)와 메카 캡슐 바닥 기준, 공중 2초 또는 높이 7m부터 대공 잡기가 선택 최우선이다. 대공 쿨다운/거리 밖이면 EMP를 우선한다. EMP 뒤에는 대공/내려찍기/돌진으로 이어 친다.
+- `GolemAirGrab`은 몽타주를 `airGrabSpeed`(1.6)배로 돌리고, 예고·도약 내내 대상의 3D 속도(어빌리티가 직접 잰다)로 잡는 순간 위치를 내다보며 따라간다(`airGrabLead`, 상한 `airGrabMaxLead`). 손 판정은 `airGrabCatch` 앞뒤 `airGrabCatchWindow` 동안 매 Tick 본다. 캡슐은 지상 이동, `SetLift`와 클립 root Z로 메시가 도약한다. 실제 `hand_l` 위치와 캡슐 크기로 잡기 판정 후 `Combat.ApplyDamage` → `Core.StunMecha`가 성공하면 강한 하강 `Launch`를 한다. `State.SuperArmor` 기절 면역과 퀵부스트 무적을 우회하지 않는다.
+- `GolemEmpRoar`는 `IsRaging`을 사용하지 않는다. `GE_GolemEmpDisruption`이 `State.MechaEmpDisabled`를 2.5초 부여한다. 메카 ASC 주인(`MechaGAS.lua`)이 태그 추가/제거에서 `SetMechaEmpDisabled(bool)`로 C++를 동기화한다. `DrainMechaEnergy()`는 EN을 0으로 만들고 퀵/어설트/상승/공격 활공을 끊는다. C++에는 별도 봉쇄 타이머가 없다. 무한 EN 설정도 EMP 봉쇄 중에는 소모/부스트를 허용하지 않는다.
+- 2페이즈부터 고정된 아레나 바닥 + `ceilingHeight`(기본 13m)에 전기장이 생긴다. 캡슐 윗부분이 닿으면 1초 간격으로 `Combat.ApplyDamage`와 `Core.StunMecha`. 근접 경고는 `BossCeilingWarning`을 통해 PlayerHUD 보스 이름에 표시한다. 보이는 것은 `ABossShieldDome` 천장 모드(`ConfigureBossCeilingField`)의 절차적 전깃줄 격자 + 깜빡이는 전기 아크이고, 감전 순간 `StrikeBossCeiling(위치)`로 낙뢰를 그린다. 보스 사망/리로드/EndPlay에 시각 액터와 신호를 정리한다.
+- `ABossShieldDome`은 충돌 없는 표시만 맡는다. 배리어 중에는 `ConfigureBossShieldShell(보스, 메시 컴포넌트 이름)`으로 보스 스켈레탈 메시 사본 두 겹(보라 틴트 + 가산 림)이 매 프레임 포즈를 복사해 몸을 감싼다. HP 비율에 따라 자홍으로 바뀌며 피격 때 번쩍인다. 판정은 모양과 무관하게 몸 전체다. 체력의 단일 주인은 부착 스크립트 `Enemy/BossShield.lua`의 별도 ASC(`Combat.Set.Health/MaxHealth`)다. 골렘의 `OnMechaHit(damage, attacker, direction, position, ranged, attackId)` 래퍼가 배리어 중 피격을 돔으로 전달한다. **`ranged == true`이면서 공격자 ASC의 `mechaStaggerable`이 참인 검기만** `Combat.ApplyDamage`로 돔 HP를 깎는다. 근접·일반 총탄은 이펙트/소리만 나고, 공격자 UUID + attackId로 같은 웨이브 중복을 막는다. 몸은 OwnedTag `State.Invulnerable`로 다른 피해 경로도 막는다.
+- 배리어는 75%·40% 체력 구간마다 한 번 우선 발동하며, 무작위 선택은 2페이즈에 더 잦다. 몽타주 기준 채널 1.1~7.1초, 폭발 8.0초, 종료 9.4초를 **`shieldSpeed`(1.3) 고정 배속**으로 돌려 양 페이즈 모두 약 4.6초 대응 시간을 준다. 시작부터 검기가 통한다. HP 7.5(기본 3단계 검기 1회 또는 2단계 2회)를 깨면 전용 ShieldBreak 0.9초 후 기존 GolemGroggy로 이어지고, 실패하면 구형 범위 폭발(비행 대상 포함)이 난다. 성공/취소/사망 모두 돔과 OwnedTag가 정리된다.
+- 새 클립 제작: `python Tools/EnemyTest/anim_retarget/make_golem_attacks.py all` (`numpy` 필요). `airgrab`, `emproar`, `shieldchannel`, `shieldbreak` 개별 선택도 지원한다. 상단 시각 상수와 BossGolem CONFIG를 함께 고친다. 기존 제작 스크립트가 없는 체크아웃에서 복원한 도구이므로 과거 공격 바이너리는 덮어쓰지 않는다.
 
 - 적이 공격 *마무리 동작(recover)* 중에 경직되면 남은 마무리 시간 없이 경직이 풀리는 대로 다시 움직인다 (이전엔 마무리 시간을 다 채웠다). 예고(windup) 중 경직은 이전처럼 `recover`초 동안 멈춘다.
 - `RangedToiletMech`는 좌우 총구 줄이 몸 중심에서 ±0.8m, 탄 판정 반경이 0.6m라 가만히 선 대상은 맞지 않는다 (전환 전부터 있던 동작).

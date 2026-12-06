@@ -5,6 +5,7 @@
 #include "GameFramework/Actor.h"
 #include "GameFramework/Pawn.h"
 #include "Script/LuaActorRef.h"
+#include "Script/LuaScriptInstance.h"
 #include "Script/LuaWidgetRef.h"
 #include "Script/CoroutineScheduler.h"
 #include "Engine/World.h"
@@ -48,6 +49,11 @@ namespace LuaBindingsDetail
 	{
 		AActor* Owner = OwnerFromEnv(ThisEnv);
 		UWorld* World = Owner ? Owner->GetWorld() : nullptr;
+		if (!World && ThisEnv)
+		{
+			sol::environment& Env = ThisEnv;
+			World = FLuaScriptInstance::GetEndPlayWorld(Env);
+		}
 		if (!World)
 			throw sol::error(FString(FuncName) + " must be called from an actor script.");
 		return World;
@@ -143,9 +149,22 @@ namespace LuaBindingsDetail
 			});
 		// 설정 메뉴용. 마우스 감도 배율(1 = 기본)과 전체 볼륨(0~1)은 프로세스 전체에 적용된다.
 		Lua.set_function("SetMouseSensitivityScale", [](float Scale) {
-			APlayerController::LookSensitivityScale = std::clamp(Scale, 0.1f, 5.0f);
+			return APlayerController::SetMouseSensitivityScale(Scale);
 			});
-		Lua.set_function("GetMouseSensitivityScale", []() { return APlayerController::LookSensitivityScale; });
+		Lua.set_function("GetMouseSensitivityScale", []() { return APlayerController::GetMouseSensitivityScale(); });
+		Lua.set_function("ResetMouseSensitivityScale", []() { return APlayerController::ResetMouseSensitivityScale(); });
+		// UI는 이 값을 슬라이더/증감 버튼의 범위·기본값·표시값으로 사용한다.
+		// SetMouseSensitivityScale은 연속 값을 허용한다. Step은 버튼 증감 권장 간격이다.
+		Lua.set_function("GetMouseSensitivitySettings", [](sol::this_state State) {
+			sol::state_view LuaState(State);
+			sol::table Settings = LuaState.create_table();
+			Settings["Value"] = APlayerController::GetMouseSensitivityScale();
+			Settings["Min"] = APlayerController::MinMouseSensitivityScale;
+			Settings["Max"] = APlayerController::MaxMouseSensitivityScale;
+			Settings["Default"] = APlayerController::DefaultMouseSensitivityScale;
+			Settings["Step"] = APlayerController::MouseSensitivityScaleStep;
+			return Settings;
+			});
 		Lua.set_function("SetMasterVolume", [](float Volume) {
 			if (FAudioDevice* Device = GEngine ? GEngine->GetMainAudioDevice() : nullptr)
 				Device->SetTransientPrimaryVolume(std::clamp(Volume, 0.0f, 1.0f));

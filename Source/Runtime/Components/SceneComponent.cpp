@@ -4,6 +4,7 @@
 
 #include "GameFramework/Actor.h"
 #include "Engine/World.h"
+#include "Gameplay/Actor/MechaBarrier.h"
 #include <cmath>
 
 namespace
@@ -311,6 +312,8 @@ void USceneComponent::SetWorldTransform(const FMatrix& InWorldMatrix, bool bSwee
 
 void USceneComponent::SetWorldLocation(FVector NewLocation, bool bSweep, ETeleportType TeleportType)
 {
+    if(GetOwner()&&GetOwner()->GetRootComponent()==this)
+        NewLocation=AMechaBarrier::ConstrainEnemyLocation(GetOwner(),GetWorldLocation(),NewLocation);
 	FVector NewRelLocation = NewLocation;
 
 	if (GetAttachParent() != nullptr)
@@ -336,6 +339,8 @@ void USceneComponent::SetWorldRotation(FRotator NewRotation, bool bSweep, ETelep
 
 void USceneComponent::SetWorldLocationAndRotation(FVector NewLocation, FRotator NewRotation, bool bSweep, ETeleportType TeleportType)
 {
+    if(GetOwner()&&GetOwner()->GetRootComponent()==this)
+        NewLocation=AMechaBarrier::ConstrainEnemyLocation(GetOwner(),GetWorldLocation(),NewLocation);
 	FVector NewRelLocation = NewLocation;
 	FRotator NewRelRotation = NewRotation;
 
@@ -410,6 +415,10 @@ bool USceneComponent::MoveComponent(const FVector& Delta, const FRotator& NewRot
 				Destination = Result.bStartPenetrating ? Start : Start + Delta * Result.Time + Result.Normal * 0.001f;
 		}
 	}
+    FHitResult BarrierHit;
+    if(Owner&&Owner->GetRootComponent()==this&&AMechaBarrier::SweepEnemy(Owner,Start,Start+Delta,BarrierHit)&&
+       (!bBlocked||BarrierHit.Time<Result.Time))
+    {Result=BarrierHit;Destination=Result.Location;bBlocked=true;}
 	SetWorldLocationAndRotation(Destination, NewRotation, false, TeleportType);
 	return !bBlocked;
 }

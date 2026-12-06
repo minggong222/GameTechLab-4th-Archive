@@ -19,6 +19,21 @@ local Effect = require("GAS/Effect")
 local AbilitySystem = require("GAS/AbilitySystem")
 
 local Combat = {}
+local barrierAttackId = 0
+
+-- Native fields own C++ durability; use the protected robot's GAS/C++ scale once.
+local function DamageBarrier(instigator, barrier, amount, hitPoint)
+    local owner = barrier:GetMechaBarrierOwner()
+    if not owner or not owner:IsValid() then return false end
+    local _, maximum = owner:GetMechaDefenseState()
+    local ownerAsc = AbilitySystem.Find(owner)
+    local sourceAsc = instigator and AbilitySystem.Find(instigator) or nil
+    local scale = maximum / math.max(1, ownerAsc and ownerAsc:Get("MaxHealth") or maximum)
+    local power = sourceAsc and sourceAsc:Get("AttackPower", 1) or 1
+    barrierAttackId = barrierAttackId + 1
+    return barrier:AbsorbMechaBarrierDamage(instigator or owner, amount * power * scale,
+        9000000 + barrierAttackId, hitPoint or barrier.Location)
+end
 
 -- ---------- 어트리뷰트 셋 ----------
 
@@ -110,6 +125,16 @@ function Combat.ApplyDamage(instigator, target, amount, direction, hitPoint, let
     if not target or not target:IsValid() then return false end
     amount = tonumber(amount) or 1
     if amount <= 0 then return false end
+    if target:HasTag("MechaBarrier") then
+        return DamageBarrier(instigator, target, amount, hitPoint)
+    end
+    if instigator and instigator:IsValid() then
+        local barrier = instigator:GetProtectingMechaBarrier(target)
+        if barrier and barrier:IsValid() then
+            DamageBarrier(instigator, barrier, amount, hitPoint)
+            return false -- No robot hit: do not apply stun/knockback or on-hit effects.
+        end
+    end
     local targetAsc = AbilitySystem.Find(target)
     if targetAsc then
         local sourceAsc = instigator and AbilitySystem.Find(instigator) or nil
@@ -137,6 +162,7 @@ end
 
 function Combat.IsAlive(actor)
     if not actor or not actor:IsValid() then return false end
+    if actor:HasTag("MechaBarrier") then local _, _, hp = actor:GetMechaBarrierGeometry(); return hp > 0 end
     local asc = AbilitySystem.Find(actor)
     if asc then return not asc:HasTag("State.Dead") end
     return actor:SendMessage("IsDead") ~= true

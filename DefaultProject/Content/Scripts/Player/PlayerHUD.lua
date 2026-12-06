@@ -2,6 +2,7 @@
 -- 플레이어 액터에 ScriptComponent로 붙인다. 값은 게임 값으로만 읽는다 (다른 스크립트와 직접 엮지 않는다).
 --   체력: PlayerHealth.lua가 쓰는 PlayerHealth / PlayerMaxHealth / PlayerDead
 --   탄약: PlayerAmmo(탄창) / PlayerReserveAmmo(별도 예비탄, -1은 무한) / PlayerMagazineSize / PlayerReloading / PlayerWeapon
+--   명중: FPSCharacter.lua가 피해 적용 성공 시 PlayerHitSequence를 증가시킨다.
 --   점령: DropZoneCapturePoint.lua가 쓰는 CaptureState / CaptureProgress / CaptureEnemies
 --   포털: DropZoneBossPortal.lua가 쓰는 PortalLocked (닫힌 포털 앞에 서 있으면 1)
 --   보스: BossRobot.lua가 쓰는 BossActive / BossHealth / BossPhase
@@ -19,6 +20,9 @@ local LOW_HEALTH_RATIO = 0.3
 local HEALTH_SEGMENTS = 10
 local CAPTURE_DONE_SHOW_TIME = 5.0 -- 점령 완료 문구를 띄워 두는 시간 (초)
 local BOSS_NAME = "FOUNDRY GOLEM"
+local HIT_MARKER_DURATION = 0.18
+local HIT_MARKER_FADE = 0.08
+local hitMarkerRemaining, lastHitSequence = 0.0, 0
 
 -- 반동 최대 각도를 화면 간격으로 투영한다. 크기는 엔진 UI 기준인 1080p 단위.
 local CROSSHAIR = {
@@ -43,7 +47,7 @@ local mechaMode = false -- 메카에 붙어 있으면 true
 local INTERACT_TEXT = "[E]"
 local BOARD_TEXT = "[E] BOARD MECHA"
 local MECHA_HIDDEN = { "HealthGroup", "AmmoGroup", "ReloadText", "Crosshair",
-    "CrosshairDot", "CrosshairTop", "CrosshairBottom", "CrosshairLeft", "CrosshairRight", "InteractText" }
+    "CrosshairDot", "CrosshairTop", "CrosshairBottom", "CrosshairLeft", "CrosshairRight", "InteractText", "HitMarker" }
 
 local function Find(name)
     local ok, widget = pcall(function() return hud:Find(name) end)
@@ -59,6 +63,7 @@ local function Destroy()
     end
     hud, parts, shownHealth, hiddenByCinematic = nil, {}, nil, false
     shownGap, crosshairLayoutAvailable = nil, false
+    hitMarkerRemaining, lastHitSequence = 0.0, 0
 end
 
 local function Create()
@@ -69,10 +74,11 @@ local function Create()
         return
     end
     hud:AddToViewport(10)
+    lastHitSequence = GetGameValue("PlayerHitSequence", 0)
     for _, name in ipairs({ "HealthGroup", "HealthText", "AmmoGroup", "WeaponText",
         "AmmoText", "AmmoReserve", "AmmoInfinity", "ReloadText", "Crosshair",
         "CrosshairDot", "CrosshairTop", "CrosshairBottom", "CrosshairLeft", "CrosshairRight", "InteractText",
-        "CaptureText", "CaptureBar", "BossName", "BossBar", "BossGroggyBar", "PortalText" }) do
+        "CaptureText", "CaptureBar", "BossName", "BossBar", "BossGroggyBar", "PortalText", "HitMarker" }) do
         parts[name] = Find(name)
     end
     for index = 1, HEALTH_SEGMENTS do parts["HealthSegment" .. index] = Find("HealthSegment" .. index) end
@@ -86,6 +92,22 @@ end
 local function Valid(name)
     local widget = parts[name]
     return widget ~= nil and widget:IsValid()
+end
+
+local function UpdateHitMarker(dt, suppressed)
+    local sequence = GetGameValue("PlayerHitSequence", 0)
+    if suppressed then
+        hitMarkerRemaining = 0.0
+    elseif sequence > 0 and sequence ~= lastHitSequence then
+        hitMarkerRemaining = HIT_MARKER_DURATION
+    else
+        hitMarkerRemaining = math.max(0.0, hitMarkerRemaining - math.max(0.0, dt))
+    end
+    lastHitSequence = sequence
+    if Valid("HitMarker") then
+        parts.HitMarker.Visible = hitMarkerRemaining > 0.0
+        parts.HitMarker.Opacity = math.min(1.0, hitMarkerRemaining / HIT_MARKER_FADE)
+    end
 end
 
 local function UpdateCrosshair(dt)
@@ -184,6 +206,8 @@ local function UpdateBoss(dt)
     if Valid("BossName") then
         local text = phase2 and BOSS_NAME .. "  -  ENRAGED" or BOSS_NAME
         if stunned then text = text .. "  -  STUNNED" end
+        if GetGameValue("BossShield", 0) >= 1 then text = text .. "  -  USE SWORD WAVES" end
+        if GetGameValue("BossCeilingWarning", 0) >= 1 then text = text .. "  -  DANGER: DESCEND" end
         parts.BossName:SetText(text)
     end
 end
@@ -219,6 +243,7 @@ function Tick(dt)
     if not hud or not hud:IsValid() then return end
     -- 시네마틱(MechaDrop 강하 연출) 동안은 HUD를 내린다
     local cinematic = GetGameValue("CinematicActive", 0) >= 1
+    UpdateHitMarker(dt, cinematic or mechaMode or GetGameValue("PlayerDead", 0) >= 1)
     if cinematic ~= hiddenByCinematic then
         hiddenByCinematic = cinematic
         pcall(function() if cinematic then hud:RemoveFromViewport() else hud:AddToViewport(10) end end)

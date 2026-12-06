@@ -1,4 +1,7 @@
 #include "EnginePCH.h"
+#include "GameFramework/Actor/ExponentialHeightFogActor.h"
+#include "Components/ExponentialHeightFogComponent.h"
+#include "Gameplay/Actor/MechaFallCutscene.h"
 #include "Gameplay/Actor/MechaCharacter.h"
 #include "Components/MechaCombatComponent.h"
 #include "Gameplay/Actor/MechaTrainingDummy.h"
@@ -8,6 +11,7 @@
 #include "Components/MechaEnergyComponent.h"
 #include "Components/MechaHealthComponent.h"
 #include "Gameplay/Actor/MechaBarrier.h"
+#include "Gameplay/Actor/BossShieldDome.h"
 #include "Gameplay/Actor/ProjectileActor.h"
 #include "UI/MechaMovementDebugWidget.h"
 #include "GameFramework/PlayerController.h"
@@ -344,6 +348,14 @@ namespace LuaBindingsDetail
         Actor["ApplyMechaDefenseTuning"]=[MechaOf](const FLuaActorRef& R,float HP,float ShieldHP,float Radius,float Duration,float Cooldown){return MechaOf(R).ApplyDefenseTuning(HP,ShieldHP,Radius,Duration,Cooldown);};
         Actor["IsMechaBarrierKeyDown"]=[MechaOf](const FLuaActorRef& R){return MechaOf(R).IsBarrierKeyDown();};
         Actor["TryDeployMechaBarrier"]=[MechaOf](const FLuaActorRef& R){return MechaOf(R).TryDeployBarrier();};
+        Actor["GetProtectingMechaBarrier"]=[](const FLuaActorRef& R,const FLuaActorRef& Target){return FLuaActorRef::Make(AMechaBarrier::FindProtecting(Target.Get(),R.Get()));};
+        Actor["GetMechaBarrierOwner"]=[](const FLuaActorRef& R){auto* B=Cast<AMechaBarrier>(R.Get());return FLuaActorRef::Make(B?B->GetDeployer():nullptr);};
+        Actor["GetMechaBarrierGeometry"]=[](const FLuaActorRef& R){auto* B=Cast<AMechaBarrier>(&Deref(R));if(!B)throw sol::error("Not a mecha barrier");return std::make_tuple(B->IsSphere(),B->GetRadius(),B->GetHealth(),B->GetRemaining());};
+        Actor["GetMechaBarrierContact"]=[](const FLuaActorRef& R,const FLuaActorRef& Enemy,float Clearance){auto* B=Cast<AMechaBarrier>(&Deref(R));if(!B)throw sol::error("Not a mecha barrier");auto& E=Deref(Enemy);return std::make_tuple(B->SurfacePoint(E.GetActorLocation()),B->DistanceToBody(&E),B->ApproachPoint(&E,Clearance));};
+        Actor["OverlapsMechaBarrierAttack"]=[](const FLuaActorRef& R,const FVector& Center,float Radius,float Height){auto* B=Cast<AMechaBarrier>(R.Get());return B&&B->IsDeployed()&&B->OverlapsAttack(Center,Radius,Height);};
+        Actor["AbsorbMechaBarrierDamage"]=[](const FLuaActorRef& R,const FLuaActorRef& Source,float Amount,uint64 Id,const FVector& Position){auto* B=Cast<AMechaBarrier>(R.Get());if(!B)return false;FMechaHit H;H.Attacker=Source.Get();H.Damage=Amount;H.AttackId=Id;H.Position=Position;return B->Absorb(H);};
+        Actor["TraceMechaBarrier"]=[](const FLuaActorRef& R,const FVector& Start,const FVector& End){float T;auto* B=AMechaBarrier::Trace(Deref(R).GetWorld(),Start,End,R.Get(),T);return std::make_tuple(FLuaActorRef::Make(B),Start+(End-Start)*T);};
+        Actor["DisruptMechaBarriersInRadius"]=[](const FLuaActorRef& R,const FVector& Center,float Radius){return AMechaBarrier::DisruptInRadius(Deref(R).GetWorld(),Center,Radius);};
         Actor["GetMechaDefenseState"]=[MechaOf](const FLuaActorRef& R){auto& M=MechaOf(R);auto* H=M.GetMechaHealth();auto* B=M.GetActiveBarrier();return std::make_tuple(H->Health,H->MaxHealth,H->IsDestroyed(),M.GetBarrierCooldown(),B?B->GetHealth():0.0f,B?B->GetRemaining():0.0f,B?B->GetActorLocation():FVector::ZeroVector);};
         Actor["RepairMecha"]=[MechaOf](const FLuaActorRef& R,float Amount){return MechaOf(R).GetMechaHealth()->Repair(Amount);};
         // The origin is mandatory: scripted melee/hitscan attacks use the same barrier routing.
@@ -413,6 +425,13 @@ namespace LuaBindingsDetail
             Pose->RequestLanding(std::clamp(Duration.value_or(.6f),.05f,3.f),std::clamp(Scale.value_or(2.f),0.f,3.f));
             return true;
         };
+
+        Actor["SetDropPreviewFists"]=[MechaOf](const FLuaActorRef& R,bool Enabled){auto* P=MechaOf(R).GetMechaAnimInstance();if(!P)return false;P->SetDropFistsEnabled(Enabled);return true;};
+        Actor["GetDropPreviewAnchors"]=[MechaOf](const FLuaActorRef& R){auto* M=MechaOf(R).GetSkeletalMeshComponent();int H=M->FindBoneIndex("HD_Head"),C=M->FindBoneIndex("BD_Spine2");if(H<0||C<0)throw sol::error("Drop preview head/chest bone missing");return std::make_tuple(FTransform(M->GetBoneWorldMatrix(H)).Location,FTransform(M->GetBoneWorldMatrix(C)).Location);};
+        Actor["GetDropPreviewEye"]=[](const FLuaActorRef& R){FMinimalViewInfo V;Deref(R).CalcCamera(0,V);return std::make_tuple(V.Location,V.Rotation);};
+        Actor["SetDropPreviewFOV"]=[](const FLuaActorRef& R,float FOV){for(auto* C:Deref(R).GetComponents())if(auto* Camera=Cast<UCameraComponent>(C)){Camera->SetFieldOfView(std::clamp(FOV,45.0f,110.0f));return true;}return false;};
+        Actor["SetDropPreviewFog"]=[](const FLuaActorRef& R,float Density,float Opacity){auto* A=Cast<AExponentialHeightFogActor>(R.Get());if(!A)return false;auto* F=A->GetExponentialHeightFogComponent();F->SetFogDensity(std::clamp(Density,0.0f,.2f));F->SetFogHeightFalloff(.00001f);F->SetStartDistance(1.0f);F->SetFogMaxOpacity(std::clamp(Opacity,0.0f,.97f));F->SetFogColor(FVector4(.76f,.80f,.84f,1));F->SetVisibility(Density>0);return true;};
+
         // 하늘 강하 자세 (MechaDrop.lua): fall 0~1 낙하 웅크림, hero 0~1 착지 웅크림
         Actor["SetMechaDropPose"]=[MechaOf](const FLuaActorRef& R,float Fall,float Hero)
         {
@@ -420,6 +439,17 @@ namespace LuaBindingsDetail
             if(!Pose)return false;
             Pose->SetDropPose(Fall,Hero);
             return true;
+        };
+        // 기절 (MechaGAS.lua가 State.Stunned에 맞춰 부른다): seconds초 입력을 막고 기절 애니메이션. 0이면 풀고 털고 일어난다
+        Actor["SetMechaStunned"]=[MechaOf](const FLuaActorRef& R,float Seconds)
+        {
+            MechaOf(R).SetMechaStunned(Seconds);
+            return true;
+        };
+        // 남은 기절 시간 (초, 0이면 기절 아님)
+        Actor["GetMechaStunRemaining"]=[MechaOf](const FLuaActorRef& R)
+        {
+            return MechaOf(R).GetMechaStunRemaining();
         };
         // 메카 공격·스킬 상태 (GAS 어빌리티가 따라간다): attacking, combo, chargeSkill, bladeActive, quickBoosting, assaulting, destroyed
         // 이름 주의: 아래 디버그 패널용 GetMechaCombatState(Combo, Elapsed, ...)와 겹치면 뒤에 등록된 쪽이 덮어쓴다
@@ -498,6 +528,9 @@ namespace LuaBindingsDetail
             return std::make_tuple(Move->IsQuickBoosting(),Move->GetQuickBoostCooldown(),Move->Velocity,Move->GetQuickBoostDirection());
         };
 
+        Actor["PlayMechaFallCutscene"] = [](const FLuaActorRef& R) { auto* C=Cast<AMechaFallCutscene>(R.Get()); return C && C->PlayCutscene(); };
+        Actor["SkipMechaFallCutscene"] = [](const FLuaActorRef& R) { if(auto* C=Cast<AMechaFallCutscene>(R.Get()))C->SkipCutscene(); };
+        Actor["GetMechaFallCutsceneState"] = [](const FLuaActorRef& R) { auto* C=Cast<AMechaFallCutscene>(R.Get()); return std::make_tuple(C && C->IsPlayingCutscene(),C?C->GetCutsceneTime():0.0f,C?C->GetImpactCount():0,C?C->GetWaveHitCount():0,C && C->HasCinematicControl(),C && C->IsPlayerInputBlocked()); };
         Actor["ReadMechaActionInput"]=[MechaOf](const FLuaActorRef& R){return MechaOf(R).ReadMechaActionInput();};
         Actor["TryMechaJump"]=[MechaOf](const FLuaActorRef& R){return MechaOf(R).TryMechaJump();};
         Actor["SetMechaAscendHeld"]=[MechaOf](const FLuaActorRef& R,bool V){MechaOf(R).SetMechaAscendHeld(V);};
@@ -517,6 +550,39 @@ namespace LuaBindingsDetail
         };
         Actor["GetMechaFlightState"]=[MechaOf](const FLuaActorRef& R){auto& M=MechaOf(R);return std::make_tuple(M.GetMechaMovement()->GetDriveLabel(),M.GetMechaEnergy()->GetCurrent(),M.GetMechaEnergy()->GetRechargeWait(),M.GetMechaMovement()->Velocity,M.GetMechaMovement()->GetLastMessage());};
         Actor["RefillMechaEnergy"]=[MechaOf](const FLuaActorRef& R){MechaOf(R).GetMechaEnergy()->Refill();};
+        Actor["DrainMechaEnergy"]=[MechaOf](const FLuaActorRef& R)
+        {
+            auto& M=MechaOf(R);M.GetMechaEnergy()->Drain();M.GetMechaMovement()->InterruptBoostsForEmp();
+        };
+        Actor["SetMechaEmpDisabled"]=[MechaOf](const FLuaActorRef& R,bool Disabled)
+        {
+            auto& M=MechaOf(R);M.GetMechaEnergy()->SetEmpDisabled(Disabled);
+            if(Disabled){M.GetMechaEnergy()->Drain();M.GetMechaMovement()->InterruptBoostsForEmp();}
+        };
+        Actor["UpdateBossShieldDome"]=[](const FLuaActorRef& R,float Radius,float Fraction,float Seconds,bool Hit)
+        {
+            auto* Dome=Cast<ABossShieldDome>(&Deref(R));
+            if(!Dome)throw sol::error("UpdateBossShieldDome: requires ABossShieldDome");
+            Dome->UpdateShield(Radius,Fraction,Seconds,Hit);
+        };
+        Actor["FlashBossShieldDome"]=[](const FLuaActorRef& R)
+        {
+            if(auto* Dome=Cast<ABossShieldDome>(&Deref(R)))Dome->FlashShield();
+        };
+        Actor["ConfigureBossCeilingField"]=[](const FLuaActorRef& R,float Radius)
+        {
+            if(auto* Dome=Cast<ABossShieldDome>(&Deref(R)))Dome->ConfigureCeiling(Radius);
+        };
+        // Shield dome only: wrap the boss mesh in a purple shell that follows its pose.
+        Actor["ConfigureBossShieldShell"]=[](const FLuaActorRef& R,const FLuaActorRef& Boss,const FString& MeshName)
+        {
+            if(auto* Dome=Cast<ABossShieldDome>(&Deref(R)))Dome->ConfigureShell(Boss.Get(),MeshName);
+        };
+        // Ceiling field only: a short lightning bolt from the cables down to WorldTarget.
+        Actor["StrikeBossCeiling"]=[](const FLuaActorRef& R,const FVector& Target)
+        {
+            if(auto* Dome=Cast<ABossShieldDome>(&Deref(R)))Dome->Strike(Target);
+        };
         Actor["SetMechaInfiniteEnergy"]=[MechaOf](const FLuaActorRef& R,bool V){MechaOf(R).GetMechaEnergy()->SetInfinite(V);};
         Actor["SetMechaControlRotation"]=[MechaOf](const FLuaActorRef& R,const FRotator& Rot){if(auto* PC=MechaOf(R).GetController())PC->ControlRotation=Rot;};
         Actor["GetMechaDebugState"]=[MechaOf](const FLuaActorRef& R){auto* W=MechaOf(R).GetMovementDebugWidget();return std::make_tuple(W&&W->IsInViewport(),W?W->GetDrawVertexCount():0,MechaOf(R).IsDebugControlsOpen());};
@@ -574,6 +640,9 @@ namespace LuaBindingsDetail
 			if (ScaleX < 1.e-6f) return false;
 			Capsule->CapsuleRadius = std::min(Radius / ScaleX, Capsule->CapsuleHalfHeight);
 			Capsule->UpdateBodySetup();
+			// PhysX 모양도 새 반지름으로 다시 만든다. 안 하면 다른 캐릭터는 옛 (작은) 캡슐에 막히는데
+			// 이 캐릭터의 이동 sweep은 새 (큰) 반지름으로 겹침을 풀어서, 앞에서 미는 쪽으로 계속 밀려난다.
+			Capsule->RecreatePhysicsState();
 			return true;
 		};
 		// Keep the feet in place when crouching; sweep the added top volume before standing.
@@ -621,6 +690,12 @@ namespace LuaBindingsDetail
 		};
 		Actor["GetMaxWalkSpeed"] = [](const FLuaActorRef& Ref) { return MovementOf(Ref, "GetMaxWalkSpeed").MaxWalkSpeed; };
 		Actor["StopMovement"] = [](const FLuaActorRef& Ref) { MovementOf(Ref, "StopMovement").StopMovementImmediately(); };
+		Actor["SetGameplayInputEnabled"] = [](const FLuaActorRef& Ref, bool Enabled)
+		{
+			APawn* Pawn = Cast<APawn>(&Deref(Ref));
+			if (!Pawn) throw sol::error("SetGameplayInputEnabled: actor is not a Pawn.");
+			Pawn->SetGameplayInputEnabled(Enabled);
+		};
 		// World m/s, consumed by the next movement update. Does not bypass sweeps or gravity.
 		Actor["OverrideGroundVelocity"] = [](const FLuaActorRef& Ref, const FVector& Velocity)
 		{

@@ -201,6 +201,16 @@ namespace
 			Material.bWorldUVLocalSpace ? 1.0f : 0.0f,
 			Material.BlendState == EBlendState::Opaque ? 1.0f : 0.0f);
 		Params.UVScrollAndFlags = FVector4(Material.UVScrollSpeed.X, Material.UVScrollSpeed.Y, 0.0f, 0.0f);
+		// 부모/자식 인스턴스를 합친 최종 override만 사용한다. 그래프 상수보다 Details 값이 우선한다.
+		// 미지정 시에는 기존 그래프 출력을 유지한다.
+		for (const FMaterialParameterOverride& Override : Material.ParameterOverrides)
+		{
+			if ((Override.Type == EMaterialParameterType::Scalar && Override.ParameterName == FName("SpecularFactor")) ||
+				(Override.Type == EMaterialParameterType::Vector && Override.ParameterName == FName("SpecularColor")))
+				Params.SpecularOverrideFlags.X = 1.0f;
+			else if (Override.Type == EMaterialParameterType::Scalar && Override.ParameterName == FName("Shininess"))
+				Params.SpecularOverrideFlags.Y = 1.0f;
+		}
 		return Params;
 	}
 

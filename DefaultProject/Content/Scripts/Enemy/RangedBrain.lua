@@ -74,6 +74,7 @@ local DEFAULTS = {
     aimMontage = nil,
     fireSound = "Sounds/Weapons_Rifle_Noise-Exterior-Close_01.WAV",
     fireVolume = 0.6,
+    firePitch = nil,        -- 정하면 volley.pitch 대신 이 사격음 높이를 쓴다
     fireFx = nil,
     deathShake = 0.1,
 }
@@ -141,11 +142,12 @@ return function(config)
         end
     end
 
-    local function FireVolley(aimDirection, volley)
+    local function FireVolley(aimDirection, volley, aimPoint)
         for _, shot in ipairs(Shots(aimDirection, volley)) do
             Core.FireGroundProjectile({
                 from = shot.from,
                 direction = shot.direction,
+                aimPoint = aimPoint,
                 speed = volley.speed or cfg.boltSpeed,
                 radius = volley.radius or cfg.boltRadius,
                 damage = volley.damage or cfg.boltDamage,
@@ -159,7 +161,8 @@ return function(config)
         for _, muzzle in ipairs(volley.muzzles or { { 1.0, 0.0 } }) do
             Core.SpawnFx(volley.muzzleFx or cfg.muzzleFx, MuzzlePosition(aimDirection, muzzle), aimDirection, 1.5)
         end
-        Core.PlaySound(cfg.fireSound, obj.Location, cfg.fireVolume, volley.pitch or 1.4)
+        Core.PlaySound(cfg.fireSound, obj.Location, cfg.fireVolume,
+            (cfg.firePitch or volley.pitch or 1.4) * (0.95 + 0.1 * math.random()))
         Core.ActivateFx(cfg.fireFx)
     end
 
@@ -181,6 +184,9 @@ return function(config)
             ShowTelegraphs(aim)
             Core.PlayMontage(cfg.aimMontage)
             self.data.aim = aim
+            if targetActor:HasTag("MechaBarrier") then
+                self.data.aimPoint = targetActor:GetMechaBarrierContact(obj, 0.15)
+            end
             self.data.next = 1
             self.data.phase = "attack"
         end,
@@ -200,7 +206,7 @@ return function(config)
             end
             local volleys = Volleys()
             while d.next <= #volleys and t >= volleys[d.next].t do
-                FireVolley(d.aim, volleys[d.next])
+                FireVolley(d.aim, volleys[d.next], d.aimPoint)
                 d.next = d.next + 1
             end
             if d.next > #volleys then

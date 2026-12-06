@@ -77,6 +77,8 @@ end
 
 local function Die(spec)
     Publish()
+    -- 래그돌 전 FPS 조작/진행 중인 무기 동작을 즉시 정리한다.
+    obj:SendMessage("OnFPSPlayerDead")
     asc:CancelAllAbilities()
     if CONFIG.ragdollOnDeath then
         pcall(function() obj:StartRagdoll() end)
@@ -112,7 +114,7 @@ local function Reset()
 
     -- 피격 연출 (GE_Damage의 Cue.Hit). 엔진 함수는 pcall에 직접 넘기면 액터를 못 찾는다. 함수로 감싼다
     asc:RegisterCue("Cue.Hit", function()
-        pcall(function() StartCameraShake(CONFIG.hitShake) end)
+        if CONFIG.hitShake > 0.0 then pcall(function() StartCameraShake(CONFIG.hitShake) end) end
         pcall(function() StartHitStop(CONFIG.hitStop, 0.05) end)
         if CONFIG.hitSound then pcall(function() PlaySoundAtLocation(CONFIG.hitSound, obj.Location) end) end
     end)

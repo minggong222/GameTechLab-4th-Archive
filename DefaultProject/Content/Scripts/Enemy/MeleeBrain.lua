@@ -37,7 +37,11 @@ local DEFAULTS = {
 
     attackMontage = nil,    -- 공격 몽타주 경로 (선택). 예고가 시작될 때 재생한다
     hitMontage = nil,
-    swingSound = nil,       -- 휘두를 때 사운드 경로 (선택)
+    swingSound = nil,       -- 휘두를 때(판정 순간) 사운드 경로 또는 목록 (선택)
+    swingVolume = 0.9,
+    windupSound = nil,      -- 예고가 시작될 때 사운드 경로 또는 목록 (선택, 기합·울음소리)
+    windupVolume = 0.8,
+    impactSound = nil,      -- 공격이 대상에 맞았을 때 사운드 (선택)
     swingFx = nil,          -- 휘두를 때 켤 파티클 컴포넌트 이름 (선택)
     swingShake = 0.0,       -- 휘두를 때 카메라 흔들림 (무거운 공격)
     windupParticle = nil,
@@ -79,6 +83,7 @@ return function(config)
             Core.ShowTelegraph(center, cfg.attackRadius, cfg.windup)
             Core.Anim("IsAttacking")
             Core.PlayMontage(cfg.attackMontage)
+            Core.PlaySound(cfg.windupSound, obj.Location, cfg.windupVolume, 0.92 + 0.16 * math.random())
             if cfg.windupParticle then
                 local offset = cfg.windupOffset or { 0.6, 0.0, 0.0 }
                 local right = FVector(-direction.y, direction.x, 0.0)
@@ -92,7 +97,8 @@ return function(config)
                 self.data.phase = "recover"
                 self:Commit()
                 local hit = Core.DamageInRadius(center, cfg.attackRadius, cfg.targetTag, cfg.damage, obj)
-                Core.PlaySound(cfg.swingSound, center)
+                Core.PlaySound(cfg.swingSound, center, cfg.swingVolume, 0.9 + 0.2 * math.random())
+                if #hit > 0 then Core.PlaySound(cfg.impactSound, center, 1.0, 0.95 + 0.1 * math.random()) end
                 Core.ActivateFx(cfg.swingFx)
                 local ground = Core.GroundAt(center)
                 Core.SpawnFx(cfg.swingParticle, FVector(center.x, center.y, ground.z + cfg.swingHeight), direction, 2.0)
@@ -388,6 +394,19 @@ return function(config)
         local targetActor = Core.UpdateTarget(dt)
         if not targetActor then
             Core.Stop()
+            return
+        end
+        if targetActor:HasTag("MechaBarrier") then
+            local surface, _, approach = targetActor:GetMechaBarrierContact(obj, 0.15)
+            local height = math.abs(surface.z - obj.Location.z)
+            if Core.DistanceTo(targetActor) <= cfg.attackRange and height <= Core.DEFAULT_HEIGHT
+                and Core.CanSee(targetActor) then
+                Core.FaceLocation(surface)
+                Core.Stop()
+                Core.GetAbilitySystem():TryActivate("Ability.Attack.Melee", targetActor)
+            else
+                Core.ChaseTo(approach, dt, false)
+            end
             return
         end
         if yieldTimer > 0.0 then

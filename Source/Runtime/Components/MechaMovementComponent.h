@@ -19,6 +19,7 @@ public:
     bool ConfigureAssaultFlight(bool Enabled, float Clearance, float VerticalSpeed, float VerticalAcceleration);
     void SetAssaultDescentHeld(bool Held) { bAssaultDescentHeld = Held; }
     void StopAssaultBoost(const FString& Reason);
+    void InterruptBoostsForEmp();
     void BeginAttackGlide();
     bool IsAttackGliding() const { return bAttackGliding; }
     FVector GetAttackGlideDirection() const { return AttackGlideDirection; }
