@@ -6,20 +6,26 @@
 local FRAME = 1.0 / 30.0
 
 require("Enemy/RangedBrain")({
-    maxHealth = 4,
-    walkSpeed = 300.0,
-    preferMin = 7.0,
-    preferMax = 14.0,
-    fireRange = 18.0,
-    cooldown = 2.6,
-    recover = 0.5,
+    -- 샷건이라 거리를 벌리지 않고 파고든다: 가까이 붙어 빠르게 옆걸음하며, 움직이는 쪽을 앞질러 쏜다
+    maxHealth = 6,
+    walkSpeed = 460.0,
+    preferMin = 3.5,
+    preferMax = 8.0,
+    minFireDistance = 0.0,  -- 바로 앞에 붙어도 쏜다 (물러나지 않고)
+    fireRange = 26.0,
+    cooldown = 1.5,
+    recover = 0.3,
+    strafeScale = 0.9,
+    strafeTime = { 0.6, 1.4 },
+    leadTarget = 0.85,
+    trackDuringAttack = true,
 
-    boltSpeed = 11.0,
+    boltSpeed = 18.0,
     boltRadius = 0.35,
-    boltLifetime = 1.8,
+    boltLifetime = 1.5,
     boltColor = { 1.0, 0.55, 0.15, 1.0 },
-    shots = 3,
-    spreadDegrees = 12.0,
+    shots = 4,
+    spreadDegrees = 9.0,
     muzzleFx = "Particles/EnemyMechShotgunBlast.particle",
     trailFx = "Particles/EnemyMechPelletTrail.particle",
     trailHeight = 1.2,

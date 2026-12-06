@@ -10,14 +10,14 @@ require("Enemy/RangedBrain")({
     maxHealth = 2,
     walkSpeed = 420.0,
     preferMin = 10.0,
-    preferMax = 19.0,
-    fireRange = 28.0,
+    preferMax = 22.0,
+    fireRange = 34.0,
     cooldown = 2.2,
     recover = 0.4,
 
     boltSpeed = 6.5,
     boltRadius = 0.8,
-    boltLifetime = 4.6,
+    boltLifetime = 5.4,
     boltColor = { 0.3, 0.8, 1.0, 1.0 },
     muzzleFx = "Particles/EnemyDroneOrbBurst.particle",
     chargeFx = "Particles/EnemyDroneCharge.particle",  -- 조준 시작부터 기수 앞에 빛이 모이고, 발사 순간 가장 밝다

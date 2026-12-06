@@ -9,13 +9,13 @@
 local CONFIG = {
     maxHealth = 3,
     walkSpeed = 350.0,
-    detectionRadius = 45.0,
-    loseRadius = 55.0,
+    detectionRadius = 60.0,
+    loseRadius = 75.0,
     knockback = 7.0,
 
     preferMin = 8.0,        -- 대상이 이보다 가까우면 물러난다
-    preferMax = 18.0,       -- 대상이 이보다 멀면 다가간다
-    fireRange = 25.0,       -- 이 거리 안이면 쏠 수 있다
+    preferMax = 21.0,       -- 대상이 이보다 멀면 다가간다
+    fireRange = 30.0,       -- 이 거리 안이면 쏠 수 있다
     aimTime = 0.8,          -- 조준 예고 시간: 이 동안 멈추고 방향을 고정한다
     recover = 0.4,
     cooldown = 2.0,
@@ -24,7 +24,7 @@ local CONFIG = {
     boltSpeed = 9.0,
     boltRadius = 0.5,
     boltDamage = 1,
-    boltLifetime = 3.0,
+    boltLifetime = 3.4,
     shots = 1,              -- 한 번에 쏘는 발 수 (2 이상이면 부채꼴)
     spreadDegrees = 15.0,   -- 부채꼴 사이 각도
 
