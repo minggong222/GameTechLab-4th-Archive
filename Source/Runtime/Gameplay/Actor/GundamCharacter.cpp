@@ -211,6 +211,11 @@ AGundamCharacter::AGundamCharacter()
 	}
 }
 
+void AGundamCharacter::EnsureParticleMaterials()
+{
+	EnsureThrusterMaterialsRegistered();
+}
+
 void AGundamCharacter::BeginPlay()
 {
 	Super::BeginPlay();

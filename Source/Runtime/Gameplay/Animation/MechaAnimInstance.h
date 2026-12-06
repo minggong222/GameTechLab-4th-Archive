@@ -34,6 +34,8 @@ public:
     // 피격 반응 (0~1, 반동 중엔 음수로 살짝 넘어간다) / 파괴되어 주저앉은 정도
     float GetHitAlpha() const { return HitAlpha; }
     float GetDownAlpha() const { return DownAlpha; }
+    // 하늘 강하 자세 (MechaDrop.lua): Fall = 낙하 중 웅크림·팔 벌림, Hero = 착지 직후 넓은 스쿼트로 한 주먹을 땅에 짚는 자세. 0~1 목표값으로 부드럽게 따라간다
+    void SetDropPose(float Fall, float Hero) { DropFallTarget = std::clamp(Fall, 0.0f, 1.0f); DropHeroTarget = std::clamp(Hero, 0.0f, 1.0f); }
 protected:
     virtual void NativeInitializeAnimation() override;
     virtual void NativeUpdateAnimation(float DeltaTime) override;
@@ -56,11 +58,23 @@ private:
     float AttackEnvelope(float CombatTime) const;
     void BlendAttackPose(FCompactPose& Pose, const TArray<FBoneInfo>& Bones, float Time, float Weight, float CombatTime) const;
     void ApplyMovementPose(FCompactPose& Pose, const TArray<FBoneInfo>& Bones) const;
+    // 하늘 강하 자세 (DropFall: V자 팔·한 무릎 든 낙하 / DropHero: 넓게 딛고 주먹으로 땅 짚은 착지). 다른 자세를 다 얹은 뒤 마지막에 덮는다
+    void ApplyDropPose(FCompactPose& Pose, const TArray<FBoneInfo>& Bones) const;
     void UpdateHitReaction(float DeltaTime);
     // 피격(맞은 방향으로 상체가 젖혀졌다 스프링처럼 돌아옴)과 파괴(앞으로 고꾸라져 주저앉음)를 마지막에 얹는다
     void ApplyHitReaction(FCompactPose& Pose, const TArray<FBoneInfo>& Bones) const;
+    // 피격 변형: 맞을 때마다 하나를 고른다 (같은 변형이 연달아 나오지 않게)
+    enum EHitVariant : int { HitRecoil = 0, HitTwist = 1, HitBuckle = 2, HitStagger = 3 };
+    float HitCurve(float Time) const;   // 0.07초 만에 젖히고 버텼다가 감쇠 스프링으로 돌아오는 곡선
+    float HitLegBend() const;           // 피격 변형별 무릎 굽힘 (도)
+    uint32 NextRandom();
     int LastHitCount = 0;
     float HitTime = 10.0f, HitDuration = 0.5f, HitStrength = 0.0f, HitAlpha = 0.0f, DownAlpha = 0.0f;
+    float HeadHitAlpha = 0.0f;          // 머리는 몸보다 조금 늦게 꺾인다 (채찍질)
+    float HitAmplitude = 1.0f;          // 피격마다 0.85~1.15 랜덤 배율
+    float HitSide = 1.0f;               // 맞은 쪽 (+1: 오른쪽에서 밀림, -1: 왼쪽)
+    int HitVariant = HitRecoil, LastHitVariant = -1;
+    uint32 HitSeed = 0x9E3779B9u;
     FVector HitDirection = FVector::ZeroVector; // 컴포넌트 공간, 수평, 밀려나는 방향
     UPROPERTY()
     UAnimSequence* AttackSequence = nullptr;
@@ -84,4 +98,5 @@ private:
     float StanceYaw = 0.0f, DirectionBend = 0.0f;
     float QuickBoostAlpha = 0.0f;
     float LastDelta = 0.0f;
+    float DropFall = 0.0f, DropHero = 0.0f, DropFallTarget = 0.0f, DropHeroTarget = 0.0f, HeroTime = 10.0f;
 };

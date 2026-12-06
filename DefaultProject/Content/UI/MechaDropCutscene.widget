@@ -1,0 +1,226 @@
+{
+  "Version": 2,
+  "ParentClass": "UUserWidget",
+  "DesignSize": [
+    1920.0,
+    1080.0
+  ],
+  "Root": {
+    "Class": "UCanvasPanel",
+    "Properties": {
+      "AlignmentX": 0,
+      "AlignmentY": 0,
+      "Anchors": {
+        "X": 0,
+        "Y": 0,
+        "Z": 1,
+        "W": 1
+      },
+      "Offsets": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0,
+        "W": 0
+      },
+      "RenderOpacity": 1,
+      "Visibility": 3,
+      "WidgetName": "Root",
+      "ZOrder": 0,
+      "bAutoSize": false
+    },
+    "Children": [
+      {
+        "Class": "UImage",
+        "Properties": {
+          "AlignmentX": 0,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0,
+            "Y": 0,
+            "Z": 1,
+            "W": 1
+          },
+          "Offsets": {
+            "X": 0,
+            "Y": 0,
+            "Z": 0,
+            "W": 0
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "WidgetName": "Backdrop",
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "TexturePath": "",
+          "ColorAndOpacity": {
+            "R": 0,
+            "G": 0,
+            "B": 0,
+            "A": 1
+          }
+        }
+      },
+      {
+        "Class": "UImage",
+        "Properties": {
+          "AlignmentX": 0.5,
+          "AlignmentY": 0.5,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0.5,
+            "Z": 0.5,
+            "W": 0.5
+          },
+          "Offsets": {
+            "X": 0,
+            "Y": -30,
+            "Z": 1280,
+            "W": 600
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "WidgetName": "Still",
+          "ZOrder": 1,
+          "bAutoSize": false,
+          "TexturePath": "Textures/DropZone/Foundry/ArmorAndWarningAtlas.png",
+          "ColorAndOpacity": {
+            "R": 0.85,
+            "G": 0.85,
+            "B": 0.85,
+            "A": 1
+          }
+        }
+      },
+      {
+        "Class": "UImage",
+        "Properties": {
+          "AlignmentX": 0,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0,
+            "Y": 0,
+            "Z": 1,
+            "W": 0
+          },
+          "Offsets": {
+            "X": 0,
+            "Y": 0,
+            "Z": 0,
+            "W": 110
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "WidgetName": "BarTop",
+          "ZOrder": 3,
+          "bAutoSize": false,
+          "TexturePath": "",
+          "ColorAndOpacity": {
+            "R": 0,
+            "G": 0,
+            "B": 0,
+            "A": 1
+          }
+        }
+      },
+      {
+        "Class": "UImage",
+        "Properties": {
+          "AlignmentX": 0,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0,
+            "Y": 1,
+            "Z": 1,
+            "W": 1
+          },
+          "Offsets": {
+            "X": 0,
+            "Y": -110,
+            "Z": 0,
+            "W": 110
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "WidgetName": "BarBottom",
+          "ZOrder": 3,
+          "bAutoSize": false,
+          "TexturePath": "",
+          "ColorAndOpacity": {
+            "R": 0,
+            "G": 0,
+            "B": 0,
+            "A": 1
+          }
+        }
+      },
+      {
+        "Class": "UTextBlock",
+        "Properties": {
+          "AlignmentX": 0.5,
+          "AlignmentY": 0.5,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 1,
+            "Z": 0.5,
+            "W": 1
+          },
+          "Offsets": {
+            "X": 0,
+            "Y": -170,
+            "Z": 1400,
+            "W": 60
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "WidgetName": "Title",
+          "ZOrder": 2,
+          "bAutoSize": false,
+          "Text": "[임시 컷씬] 메카 강하 승인 — 낙하 지점 확보",
+          "FontPath": "Engine/Fonts/Pretendard.json",
+          "FontSize": 40,
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 0.85,
+            "B": 0.4,
+            "A": 1
+          },
+          "Justification": 1
+        }
+      },
+      {
+        "Class": "UTextBlock",
+        "Properties": {
+          "AlignmentX": 0.5,
+          "AlignmentY": 0.5,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 1,
+            "Z": 0.5,
+            "W": 1
+          },
+          "Offsets": {
+            "X": 0,
+            "Y": -55,
+            "Z": 900,
+            "W": 40
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "WidgetName": "Hint",
+          "ZOrder": 2,
+          "bAutoSize": false,
+          "Text": "Space: 건너뛰기",
+          "FontPath": "Engine/Fonts/Pretendard.json",
+          "FontSize": 24,
+          "ColorAndOpacity": {
+            "R": 0.8,
+            "G": 0.8,
+            "B": 0.8,
+            "A": 1
+          },
+          "Justification": 1
+        }
+      }
+    ]
+  }
+}

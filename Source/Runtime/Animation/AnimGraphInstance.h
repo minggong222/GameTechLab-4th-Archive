@@ -90,6 +90,8 @@ public:
 	float PlayMontageFromAsset(const FString& MontagePath, FAnimMontageAsset InAsset, float InPlayRate = 1.0f, const FString& StartSection = "");
 	void StopMontage(const FString& SlotName = "", float BlendOutOverride = -1.0f);
 	void SetMontagePaused(bool bInPaused, const FString& SlotName = "");
+	// 재생 중인 몽타주의 재생 속도를 바꾼다 (PlayMontage의 InPlayRate와 같은 값, 에셋 PlayRate는 그대로 곱해진다)
+	bool SetMontagePlayRate(float InPlayRate, const FString& SlotName = "");
 	bool IsMontagePaused(const FString& SlotName = "") const;
 	bool SetMontagePosition(float InPosition, bool bPauseMontage = true, const FString& SlotName = "");
 	bool JumpToSection(const FString& SectionName, const FString& SlotName = "");

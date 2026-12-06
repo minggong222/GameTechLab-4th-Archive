@@ -1,6 +1,7 @@
 #include "EnginePCH.h"
 #include "MechaCharacter.h"
 #include "MechaBarrier.h"
+#include "GundamCharacter.h"
 #include "Components/MechaHealthComponent.h"
 #include "UI/MechaHUDWidget.h"
 #include "Components/MechaCombatComponent.h"
@@ -112,6 +113,8 @@ void AMechaCharacter::BeginPlay()
     EnsureVisualAssets();
     if (FPaths::HasProject())
     {
+        // 강하 충격파·추진기 파티클(BoostShockwave, FootThruster ...)이 건담 머티리얼을 쓴다: 건담이 없는 씬에서도 등록
+        AGundamCharacter::EnsureParticleMaterials();
         if (!UAssetManager::FindLoadedAsset("MechaThrusterGlow"))
         {
             if (auto* Texture = UAssetManager::GetAssetByPath<UTexture2D>("Engine/Textures/BeamGlow.png"))

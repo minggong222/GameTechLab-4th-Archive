@@ -20,6 +20,8 @@ class AGundamCharacter : public ACharacter
 	GENERATED_BODY()
 
 public:
+	// 추진기·충격파 파티클 머티리얼(GundamThrusterGlow, GundamShockwaveAdditive ...)을 등록한다. 이 파티클을 쓰는 다른 캐릭터(메카)도 부른다
+	static void EnsureParticleMaterials();
 	AGundamCharacter();
 
 	// 마우스 좌우 회전은 Tick에서 ControlRotation.Yaw와 동기화하고, 상하 Pitch는 카메라(SpringArm)만 돈다

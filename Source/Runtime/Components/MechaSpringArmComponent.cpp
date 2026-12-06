@@ -2,6 +2,7 @@
 #include "MechaSpringArmComponent.h"
 #include "Gameplay/Actor/MechaCharacter.h"
 #include "Components/MechaMovementComponent.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "Engine/World.h"
 #include "Collision/HitResult.h"
 #include <algorithm>
@@ -134,6 +135,14 @@ void UMechaSpringArmComponent::TickComponent(float DeltaTime)
     if (bReset || SafeDistance < AllowedDistance) AllowedDistance = SafeDistance;
     else AllowedDistance += (SafeDistance - AllowedDistance) * (1.0f - std::exp(-12.0f * DeltaTime));
     CameraPosition = Length > SMALL_NUMBER ? Origin + ToCamera * (std::min(AllowedDistance, SafeDistance) / Length) : Origin;
+    // 벽을 등지고 밀리면 카메라가 메카 몸 안까지 당겨진다: 그동안은 메카 메시(무기 포함)를 숨겨 몸속이 보이지 않게 한다
+    // 파괴되면 Lua(MechaGAS)가 잔해를 비추는 카메라로 바꾸므로 다시 보이게 한다
+    const bool bInside = bDoCollisionTest && !Mecha->IsMechaDestroyed() && (CameraPosition - Origin).Size() < std::min(HideOwnerDistance, TargetArmLength * 0.5f);
+    if (bInside != bOwnerHidden && Mecha->SkeletalMeshComponent)
+    {
+        bOwnerHidden = bInside;
+        Mecha->SkeletalMeshComponent->SetHiddenInGame(bInside, true);
+    }
     // Apply bank only to the final view: neither the orbit/collision ray nor movement yaw tilts.
     ViewRotation = Rotation;
     ViewRotation.Roll += CameraRoll;

@@ -555,6 +555,11 @@ namespace LuaBindingsDetail
 				{
 					DerefGraph(R).StopMontage(SlotName.value_or(""), BlendOut.value_or(-1.0f));
 				},
+			// 재생 중인 몽타주 속도 바꾸기 (체공 시간 늘이기 등)
+			"SetMontagePlayRate", [](const FLuaAnimGraphRef& R, float Rate, sol::optional<std::string> SlotName)
+				{
+					return DerefGraph(R).SetMontagePlayRate(Rate, SlotName.value_or(""));
+				},
 			"JumpToSection", [](const FLuaAnimGraphRef& R, const std::string& SectionName, sol::optional<std::string> SlotName)
 				{
 					return DerefGraph(R).JumpToSection(SectionName, SlotName.value_or(""));

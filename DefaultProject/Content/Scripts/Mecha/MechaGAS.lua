@@ -2,7 +2,7 @@
 --
 -- ===== 체력 =====
 --   진짜 체력은 C++ MechaHealthComponent에 있다 (배리어 흡수·메카 HUD·파괴 연출이 그쪽을 본다).
---   ASC의 Health/MaxHealth는 그 값을 CONFIG.maxHealth 기준으로 줄인 거울이다 (기본: C++ 1000 = GAS 30, 1 GAS ≈ 33 C++).
+--   ASC의 Health/MaxHealth는 그 값을 CONFIG.maxHealth 기준으로 줄인 거울이다 (기본: C++ 1000 = GAS 40, 1 GAS = 25 C++).
 --   GE_Damage가 들어오면 MechaSet의 PostExecute가 C++로 넘긴다 (ApplyMechaPointDamage: 배리어가 있으면 배리어가 먼저 받는다).
 --   C++ 쪽에서 깎이거나 수리된 체력도 매 Tick 다시 맞춘다. C++ 체력이 0이면 State.Dead + Died.
 --
@@ -23,14 +23,20 @@
 -- ===== 플레이어일 때만 =====
 --   조종 중인 폰일 때만 "Player" 태그를 달고 PlayerHealth / PlayerMaxHealth / PlayerDead를 쓴다
 --   (떨어져 내려와 타기 전의 빈 메카를 적이 노리지 않게). 죽으면 "GameFlow" 액터에 OnPlayerDead를 보낸다.
+--
+-- ===== 파괴 연출 =====
+--   죽으면 몸 곳곳(관절)에서 작은 폭발이 이어지다가(CONFIG.deathPops) deathBlastAt초에 큰 폭발 + 충격파 + 그을음 자국,
+--   그 뒤 잔해에서 연기·불꽃이 잠시 튄다. 몸은 C++ 피격 애니메이션의 파괴 자세(주저앉음)로 남는다.
+--   조종 중이던 메카면 카메라가 잔해 둘레에서 가장 트인 쪽으로 물러나 폭발을 비춘다 (StartDeathCamera).
 
 local AbilitySystem = require("GAS/AbilitySystem")
 local Attributes = require("GAS/Attributes")
 local Ability = require("GAS/Ability")
 local Combat = require("GAS/Combat")
+local EnemyCore = require("Enemy/EnemyCore")   -- 파티클·바닥 자국 도우미만 쓴다
 
 local CONFIG = {
-    maxHealth = 30,             -- GAS 기준 최대 체력 (C++ 최대 체력이 이 값으로 줄어든다)
+    maxHealth = 40,             -- GAS 기준 최대 체력 (C++ 최대 체력이 이 값으로 줄어든다). 보스 강타 3 → 열세 대 남짓
     attackPower = 0.1,          -- 메카 C++ 피해(검 25) → GAS 피해 배율
     invulnerableTime = 0.4,     -- 맞은 뒤 무적
     dodgeTime = 0.3,            -- 퀵 부스트 회피 무적
@@ -40,9 +46,42 @@ local CONFIG = {
     ramStun = 0.6,
     landingRadius = 8.0,        -- 착지 충격파 기본 반경 (이벤트 payload.radius로 덮어쓴다)
     landingDamage = 60,         -- 가운데 raw 피해. 가장자리로 갈수록 40%까지 줄어든다
-    landingStun = 1.2,
+    landingStun = 2.0,          -- 날아갔다 떨어져 일어나기까지
+    landingLaunchNear = 24.0,   -- 가운데 적을 날려 보내는 세기 (LaunchCharacter)
+    landingLaunchFar = 13.0,    -- 가장자리 세기
+    landingLaunchUp = 0.8,      -- 날아가는 방향의 위쪽 성분 (수평 1 기준)
+    landingDamageDelay = 0.35,  -- 날아오른 뒤 피해 (죽으면 공중에서 래그돌)
     hitShake = 0.2,
     hitStop = 0.04,
+    knockbackFrom = 2.0,        -- 한 번에 이만큼 이상 잃으면 (보스 강공격) 맞은 방향으로 밀려난다
+    knockbackPower = 3.0,       -- Launch 세기 = knockbackPower + 잃은 체력 × knockbackPerDamage (최대 knockbackMax)
+    knockbackPerDamage = 0.7,   -- 보스 강타(3)에 1m 남짓. 더 세면 벽을 등졌을 때 카메라가 메카 안으로 들어간다
+    knockbackMax = 6.0,
+
+    -- 파괴 연출 (시각은 죽은 뒤 초)
+    deathPops = {               -- 관절에서 터지는 작은 폭발
+        { time = 0.00, bone = "BD_Spine2" },
+        { time = 0.30, bone = "AR_RightArm" },
+        { time = 0.55, bone = "LG_LeftUpLeg" },
+        { time = 0.80, bone = "HD_Neck" },
+        { time = 1.00, bone = "AL_LeftArm" },
+        { time = 1.15, bone = "LG_RightUpLeg" },
+    },
+    deathPopFx = { "Particles/EnemyMechImpact.particle", "Particles/BulletHitMech.particle" },
+    deathPopShake = 0.25,
+    deathBlastAt = 1.45,        -- 큰 폭발
+    deathBlastFx = { "Particles/EnemyRobotExplosion.particle", "Particles/EnemyToiletMechSmash.particle" },
+    deathBlastRingFx = "Particles/BoostShockwave.particle",
+    deathBlastShake = 1.1,
+    deathBlastHitStop = 0.12,
+    deathScorchRadius = 4.5,
+    deathSmokeFx = "Particles/BulletHitMech.particle",  -- 잔해에서 튀는 불꽃
+    deathSmokeUntil = 4.5,
+    deathSmokeInterval = 0.35,
+    deathSound = "Sounds/Weapons_Rifle_Noise-Exterior-Close_01.WAV",
+    deathCamDistance = 9.0,     -- 조종 중이던 메카가 터지면 카메라가 잔해에서 이만큼 물러나 내려다본다 (벽에 막히면 덜)
+    deathCamHeight = 0.18,      -- 물러나는 방향의 위쪽 비율 (높으면 천장 위로 나간다: 천장은 Visibility 레이에 안 걸린다)
+    deathCamBlend = 0.6,
 }
 
 local asc
@@ -51,6 +90,8 @@ local isPlayer = false
 local lastSpec
 local hitId = 0
 local state = {}                -- 이번 Tick의 C++ 메카 상태
+local death                     -- 파괴 연출 진행 { time, pop, blasted, smoke }
+local deathCam                  -- 파괴 때 띄운 카메라 액터
 
 -- ---------- C++ 체력과 맞추기 ----------
 
@@ -130,7 +171,7 @@ local function Horizontal(v) return FVector(v.x, v.y, 0) end
 local function EnemiesNear(center, radius, height)
     local list = {}
     for _, actor in ipairs(GetActorsWithTag("Enemy")) do
-        if actor:IsValid() then
+        if actor:IsValid() and Combat.IsAlive(actor) then
             local offset = actor.Location - center
             if math.abs(offset.z) <= height and Horizontal(offset):Length() <= radius then
                 list[#list + 1] = actor
@@ -229,16 +270,28 @@ local MechaLanding = Ability.Define({
         local damage = payload.damage or CONFIG.landingDamage
         local center = obj.Location
         local count = 0
-        for _, enemy in ipairs(EnemiesNear(center, radius, 4.0)) do
+        local victims = {}
+        -- 충격파: 반경 안 적을 전부 바깥(사방)으로 날려 보내고, 공중에 뜬 뒤 피해를 준다
+        for i, enemy in ipairs(EnemiesNear(center, radius, 4.0)) do
             local offset = Horizontal(enemy.Location - center)
-            local falloff = 1.0 - 0.6 * math.min(1.0, offset:Length() / radius)
-            if Combat.ApplyDamage(obj, enemy, damage * falloff, offset:Normalize(), enemy.Location) then
-                self:ApplyEffectToTarget(enemy, Combat.StunEffect, { setByCaller = { Duration = CONFIG.landingStun } })
-                count = count + 1
-            end
+            local distance = offset:Length()
+            local away = distance > 0.2 and offset * (1.0 / distance)
+                or FVector(math.cos(i * 2.4), math.sin(i * 2.4), 0.0) -- 바로 밑에 있던 적은 아무 쪽으로나
+            local edge = math.min(1.0, distance / radius)
+            self:ApplyEffectToTarget(enemy, Combat.StunEffect, { setByCaller = { Duration = CONFIG.landingStun } })
+            local strength = CONFIG.landingLaunchNear + (CONFIG.landingLaunchFar - CONFIG.landingLaunchNear) * edge
+            local up = CONFIG.landingLaunchUp * (0.85 + 0.3 * math.random())
+            pcall(function() enemy:Launch((away + FVector(0, 0, up)):Normalize(), strength) end)
+            victims[#victims + 1] = { enemy = enemy, falloff = 1.0 - 0.6 * edge, away = away }
+            count = count + 1
         end
-        print(string.format("[MechaGAS] landing impact r=%.1f hit %d", radius, count))
-        self:End()
+        self:Delay(CONFIG.landingDamageDelay, function()
+            for _, v in ipairs(victims) do
+                if v.enemy:IsValid() then Combat.ApplyDamage(obj, v.enemy, damage * v.falloff, v.away, v.enemy.Location) end
+            end
+            self:End()
+        end)
+        print(string.format("[MechaGAS] landing impact r=%.1f launched %d", radius, count))
     end,
 })
 
@@ -251,7 +304,7 @@ end
 
 local function ReadCombat()
     local ok, attacking, combo, chargeSkill, blade, quick, assault = pcall(function()
-        return obj:GetMechaCombatState()
+        return obj:GetMechaGASState()
     end)
     if ok then
         state.attacking, state.combo, state.chargeSkill = attacking, combo, chargeSkill
@@ -277,7 +330,102 @@ local function UpdatePlayer()
     end
 end
 
+-- ---------- 파괴 연출 ----------
+
+local function BonePosition(bone)
+    local ok, position = pcall(function()
+        return obj:GetSocketWorldPosition("SkeletalMeshComponent", bone, FVector(0, 0, 0))
+    end)
+    return ok and position or (obj.Location + FVector(0, 0, 1.0))
+end
+
+local function Sound(location, volume, pitch)
+    pcall(function() PlaySoundAtLocation(CONFIG.deathSound, location, volume, pitch) end)
+end
+
+local function Shake(scale)
+    if isPlayer then pcall(function() StartCameraShake(scale) end) end
+end
+
+-- 조종석 카메라는 벽을 등지면 몸 안에 있어 폭발이 화면을 덮는다: 잔해 둘레에서 가장 트인 쪽으로 물러난 카메라로 바꾼다
+local function StartDeathCamera()
+    if not isPlayer then return end
+    local center = BonePosition("BD_Spine2")
+    local yaw0 = math.rad(obj.Rotation.yaw) + math.pi -- 뒤쪽(원래 카메라 쪽)부터 본다
+    local best, bestFree = nil, -1.0
+    for i = 0, 7 do
+        local yaw = yaw0 + i * math.pi / 4.0
+        local direction = FVector(math.cos(yaw), math.sin(yaw), CONFIG.deathCamHeight):Normalize()
+        local free = CONFIG.deathCamDistance
+        local hit = Raycast(center, direction)
+        if hit then free = math.min(free, (hit - center):Length() - 0.8) end
+        -- 뒤쪽을 조금 더 좋아한다 (같은 거리면 원래 시점과 비슷하게)
+        local score = free - i * 0.05
+        if score > bestFree then best, bestFree = direction * free, score end
+    end
+    if not best or bestFree < 2.0 then return end
+    local position = center + best
+    local look = center - position
+    local horizontal = math.sqrt(look.x * look.x + look.y * look.y)
+    -- 이 엔진의 FRotator 피치는 + 가 아래를 본다
+    local rotation = FRotator(math.deg(math.atan(-look.z, horizontal)), math.deg(math.atan(look.y, look.x)), 0)
+    pcall(function()
+        deathCam = SpawnActor("ACameraActor", position, rotation, {})
+        if deathCam then SetViewTargetWithBlend(deathCam, CONFIG.deathCamBlend) end
+    end)
+end
+
+local function StopDeathCamera()
+    if deathCam and deathCam:IsValid() then
+        if isPlayer then pcall(function() SetViewTargetWithBlend(obj, 0) end) end
+        deathCam:Destroy()
+    end
+    deathCam = nil
+end
+
+local function UpdateDeath(dt)
+    if not death then return end
+    death.time = death.time + dt
+    local pops = CONFIG.deathPops
+    while death.pop <= #pops and death.time >= pops[death.pop].time do
+        local position = BonePosition(pops[death.pop].bone)
+        for _, path in ipairs(CONFIG.deathPopFx) do EnemyCore.SpawnFx(path, position, nil, 1.5) end
+        Sound(position, 0.6, 1.3 + 0.15 * math.random())
+        Shake(CONFIG.deathPopShake)
+        death.pop = death.pop + 1
+    end
+    if not death.blasted and death.time >= CONFIG.deathBlastAt then
+        death.blasted = true
+        local center = BonePosition("BD_Spine2")
+        local ground = EnemyCore.GroundAt(obj.Location)
+        for i, path in ipairs(CONFIG.deathBlastFx) do
+            EnemyCore.SpawnFx(path, center, nil, 3.0)
+            -- 몸통 둘레로 몇 개 더 (한 점에서만 터지면 작아 보인다)
+            local angle = i * 2.1
+            EnemyCore.SpawnFx(path, center + FVector(math.cos(angle), math.sin(angle), 0.4) * 1.2, nil, 3.0)
+        end
+        EnemyCore.SpawnFx(CONFIG.deathBlastRingFx, ground + FVector(0, 0, 0.3), nil, 2.0)
+        EnemyCore.SpawnGroundDecal(ground, CONFIG.deathScorchRadius, 6.0, { 0.05, 0.03, 0.02, 0.85 },
+            EnemyCore.ORB_TEXTURE, { 0.0, 0.05, 4.5, 1.4 })
+        EnemyCore.SpawnGroundDecal(ground, CONFIG.deathScorchRadius * 1.6, 1.0, { 1.0, 0.55, 0.15, 0.9 },
+            EnemyCore.RING_TEXTURE, { 0.0, 0.03, 0.25, 0.7 })
+        Sound(center, 1.0, 0.55)
+        Sound(center, 1.0, 0.75)
+        Shake(CONFIG.deathBlastShake)
+        if isPlayer then pcall(function() StartHitStop(CONFIG.deathBlastHitStop, 0.05) end) end
+        death.smoke = death.time
+    end
+    if death.blasted and death.time < CONFIG.deathSmokeUntil and death.time >= death.smoke then
+        death.smoke = death.time + CONFIG.deathSmokeInterval * (0.7 + 0.6 * math.random())
+        local bones = { "BD_Spine2", "HD_Neck", "AL_LeftArm", "AR_RightArm", "LG_LeftUpLeg", "LG_RightUpLeg" }
+        EnemyCore.SpawnFx(CONFIG.deathSmokeFx, BonePosition(bones[math.random(#bones)]), nil, 1.2)
+    end
+    if death.time >= CONFIG.deathSmokeUntil and death.blasted then death = nil end
+end
+
 local function Die(spec)
+    death = { time = 0.0, pop = 1, blasted = false, smoke = 0.0 }
+    StartDeathCamera()
     asc:CancelAllAbilities()
     print("[MechaGAS] " .. obj.Name .. " destroyed")
     Publish()
@@ -288,7 +436,23 @@ local function Die(spec)
     end
 end
 
+-- 강공격에 맞으면 때린 쪽 반대로 밀려난다 (피격 애니메이션의 크게 휘청이는 변형과 같이 보인다)
+local function Knockback(amount, spec)
+    local away
+    local instigator = spec and spec.instigator
+    if instigator and instigator:IsValid() then
+        away = Horizontal(obj.Location - instigator.Location)
+    elseif spec and spec.context and spec.context.direction then
+        away = Horizontal(spec.context.direction)
+    end
+    if not away or away:Length() < 0.01 then return end
+    local power = math.min(CONFIG.knockbackMax, CONFIG.knockbackPower + amount * CONFIG.knockbackPerDamage)
+    pcall(function() obj:Launch((away:Normalize() + FVector(0, 0, 0.2)):Normalize(), power) end)
+end
+
 local function Reset()
+    death = nil
+    StopDeathCamera()
     isPlayer = false
     lastSpec = nil
     state = {}
@@ -306,6 +470,7 @@ local function Reset()
             spec and spec.instigator and spec.instigator:IsValid() and spec.instigator.Name or "?",
             asc:Get("Health"), CONFIG.maxHealth))
         asc:ApplyEffectToSelf(Combat.InvulnerableEffect, { setByCaller = { Duration = CONFIG.invulnerableTime } })
+        if amount >= CONFIG.knockbackFrom and not asc:HasTag("State.Dead") then Knockback(amount, spec) end
     end)
     asc:On("Died", Die)
     asc:RegisterCue("Cue.Hit", function()
@@ -342,6 +507,7 @@ function OnReload()
 end
 
 function Tick(dt)
+    UpdateDeath(dt)
     if not asc then return end
     UpdatePlayer()
 

@@ -1,40 +1,69 @@
 -- 점령 보상: 점령이 끝나면 하늘에서 메카(AMechaCharacter)가 떨어지고, 플레이어가 다가가 E로 탄다.
 -- 점령 지점 액터(Main_CapturePoint)에 DropZoneCapturePoint.lua와 함께 ScriptComponent로 붙인다.
 --
---   1. CONFIG.trigger 게임 값이 1이 되면 CONFIG.delay초 뒤 착지 지점(이 액터 아래 바닥)에 경고 고리를 띄운다
---   2. 메카를 CONFIG.height m 위에 만들고 CONFIG.fallTime초 동안 내리꽂는다
---   3. 착지: 화면 흔들림·충격파 + 메카 ASC에 Event.Mecha.Landed (MechaGAS.lua의 MechaLanding: 주변 적에게 피해·경직)
+--   1. CONFIG.trigger 게임 값이 1이 되면 CONFIG.delay초 뒤 컷씬(CONFIG.cutsceneWidget, 지금은 임시 이미지)을 CONFIG.cutsceneTime초 보여 준다
+--      (Space로 건너뛴다). 컷씬 동안 보병 플레이어는 무적(GE_MechaDropCutsceneInvulnerable → State.Invulnerable). 진짜 컷씬이 생기면 StartCutscene/EndCutscene만 바꾸면 된다
+--   2. 착지 지점(이 액터 아래 바닥)에 경고 고리를 띄운다
+--   3. 메카를 착지 지점 위 비스듬히 먼 하늘(CONFIG.height, CONFIG.approach)에 만들고 CONFIG.fallTime초 동안 가속하며 사선으로
+--      내리꽂는다. 몸을 돌리며 떨어지고 연기 꼬리를 남긴다. 낙하 자세(두 팔 V자·한 무릎 들기, SetMechaDropPose)는 C++ MechaAnimInstance가 그린다
+--   4. 착지: 오른발을 넓게 내딛고 왼무릎을 꿇은 채 왼주먹으로 땅을 짚는 자세(칼은 옆에 세운다) → CONFIG.heroHold초 뒤 일어선다. 충격파 파티클·바깥으로 퍼지는 먼지 고리·화면 흔들림
+--      + 메카 ASC에 Event.Mecha.Landed (MechaGAS.lua의 MechaLanding: 반경 안 적을 사방으로 날려 보내고 피해·경직)
 --   4. 플레이어가 CONFIG.boardRadius 안에 오면 MechaBoardPrompt = 1 (PlayerHUD: "[E] BOARD MECHA"). E를 누르면
 --      컨트롤러가 메카를 조종하고(PossessPawn) 보병 플레이어 액터는 없앤다. 그 뒤로는 메카가 플레이어다 (보스방까지)
 -- 테스트: PIE 중 콘솔 `SetGameValue DropZoneCaptured 1`
 
 local EnemyCore = require("Enemy/EnemyCore")
+local AbilitySystem = require("GAS/AbilitySystem")
+local Effect = require("GAS/Effect")
+
+-- 컷씬 동안 보병 플레이어는 무적 (화면이 가려져 있는 동안 맞지 않게). 컷씬이 끝나면 뗀다
+local CutsceneInvulnerable = Effect.Infinite({
+    name = "GE_MechaDropCutsceneInvulnerable",
+    grantedTags = { "State.Invulnerable" },
+})
 
 local CONFIG = {
     trigger = "DropZoneCaptured",
     mechaClass = "AMechaCharacter",
     mechaName = "PlayerMecha",
-    delay = 2.0,                -- 점령 완료 뒤 떨어지기 시작할 때까지
-    warnTime = 1.2,             -- 경고 고리만 보이는 시간 (그 뒤 낙하)
-    height = 70.0,              -- 낙하 시작 높이 (m)
-    fallTime = 1.6,             -- 낙하 시간 (가속하며 내리꽂힌다)
+    delay = 2.0,                -- 점령 완료 뒤 컷씬까지
+    cutsceneWidget = "Content/UI/MechaDropCutscene.widget", -- 임시 컷씬 (이미지 한 장)
+    cutsceneTime = 3.5,
+    cutsceneSkipKey = "space",
+    warnTime = 1.0,             -- 경고 고리만 보이는 시간 (그 뒤 낙하)
+    height = 95.0,              -- 낙하 시작 높이 (m)
+    approach = 30.0,            -- 낙하 시작 지점의 수평 거리 (플레이어 반대편에서 비스듬히 날아든다)
+    fallTime = 2.1,             -- 낙하 시간 (가속하며 내리꽂힌다)
+    spinDegrees = 150.0,        -- 낙하하며 도는 각도 (착지할 때 플레이어를 본다)
+    trailInterval = 0.06,       -- 연기 꼬리 간격 (초)
+    trailParticles = { "Particles/EnemyMechImpact.particle", "Particles/FootThruster.particle" },
     landOffset = FVector(0, 0, 0), -- 이 액터 기준 착지 지점
-    impactRadius = 9.0,         -- 착지 충격파 반경
+    impactRadius = 14.0,        -- 착지 충격파 반경 (적이 날아가는 범위)
     impactDamage = 60,          -- 착지 충격파 raw 피해 (× 메카 AttackPower)
-    impactShake = 0.9,
-    landingPoseTime = 0.9,      -- 착지 자세(무릎 굽힘) 시간
-    landingPoseScale = 2.2,     -- 굽힘 배율 (평소 착지 1)
-    impactParticles = { "Particles/BoostShockwave.particle", "Particles/EnemyRobotExplosion.particle" },
+    impactShake = 1.4,
+    heroHold = 2.5,             -- 착지 자세(주먹으로 땅 짚기)로 버티는 시간
+    impactParticles = { "Particles/MechaDropShockwave.particle", "Particles/BoostShockwave.particle",
+                        "Particles/EnemyRobotExplosion.particle" },
+    -- 바깥으로 퍼지는 먼지 고리: 반경 r에 n개, delay초 뒤
+    dustRings = { { r = 2.5, n = 6, delay = 0.0 }, { r = 5.5, n = 9, delay = 0.08 }, { r = 9.0, n = 12, delay = 0.17 },
+                  { r = 12.5, n = 14, delay = 0.27 }, { r = 15.5, n = 16, delay = 0.38 } },
+    dustParticles = { "Particles/EnemyToiletMechSmash.particle", "Particles/EnemySpiderSlam.particle" },
     boardRadius = 5.0,          -- 이 거리(수평) 안에서 E로 탄다
     boardKey = "E",
     ringColor = { 0.3, 0.85, 1.0, 0.9 },
 }
 
-local phase = "wait"            -- wait → warn → fall → ready → boarded
+local phase = "wait"            -- wait → cutscene → warn → fall → ready → boarded
 local timer = 0.0
 local mecha
 local landing                   -- 착지했을 때 메카 위치 (캡슐 가운데)
 local top
+local cutscene                  -- 임시 컷씬 위젯
+local invulnerable              -- { asc, handle } 컷씬 무적
+local startYaw, endYaw = 0.0, 0.0
+local trailTimer = 0.0
+local heroTimer = -1.0
+local pending = {}              -- { at = 남은 시간, fn = 함수 } 착지 연출 예약
 
 local function SetValue(name, value)
     pcall(function() SetGameValue(name, value) end)
@@ -55,6 +84,29 @@ local function FacePlayer(location)
     return FRotator(0.0, math.deg(math.atan(d.y, d.x)), 0.0)
 end
 
+local function After(delay, fn) pending[#pending + 1] = { at = delay, fn = fn } end
+
+local function StartCutscene()
+    phase, timer = "cutscene", 0.0
+    local player = GetPlayerPawn()
+    local asc = player and player:IsValid() and AbilitySystem.Find(player)
+    if asc then invulnerable = { asc = asc, handle = asc:ApplyEffectToSelf(CutsceneInvulnerable) } end
+    local ok, widget = pcall(function() return CreateWidget(CONFIG.cutsceneWidget) end)
+    if ok and widget then
+        cutscene = widget
+        pcall(function() cutscene:AddToViewport(100) end)
+    else
+        print("[MechaDrop] cutscene widget failed: " .. tostring(widget))
+    end
+end
+
+local function EndCutscene()
+    if cutscene then pcall(function() cutscene:RemoveFromViewport() end) end
+    cutscene = nil
+    if invulnerable then pcall(function() invulnerable.asc:RemoveEffect(invulnerable.handle) end) end
+    invulnerable = nil
+end
+
 local function StartWarning()
     phase, timer = "warn", 0.0
     local ground = EnemyCore.GroundAt(obj.Location + CONFIG.landOffset)
@@ -64,28 +116,65 @@ local function StartWarning()
 end
 
 local function StartFall()
-    phase, timer = "fall", 0.0
-    top = landing + FVector(0, 0, CONFIG.height)
-    mecha = SpawnActor(CONFIG.mechaClass, top, FacePlayer(landing), { name = CONFIG.mechaName })
+    phase, timer, trailTimer = "fall", 0.0, 0.0
+    -- 플레이어 반대편 하늘에서 비스듬히 날아든다 (플레이어 쪽으로 내리꽂혀 잘 보인다)
+    local face = FacePlayer(landing)
+    endYaw = face.yaw
+    local away = FVector(-math.cos(math.rad(endYaw)), -math.sin(math.rad(endYaw)), 0.0)
+    startYaw = endYaw - CONFIG.spinDegrees
+    top = landing + away * CONFIG.approach + FVector(0, 0, CONFIG.height)
+    mecha = SpawnActor(CONFIG.mechaClass, top, FRotator(0.0, startYaw, 0.0), { name = CONFIG.mechaName })
     if not mecha then
         print("[MechaDrop] failed to spawn " .. CONFIG.mechaClass)
         phase = "boarded"
         return
     end
     landing = landing + FVector(0, 0, HalfHeight() + 0.05)
-    top = landing + FVector(0, 0, CONFIG.height)
+    top = landing + away * CONFIG.approach + FVector(0, 0, CONFIG.height)
+    pcall(function() mecha:SetMechaDropPose(1.0, 0.0) end)
+end
+
+local function Fall(dt)
+    timer = timer + dt
+    local t = math.min(1.0, timer / CONFIG.fallTime)
+    -- 높이는 가속(t²), 수평은 조금 먼저 붙는다(사선이 끝에서 살짝 서며 꽂힌다)
+    local h = 1.0 - (1.0 - t) ^ 1.6
+    local horizontal = Horizontal(top - landing) * (1.0 - h)
+    mecha.Location = FVector(landing.x, landing.y, top.z + (landing.z - top.z) * t * t) + horizontal
+    local spin = 1.0 - (1.0 - t) ^ 2
+    mecha.Rotation = FRotator(0.0, startYaw + (endYaw - startYaw) * spin, 0.0)
+    trailTimer = trailTimer - dt
+    if trailTimer <= 0.0 and t < 0.85 then -- 땅 가까이선 끊는다 (착지 자세가 연기에 가리지 않게)
+        trailTimer = CONFIG.trailInterval
+        for _, path in ipairs(CONFIG.trailParticles) do EnemyCore.SpawnFx(path, mecha.Location, nil, 1.5) end
+    end
+    return t >= 1.0
+end
+
+local function DustRing(ground, ring)
+    for i = 1, ring.n do
+        local a = (i + ring.r * 0.37) * (2.0 * math.pi / ring.n)
+        local path = CONFIG.dustParticles[(i % #CONFIG.dustParticles) + 1]
+        EnemyCore.SpawnFx(path, ground + FVector(math.cos(a) * ring.r, math.sin(a) * ring.r, 0.3), nil, 2.5)
+    end
+    EnemyCore.SpawnGroundDecal(ground, ring.r, 0.9, { 1.0, 0.85, 0.6, 0.8 }, EnemyCore.RING_TEXTURE, { 0.0, 0.03, 0.15, 0.7 })
 end
 
 local function Land()
     phase = "ready"
     mecha.Location = landing
+    mecha.Rotation = FRotator(0.0, endYaw, 0.0)
     pcall(function() mecha:StopMovement() end)
-    -- 70m에서 떨어진 무게: 무릎을 깊게 꺾었다가 천천히 일어선다
-    pcall(function() mecha:PlayMechaLanding(CONFIG.landingPoseTime, CONFIG.landingPoseScale) end)
+    -- 한쪽 무릎을 꿇고 손을 짚은 채 버텼다가 일어선다
+    pcall(function() mecha:SetMechaDropPose(0.0, 1.0) end)
+    heroTimer = CONFIG.heroHold
     pcall(function() StartCameraShake(CONFIG.impactShake) end)
     local ground = landing - FVector(0, 0, HalfHeight())
-    for _, path in ipairs(CONFIG.impactParticles) do EnemyCore.SpawnFx(path, ground, nil, 3.0) end
-    -- 착지 충격파는 메카 ASC의 어빌리티(MechaLanding)가 준다
+    for _, path in ipairs(CONFIG.impactParticles) do EnemyCore.SpawnFx(path, ground + FVector(0, 0, 0.2), nil, 4.0) end
+    EnemyCore.SpawnGroundDecal(ground, 5.0, 8.0, { 0.05, 0.04, 0.03, 0.85 }, EnemyCore.ORB_TEXTURE, { 0.0, 0.05, 6.0, 1.8 })
+    for _, ring in ipairs(CONFIG.dustRings) do After(ring.delay, function() DustRing(ground, ring) end) end
+    After(0.3, function() pcall(function() StartCameraShake(CONFIG.impactShake * 0.5) end) end)
+    -- 착지 충격파(적 날려 보내기·피해)는 메카 ASC의 어빌리티(MechaLanding)가 준다
     if mecha:SendMessage("MechaLanded", CONFIG.impactRadius, CONFIG.impactDamage) == nil then
         print("[MechaDrop] mecha has no MechaGAS script (landing impact skipped)")
     end
@@ -108,26 +197,46 @@ end
 
 function BeginPlay()
     phase, timer = "wait", 0.0
-    mecha, landing, top = nil, nil, nil
+    mecha, landing, top, cutscene, heroTimer, pending = nil, nil, nil, nil, -1.0, {}
     SetValue("MechaBoardPrompt", 0)
     SetValue("MechaBoarded", 0)
 end
 
+local function UpdatePending(dt)
+    for i = #pending, 1, -1 do
+        local item = pending[i]
+        item.at = item.at - dt
+        if item.at <= 0.0 then
+            table.remove(pending, i)
+            local ok, err = pcall(item.fn)
+            if not ok then print("[MechaDrop] " .. tostring(err)) end
+        end
+    end
+    if heroTimer >= 0.0 then
+        heroTimer = heroTimer - dt
+        if heroTimer < 0.0 and mecha and mecha:IsValid() then pcall(function() mecha:SetMechaDropPose(0.0, 0.0) end) end
+    end
+end
+
 function Tick(dt)
+    UpdatePending(dt)
     if phase == "wait" then
         if GetGameValue(CONFIG.trigger, 0) >= 1 then
             timer = timer + dt
-            if timer >= CONFIG.delay then StartWarning() end
+            if timer >= CONFIG.delay then StartCutscene() end
+        end
+    elseif phase == "cutscene" then
+        timer = timer + dt
+        if timer >= CONFIG.cutsceneTime or (timer > 0.3 and IsKeyPressed(CONFIG.cutsceneSkipKey)) then
+            EndCutscene()
+            StartWarning()
         end
     elseif phase == "warn" then
         timer = timer + dt
         if timer >= CONFIG.warnTime then StartFall() end
     elseif phase == "fall" then
         if not mecha or not mecha:IsValid() then phase = "boarded" return end
-        timer = timer + dt
-        local t = math.min(1.0, timer / CONFIG.fallTime)
-        mecha.Location = top + (landing - top) * (t * t)
-        if t >= 1.0 then Land() end
+        if Fall(dt) then Land() end
     elseif phase == "ready" then
         if not mecha or not mecha:IsValid() then
             phase = "boarded"
@@ -145,5 +254,6 @@ function Tick(dt)
 end
 
 function EndPlay()
+    EndCutscene()
     SetValue("MechaBoardPrompt", 0)
 end

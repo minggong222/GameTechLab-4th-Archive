@@ -55,6 +55,9 @@ private:
     float AllowedDistance = 0.0f;
     bool bInitialized = false;
     bool bCameraBlocked = false;
+    // 카메라가 피벗에서 이보다(또는 팔 길이의 절반보다) 가까우면 메카 몸 안이라고 보고 메시를 숨긴다 (m)
+    float HideOwnerDistance = 1.6f;
+    bool bOwnerHidden = false;
     FVector FollowOrigin;
     FVector LastOrigin;
     FVector LagOffset;

@@ -411,8 +411,17 @@ namespace LuaBindingsDetail
             Pose->RequestLanding(std::clamp(Duration.value_or(.6f),.05f,3.f),std::clamp(Scale.value_or(2.f),0.f,3.f));
             return true;
         };
+        // 하늘 강하 자세 (MechaDrop.lua): fall 0~1 낙하 웅크림, hero 0~1 착지 웅크림
+        Actor["SetMechaDropPose"]=[MechaOf](const FLuaActorRef& R,float Fall,float Hero)
+        {
+            auto* Pose=MechaOf(R).GetMechaAnimInstance();
+            if(!Pose)return false;
+            Pose->SetDropPose(Fall,Hero);
+            return true;
+        };
         // 메카 공격·스킬 상태 (GAS 어빌리티가 따라간다): attacking, combo, chargeSkill, bladeActive, quickBoosting, assaulting, destroyed
-        Actor["GetMechaCombatState"]=[MechaOf](const FLuaActorRef& R)
+        // 이름 주의: 아래 디버그 패널용 GetMechaCombatState(Combo, Elapsed, ...)와 겹치면 뒤에 등록된 쪽이 덮어쓴다
+        Actor["GetMechaGASState"]=[MechaOf](const FLuaActorRef& R)
         {
             auto& M=MechaOf(R);auto* C=M.GetMechaCombat();auto* Move=M.GetMechaMovement();
             return std::make_tuple(C->IsAttacking(),C->Combo,C->IsChargeSkill(),C->IsBladeActive(),Move->IsQuickBoosting(),Move->IsAssaultBoosting(),M.IsMechaDestroyed());
@@ -552,6 +561,18 @@ namespace LuaBindingsDetail
 			auto* Capsule = CharacterOf(Ref, "GetCapsuleHalfHeight").GetCapsuleComponent();
 			if (!Capsule) throw sol::error("GetCapsuleHalfHeight: capsule missing.");
 			return Capsule->CapsuleHalfHeight;
+		};
+		// 캡슐 반지름 바꾸기 (몸집을 키운 보스 등). 겹침 검사 없이 바로 바꾼다: 넓은 곳에서 시작할 때 부른다
+		Actor["SetCapsuleRadius"] = [](const FLuaActorRef& Ref, float Radius)
+		{
+			ACharacter& Character = CharacterOf(Ref, "SetCapsuleRadius");
+			auto* Capsule = Character.GetCapsuleComponent();
+			if (!Capsule || !std::isfinite(Radius) || Radius <= 0.0f) return false;
+			const float ScaleX = std::abs(Capsule->GetWorldScale3D().X);
+			if (ScaleX < 1.e-6f) return false;
+			Capsule->CapsuleRadius = std::min(Radius / ScaleX, Capsule->CapsuleHalfHeight);
+			Capsule->UpdateBodySetup();
+			return true;
 		};
 		// Keep the feet in place when crouching; sweep the added top volume before standing.
 		Actor["TrySetCapsuleHalfHeight"] = [](const FLuaActorRef& Ref, float HalfHeight)
