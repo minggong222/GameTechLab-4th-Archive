@@ -1,7 +1,7 @@
 -- 플레이어 HUD: 체력 바·체력 숫자, 무기 이름·탄약, 조준점, 재장전 표시.
 -- 플레이어 액터에 ScriptComponent로 붙인다. 값은 게임 값으로만 읽는다 (다른 스크립트와 직접 엮지 않는다).
 --   체력: PlayerHealth.lua가 쓰는 PlayerHealth / PlayerMaxHealth / PlayerDead
---   탄약: FPSCharacter.lua가 쓰는 PlayerAmmo / PlayerMagazineSize / PlayerReloading / PlayerWeapon (1=M4, 2=Mark23)
+--   탄약: PlayerAmmo(탄창) / PlayerReserveAmmo(별도 예비탄, -1은 무한) / PlayerMagazineSize / PlayerReloading / PlayerWeapon
 --   점령: DropZoneCapturePoint.lua가 쓰는 CaptureState / CaptureProgress / CaptureEnemies
 --   포털: DropZoneBossPortal.lua가 쓰는 PortalLocked (닫힌 포털 앞에 서 있으면 1)
 --   보스: BossRobot.lua가 쓰는 BossActive / BossHealth / BossPhase
@@ -215,9 +215,11 @@ function Tick(dt)
 
     local ammo = math.floor(GetGameValue("PlayerAmmo", 0))
     local magazine = math.max(1, math.floor(GetGameValue("PlayerMagazineSize", 1)))
+    local reserveAmmo = math.floor(GetGameValue("PlayerReserveAmmo", magazine))
     local reloading = GetGameValue("PlayerReloading", 0) >= 1
     if Valid("AmmoText") then
-        parts.AmmoText:SetText(string.format("%d / %d", ammo, magazine))
+        parts.AmmoText:SetText(reserveAmmo < 0 and string.format("%d / INF", ammo)
+            or string.format("%d / %d", ammo, reserveAmmo))
         if ammo <= magazine * LOW_AMMO_RATIO then
             parts.AmmoText:SetTextColor(1.0, 0.35, 0.3)
         else
