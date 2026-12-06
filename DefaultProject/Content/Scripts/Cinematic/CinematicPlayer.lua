@@ -5,6 +5,10 @@
 --   BeginPlay: cine:Prepare() / Tick: cine:Tick(dt) / EndPlay: cine:Shutdown()
 -- 재생 중에는 게임 값 CinematicActive = 1 → FPSCharacter / PlayerHUD / DropZoneWaveGates가 입력·HUD·웨이브를 멈춘다.
 -- cue = { slot = "Title"|"Subtitle"|"Caption", text = "...", from = 초, to = 초 }
+-- 대사는 cue = { radio = "StoryLines 키", from = 초 }: 그 시각에 Radio.Say로 보내 무전 자막칸(RadioDirector)에 띄운다.
+--   건너뛰면 남은 무전 줄을 지운다
+
+local Radio = require("Story/Radio")
 
 local CinematicPlayer = {}
 CinematicPlayer.__index = CinematicPlayer
@@ -25,6 +29,7 @@ function CinematicPlayer.new(def)
         time = 0.0,
         state = "idle",
         shown = {},
+        said = {},
     }, CinematicPlayer)
 end
 
@@ -84,8 +89,14 @@ end
 
 function CinematicPlayer:UpdateCues()
     local best = {}
-    for _, cue in ipairs(self.def.cues or {}) do
-        local alpha = cueAlpha(cue, self.time)
+    for i, cue in ipairs(self.def.cues or {}) do
+        if cue.radio then
+            if not self.said[i] and self.time >= cue.from then
+                self.said[i] = true
+                Radio.Say(cue.radio)
+            end
+        end
+        local alpha = cue.radio and 0.0 or cueAlpha(cue, self.time)
         if alpha > 0.0 and (not best[cue.slot] or alpha > best[cue.slot].alpha) then
             best[cue.slot] = { text = cue.text, alpha = alpha }
         end
@@ -137,6 +148,7 @@ function CinematicPlayer:Finish(skipped)
     if self.state == "done" then return end
     print(string.format("[Cinematic] 종료: %s (%.1fs%s)", tostring(self.def.sequence), self.time, skipped and ", 건너뜀" or ""))
     self.state = "done"
+    if skipped and next(self.said) then Radio.Clear() end -- 건너뛰면 컷씬 대사가 남아 흐르지 않게
     if self.def.onFinish and self.def.onFinish(skipped) == "travel" then
         if self.parts and self.parts.Blackout then self.parts.Blackout.Visible = true end
         return

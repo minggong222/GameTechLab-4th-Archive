@@ -11,6 +11,11 @@
 #include "Tasks/Tasks.h"
 #include "Core/Stats/LightweightStats.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/SkinnedMeshComponent.h"
+#include "Render/SkeletalMeshObject.h"
+#include "GameFramework/Actor.h"
+#include "Engine/GameInstance.h"
+#include "Engine/GameplayStatics.h"
 #include "Engine/SceneManagement.h"
 #include "Components/ExponentialHeightFogComponent.h"
 #include "Render/PostProcess/HeightFogRenderer.h"
@@ -84,6 +89,13 @@ namespace
 
 	bool CompareDecalItemRefProxy(const FDecalItemRef& Ref, const FPrimitiveSceneProxy* Proxy) {
 		return std::less <const FPrimitiveSceneProxy*>()(Ref.Proxy, Proxy);
+	}
+
+	bool IsLiveBoss(const FPrimitiveSceneProxy* Proxy)
+	{
+		if (!Proxy->IsSkinned()) return false;
+		const AActor* Owner = Proxy->GetComponent()->GetOwner();
+		return Owner && Owner->HasTag("Boss") && !Owner->HasTag("Dead");
 	}
 }
 
@@ -183,6 +195,8 @@ void FSceneRenderer::RenderSceneText(FRenderer* Renderer)
 void FSceneRenderer::InitViews(FRenderer* Renderer, const FSceneRenderOptions& Options)
 {
 	bLightUploadSucceeded = false;
+	BossOutline.Reset();
+	BossOccluders.Reset();
 	if (!World)
 	{
 		RenderData.ResetFrame();
@@ -203,7 +217,15 @@ void FSceneRenderer::InitViews(FRenderer* Renderer, const FSceneRenderOptions& O
 	}
 
 	// 월드 프리미티브 수집 및 절두체 컬링
-	GatherViewVisibilityAndDynamicElements(Scene, RenderData, CachedViewContext, Options, &View.Frustum, Renderer);
+	const UGameInstance* Game = UGameplayStatics::GetGameInstance(World);
+	const bool bBossVisibility = View.bGameView && View.bIsPerspective && !View.bIsWireframe &&
+		Options.bDrawPrimitives && !Options.bShowWorldNormal && !Options.bShowSceneDepth &&
+		Game && Game->GetValue("BossActive", 0.0) >= 1.0 &&
+		Renderer && Renderer->GetBossVisibilityConstants() &&
+		Renderer->GetBossVisibilityConstants()->GetBuffer() &&
+		FRenderResourceManager::FindShaderProgram("EngineResources/Shaders/BossVisibility.hlsl");
+	GatherViewVisibilityAndDynamicElements(Scene, RenderData, CachedViewContext, Options, &View.Frustum, Renderer, bBossVisibility);
+	if (bBossVisibility) FindBossOccluders();
 	RenderData.AmbientLight = Scene.GetAmbientLight(View.bGameView);
 
 	// 모든 프록시가 같은 FLightRenderParameters를 채우고, 종류는 Type으로만 구분한다.
@@ -234,6 +256,92 @@ void FSceneRenderer::InitViews(FRenderer* Renderer, const FSceneRenderOptions& O
 	RenderData.ViewLightResources.CreateShadowDepthAtlasIfNeed(RenderData.ShadowAtlasSliceCount);
 	// 그림자 맵이 생긴 광원에 마스크 채널을 주고 광원 데이터를 다시 올린다.
 	FinalizeShadowLights(Options);
+}
+
+void FSceneRenderer::FindBossOccluders()
+{
+	for (const auto* Proxy : RenderData.VisibleProxies)
+		if (IsLiveBoss(Proxy)) BossOutline.Add(Proxy);
+	if (BossOutline.IsEmpty()) return;
+
+	const FVector Right = View.ViewRotation.Quaternion().GetRightVector();
+	const FVector AbsRight(std::abs(Right.X), std::abs(Right.Y), std::abs(Right.Z));
+	for (const auto* Proxy : RenderData.VisibleProxies)
+	{
+		auto* Component = Cast<UStaticMeshComponent>(Proxy->GetComponent());
+		const AActor* Owner = Component ? Component->GetOwner() : nullptr;
+		if (!Owner || !Owner->HasTag("BossCameraOccluder")) continue;
+
+		bool bObstructsBoss = false;
+		for (const auto* Boss : BossOutline)
+		{
+			const FAABB& Bounds = Boss->GetBounds();
+			const FVector Side = Right * (Bounds.Extent.Dot(AbsRight) * 0.45f);
+			const FVector Vertical(0, 0, Bounds.Extent.Z * 0.55f);
+			for (const FVector& Offset : { FVector::ZeroVector, Vertical, -Vertical, Side, -Side })
+			{
+				const FVector Focus = Bounds.Center + Offset;
+				const FVector Delta = Focus - View.ViewLocation;
+				const float Distance = Delta.Size();
+				if (Distance <= 0.1f || Delta.Dot(View.ViewForward) <= 0.0f) continue;
+
+				FHitResult Hit;
+				if (Component->LineTraceComponent({ View.ViewLocation, Delta / Distance }, Hit) &&
+					Hit.Distance < Distance - 0.05f)
+				{
+					bObstructsBoss = true;
+					break;
+				}
+			}
+			if (bObstructsBoss) break;
+		}
+		if (bObstructsBoss) BossOccluders.Add(Proxy);
+	}
+	std::sort(BossOccluders.begin(), BossOccluders.end(), [this](const auto* A, const auto* B)
+	{
+		return (A->GetBounds().Center - View.ViewLocation).SizeSquared() >
+			(B->GetBounds().Center - View.ViewLocation).SizeSquared();
+	});
+}
+
+void FSceneRenderer::RenderBossVisibility(FRenderer* Renderer, uint32 Width, uint32 Height) const
+{
+	auto* Buffer = Renderer->GetBossVisibilityConstants();
+	auto* Shader = FRenderResourceManager::FindShaderProgram("EngineResources/Shaders/BossVisibility.hlsl");
+	const auto Draw = [&](const FPrimitiveSceneProxy* Proxy, const FVertexFactory* Factory,
+		float Expand, const FVector4& Tint, ERasterizerState Cull, EBlendState Blend)
+	{
+		if (!Factory || !Factory->IsValid() || !Factory->GetIndexBuffer()) return;
+		FPipelineState Pipeline{};
+		Pipeline.Shader = FRenderResourceManager::ResolveShader(Shader, Factory->GetType());
+		if (!Pipeline.Shader) return;
+		Pipeline.Topology = EPrimitiveTopology::TriangleList;
+		Pipeline.RasterizerState = Cull;
+		Pipeline.BlendState = Blend;
+		Pipeline.DepthStencilState = EDepthStencilState::ReadOnly;
+		const FMatrix& WorldMatrix = Proxy->GetLocalToWorld();
+		const FBossVisibilityConstants Data{ WorldMatrix, Proxy->GetWorldToLocal().GetTransposed(), View.ViewProjectionMatrix,
+			Tint, FVector4(static_cast<float>(Width), static_cast<float>(Height), Expand, 0.0f) };
+		Factory->Bind();
+		RenderCommand::BindPipelineState(Pipeline);
+		RenderCommand::UpdateBufferData(Buffer, &Data, sizeof(Data));
+		RenderCommand::BindConstantBuffer(0, Buffer, EShaderBindFlagBits::Vertex | EShaderBindFlagBits::Pixel);
+		RenderCommand::DrawIndexed(Factory->GetIndexBuffer()->GetIndexCount());
+	};
+
+	for (const auto* Proxy : BossOutline)
+	{
+		const auto* Component = Cast<USkinnedMeshComponent>(Proxy->GetComponent());
+		const auto* Mesh = Component ? Component->GetMeshObject() : nullptr;
+		if (!Mesh) continue;
+		const auto* Factory = Mesh->GetVertexFactory(0);
+		Draw(Proxy, Factory, 3.3f, FVector4(0.047f, 0.028f, 0.020f, 1.0f), ERasterizerState::SolidFront, EBlendState::Opaque);
+		Draw(Proxy, Factory, 1.5f, FVector4(0.80f, 0.44f, 0.21f, 1.0f), ERasterizerState::SolidFront, EBlendState::Opaque);
+	}
+	for (const auto* Proxy : BossOccluders)
+		if (const auto* Mesh = Proxy->GetMesh())
+			Draw(Proxy, Mesh->GetVertexFactory(), 0.0f, FVector4(0.39f, 0.29f, 0.20f, 0.23f),
+				ERasterizerState::SolidBack, EBlendState::AlphaBlend);
 }
 
 bool FSceneRenderer::BindForwardLighting(FRenderer* Renderer, const FSceneRenderOptions& Options, FTexture2D* ShadowMask)
@@ -308,6 +416,7 @@ void FSceneRenderer::BuildVisiblePassCommands(const FScene& Scene, EMeshPass Pas
 		const uint32 PrimIdx = Entry.PrimitiveIndex;
 		if (PrimIdx >= NumPrimitives || !RenderData.PrimitiveVisibilityMap[PrimIdx])
 			continue;
+		if (BossOccluders.Find(Entry.Command.Proxy) != INDEX_NONE) continue;
 		if (Pass == EMeshPass::ShadowDepth && !Entry.bShadowUsesSelectedLOD)
 		{
 			if (Entry.LODIndex != 0)
@@ -339,6 +448,7 @@ void FSceneRenderer::BuildVisiblePassCommands(const FScene& Scene, EMeshPass Pas
 
 	for (const FMeshDrawCommand& DynCmd : DynamicList)
 	{
+		if (BossOccluders.Find(DynCmd.Proxy) != INDEX_NONE) continue;
 		FVisibleMeshDrawCommand Vis{};
 		Vis.Command = &DynCmd;
 		Vis.PrimitiveId = DynCmd.PrimitiveId;
@@ -1052,6 +1162,11 @@ bool FSceneRenderer::AddViewportPasses(FRenderGraphBuilder& Graph, FRenderer* Re
 	}
 	if (!Options.bShowWorldNormal && Options.bDrawPrimitives)
 	{
+		if (!BossOutline.IsEmpty() &&
+			!Graph.AddRasterPass(MakeViewportPass("BossVisibility", SceneColor, Depth),
+				[this, Renderer, Width = Targets.SceneColor->GetWidth(), Height = Targets.SceneColor->GetHeight()]
+				{ RenderBossVisibility(Renderer, Width, Height); }))
+			return false;
 		if (!Graph.AddRasterPass(MakeViewportPass("Translucent", SceneColor, Depth),
 			[this, Renderer, GetFog = Callbacks.TranslucentFogConstants]
 			{
@@ -1339,7 +1454,7 @@ void FSceneRenderer::RenderTranslucent(FRenderer* Renderer, FConstantBuffer* Fog
 
 void FSceneRenderer::GatherViewVisibilityAndDynamicElements(FScene& Scene, FSceneRenderData& Data,
 	const FViewContext& View, const FSceneRenderOptions& Options,
-	const FFrustumPlanes* Frustum, FRenderer* Renderer)
+	const FFrustumPlanes* Frustum, FRenderer* Renderer, bool bKeepBossVisible)
 {
 	Data.ResetFrame();
 	FMeshElementCollector& Collector = Data.Collector;
@@ -1393,7 +1508,7 @@ void FSceneRenderer::GatherViewVisibilityAndDynamicElements(FScene& Scene, FScen
 				uint32 Kept = 0;
 				for (uint32 i = 0; i < static_cast<uint32>(VisibleProxies.Num()); ++i)
 				{
-					if (!Occluded[i])
+					if (!Occluded[i] || (bKeepBossVisible && IsLiveBoss(VisibleProxies[i])))
 						VisibleProxies[Kept++] = VisibleProxies[i];
 				}
 				VisibleProxies.SetNum(Kept);

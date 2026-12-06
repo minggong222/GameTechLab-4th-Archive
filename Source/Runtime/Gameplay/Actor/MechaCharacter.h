@@ -51,6 +51,11 @@ public:
     bool IsBarrierKeyDown() const;
     AMechaBarrier* GetActiveBarrier() const;
     float GetBarrierCooldown() const { return BarrierCooldown; }
+    // 1·2·3번 키 스킬 HUD 상태. 스킬은 Lua GAS(Mecha/MechaGAS.lua)에 있어서 거기서 매 Tick 채워 준다
+    struct FSkillHUDState { float Cooldown = 0.0f, MaxCooldown = 0.0f; bool bReady = false; };
+    void SetSkillHUDState(int Index, float Cooldown, float MaxCooldown, bool bReady)
+    { if (Index >= 0 && Index < 3) SkillHUD[Index] = { std::max(Cooldown, 0.0f), std::max(MaxCooldown, 0.0f), bReady }; }
+    const FSkillHUDState& GetSkillHUDState(int Index) const { return SkillHUD[std::clamp(Index, 0, 2)]; }
     bool ApplyDefenseTuning(float HP,float ShieldHP,float Radius,float Duration,float Cooldown);
     void NotifyBarrierEnded(AMechaBarrier* Barrier);
     void HandleMechaDestroyed();
@@ -95,6 +100,7 @@ public:
     void ResetMechaCamera();
     UMechaAnimInstance* GetMechaAnimInstance() const;
 private:
+    FSkillHUDState SkillHUD[3];
     UMechaHealthComponent* HealthComponent=nullptr;
     UMechaHUDWidget* HUDWidget=nullptr;
     AMechaBarrier* ActiveBarrier=nullptr;

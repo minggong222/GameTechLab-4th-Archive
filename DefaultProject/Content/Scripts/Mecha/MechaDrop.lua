@@ -8,6 +8,7 @@ local AbilitySystem = require("GAS/AbilitySystem")
 local Effect = require("GAS/Effect")
 local DropDialogue = require("Mecha/MechaDropDialogue")
 local dialogue
+local Radio = require("Story/Radio")
 
 -- 컷씬 동안 보병 플레이어는 무적 (화면이 가려져 있는 동안 맞지 않게). 컷씬이 끝나면 뗀다
 local CutsceneInvulnerable = Effect.Infinite({
@@ -113,6 +114,7 @@ local function StartWarning()
     local ground = dropGround
     EnemyCore.ShowTelegraph(ground, CONFIG.impactRadius, CONFIG.warnTime + CONFIG.fallTime, CONFIG.ringColor, true) -- 착지 지점 표시 (공격 예고 아님)
     landing = ground
+    Radio.Say("drop_warn")
     StartCinematic(ground)
     print("[MechaDrop] incoming at " .. tostring(ground))
 end
@@ -201,6 +203,7 @@ local function Land()
         end)
     end
     print("[MechaDrop] landed")
+    Radio.Say("drop_landed")
     if not cinematic then SetValue("MechaDropMusicReady", 1) end
 end
 
@@ -218,6 +221,7 @@ local function Board(player)
     SetValue("MechaBoarded", 1)
     SetValue("PlayerCanInteract", 0)
     print("[MechaDrop] boarded " .. mecha.Name)
+    Radio.Say("drop_boarded")
     -- 조종사는 메카 안으로 들어간다: 보병 플레이어(무기·HUD·체력 스크립트 포함)를 없앤다
     if player and player:IsValid() and player.UUID ~= mecha.UUID then player:Destroy() end
 end

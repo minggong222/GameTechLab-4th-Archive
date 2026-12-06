@@ -21,6 +21,8 @@ function BeginPlay()
         cues = {
             { slot = "Title", text = "FOUNDRY", from = 2.9, to = 5.9 },
             { slot = "Subtitle", text = "용광로 시설", from = 3.3, to = 5.9 },
+            { radio = "cine_arrive_1", from = 0.4 },
+            { radio = "cine_arrive_2", from = 6.0 },
         },
     })
     cine:Prepare()

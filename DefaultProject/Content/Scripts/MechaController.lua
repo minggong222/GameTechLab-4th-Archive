@@ -3,8 +3,22 @@ local tuning = require("MechaTuning")
 local pose = require("MechaPoseTuning")
 local wasQuickBoostDown, wasSpaceDown, wasControlDown = false, false, false
 local wasBarrierDown = false
+local movementScale
+
+local function ApplyMovementSpeed(scale)
+    assert(obj:ApplyMovementTuning(tuning.Speed * scale, tuning.Acceleration * scale,
+        tuning.Braking * scale, tuning.TurnRate))
+    assert(obj:ApplyMechaFlightTuning(tuning.JumpSpeed,tuning.RiseAcceleration,tuning.MaxRiseSpeed,
+        tuning.AirControl,tuning.AssaultSpeed * scale,tuning.AssaultAcceleration * scale,
+        tuning.AssaultTurnRate,tuning.BrakeAcceleration))
+    movementScale = scale
+end
+
+local function QuickMovementScale()
+    return GetGameValue("DropZoneQuickMode", 0) >= 1 and 4.0 or 1.0
+end
+
 local function ApplyTuning()
-    local speedScale = GetGameValue("DropZoneQuickMode", 0) >= 1 and 4.0 or 1.0
     -- Existing editor binaries can keep running the legacy profile until rebuilt.
     if obj.SetAC6LocomotionEnabled then
         assert(obj:SetAC6LocomotionEnabled(pose.UseAC6Locomotion == true))
@@ -17,9 +31,7 @@ local function ApplyTuning()
         assert(tuning.UseAC6CameraFraming ~= true,"AC6 camera framing requires a rebuilt engine")
     end
     assert(obj:ApplyMechaDefenseTuning(tuning.MaxHealth, tuning.BarrierHealth, tuning.BarrierRadius, tuning.BarrierDuration, tuning.BarrierCooldown))
-    assert(obj:ApplyMechaFlightTuning(tuning.JumpSpeed,tuning.RiseAcceleration,tuning.MaxRiseSpeed,
-        tuning.AirControl,tuning.AssaultSpeed * speedScale,tuning.AssaultAcceleration * speedScale,
-        tuning.AssaultTurnRate,tuning.BrakeAcceleration))
+    ApplyMovementSpeed(QuickMovementScale())
     local flight = tuning.IndependentAssaultFlight
     assert(obj:ApplyMechaEnergyTuning(tuning.MaxEnergy,
         flight and tuning.NewQuickBoostEnergy or tuning.QuickBoostEnergy,
@@ -43,8 +55,6 @@ local function ApplyTuning()
     assert(obj:ApplyMechaAssaultCameraTuning(tuning.CameraAssaultStartFollow,tuning.CameraAssaultFollow,
         tuning.CameraAssaultStartTime,tuning.CameraAssaultForwardLag,tuning.CameraAssaultSideLag,
         tuning.CameraAssaultRoll,tuning.CameraAssaultEnter,tuning.CameraAssaultExit))
-    assert(obj:ApplyMovementTuning(tuning.Speed * speedScale, tuning.Acceleration * speedScale,
-        tuning.Braking * speedScale, tuning.TurnRate))
     assert(obj:ApplyCameraTuning(tuning.CameraDistance, tuning.CameraHeight, tuning.CameraFOV))
     if obj.ApplyBoostViewTuning then
         assert(obj:ApplyBoostViewTuning(tuning.CameraQuickBoostFOV, tuning.CameraAssaultLaunchFOV, tuning.CameraAssaultCruiseFOV,
@@ -78,6 +88,8 @@ function BuildCameraRelativeMove(forward, right, yaw)
         math.sin(angle) * forward + math.cos(angle) * right, 0)
 end
 function Tick(dt)
+    local scale = QuickMovementScale()
+    if scale ~= movementScale then ApplyMovementSpeed(scale) end
     -- 컷씬(CinematicActive) 중에는 이동·점프·돌진·부스트를 막는다. 키 상태는 계속 기록해 Space 건너뛰기가 점프로 이어지지 않게 한다
     if GetGameValue("CinematicActive", 0) > 0 then
         obj:SetMechaIntent(FVector(0, 0, 0), obj.Rotation.yaw)

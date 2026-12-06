@@ -86,7 +86,9 @@ function Menu.new(widget, items, options)
     local settingsButtons = {
         QuickModeToggle = function()
             local enabled = GetGameValue("DropZoneQuickModeSetting", 0) >= 1
-            SetGameValue("DropZoneQuickModeSetting", enabled and 0 or 1)
+            local value = enabled and 0 or 1
+            SetGameValue("DropZoneQuickModeSetting", value)
+            SetGameValue("DropZoneQuickMode", value)
             self:RefreshSettings()
         end,
         SettingsBack = function() self:CloseSettings() end,

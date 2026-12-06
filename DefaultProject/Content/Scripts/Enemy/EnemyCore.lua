@@ -681,6 +681,7 @@ end
 -- ---------- 지면 발사체 ----------
 -- 바닥을 미끄러지는 데칼 구체. 발사체를 가진 스크립트가 움직이고 판정한다.
 -- spec = { from, direction, speed, radius, damage, lifetime, color, texture }
+--   벽·지형(Weapon 채널)에 막히면 그 자리에서 터진다. passWalls = true면 벽을 뚫고 간다 (지면 충격파 같은 것)
 --   decal = false면 바닥 데칼 없이 움직인다. 이때는 burst(파티클 경로)를 burstInterval초마다 지나가는 자리에 터뜨려 보이게 한다
 function Core.FireGroundProjectile(spec)
     local direction = Horizontal(spec.direction):Normalize()
@@ -720,7 +721,25 @@ function Core.FireGroundProjectile(spec)
         trail = Core.SpawnFx(spec.trail, spec.from, direction, lifetime + 0.8),
         trailHeight = spec.trailHeight or 0.8,
         impact = spec.impact,
+        passWalls = spec.passWalls == true,
     }
+end
+
+-- 이번 프레임에 탄이 지나간 구간(start → probe)에 벽이 있나. 같은 편(Enemy 태그)은 지나간다.
+-- 대상이 맞으면 "target", 벽이면 "wall"과 맞은 자리, 없으면 nil
+local function TraceProjectileStep(start, probe)
+    local segment = probe - start
+    local length = segment:Length()
+    if length <= 0.001 then return nil end
+    local hit = nil
+    pcall(function() hit = WeaponTrace(start, segment * (1.0 / length), length) end)
+    if not hit then return nil end
+    local actor = hit.Actor
+    if actor and actor:IsValid() then
+        if actor:HasTag(cfg.targetTag) then return "target", hit.Position, actor end
+        if actor:HasTag("Enemy") then return nil end
+    end
+    return "wall", hit.Position
 end
 
 function Core.ClearProjectiles()
@@ -765,6 +784,16 @@ function Core.TickProjectiles(dt)
             elseif #Core.DamageInRadius(probe, p.radius + 0.3, p.targetTag, p.damage, obj, p.airborne and p.radius or 2.0, true) > 0 then
                 alive = false
                 Core.SpawnFx(p.impact, FVector(p.position.x, p.position.y, p.groundZ + p.trailHeight), p.direction, 1.5)
+            elseif not p.passWalls then
+                -- 벽을 뚫고 가지 않게: 이번 프레임에 지나간 구간에 막힌 것이 있으면 거기서 터진다
+                local kind, point, actor = TraceProjectileStep(start, probe)
+                if kind == "target" then
+                    Combat.ApplyDamage(obj, actor, p.damage, p.direction)
+                end
+                if kind then
+                    alive = false
+                    Core.SpawnFx(p.impact, point, p.direction, 1.5)
+                end
             end
         end
         -- 피격·수명 종료 시 탄과 궤적을 함께 제거한다.

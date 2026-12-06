@@ -41,6 +41,116 @@
     "PersistentLevel": {
       "Actors": [
         {
+          "Class": "AActor",
+          "Components": [
+            {
+              "Class": "USceneComponent",
+              "DefaultSubobjectName": "DefaultSceneRoot",
+              "Name": "DefaultSceneRoot",
+              "Parent": "",
+              "Properties": {
+                "Transform": {
+                  "Location": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 0
+                  },
+                  "Rotation": {
+                    "W": 1,
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 0
+                  },
+                  "Scale": {
+                    "X": 1,
+                    "Y": 1,
+                    "Z": 1
+                  }
+                },
+                "bAutoActivate": true,
+                "bHiddenInGame": false,
+                "bVisible": true
+              }
+            },
+            {
+              "Class": "UScriptComponent",
+              "DefaultSubobjectName": "",
+              "Name": "StoryScript",
+              "Parent": "",
+              "Properties": {
+                "ScriptPath": "Content/Scripts/Story/RadioDirector.lua",
+                "bAutoActivate": true,
+                "bHiddenInGame": false,
+                "bVisible": true
+              }
+            }
+          ],
+          "Name": "StoryRadio",
+          "ParentActor": "",
+          "ParentComponent": "",
+          "Properties": {
+            "ScriptPath": "",
+            "Tags": "",
+            "bActorEnableCollision": false
+          },
+          "RootComponentName": "DefaultSceneRoot"
+        },
+        {
+          "Class": "AActor",
+          "Components": [
+            {
+              "Class": "USceneComponent",
+              "DefaultSubobjectName": "DefaultSceneRoot",
+              "Name": "DefaultSceneRoot",
+              "Parent": "",
+              "Properties": {
+                "Transform": {
+                  "Location": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 0
+                  },
+                  "Rotation": {
+                    "W": 1,
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 0
+                  },
+                  "Scale": {
+                    "X": 1,
+                    "Y": 1,
+                    "Z": 1
+                  }
+                },
+                "bAutoActivate": true,
+                "bHiddenInGame": false,
+                "bVisible": true
+              }
+            },
+            {
+              "Class": "UScriptComponent",
+              "DefaultSubobjectName": "",
+              "Name": "StoryScript",
+              "Parent": "",
+              "Properties": {
+                "ScriptPath": "Content/Scripts/Story/EndingDirector.lua",
+                "bAutoActivate": true,
+                "bHiddenInGame": false,
+                "bVisible": true
+              }
+            }
+          ],
+          "Name": "StoryEnding",
+          "ParentActor": "",
+          "ParentComponent": "",
+          "Properties": {
+            "ScriptPath": "",
+            "Tags": "GameFlow",
+            "bActorEnableCollision": false
+          },
+          "RootComponentName": "DefaultSceneRoot"
+        },
+        {
           "Class": "AStaticMeshActor",
           "Components": [
             {
@@ -5027,6 +5137,7 @@
           "ParentActor": "",
           "ParentComponent": "",
           "Properties": {
+            "Tags": "BossCameraOccluder",
             "ScriptPath": "",
             "bActorEnableCollision": true
           },
@@ -5133,6 +5244,7 @@
           "ParentActor": "",
           "ParentComponent": "",
           "Properties": {
+            "Tags": "BossCameraOccluder",
             "ScriptPath": "",
             "bActorEnableCollision": true
           },
@@ -5239,6 +5351,7 @@
           "ParentActor": "",
           "ParentComponent": "",
           "Properties": {
+            "Tags": "BossCameraOccluder",
             "ScriptPath": "",
             "bActorEnableCollision": true
           },
@@ -5875,6 +5988,7 @@
           "ParentActor": "",
           "ParentComponent": "",
           "Properties": {
+            "Tags": "BossCameraOccluder",
             "ScriptPath": "",
             "bActorEnableCollision": true
           },
@@ -5981,6 +6095,7 @@
           "ParentActor": "",
           "ParentComponent": "",
           "Properties": {
+            "Tags": "BossCameraOccluder",
             "ScriptPath": "",
             "bActorEnableCollision": true
           },
@@ -6087,6 +6202,7 @@
           "ParentActor": "",
           "ParentComponent": "",
           "Properties": {
+            "Tags": "BossCameraOccluder",
             "ScriptPath": "",
             "bActorEnableCollision": true
           },
@@ -21039,6 +21155,7 @@
           "ParentActor": "",
           "ParentComponent": "",
           "Properties": {
+            "Tags": "BossCameraOccluder",
             "ScriptPath": "",
             "bActorEnableCollision": false
           },
@@ -21166,6 +21283,7 @@
           "ParentActor": "",
           "ParentComponent": "",
           "Properties": {
+            "Tags": "BossCameraOccluder",
             "ScriptPath": "",
             "bActorEnableCollision": false
           },
@@ -33868,7 +33986,7 @@
                 "bHiddenInGame": true,
                 "bReceiveShadow": false,
                 "bReceivesDecals": false,
-                "bUseComplexAsSimpleCollision": true,
+                "bUseComplexAsSimpleCollision": false,
                 "bVisible": false
               }
             }
@@ -33877,6 +33995,7 @@
           "ParentActor": "",
           "ParentComponent": "",
           "Properties": {
+            "Tags": "BossArenaCeiling",
             "ScriptPath": "",
             "bActorEnableCollision": true
           },
@@ -40574,6 +40693,7 @@
           "ParentActor": "",
           "ParentComponent": "",
           "Properties": {
+            "Tags": "BossCameraOccluder",
             "ScriptPath": "",
             "bActorEnableCollision": true
           },
@@ -40680,6 +40800,7 @@
           "ParentActor": "",
           "ParentComponent": "",
           "Properties": {
+            "Tags": "BossCameraOccluder",
             "ScriptPath": "",
             "bActorEnableCollision": true
           },
@@ -40786,6 +40907,7 @@
           "ParentActor": "",
           "ParentComponent": "",
           "Properties": {
+            "Tags": "BossCameraOccluder",
             "ScriptPath": "",
             "bActorEnableCollision": true
           },
@@ -40892,6 +41014,7 @@
           "ParentActor": "",
           "ParentComponent": "",
           "Properties": {
+            "Tags": "BossCameraOccluder",
             "ScriptPath": "",
             "bActorEnableCollision": true
           },
@@ -40998,6 +41121,7 @@
           "ParentActor": "",
           "ParentComponent": "",
           "Properties": {
+            "Tags": "BossCameraOccluder",
             "ScriptPath": "",
             "bActorEnableCollision": true
           },
@@ -41104,6 +41228,7 @@
           "ParentActor": "",
           "ParentComponent": "",
           "Properties": {
+            "Tags": "BossCameraOccluder",
             "ScriptPath": "",
             "bActorEnableCollision": true
           },
@@ -41210,6 +41335,7 @@
           "ParentActor": "",
           "ParentComponent": "",
           "Properties": {
+            "Tags": "BossCameraOccluder",
             "ScriptPath": "",
             "bActorEnableCollision": true
           },
@@ -41316,6 +41442,7 @@
           "ParentActor": "",
           "ParentComponent": "",
           "Properties": {
+            "Tags": "BossCameraOccluder",
             "ScriptPath": "",
             "bActorEnableCollision": true
           },
@@ -41422,6 +41549,7 @@
           "ParentActor": "",
           "ParentComponent": "",
           "Properties": {
+            "Tags": "BossCameraOccluder",
             "ScriptPath": "",
             "bActorEnableCollision": true
           },
@@ -41528,6 +41656,7 @@
           "ParentActor": "",
           "ParentComponent": "",
           "Properties": {
+            "Tags": "BossCameraOccluder",
             "ScriptPath": "",
             "bActorEnableCollision": true
           },
@@ -41634,6 +41763,7 @@
           "ParentActor": "",
           "ParentComponent": "",
           "Properties": {
+            "Tags": "BossCameraOccluder",
             "ScriptPath": "",
             "bActorEnableCollision": true
           },

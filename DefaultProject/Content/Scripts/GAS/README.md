@@ -107,6 +107,7 @@ Core.StunMecha(actor, seconds)  -- 보스 강공격: 맞은 대상이 메카면 
   그 동작의 시각(`hits`·`at`)에 맞춰 범위 피해·경직·날려 보내기(보스 제외)를 준다. 동작 중(`IsMechaSkillPosing`)에는 이동·점프·돌진·퀵 부스트(Lua)와 근접·차지·돌진 베기(C++)가 막힌다. 쿨다운 5 / 9 / 7초.
   이펙트는 `SpawnParticle(..., { scale = n })`로 키워 띄운다.
   스킬 동작은 C++ `UMechaAnimInstance::ApplySkillPose`(3번은 `Skill3Keys` 키프레임)가 만들고, 베는 구간(`Skill1/2/3Slashes`)에는 `UMechaCombatComponent`가 칼을 따라 검 궤적을 그린다. 키프레임·베기 구간 시각을 바꾸면 `CONFIG.skills`의 `duration`·`hits` 시각도 같이 맞춘다.
+  HUD: `MechaGAS.lua`의 `UpdateSkillHUD`가 매 Tick `obj:SetMechaSkillHUD(번호, 남은 쿨다운, 쿨다운, 사용 가능)`으로 넘기고, `UMechaHUDWidget`이 Q/E/RMB 카드 위 줄에 1·2·3번 카드를 그린다.
 - 착지 충격파 같은 일회성 스킬은 이벤트로 발동: `mecha:SendMessage("MechaLanded", radius, damage)` → `Event.Mecha.Landed` → `MechaLanding`.
   `MechaLanding`은 반경 안 살아 있는 적을 전부 경직(`landingStun`)시키고 바깥(바로 밑이면 아무 쪽)으로 `actor:Launch`로 날려 보낸 뒤,
   `landingDamageDelay`초 뒤(공중에서) 거리 감쇠 피해를 준다 (죽으면 공중에서 래그돌). 그때 죽인 수를 게임 값 `MechaLandingKills`에 더하고 `MechaLandingCount`를 1 올린다

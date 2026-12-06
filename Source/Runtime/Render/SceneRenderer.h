@@ -64,7 +64,7 @@ public:
 
 	static void GatherViewVisibilityAndDynamicElements(FScene& Scene, FSceneRenderData& Data,
 		const FViewContext& View, const FSceneRenderOptions& Options,
-		const FFrustumPlanes* Frustum = nullptr, FRenderer* Renderer = nullptr);
+		const FFrustumPlanes* Frustum = nullptr, FRenderer* Renderer = nullptr, bool bKeepBossVisible = false);
 	const FRenderStats& GetRenderStats() const { return RenderData.RenderStats; }
 
 	// 한 뷰의 모든 패스를 정해진 순서로 등록한다.
@@ -132,6 +132,10 @@ private:
 
 	bool RenderHeightFog(FRenderer* Renderer, FTexture2D* DepthTarget, FTexture2D* ColorTarget);
 	void RenderSceneText(FRenderer* Renderer);
+	void FindBossOccluders();
+	void RenderBossVisibility(FRenderer* Renderer, uint32 Width, uint32 Height) const;
+	TArray<const FPrimitiveSceneProxy*> BossOccluders;
+	TArray<const FPrimitiveSceneProxy*> BossOutline;
 
 
 	UWorld* World = nullptr;

@@ -39,7 +39,7 @@ bool UMechaDamageReceiverComponent::ReceiveHit(const FMechaHit& Hit)
     }
     LastDamage=Hit.Damage;LastPosition=Hit.Position;LastDirection=Hit.Direction;Flash=.18f;++HitCount;
     const float Before=Health;
-    if(!bInvincible)Health=std::max(0.0f,Health-Hit.Damage);
+    if(!bInvincible)Health=std::max(GetMinimumHealthAfterHit(),Health-Hit.Damage);
     if(Health<Before)LastHitOutcome=Health<=0?EMechaHitOutcome::Kill:EMechaHitOutcome::Damage;
     FeedbackFor(Hit,LastHitOutcome);
     if(bKnockback && GetOwner() && GetOwner()->GetRootComponent())

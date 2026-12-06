@@ -45,6 +45,7 @@ local Ability = require("GAS/Ability")
 local Combat = require("GAS/Combat")
 local Effect = require("GAS/Effect")
 local EnemyCore = require("Enemy/EnemyCore")   -- 파티클·바닥 자국 도우미만 쓴다
+local Radio = require("Story/Radio")
 
 local CONFIG = {
     maxHealth = 40,             -- GAS 기준 최대 체력 (C++ 최대 체력이 이 값으로 줄어든다). 보스 강타 3 → 열세 대 남짓
@@ -435,6 +436,7 @@ local function DefineSkill(index, Run)
             local ok, played = pcall(function() return obj:PlayMechaSkillPose(index, cfg.duration) end)
             if not ok or not played then self:Cancel() return end
             print(string.format("[MechaGAS] skill %d %s", index, cfg.name))
+            Radio.Say("skill" .. index) -- 처음 쓸 때 한 번 (한 레벨에 한 번)
             Run(self, facing, cfg)
             self:Delay(cfg.duration, function(instance) instance:End() end)
         end,
@@ -831,6 +833,16 @@ function OnReload()
     Reset()
 end
 
+-- 1·2·3번 스킬 쿨다운·사용 가능 여부를 C++ HUD(UMechaHUDWidget)에 넘긴다
+local function UpdateSkillHUD()
+    if not isPlayer or not asc then return end
+    local canStart = SkillCanStart() and not asc:HasTag("State.Dead") and not asc:HasTag("State.Stunned")
+    for i, tag in ipairs(SKILL_TAGS) do
+        local cooldown = asc:GetCooldownRemaining(tag) or 0
+        pcall(function() obj:SetMechaSkillHUD(i, cooldown, CONFIG.skills[i].cooldown, canStart and cooldown <= 0) end)
+    end
+end
+
 function Tick(dt)
     UpdateDeath(dt)
     UpdateDeathCamera(dt)
@@ -847,6 +859,7 @@ function Tick(dt)
         UpdateStun(dt)
     end
     asc:Tick(dt)
+    UpdateSkillHUD()
 end
 
 function EndPlay()

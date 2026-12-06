@@ -355,6 +355,7 @@ void FRenderer::InitScenePasses()
 	NavigationDebugOverlay->Init();
 	ToneMapConstants = RenderCommand::CreateConstantBuffer(sizeof(FToneMapData));
 	DecalConstants = RenderCommand::CreateConstantBuffer(sizeof(FDecalData));
+	BossVisibilityConstants = RenderCommand::CreateConstantBuffer(sizeof(FBossVisibilityConstants));
 	SceneText = MakeUnique<FTextRenderer>();
 	SceneText->Init();
 	ProjectedDecal = MakeUnique<FProjectedDecalRenderer>();

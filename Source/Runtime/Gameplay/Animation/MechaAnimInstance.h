@@ -47,6 +47,9 @@ public:
     uint32 GetSkillTrailKey() const;
     void StopSkill() { SkillId = 0; }
     bool IsSkillPlaying() const { return SkillId > 0 && SkillTime < SkillDuration; }
+    // 지금 재생 중인 스킬 번호(1~3)와 남은 시간. 없으면 0
+    int GetPlayingSkill() const { return IsSkillPlaying() ? SkillId : 0; }
+    float GetSkillRemaining() const { return IsSkillPlaying() ? SkillDuration - SkillTime : 0.0f; }
     bool IsStunPlaying() const { return StunTime < StunDuration; }
     float GetStunAlpha() const;
 protected:
@@ -80,7 +83,7 @@ private:
     void ApplyIdleLook(FCompactPose& Pose, const TArray<FBoneInfo>& Bones) const;
     float IdleTime = 0.0f, IdleAlpha = 0.0f;
     // 공중(점프·낙하, 부스트·강하 연출 제외): 다리를 벌리고 한쪽 무릎을 조금 앞으로 들어 균형 잡는 자세
-    void ApplyAirPose(FCompactPose& Pose, const TArray<FBoneInfo>& Bones) const;
+    void ApplyReadyStance(FCompactPose& Pose, const TArray<FBoneInfo>& Bones) const;
     float AirAlpha = 0.0f;
     void ApplySkillPose(FCompactPose& Pose, const TArray<FBoneInfo>& Bones) const;
     int SkillId = 0;

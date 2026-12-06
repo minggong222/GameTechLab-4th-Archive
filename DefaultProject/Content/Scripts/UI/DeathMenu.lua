@@ -2,7 +2,8 @@
 local Session = require("UI/GameSession")
 local DeathMenu = {}
 DeathMenu.__index = DeathMenu
-local IMAGE_WIDTH, IMAGE_HEIGHT = 1672, 941
+local IMAGE_WIDTH, IMAGE_HEIGHT = 1920, 1080
+local MENU_WIDTH, MENU_HEIGHT = 1320, 1064
 local INPUT_DELAY = 0.35
 local DEATH_SCREEN_DELAY = 1.5 -- 사망 연출 후 메뉴가 나타날 때까지의 시간(초).
 
@@ -13,13 +14,11 @@ end
 
 function DeathMenu:Select(index)
     self.selected = index
-    -- 두 행 모두 같은 강조선과 밑줄을 사용한다. 선택 표시를 배경에 굽지 않는다.
     for i, prefix in ipairs({ "Retry", "Title" }) do
         local selected = index == i
-        self.parts[prefix .. "Accent"].Visibility = selected and 3 or 1
-        self.parts[prefix .. "Underline"].Visibility = selected and 3 or 1
-        local color = selected and { 0.96, 0.94, 0.90 } or { 0.72, 0.71, 0.68 }
-        self.parts[prefix .. "Label"]:SetTextColor(color[1], color[2], color[3], 1)
+        self.parts[prefix .. "Selection"].Visibility = selected and 3 or 1
+        self.parts[prefix .. "SelectedLabel"].Visibility = selected and 3 or 1
+        self.parts[prefix .. "InactiveLabel"].Visibility = selected and 1 or 3
     end
 end
 
@@ -47,7 +46,9 @@ function DeathMenu:Layout()
     local artHeight = artWidth * IMAGE_HEIGHT / IMAGE_WIDTH
     self.parts.Background:SetOffsets(-artWidth * 0.5, -artHeight * 0.5, artWidth, artHeight)
     local left = math.min(180, designWidth * 0.10)
-    self.parts.MenuGroup:SetOffsets(left, 0, math.min(800, designWidth - left * 2), 1080)
+    local scale = math.min(0.625, (designWidth - left * 2) / MENU_WIDTH)
+    local menuHeight = MENU_HEIGHT * scale
+    self.parts.MenuGroup:SetOffsets(left, (1080 - menuHeight) * 0.5, MENU_WIDTH * scale, menuHeight)
 end
 
 local function gamepad()
@@ -79,7 +80,8 @@ function DeathMenu:Open()
         return false
     end
     for _, name in ipairs({ "Background", "MenuGroup", "RetryButton", "TitleButton",
-        "RetryAccent", "RetryUnderline", "RetryLabel", "TitleAccent", "TitleUnderline", "TitleLabel" }) do
+        "RetrySelection", "RetrySelectedLabel", "RetryInactiveLabel",
+        "TitleSelection", "TitleSelectedLabel", "TitleInactiveLabel" }) do
         self.parts[name] = self.widget:Find(name)
     end
     self.open, self.leaving, self.elapsed = true, false, 0

@@ -7,6 +7,7 @@
 #include "Components/MechaEnergyComponent.h"
 #include "Gameplay/Actor/MechaCharacter.h"
 #include "Gameplay/Actor/MechaBarrier.h"
+#include "Gameplay/Animation/MechaAnimInstance.h"
 #include "Engine/World.h"
 #include "Engine/GameInstance.h"
 #include "Engine/GameplayStatics.h"
@@ -124,6 +125,54 @@ void UMechaHUDWidget::Paint(FUIDrawList& List,float Opacity) const
             for(int J=0;J<3;++J)Bar(A+J*76*S,Y+96*S,68,C->GetChargeStage()>J?1.f:0.f,Cyan);
         }
         else Bar(A,Y+96*S,220,Ratio,Color);
+    }
+
+    // 1·2·3번 키 스킬: 위 카드 줄과 같은 칸에 한 줄 위로 (쿨다운은 Lua GAS가 SetMechaSkillHUD로 채운다)
+    {
+        auto* Anim=M->GetMechaAnimInstance();
+        const int Playing=Anim?Anim->GetPlayingSkill():0;
+        const float SY=Y-140*S;
+        for(int I=0;I<3;++I)
+        {
+            const float A=L.SkillsX+I*240*S;
+            Rect(A-10*S,SY-10*S,230,122,FLinearColor(.01f,.025f,.035f,.24f));
+            if(I>0)Line(A-20*S,SY,A-20*S,SY+98*S,.7f,FLinearColor(.55f,.65f,.70f,.4f));
+            auto IconLine=[&](float AX,float AY,float BX,float BY){Line(A+AX*S,SY+AY*S,A+BX*S,SY+BY*S,1.5f,White);};
+            if(I==0)
+            {
+                // 회전 베기: 도는 화살표 원 + 칼
+                Arc(A+17*S,SY+18*S,14,.5f,5.6f,1.5f,White);IconLine(28,7,31,15);IconLine(31,15,23,13);
+                IconLine(10,26,24,10);
+            }
+            else if(I==1)
+            {
+                // 대지 강타: 내리꽂는 칼 + 땅 + 퍼지는 충격
+                IconLine(17,1,17,24);IconLine(12,6,22,6);IconLine(17,24,14,19);IconLine(17,24,20,19);
+                IconLine(2,30,32,30);IconLine(4,24,0,34);IconLine(30,24,34,34);IconLine(9,34,7,37);IconLine(25,34,27,37);
+            }
+            else
+            {
+                // 검풍 난무: 엇갈리는 베기 세 줄
+                IconLine(3,6,25,28);IconLine(30,4,8,30);IconLine(2,22,34,14);
+            }
+            Text(A+45*S,SY,175,I==0?"[1]  회전 베기":I==1?"[2]  대지 강타":"[3]  검풍 난무",20,White);
+            const auto& State=M->GetSkillHUDState(I);
+            FString Status;FLinearColor Color=White;float Ratio=1;
+            const FString Detail=std::format("CD {:.1f}s",State.Cooldown);
+            if(Playing==I+1)
+            {Status=std::format("발동 중  {:.1f}s",Anim->GetSkillRemaining());Color=Cyan;}
+            else if(State.Cooldown>0)
+            {Status=std::format("{:.1f}s",State.Cooldown);Color=Amber;Ratio=State.MaxCooldown>0?1-State.Cooldown/State.MaxCooldown:0;}
+            else
+            {
+                const bool Available=Operate&&State.bReady;
+                Status=Available?"READY":!Operate?CommonBlock:M->IsFalling()?"지상 전용":
+                    (V->IsQuickBoosting()||V->IsAssaultBoosting())?"부스트 중":(C->IsAttacking()||Playing)?"다른 동작 중":"사용 불가";
+                if(!Available){Color=Muted;Ratio=0;}
+            }
+            Text(A+45*S,SY+35*S,175,Status,19,Color);Text(A+45*S,SY+64*S,175,Detail,15,Muted);
+            Bar(A,SY+96*S,220,Ratio,Color);
+        }
     }
 
     // Screen center never moves or changes color in response to damage/kill events.

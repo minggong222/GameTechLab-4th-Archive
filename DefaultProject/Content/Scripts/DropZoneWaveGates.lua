@@ -1,5 +1,6 @@
 local Tutorial = require("DropZoneTutorial")
 local Developer = require("DropZoneDeveloper")
+local Radio = require("Story/Radio")
 
 local stages = {
     {
@@ -61,15 +62,9 @@ local stages = {
     },
 }
 
-local quickSpawners = { "Spawner_Quick_Maze", "Spawner_Quick_Yard", "Spawner_Quick_Plaza" }
 local routeDestinations = {
     { 165, 40, 0 }, { 199, 126, 10 }, { 260, 51, 0 },
     { 333, 122, 3 }, { 432, 126, 9 },
-}
-local extraSpawners = {
-    "Spawner_Captured_Swarm_West", "Spawner_Captured_Swarm_North",
-    "Spawner_Captured_Swarm_South", "Spawner_Captured_Swarm_East",
-    "Spawner_Captured_PortalRamp", "Spawner_Captured_PortalRampTop", "Spawner_Captured_PortalLanding",
 }
 
 -- 엘리트 줄(HUD Elite)로 따로 셀 스포너. 점령 웨이브는 불과 잡몹을 섞어 한 줄(100마리)로 센다
@@ -87,12 +82,10 @@ local guideRoutes
 local visibleGuides
 local pendingSection
 local tutorial
-local quickMode
 local initialGuide
 
 local function waveKey(stageNumber, waveNumber)
-    local prefix = quickMode and "DropZoneQuickWave" or "DropZoneWave"
-    return string.format("%s_%d_%d", prefix, stageNumber, waveNumber)
+    return string.format("DropZoneWave_%d_%d", stageNumber, waveNumber)
 end
 
 local function requireActor(name)
@@ -130,15 +123,9 @@ function BeginPlay()
     SetGameValue("DropZoneWaveIntroSeconds", 0)
     pendingSection = GetGameValue("DropZoneDevPendingSection", 0)
     if not stages[pendingSection] then pendingSection = nil end
-    quickMode = GetGameValue("DropZoneQuickMode", 0) >= 1
-    for index in ipairs(quickSpawners) do
+    -- 이전 세션의 별도 퀵 웨이브 스포너가 다시 켜지지 않게 한다.
+    for index = 1, 3 do
         SetGameValue(string.format("DropZoneQuickWave_%d_1", index), 0)
-    end
-    if quickMode then
-        for _, name in ipairs(extraSpawners) do
-            local spawner = GetActorByName(name)
-            if spawner then spawner:Destroy() end
-        end
     end
     local totalWaves = 0
 
@@ -162,12 +149,7 @@ function BeginPlay()
         stage.closedLocation = stage.door.Location
         stage.closedScale = assert(stage.door:GetComponentRelativeScale("DefaultSceneRoot"))
         stage.spawners = {}
-        for waveNumber in ipairs(stage.waves) do
-            SetGameValue(string.format("DropZoneWave_%d_%d", index, waveNumber), 0)
-        end
-        local quickSpawner = quickSpawners[index]
-        local waves = quickMode and (quickSpawner and {{ quickSpawner }} or {}) or stage.waves
-        for waveNumber, names in ipairs(waves) do
+        for waveNumber, names in ipairs(stage.waves) do
             SetGameValue(waveKey(index, waveNumber), 0)
             totalWaves = totalWaves + 1
             local spawners = { refill = names.refillAfterMechaLanding == true, excluded = 0 }
@@ -323,6 +305,8 @@ local function beginWave(stage)
     waveNumber = waveNumber + 1
     SetGameValue("DropZoneWaveNumber", waveNumber)
     updateWaveStatus(stage.spawners[waveIndex])
+    -- 무전: <스테이지>_w<번호>_start (Story/StoryLines.lua). 없으면 반복 잡담
+    Radio.Say(string.format("%s_w%d_start", stage.name, waveIndex), "wave_start")
     state = "fighting"
     remaining = pollInterval
 end
@@ -425,6 +409,7 @@ function Tick(dt)
     elseif state == "fighting" and remaining <= 0 then
         remaining = pollInterval
         if updateWaveStatus(stage.spawners[waveIndex]) then
+            Radio.Say(string.format("%s_w%d_clear", stage.name, waveIndex), "wave_clear")
             if waveIndex < #stage.spawners then
                 waveIndex = waveIndex + 1
                 state = "between"
