@@ -51,14 +51,15 @@ local wallRunConfig = {
     enabled = true,
     debug = true, -- 진입/해제 사유를 로그에 기록한다.
     speed = 8.5, -- m/s. W를 누르면 진입 시 결정한 벽 평행 방향으로 달린다.
-    duration = 1.0, -- 초. 착지하기 전까지 한 번만 발동한다.
+    duration = 0.6, -- 초. 착지하기 전까지 한 번만 발동한다.
+    cooldown = 1.0, -- 종료 후 재사용 대기 시간(초). 착지해도 초기화하지 않는다.
     contactProbeDistance = 0.08, -- m. 월런 유지 중 캡슐 표면에서 벽 쪽으로 검사하는 거리.
     maxNormalZ = 0.2, -- 수직에 가까운 벽만 허용한다. 바닥/경사면 제외.
     turnBlendSpeed = 16.0, -- 시선 회전 보간 속도. 작을수록 천천히 벽 평행 방향을 바라본다.
     leanAngle = -10.0, -- 도. 월런 중 벽 쪽으로 기울이는 액터 Roll 각도.
     leanBlendSpeed = 10.0, -- 기울기 진입/복귀 보간 속도.
-    upwardSpeed = 2.4, -- m/s. 월런 진입 시 위쪽 속도.
-    downwardAcceleration = 0.8, -- m/s². 상승 속도를 줄인 뒤 아래로 내려오게 하는 가속도.
+    upwardSpeed = 1.2, -- m/s. 월런 진입 시 위쪽 속도.
+    downwardAcceleration = 1.6, -- m/s². 상승 속도를 줄인 뒤 아래로 내려오게 하는 가속도.
     adhesionSpeed = 1.6, -- m/s. 벽에 붙어 있도록 벽 쪽으로 미는 속도.
 }
 
@@ -910,6 +911,9 @@ local function fire()
     if target and target:IsValid() and target:HasTag(config.targetTag) and Combat.IsAlive(target) then
         -- 맞은 위치를 넘기면 적이 그 자리에 자기 피격 파티클(hitParticle)을 띄운다
         damaged = Combat.ApplyDamage(obj, target, config.damage, direction, hit.Position) and true or false
+        if damaged then
+            SetGameValue("PlayerHitSequence", GetGameValue("PlayerHitSequence", 0) + 1)
+        end
     end
     local now = GetTime()
     if now >= (state.nextNoiseTime or 0.0) then
@@ -1039,6 +1043,7 @@ local function initialize()
     state.slideCrouchBlocked, state.slideDirection = false, nil
     state.slideSprintGrace, state.slideSprintSpeed = 0.0, 0.0
     state.wallRunning, state.wallRunUsed = false, false
+    state.wallRunCooldown = 0.0
     state.wallRunRemaining, state.wallRunWarned = 0.0, false
     state.wallRunDirection, state.wallRunNormal = nil, nil
     state.wallRunLean = 0.0
@@ -1098,6 +1103,7 @@ local function initialize()
 end
 
 function BeginPlay()
+    SetGameValue("PlayerHitSequence", 0)
     state.weaponReserveAmmo = { M4 = ammoConfig.maxReserve, Vector = ammoConfig.maxReserve }
     state.primaryWeapon = nil
     state.ownedWeapons = { M4 = false, Mark23 = true, Vector = false }
@@ -1198,17 +1204,27 @@ local function updateMovement(dt)
     end
 end
 
+local function endWallRun()
+    if state.wallRunning then
+        state.wallRunCooldown = math.max(state.wallRunCooldown or 0.0, wallRunConfig.cooldown)
+    end
+    state.wallRunning = false
+    state.wallRunRemaining = 0.0
+end
+
 local function updateWallRun(dt)
+    state.wallRunCooldown = math.max(0.0, (state.wallRunCooldown or 0.0) - dt)
     local falling = obj:IsFalling()
     if not falling then
-        state.wallRunning, state.wallRunUsed = false, false
+        endWallRun()
+        state.wallRunUsed = false
         return
     end
     if not wallRunConfig.enabled then
-        state.wallRunning = false
+        endWallRun()
         return
     end
-    if not state.wallRunning and state.wallRunUsed then return end
+    if not state.wallRunning and (state.wallRunUsed or state.wallRunCooldown > 0.0) then return end
     -- 이전 실행 파일에서도 새 바인딩 부재로 다른 플레이어 Tick이 중단되지 않도록 한다.
     if not obj.OverrideAirVelocity or not obj.GetAirWallContact or not obj.ProbeCapsuleWall
         or not obj.FaceHorizontalDirection or not obj.SetCapsuleAirCollisionEnabled then
@@ -1216,7 +1232,7 @@ local function updateWallRun(dt)
             print("[FPS] 월런은 SetCapsuleAirCollisionEnabled를 포함한 최신 캡슐 충돌 API가 필요합니다. 실행 파일을 다시 빌드하세요.")
             state.wallRunWarned = true
         end
-        state.wallRunning = false
+        endWallRun()
         return
     end
     -- 공중에서 실제 캡슐이 벽에 닿으면 진입한다. 속도/시선 각도로 제한하지 않는다.
@@ -1231,7 +1247,7 @@ local function updateWallRun(dt)
     if wall and math.abs(wall.z) > wallRunConfig.maxNormalZ then wall = nil end
     if not wall then
         if state.wallRunning and wallRunConfig.debug then print("[FPS WallRun] 종료: 캡슐 벽 접촉 유지 실패") end
-        state.wallRunning = false
+        endWallRun()
         return
     end
     if not state.wallRunning then
@@ -1256,13 +1272,13 @@ local function updateWallRun(dt)
     end
     state.wallRunRemaining = state.wallRunRemaining - dt
     if state.wallRunRemaining <= 0.0 then
-        state.wallRunning = false
+        endWallRun()
         if wallRunConfig.debug then print("[FPS WallRun] 종료: 지속 시간 만료") end
         return
     end
     local normal = FVector(wall.x, wall.y, 0.0):Normalize()
     local tangent = state.wallRunDirection - normal * state.wallRunDirection:Dot(normal)
-    if tangent:Length() < 0.001 then state.wallRunning = false; return end
+    if tangent:Length() < 0.001 then endWallRun(); return end
     tangent = tangent:Normalize()
     state.wallRunDirection = tangent
     state.wallRunNormal = normal
