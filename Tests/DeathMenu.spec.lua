@@ -86,7 +86,7 @@ menu = reset()
 die(menu)
 widget.tick(0.4)
 widget.parts.TitleButton.hover()
-assert(menu.selected == 2 and widget.parts.TitleUnderline.Visibility == 3)
+assert(menu.selected == 2 and widget.parts.TitleSelection.Visibility == 3)
 widget.parts.TitleButton.click()
 assert(destination == "Title" and not paused and cursor == "free")
 menu:Destroy()
@@ -94,15 +94,13 @@ print("PASS mouse title return and hover selection")
 
 menu = reset()
 die(menu)
-assert(widget.parts.RetryAccent.Visibility == 3 and widget.parts.RetryUnderline.Visibility == 3)
-assert(widget.parts.TitleAccent.Visibility == 1 and widget.parts.TitleUnderline.Visibility == 1)
-local selectedColor = widget.parts.RetryLabel.color
+assert(widget.parts.RetrySelection.Visibility == 3 and widget.parts.RetrySelectedLabel.Visibility == 3)
+assert(widget.parts.TitleSelection.Visibility == 1 and widget.parts.TitleInactiveLabel.Visibility == 3)
 widget.parts.TitleButton.hover()
-assert(widget.parts.RetryAccent.Visibility == 1 and widget.parts.RetryUnderline.Visibility == 1)
-assert(widget.parts.TitleAccent.Visibility == 3 and widget.parts.TitleUnderline.Visibility == 3)
-for i = 1, 4 do assert(selectedColor[i] == widget.parts.TitleLabel.color[i]) end
+assert(widget.parts.RetrySelection.Visibility == 1 and widget.parts.RetryInactiveLabel.Visibility == 3)
+assert(widget.parts.TitleSelection.Visibility == 3 and widget.parts.TitleSelectedLabel.Visibility == 3)
 menu:Destroy()
-print("PASS identical accent, underline and text colors for both buttons")
+print("PASS both rows switch between selected and inactive art")
 
 menu = reset()
 values.PlayerDead = 1
@@ -142,7 +140,7 @@ menu = reset()
 viewportWidth, viewportHeight = 1280, 1024
 die(menu)
 local art = widget.parts.Background.offsets
-assert(math.abs(art[3] / art[4] - 1672 / 941) < 0.0001)
+assert(math.abs(art[3] / art[4] - 1920 / 1080) < 0.0001)
 assert(art[3] >= 1080 * viewportWidth / viewportHeight and art[4] >= 1080)
 local group = widget.parts.MenuGroup.offsets
 assert(group[1] >= 0 and group[1] + group[3] <= 1080 * viewportWidth / viewportHeight)

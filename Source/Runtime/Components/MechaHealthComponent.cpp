@@ -24,17 +24,18 @@ bool UMechaHealthComponent::Repair(float Amount)
     if(IsDestroyed()||!std::isfinite(Amount)||Amount<=0)return false;
     Health=std::min(MaxHealth,Health+Amount);return true;
 }
+float UMechaHealthComponent::GetMinimumHealthAfterHit() const
+{
+    UWorld* World = GetWorld();
+    const UGameInstance* Game = UGameplayStatics::GetGameInstance(World);
+    const APlayerController* Controller = World ? World->GetPlayerController() : nullptr;
+    const bool bQuickPlayer = Game && Controller && Controller->GetPawn() == GetOwner()
+        && Game->GetValue("DropZoneQuickMode", 0.0) >= 1.0;
+    return bQuickPlayer ? std::min(1.0f, MaxHealth) : 0.0f;
+}
 bool UMechaHealthComponent::ReceiveHit(const FMechaHit& Hit)
 {
     if(!Super::ReceiveHit(Hit))return false;
-    UWorld* World = GetWorld();
-    const UGameInstance* Game = UGameplayStatics::GetGameInstance(World);
-    APlayerController* Controller = World ? World->GetPlayerController() : nullptr;
-    if (Game && Controller && Controller->GetPawn() == GetOwner()
-        && Game->GetValue("DropZoneQuickMode", 0.0) >= 1.0)
-    {
-        Health = std::max(1.0f, Health);
-    }
     if(auto* M=Cast<AMechaCharacter>(GetOwner())){M->GetMechaCombat()->NotifyChargeHit(Hit.bRanged);M->GetMechaCombat()->NotifyDashHit();}
     if(IsDestroyed())
     {

@@ -242,7 +242,7 @@ void UMechaAnimInstance::NativeEvaluateAnimation(FPoseContext& Output)
     BlendAttackPose(Output.Pose, Bones, AttackTime, AttackWeight, AttackCombatTime);
     if(AC6Weight<=0) ApplyMovementPose(Output.Pose, Bones);
     ApplyIdleLook(Output.Pose, Bones);
-    ApplyAirPose(Output.Pose, Bones);
+    ApplyReadyStance(Output.Pose, Bones);
     ApplySkillPose(Output.Pose, Bones);
     ApplyHitReaction(Output.Pose, Bones);
     ApplyStunPose(Output.Pose, Bones);
@@ -581,24 +581,34 @@ namespace
     };
 }
 
-void UMechaAnimInstance::ApplyAirPose(FCompactPose& Pose, const TArray<FBoneInfo>& Bones) const
+void UMechaAnimInstance::ApplyReadyStance(FCompactPose& Pose, const TArray<FBoneInfo>& Bones) const
 {
-    // 이동 클립(AC6)이 재생 중이면 그쪽 다리를 둔다
-    const float Weight = Smooth01(AirAlpha) * (1.0f - std::clamp(AC6Weight, 0.0f, 1.0f));
+    const float Air = Smooth01(AirAlpha);
+    const float Idle = Smooth01(IdleAlpha);
+    const float Weight = std::max(Air, Idle) * (1.0f - std::clamp(AC6Weight, 0.0f, 1.0f))
+        * (1.0f - std::max({ AttackWeight, Smooth01(DownAlpha), Smooth01(DropFall), Smooth01(DropHero) }));
     if (Weight <= 0.001f) return;
     FPoseRig Rig(Pose, Bones);
     if (!Rig.IsValid()) return;
     const int LUp = Bone(Bones, "LG_LeftUpLeg"), LKnee = Bone(Bones, "LG_LeftLeg"), LFoot = Bone(Bones, "LG_LeftFoot"), LToe = Bone(Bones, "LG_LeftToeBase");
     const int RUp = Bone(Bones, "LG_RightUpLeg"), RKnee = Bone(Bones, "LG_RightLeg"), RFoot = Bone(Bones, "LG_RightFoot"), RToe = Bone(Bones, "LG_RightToeBase");
     for (int I : { LUp, LKnee, LFoot, LToe, RUp, RKnee, RFoot, RToe }) if (I < 0) return;
-    // 왼다리: 허벅지를 바깥 앞으로 들고 정강이는 아래 뒤로 (무릎이 앞으로 나온다)
-    Rig.Aim(LUp, LKnee, Rig.Dir(0.35f, -0.32f, -0.9f), Weight);
-    Rig.Aim(LKnee, LFoot, Rig.Dir(-0.2f, -0.08f, -1.0f), Weight);
-    Rig.Aim(LFoot, LToe, Rig.Dir(0.8f, -0.1f, -0.45f), Weight);
-    // 오른다리: 바깥으로 벌려 거의 곧게 내리고 무릎만 살짝 굽힌다
-    Rig.Aim(RUp, RKnee, Rig.Dir(0.05f, 0.34f, -0.95f), Weight);
-    Rig.Aim(RKnee, RFoot, Rig.Dir(-0.28f, 0.12f, -1.0f), Weight);
-    Rig.Aim(RFoot, RToe, Rig.Dir(0.8f, 0.1f, -0.5f), Weight);
+    const float Hover = Air / std::max(Air + Idle, 0.001f);
+    auto ToeHeight = [&]()
+    {
+        const auto WorldPose = Rig.World();
+        return std::min(FPoseRig::Loc(WorldPose[LToe]).Z, FPoseRig::Loc(WorldPose[RToe]).Z);
+    };
+    const float GroundHeight = Idle > 0.001f ? ToeHeight() : 0.0f;
+    // Give the left leg a slight lead and let both knees point out from the hips.
+    Rig.Aim(LUp, LKnee, Rig.Dir(0.26f + 0.10f * Hover, -0.30f, -1.0f), Weight);
+    Rig.Aim(LKnee, LFoot, Rig.Dir(-0.11f, -0.11f, -1.0f), Weight);
+    Rig.Aim(LFoot, LToe, Rig.Dir(1.0f, -0.18f, -0.30f * Hover), Weight);
+    Rig.Aim(RUp, RKnee, Rig.Dir(-0.03f + 0.10f * Hover, 0.33f, -1.0f), Weight);
+    Rig.Aim(RKnee, RFoot, Rig.Dir(-0.18f - 0.12f * Hover, 0.13f, -1.0f), Weight);
+    Rig.Aim(RFoot, RToe, Rig.Dir(1.0f, 0.20f, -0.38f * Hover), Weight);
+    if (Idle > 0.001f)
+        Rig.MoveRoot(Rig.U * ((GroundHeight - ToeHeight()) * (1.0f - Hover)));
 }
 
 namespace

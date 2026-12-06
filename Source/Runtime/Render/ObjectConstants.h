@@ -60,6 +60,16 @@ struct FViewConstants
 };
 static_assert(sizeof(FViewConstants) == 208);
 
+struct FBossVisibilityConstants
+{
+	FMatrix World;
+	FMatrix NormalMatrix;
+	FMatrix ViewProjection;
+	FVector4 Tint;
+	FVector4 ViewportAndWidth;
+};
+static_assert(sizeof(FBossVisibilityConstants) == 224);
+
 // Flags x 그림자 수신 여부, y 데칼 수신 여부, z 디버그 웨이트 본 번호 오프셋, w 프록시별 데이터 (랜드스케이프: 섹션 슬롯 번호)
 struct FPrimitiveSceneData
 {

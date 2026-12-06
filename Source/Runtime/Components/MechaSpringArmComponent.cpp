@@ -41,14 +41,21 @@ void UMechaSpringArmComponent::TickComponent(float DeltaTime)
     if (!GetWorld() || !std::isfinite(DeltaTime) || DeltaTime < 0.0f) return;
     auto* Mecha = Cast<AMechaCharacter>(GetOwner());
     if (!Mecha) { Super::TickComponent(DeltaTime); return; }
-    const FVector BaseOrigin = GetWorldLocation() + TargetOffset;
+    auto* Move = Mecha->GetMechaMovement();
+    const auto Ceiling = Move->GetArenaCeilingHeight(Mecha->GetActorLocation());
+    const auto KeepBelowCeiling = [Ceiling, this](FVector& Position)
+    {
+        if (Ceiling) Position.Z = std::min(Position.Z, *Ceiling - ProbeSize - 0.05f);
+    };
+    FVector BaseOrigin = GetWorldLocation() + TargetOffset;
+    KeepBelowCeiling(BaseOrigin);
     const FVector Velocity = Mecha->GetVelocity();
     const float Speed = FVector(Velocity.X, Velocity.Y, 0).Size();
-    auto* Move=Mecha->GetMechaMovement();
     const bool bAssaulting=Move->IsAssaultBoosting();
     const float FramingTarget=bAC6FramingEnabled && bAssaulting?1.f:0.f;
     AC6FramingAlpha+=(FramingTarget-AC6FramingAlpha)*(1-std::exp(-(FramingTarget>AC6FramingAlpha?AssaultEnter:AssaultExit)*DeltaTime));
     FVector Origin=BaseOrigin+FVector(0,0,AC6HeightOffset*AC6FramingAlpha);
+    KeepBelowCeiling(Origin);
     const FVector Drive=Move->GetDriveDirection();
     const float DriveYaw=FMath::RadiansToDegrees(std::atan2(Drive.Y,Drive.X));
     APlayerController* Controller = Mecha->GetController();
@@ -123,7 +130,8 @@ void UMechaSpringArmComponent::TickComponent(float DeltaTime)
     {const float Distance=(R->GetOwner()->GetActorLocation()-Mecha->GetActorLocation()).Size();LockExtra=std::clamp(R->HurtRadius*1.5f-Distance*.08f,0.f,3.f);}
     LockFraming+=(LockExtra-LockFraming)*(1-std::exp(-5*DeltaTime));
     const float FramedLength=TargetArmLength+AC6ExtraDistance*AC6FramingAlpha+LockFraming;
-    const FVector Desired = FollowOrigin - Q.GetForwardVector() * FramedLength + Q.RotateVector(SocketOffset);
+    FVector Desired = FollowOrigin - Q.GetForwardVector() * FramedLength + Q.RotateVector(SocketOffset);
+    KeepBelowCeiling(Desired);
     const FVector ToCamera = Desired - Origin;
     const float Length = ToCamera.Size();
     float SafeDistance = Length;

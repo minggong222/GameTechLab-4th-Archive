@@ -1,6 +1,7 @@
 #pragma once
 // AC6 energy booster assets rebuilt as engine-native particles. No gameplay timing is changed.
 #include "Components/ParticleSystemComponent.h"
+#include "Components/PointLightComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/MechaMovementComponent.h"
 #include "Components/MechaCombatComponent.h"
@@ -51,6 +52,19 @@ public:
             N.Tail=Create(std::format("AC6BoostEnd{}",i));
             Ready=Ready && N.Bone>=0 && N.Loop && N.Burst && N.Tail;
         }
+        for (int i=0;i<2;++i)
+        {
+            const FName Name(std::format("RiseNozzleLight{}", i));
+            auto*& Light = RiseLights[i];
+            Light = Cast<UPointLightComponent>(Owner.FindComponentByName(Name));
+            if (!Light) Light = Cast<UPointLightComponent>(Owner.AddComponent(UPointLightComponent::StaticClass(), Name));
+            if (!Light) continue;
+            Light->SetCastShadows(false);
+            Light->SetLightColor(FColor(44, 211, 255, 255));
+            Light->SetIntensity(0.95f);
+            Light->SetAttenuationRadius(3.4f);
+            Light->SetVisibility(false);
+        }
         KRS_LOG(Info,"[MechaBoostFX] ready={} nozzles=6 AC6 energy assets",Ready);
     }
 
@@ -70,6 +84,7 @@ public:
     {
         Audio.Stop();
         Mode=0;Emitting=0;
+        for (auto* Light : RiseLights) if (Light) Light->SetVisibility(false);
         for(auto& N:Nozzles)for(auto* C:{N.Loop,N.Burst,N.Tail})if(C)
         {
             C->DeactivateSystem();
@@ -121,6 +136,11 @@ public:
                 N.Local=Bone.Inverse().TransformPosition(Anchor+Owner.GetActorQuat().RotateVector(N.Offset));N.Bound=true;
             }
             const FVector Location=Bone.TransformPosition(N.Local);
+            if (i<2 && RiseLights[i])
+            {
+                if (Mode==4) RiseLights[i]->SetWorldLocation(Location + ExhaustDir * 1.10f, false);
+                if (Enter) RiseLights[i]->SetVisibility(Mode==4);
+            }
             float Size=N.Scale;
             if(Mode==3)
             {
@@ -133,7 +153,7 @@ public:
                 const float S=C==N.Loop?Size:N.Scale;
                 C->SetWorldScale3D(FVector(S,S,S));
             }
-            bool Selected=i<4;
+            bool Selected=Mode==4 ? i<2 : i<4;
             if(Mode==2)
             {
                 if(LocalDrive.X<-.45f)Selected=i>=4;
@@ -172,6 +192,7 @@ private:
         UParticleSystemComponent *Loop=nullptr,*Burst=nullptr,*Tail=nullptr;
     };
     std::array<FNozzle,6> Nozzles;
+    std::array<UPointLightComponent*,2> RiseLights{};
     AMechaCharacter& Owner;
     FMechaBoostAudio Audio;
     UParticleSystem *Move=nullptr,*Assault=nullptr,*Rise=nullptr,*Quick=nullptr,*Start=nullptr,*End=nullptr;

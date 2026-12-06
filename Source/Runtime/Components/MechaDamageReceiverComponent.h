@@ -44,4 +44,6 @@ public:
     // Lua 바인딩이 등록한다. 피해가 실제로 들어갔으면 true
     static std::function<bool(UMechaDamageReceiverComponent&,const FMechaHit&)> ScriptHitHandler;
     FVector LastPosition,LastDirection;
+protected:
+    virtual float GetMinimumHealthAfterHit() const { return 0.0f; }
 };
