@@ -359,8 +359,8 @@ namespace
 	class FCharacterSweepFilter final : public PxQueryFilterCallback
 	{
 	public:
-		FCharacterSweepFilter(const AActor* InIgnoreActor, const UPrimitiveComponent* InMover)
-			: IgnoreActor(InIgnoreActor), Mover(InMover)
+		FCharacterSweepFilter(const AActor* InIgnoreActor, const UPrimitiveComponent* InMover,const FCollisionQueryParams* InExtra)
+			: IgnoreActor(InIgnoreActor), Mover(InMover), Extra(InExtra)
 		{
 		}
 
@@ -380,7 +380,7 @@ namespace
 			const UPrimitiveComponent* Component = Body ? Body->OwnerComponent : nullptr;
 			const AActor* Owner = Component ? Component->GetOwner() : nullptr;
 
-			if (!Owner || Owner == IgnoreActor || !Owner->GetActorEnableCollision())
+			if (!Owner || Owner == IgnoreActor || !Owner->GetActorEnableCollision() || (Extra&&!Extra->AllowsComponent(*Component)))
 				return PxQueryHitType::eNONE;
 
 			// UE처럼 두 쪽 response가 모두 Block일 때만 막는다 (예: EnemySpawner 적끼리는 서로 Ignore라 겹쳐 지나간다)
@@ -406,6 +406,7 @@ namespace
 	private:
 		const AActor* IgnoreActor;
 		const UPrimitiveComponent* Mover;
+        const FCollisionQueryParams* Extra;
 	};
 
 	class FGroundRaycastFilter final : public PxQueryFilterCallback
@@ -710,7 +711,7 @@ bool FPhysScene::SweepCharacterCapsule(
 	const AActor* IgnoreActor,
 	FHitResult& OutHit,
 	const UPrimitiveComponent* Mover,
-	bool bComputeMTD)
+	bool bComputeMTD,const FCollisionQueryParams* ExtraParams)
 {
 	OutHit = FHitResult(1.0f);
 	OutHit.Init(Start, Start + Delta);
@@ -735,7 +736,7 @@ bool FPhysScene::SweepCharacterCapsule(
 	PxQueryFilterData QueryFilter;
 	QueryFilter.flags = PxQueryFlag::eSTATIC | PxQueryFlag::eDYNAMIC | PxQueryFlag::ePREFILTER;
 
-	FCharacterSweepFilter Filter(IgnoreActor, Mover);
+	FCharacterSweepFilter Filter(IgnoreActor, Mover, ExtraParams);
 	PxSweepBuffer Buffer;
 
 	FPhysSceneReadLock Lock(*this);

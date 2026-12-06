@@ -509,6 +509,8 @@ end
 
 -- 강공격에 맞으면 때린 쪽 반대로 밀려난다 (피격 애니메이션의 크게 휘청이는 변형과 같이 보인다)
 local function Knockback(amount, spec)
+    -- E travel has ordinary knockback resistance; damage and explicit boss stuns still apply.
+    if obj.GetMechaDashState then local phase = obj:GetMechaDashState(); if phase == 2 then return end end
     local away
     local instigator = spec and spec.instigator
     if instigator and instigator:IsValid() then

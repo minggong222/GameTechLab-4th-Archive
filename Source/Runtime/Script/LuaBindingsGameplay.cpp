@@ -4,6 +4,7 @@
 #include "Gameplay/Actor/MechaFallCutscene.h"
 #include "Gameplay/Actor/MechaCharacter.h"
 #include "Components/MechaCombatComponent.h"
+#include "Components/MechaLockOnComponent.h"
 #include "Gameplay/Actor/MechaTrainingDummy.h"
 #include "Components/MechaDamageReceiverComponent.h"
 #include "Components/MechaSpringArmComponent.h"
@@ -361,6 +362,17 @@ namespace LuaBindingsDetail
         // The origin is mandatory: scripted melee/hitscan attacks use the same barrier routing.
         Actor["SetMechaChargeHeld"]=[MechaOf](const FLuaActorRef& R,bool Held){MechaOf(R).GetMechaCombat()->SetChargeScriptHeld(Held);};
         Actor["ClearMechaChargeScriptInput"]=[MechaOf](const FLuaActorRef& R){MechaOf(R).GetMechaCombat()->ClearChargeScriptInput();};
+        Actor["TryMechaDashSlash"]=[MechaOf](const FLuaActorRef& R){return MechaOf(R).TryMechaDashSlash();};
+        Actor["GetMechaDashState"]=[MechaOf](const FLuaActorRef& R){auto* C=MechaOf(R).GetMechaCombat();return std::make_tuple(C->GetDashPhase(),C->GetDashCooldown(),C->GetDashDirection(),C->HitCount,C->Elapsed,C->GetDashRibbonParticles());};
+        Actor["GetMechaDashFXState"]=[MechaOf](const FLuaActorRef& R){auto* C=MechaOf(R).GetMechaCombat();const auto S=C->GetDashSparkStats();return std::make_tuple(C->GetDashRibbonParticles(),int(S.X),int(S.Y),int(S.Z),C->GetDashSparkMaxGap());};
+        Actor["ToggleMechaLockOn"]=[MechaOf](const FLuaActorRef& R){return MechaOf(R).GetMechaLockOn()->Toggle();};
+        Actor["SetMechaLockTarget"]=[MechaOf](const FLuaActorRef& R,const FLuaActorRef& T){return MechaOf(R).GetMechaLockOn()->SetTarget(T.Get());};
+        Actor["ClearMechaLockOn"]=[MechaOf](const FLuaActorRef& R){MechaOf(R).GetMechaLockOn()->Clear();};
+        Actor["ScrollMechaLockTarget"]=[MechaOf](const FLuaActorRef& R,float D){return MechaOf(R).GetMechaLockOn()->HandleWheelInput(D);};
+        Actor["SwitchMechaLockTarget"]=[MechaOf](const FLuaActorRef& R,int D){return MechaOf(R).GetMechaLockOn()->SwitchTarget(D);};
+        Actor["GetMechaLockTarget"]=[MechaOf](const FLuaActorRef& R){return FLuaActorRef::Make(MechaOf(R).GetMechaLockOn()->GetTarget());};
+        Actor["GetMechaLockState"]=[MechaOf](const FLuaActorRef& R){auto* L=MechaOf(R).GetMechaLockOn();return std::make_tuple(FLuaActorRef::Make(L->GetTarget()),L->GetAimPoint(),L->GetOccludedTime(),L->GetMovementYaw());};
+        Actor["GetMechaWaveState"]=[MechaOf](const FLuaActorRef& R){auto* C=MechaOf(R).GetMechaCombat();return std::make_tuple(C->GetLastWaveDirection(),C->GetLastWavePosition(),C->GetChargeAimDirection());};
         Actor["GetMechaChargeState"]=[MechaOf](const FLuaActorRef& R){auto* C=MechaOf(R).GetMechaCombat();return std::make_tuple(C->IsCharging(),C->GetChargeStage(),C->GetChargeTime(),C->GetChargeCooldown(),C->IsChargeSkill());};
         Actor["DebugMechaChargeHit"]=[MechaOf](const FLuaActorRef& R,bool Ranged){MechaOf(R).GetMechaCombat()->DebugChargeHit(Ranged);};
         Actor["ApplyMechaPointDamage"]=[MechaOf](const FLuaActorRef& R,const FLuaActorRef& Source,float Amount,const FVector& Origin,const FVector& Impact,uint64 Id){FMechaHit H;H.Attacker=Source.Get();H.Damage=Amount;H.Origin=Origin;H.Position=Impact;H.Direction=(Impact-Origin).GetSafeNormal();H.bHasOrigin=true;H.AttackId=Id;return MechaOf(R).GetMechaHealth()->ReceiveHit(H);};

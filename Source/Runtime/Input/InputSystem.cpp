@@ -96,7 +96,7 @@ void FInputSystem::OnMouseMove(int32 x, int32 y)
 
 void FInputSystem::OnMouseWheelDelta(int32 Wheel)
 {
-    WheelDelta = Wheel;
+    WheelDelta += Wheel;
 }
 
 void FInputSystem::SyncMousePosition(int32 x, int32 y)
@@ -126,6 +126,7 @@ void FInputSystem::UpdateInputStates()
     std::memcpy(bPrevKeyStates, bKeyStates, sizeof(bKeyStates));
     std::memcpy(bPrevMouseStates, bMouseStates, sizeof(bMouseStates));
 
+    WheelDelta = 0; // Discard unconsumed input from the previous frame.
     // ProcessMessage가 이 호출 뒤에 실행되므로 여기서는 이전 프레임 델타만 비운다.
     // 현재 프레임 델타는 OnMouseMove가 메시지를 처리하면서 누적한다.
     DeltaX = 0;

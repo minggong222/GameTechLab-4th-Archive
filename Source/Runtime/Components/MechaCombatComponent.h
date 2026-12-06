@@ -54,6 +54,41 @@ public:
     FVector ChargeSizeScales=FVector(1,1.5f,2.2f);
     UPROPERTY(EditAnywhere)
     FVector ChargeTargetLimits=FVector(1,3,5);
+    UPROPERTY(EditAnywhere)
+    float DashWindup=.35f;
+    UPROPERTY(EditAnywhere)
+    float DashDuration=.25f;
+    UPROPERTY(EditAnywhere)
+    float DashRecovery=.35f;
+    UPROPERTY(EditAnywhere)
+    float DashDistance=12;
+    UPROPERTY(EditAnywhere)
+    float DashWidth=3;
+    UPROPERTY(EditAnywhere)
+    float DashDamageScale=2;
+    UPROPERTY(EditAnywhere)
+    float DashCooldown=8;
+    UPROPERTY(EditAnywhere)
+    float DashSparkSpacing=.2f;
+    UPROPERTY(EditAnywhere)
+    int DashSparksPerSample=2;
+    UPROPERTY(EditAnywhere)
+    int DashEndSparkCount=18;
+    bool RequestDashSlash();
+    void AdvanceDash(float DT);
+    bool IsDashSkill() const { return DashPhase!=0; }
+    bool IsDashTravel() const { return DashPhase==2; }
+    int GetDashPhase() const { return DashPhase; }
+    float GetDashCooldown() const { return DashCooldownLeft; }
+    FVector GetDashDirection() const { return DashDirection; }
+    void DebugResetDashCooldown() { DashCooldownLeft=0; }
+    void NotifyDashHit();
+    FVector GetChargeAimDirection() const;
+    FVector GetLastWaveDirection() const { return LastWaveDirection; }
+    FVector GetLastWavePosition() const;
+    int GetDashRibbonParticles() const;
+    FVector GetDashSparkStats() const;
+    float GetDashSparkMaxGap() const { return DashSparkMaxGap; }
     void SetChargeHeld(bool Held);
     void SetChargeHardwareHeld(bool Held) { if(!bScriptChargeInput)SetChargeHeld(Held); }
     void SetChargeScriptHeld(bool Held) { bScriptChargeInput=true;SetChargeHeld(Held); }
@@ -72,7 +107,7 @@ public:
     void SetTiming(float W, float A, float R);
     float MapAnimationTime(int Index, float Time) const;
     float GetChainTime() const;
-    bool WillContinue() const { return !IsChargeSkill() && (bAttackHeld || (bQueued && Combo < 3)); }
+    bool WillContinue() const { return !IsDashSkill() && !IsChargeSkill() && (bAttackHeld || (bQueued && Combo < 3)); }
     float GetRecoveryRate() const { return 1.0f / TimingScale.Z; }
     bool HasCalibratedGrip() const { return bCalibratedGrip; }
     void SetAttackHeld(bool Held);
@@ -82,13 +117,13 @@ public:
     float GetGripError() const { return (GetGripWorld()-PreviousHand).Size(); }
     float GetTipError() const;
     float GetSampledBladeError() const { return SampledBladeError; }
-    bool IsBladeActive() const { return IsAttacking() && Elapsed >= Windup && Elapsed < Windup + Active; }
+    bool IsBladeActive() const { return !IsDashSkill() && IsAttacking() && Elapsed >= Windup && Elapsed < Windup + Active; }
     FVector GetBladeTipWorld() const { return LastTip; }
     void Update(float DT);
     void UpdateBlade(float DT);
     void Cancel(const FString& Reason);
     bool IsAttacking() const {return Combo>0;}
-    bool CanEvade() const {return bCharging || !IsAttacking() || Elapsed>=Windup+Active;}
+    bool CanEvade() const {return IsDashSkill()?(DashPhase==1||(DashPhase==3&&DashPhaseTime>=std::max(0.f,DashRecovery-.15f))):(bCharging || !IsAttacking() || Elapsed>=Windup+Active);}
     void DrawDebug(FLineBatcher& Batch) const;
     TArray<FString> GetDebugRows() const;
     void ResetTargets();
@@ -123,6 +158,21 @@ public:
     FString Message="대기";
 private:
     void UpdateCharge(float DT);
+    void EndDashTravel();
+    void EmitDashSparks(const FVector& Start,const FVector& End);
+    void SpawnDashSparksAt(const FVector& Position);
+    void HitDashSegment(const FVector& Start,const FVector& End);
+    int DashPhase=0;
+    float DashPhaseTime=0,DashCooldownLeft=0;
+    FVector DashDirection,LastWaveDirection;
+    UParticleSystemComponent* DashRibbon=nullptr;
+    UParticleSystemComponent* DashBladeRibbon=nullptr;
+    UAudioComponent* DashAudio=nullptr;
+    UParticleSystemComponent* DashSparks=nullptr;
+    UParticleSystemComponent* DashEndSparks=nullptr;
+    float DashSparkCarry=0,DashSparkMaxGap=0;
+    FVector DashLastSparkPosition;
+    int DashSparkSamples=0,DashEndSparksSpawned=0;
     void RefreshChargeEffect();
     void UpdateWaves(float DT);
     void FireChargeWave();

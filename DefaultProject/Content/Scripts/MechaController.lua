@@ -1,3 +1,4 @@
+-- E: ground dash slash. Middle mouse: lock toggle; wheel scroll: cycle target.
 local tuning = require("MechaTuning")
 local pose = require("MechaPoseTuning")
 local wasQuickBoostDown, wasSpaceDown, wasControlDown = false, false, false

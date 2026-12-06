@@ -5,6 +5,7 @@
 #include "Components/MechaHealthComponent.h"
 #include "UI/MechaHUDWidget.h"
 #include "Components/MechaCombatComponent.h"
+#include "Components/MechaLockOnComponent.h"
 #include "Components/MechaEnergyComponent.h"
 #include "UI/MechaMovementDebugWidget.h"
 #include "Gameplay/Animation/MechaAnimInstance.h"
@@ -37,6 +38,7 @@ AMechaCharacter::AMechaCharacter()
     DestroyComponent(CharacterMovementComponent);
     CharacterMovementComponent = CreateDefaultSubobject<UMechaMovementComponent>("MechaMovementComponent");
     CombatComponent=CreateDefaultSubobject<UMechaCombatComponent>("MechaCombat");
+    LockOnComponent=CreateDefaultSubobject<UMechaLockOnComponent>("MechaLockOn");
     HealthComponent=CreateDefaultSubobject<UMechaHealthComponent>("MechaHealth");
     EnergyComponent=CreateDefaultSubobject<UMechaEnergyComponent>("MechaEnergyComponent");
     CapsuleComponent->CapsuleHalfHeight = 2.0f;
@@ -151,16 +153,22 @@ void AMechaCharacter::BeginPlay()
 }
 void AMechaCharacter::UpdateMoveIntent(float DeltaTime)
 {
+    LockOnComponent->Update(DeltaTime);
     if(IsMechaDestroyed()){GetMechaMovement()->StopMovementImmediately();return;}
     DWORD Foreground=0;GetWindowThreadProcessId(GetForegroundWindow(),&Foreground);
     const bool InputAllowed=CanOperate()&&Foreground==GetCurrentProcessId()&&!GetController()->UsesFreeCursorInput();
     if(!InputAllowed)
     {
         if(bHadCombatFocus)CombatComponent->Cancel("조작 중단");
+        bDashInputNeedsRelease=true;
         bChargeInputNeedsRelease=true;bAttackInputNeedsRelease=true;CombatComponent->SetAttackHeld(false);CombatComponent->SetChargeHardwareHeld(false);
     }
     else
     {
+        const bool DashDown=GetController()->IsKeyDown('E');
+        if(!DashDown)bDashInputNeedsRelease=false;
+        if(DashDown&&!bDashInputNeedsRelease){bDashInputNeedsRelease=true;TryMechaDashSlash();}
+        if(CombatComponent->IsDashSkill()){bAttackInputNeedsRelease=true;bChargeInputNeedsRelease=true;}
         const bool ChargeDown=GetController()->IsKeyDown(VK_RBUTTON);
         if(!ChargeDown)bChargeInputNeedsRelease=false;
         CombatComponent->SetChargeHardwareHeld(ChargeDown&&!bChargeInputNeedsRelease);
@@ -187,11 +195,13 @@ FVector AMechaCharacter::ReadMechaInput()
     float Forward = float(PC->IsKeyDown('W')) - float(PC->IsKeyDown('S'));
     float Right = float(PC->IsKeyDown('D')) - float(PC->IsKeyDown('A'));
     PC->ControlRotation.Pitch = std::clamp(PC->ControlRotation.Pitch, -45.0f, 60.0f);
-    return FVector(Forward, Right, PC->ControlRotation.Yaw);
+    return FVector(Forward, Right, LockOnComponent->GetTarget()?LockOnComponent->GetMovementYaw():PC->ControlRotation.Yaw);
 }
 void AMechaCharacter::SetMechaIntent(const FVector& Move, float Yaw)
 {
     GetMechaMovement()->SetMoveIntent(IsMechaDestroyed()||IsMechaStunned()?FVector::ZeroVector:Move);
+    if(LockOnComponent->GetTarget()&&!GetMechaMovement()->IsAssaultBoosting())
+    {const FVector D=LockOnComponent->GetAimPoint()-GetActorLocation();Yaw=FMath::RadiansToDegrees(std::atan2(D.Y,D.X));}
     GetMechaMovement()->SetFacingIntent(Yaw);
 }
 bool AMechaCharacter::ApplyMovementTuning(float Speed, float Acceleration, float Braking, float TurnRate)
@@ -247,12 +257,12 @@ void AMechaCharacter::UpdateMovementPresentation(float DeltaTime)
     // Bone animation owns lean and landing compression. Keep the mesh/capsule alignment unchanged.
     SkeletalMeshComponent->SetRelativeRotation(FRotator(0,0,0));
     SkeletalMeshComponent->SetRelativeLocation(MeshRestLocation);
-    const bool bBoosting = !IsMechaDestroyed() && (GetMechaMovement()->IsQuickBoosting() || GetMechaMovement()->IsAssaultBoosting() || GetMechaMovement()->IsAscending());
+    const bool bBoosting = !IsMechaDestroyed() && (CombatComponent->IsDashTravel() || GetMechaMovement()->IsQuickBoosting() || GetMechaMovement()->IsAssaultBoosting() || GetMechaMovement()->IsAscending());
     const float Scale = bBoosting ? 3.2f : 2.0f;
     Thruster->SetRelativeScale3D(FVector(Scale,Scale,Scale));
     if (bBoosting)
     {
-        const FVector Dir=GetMechaMovement()->IsAscending() ? FVector(0,0,1) : GetMechaMovement()->GetDriveDirection();
+        const FVector Dir=CombatComponent->IsDashTravel()?CombatComponent->GetDashDirection():GetMechaMovement()->IsAscending() ? FVector(0,0,1) : GetMechaMovement()->GetDriveDirection();
         const FQuat Local=GetActorQuat().Inverse();
         const FVector LocalDir=Local.RotateVector(Dir);
         FRotator JetRotation;JetRotation.LookDirection(LocalDir);
@@ -313,8 +323,9 @@ bool AMechaCharacter::CanOperate() const
 }
 void AMechaCharacter::Attack() { if(CanOperate())CombatComponent->RequestAttack(); }
 void AMechaCharacter::Jump() {TryMechaJump();}
+bool AMechaCharacter::TryMechaDashSlash() { return CanOperate()&&CombatComponent->RequestDashSlash(); }
 bool AMechaCharacter::TryMechaJump() {return CanOperate() && !CombatComponent->IsAttacking() && GetMechaMovement()->TryJump();}
-void AMechaCharacter::SetMechaAscendHeld(bool Value) {GetMechaMovement()->SetAscendHeld(CanOperate()&&Value);}
+void AMechaCharacter::SetMechaAscendHeld(bool Value) {GetMechaMovement()->SetAscendHeld(CanOperate()&&!CombatComponent->IsDashSkill()&&Value);}
 bool AMechaCharacter::TryMechaAssault()
 {
     if(!CanOperate()||(CombatComponent->IsAttacking()&&!CombatComponent->IsCharging())||!GetMechaMovement()->TryAssaultBoost())return false;
@@ -386,6 +397,8 @@ void AMechaCharacter::UpdateDebugKeys()
 }
 void AMechaCharacter::DebugResetMovement()
 {
+    LockOnComponent->Clear();
+    CombatComponent->DebugResetDashCooldown();
     CombatComponent->Cancel("시작 위치 복귀");
     GetMechaMovement()->StopMovementImmediately();
     GetRootComponent()->SetWorldLocationAndRotation(DebugStartLocation,DebugStartRotation,false);
@@ -441,7 +454,7 @@ bool AMechaCharacter::IsBarrierKeyDown() const
 }
 bool AMechaCharacter::TryDeployBarrier()
 {
-    if(!CanOperate()||BarrierCooldown>0||GetActiveBarrier())return false;
+    if(!CanOperate()||CombatComponent->IsDashSkill()||BarrierCooldown>0||GetActiveBarrier())return false;
     const bool bSphere=!GetMechaMovement()->IsMovingOnGround();
     FVector Center=GetActorLocation();
     if(!bSphere)Center.Z-=CapsuleComponent->GetScaledCapsuleHalfHeight();

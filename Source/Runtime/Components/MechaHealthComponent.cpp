@@ -22,7 +22,7 @@ bool UMechaHealthComponent::Repair(float Amount)
 bool UMechaHealthComponent::ReceiveHit(const FMechaHit& Hit)
 {
     if(!Super::ReceiveHit(Hit))return false;
-    if(auto* M=Cast<AMechaCharacter>(GetOwner()))M->GetMechaCombat()->NotifyChargeHit(Hit.bRanged);
+    if(auto* M=Cast<AMechaCharacter>(GetOwner())){M->GetMechaCombat()->NotifyChargeHit(Hit.bRanged);M->GetMechaCombat()->NotifyDashHit();}
     if(IsDestroyed())
     {
         if(auto* M=Cast<AMechaCharacter>(GetOwner()))M->HandleMechaDestroyed();
