@@ -28,9 +28,12 @@ public:
 	void UnPossess();
 	APawn* GetPawn() const { return PossessedPawn; }
 	virtual void InputKey(int32 Key, bool bDown);
-	bool IsKeyDown(int32 Key) const { return Key >= 0 && Key < 256 && bKeyDown[Key]; }
+	bool IsKeyDown(int32 Key) const { return !IsCinematicInputBlocked() && Key >= 0 && Key < 256 && bKeyDown[Key]; }
 	void InputAxis(EGameInputAxis Axis, float Delta);
 	void ClearInputState();
+	void PushCinematicInputBlock() { ++CinematicInputBlocks; ClearInputState(); }
+	void PopCinematicInputBlock() { if(CinematicInputBlocks>0)--CinematicInputBlocks; ClearInputState(); }
+	bool IsCinematicInputBlocked() const { return CinematicInputBlocks>0; }
 	AGameHUD* GetHUD() const { return HUD; }
 	void SetHUD(AGameHUD* InHUD) { HUD = InHUD; }
 	void SetCursorMode(ECursorMode Mode);
@@ -59,6 +62,7 @@ private:
 	APawn* PossessedPawn = nullptr;
 	AGameHUD* HUD = nullptr;
 	bool bKeyDown[256]{};
+	int32 CinematicInputBlocks=0;
 	float MouseAxisX = 0.0f;
 	float MouseAxisY = 0.0f;
 	float LookSensitivity = 0.1f;

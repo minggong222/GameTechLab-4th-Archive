@@ -32,6 +32,7 @@ void APlayerController::Tick(float DeltaTime)
 
 void APlayerController::ProcessPlayerInput(float DeltaTime)
 {
+	if (IsCinematicInputBlocked()) { ClearInputState(); return; }
 	if (!PossessedPawn) return;
 	if (GetWorld() && GetWorld()->GetGameMode() && !GetWorld()->GetGameMode()->AllowsPlayerControllerInput())
 	{
@@ -113,7 +114,7 @@ void APlayerController::InputKey(int32 Key, bool bDown)
 	const bool bJustPressed = bDown && !bKeyDown[Key];
 	bKeyDown[Key] = bDown;
 	ACharacter* Character = Cast<ACharacter>(PossessedPawn);
-	const bool bInputAllowed = GetWorld() && !GetWorld()->IsPaused() &&
+	const bool bInputAllowed = !IsCinematicInputBlocked() && GetWorld() && !GetWorld()->IsPaused() &&
 		(!GetWorld()->GetGameMode() || GetWorld()->GetGameMode()->AllowsPlayerControllerInput());
 	if (bJustPressed && (Key == static_cast<int32>(EKeyCode::K) || Key == static_cast<int32>(EKeyCode::L)))
 		KRS_LOG(Info, "[RagdollInput] key={}, allowed={}, pawn={}, testCharacter={}", Key,

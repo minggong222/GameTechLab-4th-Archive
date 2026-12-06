@@ -1,4 +1,5 @@
 #include "EnginePCH.h"
+#include "Gameplay/Actor/MechaFallCutscene.h"
 #include "Gameplay/Actor/MechaCharacter.h"
 #include "Components/MechaCombatComponent.h"
 #include "Gameplay/Actor/MechaTrainingDummy.h"
@@ -487,6 +488,9 @@ namespace LuaBindingsDetail
             return std::make_tuple(Move->IsQuickBoosting(),Move->GetQuickBoostCooldown(),Move->Velocity,Move->GetQuickBoostDirection());
         };
 
+        Actor["PlayMechaFallCutscene"] = [](const FLuaActorRef& R) { auto* C=Cast<AMechaFallCutscene>(R.Get()); return C && C->PlayCutscene(); };
+        Actor["SkipMechaFallCutscene"] = [](const FLuaActorRef& R) { if(auto* C=Cast<AMechaFallCutscene>(R.Get()))C->SkipCutscene(); };
+        Actor["GetMechaFallCutsceneState"] = [](const FLuaActorRef& R) { auto* C=Cast<AMechaFallCutscene>(R.Get()); return std::make_tuple(C && C->IsPlayingCutscene(),C?C->GetCutsceneTime():0.0f,C?C->GetImpactCount():0,C?C->GetWaveHitCount():0,C && C->HasCinematicControl(),C && C->IsPlayerInputBlocked()); };
         Actor["ReadMechaActionInput"]=[MechaOf](const FLuaActorRef& R){return MechaOf(R).ReadMechaActionInput();};
         Actor["TryMechaJump"]=[MechaOf](const FLuaActorRef& R){return MechaOf(R).TryMechaJump();};
         Actor["SetMechaAscendHeld"]=[MechaOf](const FLuaActorRef& R,bool V){MechaOf(R).SetMechaAscendHeld(V);};
