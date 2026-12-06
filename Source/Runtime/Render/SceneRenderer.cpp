@@ -14,6 +14,8 @@
 #include "Components/SkinnedMeshComponent.h"
 #include "Render/SkeletalMeshObject.h"
 #include "GameFramework/Actor.h"
+#include "GameFramework/PlayerController.h"
+#include "GameFramework/Pawn.h"
 #include "Engine/GameInstance.h"
 #include "Engine/GameplayStatics.h"
 #include "Engine/SceneManagement.h"
@@ -217,10 +219,8 @@ void FSceneRenderer::InitViews(FRenderer* Renderer, const FSceneRenderOptions& O
 	}
 
 	// 월드 프리미티브 수집 및 절두체 컬링
-	const UGameInstance* Game = UGameplayStatics::GetGameInstance(World);
 	const bool bBossVisibility = View.bGameView && View.bIsPerspective && !View.bIsWireframe &&
 		Options.bDrawPrimitives && !Options.bShowWorldNormal && !Options.bShowSceneDepth &&
-		Game && Game->GetValue("BossActive", 0.0) >= 1.0 &&
 		Renderer && Renderer->GetBossVisibilityConstants() &&
 		Renderer->GetBossVisibilityConstants()->GetBuffer() &&
 		FRenderResourceManager::FindShaderProgram("EngineResources/Shaders/BossVisibility.hlsl");
@@ -260,9 +260,24 @@ void FSceneRenderer::InitViews(FRenderer* Renderer, const FSceneRenderOptions& O
 
 void FSceneRenderer::FindBossOccluders()
 {
-	for (const auto* Proxy : RenderData.VisibleProxies)
-		if (IsLiveBoss(Proxy)) BossOutline.Add(Proxy);
-	if (BossOutline.IsEmpty()) return;
+	// Wall cutaways also protect the controlled pawn before combat and after boss death.
+	TArray<FAABB> FocusBounds;
+	const auto* Controller = World->GetPlayerController();
+	const auto* Pawn = Controller ? Controller->GetPawn() : nullptr;
+	if (const auto* Root = Pawn ? Cast<UPrimitiveComponent>(Pawn->GetRootComponent()) : nullptr)
+	{
+		const FBox Bounds = Root->CalcBounds();
+		FocusBounds.Add({ (Bounds.Min + Bounds.Max) * 0.5f, (Bounds.Max - Bounds.Min) * 0.5f });
+	}
+	const UGameInstance* Game = UGameplayStatics::GetGameInstance(World);
+	if (Game && Game->GetValue("BossActive", 0.0) >= 1.0)
+		for (const auto* Proxy : RenderData.VisibleProxies)
+			if (IsLiveBoss(Proxy))
+			{
+				BossOutline.Add(Proxy);
+				FocusBounds.Add(Proxy->GetBounds());
+			}
+	if (FocusBounds.IsEmpty()) return;
 
 	const FVector Right = View.ViewRotation.Quaternion().GetRightVector();
 	const FVector AbsRight(std::abs(Right.X), std::abs(Right.Y), std::abs(Right.Z));
@@ -272,12 +287,19 @@ void FSceneRenderer::FindBossOccluders()
 		const AActor* Owner = Component ? Component->GetOwner() : nullptr;
 		if (!Owner || !Owner->HasTag("BossCameraOccluder")) continue;
 
-		bool bObstructsBoss = false;
-		for (const auto* Boss : BossOutline)
+		// When the camera crosses a perimeter wall, fade all its panels together.
+		// A center ray alone leaves adjacent panels opaque, or misses a low wall
+		// when the camera is just high enough to see the pawn over its top edge.
+		const FVector CameraSide = View.ViewLocation - Proxy->GetBounds().Center;
+		const FVector PawnSide = Pawn ? Pawn->GetActorLocation() - Proxy->GetBounds().Center : FVector::ZeroVector;
+		bool bObstructsView = Pawn &&
+			((Owner->HasTag("BossCameraWallX") && CameraSide.X * PawnSide.X < 0.0f) ||
+			 (Owner->HasTag("BossCameraWallY") && CameraSide.Y * PawnSide.Y < 0.0f));
+		for (const FAABB& Bounds : FocusBounds)
 		{
-			const FAABB& Bounds = Boss->GetBounds();
+			if (bObstructsView) break;
 			const FVector Side = Right * (Bounds.Extent.Dot(AbsRight) * 0.45f);
-			const FVector Vertical(0, 0, Bounds.Extent.Z * 0.55f);
+			const FVector Vertical(0, 0, Bounds.Extent.Z * 0.9f);
 			for (const FVector& Offset : { FVector::ZeroVector, Vertical, -Vertical, Side, -Side })
 			{
 				const FVector Focus = Bounds.Center + Offset;
@@ -289,13 +311,13 @@ void FSceneRenderer::FindBossOccluders()
 				if (Component->LineTraceComponent({ View.ViewLocation, Delta / Distance }, Hit) &&
 					Hit.Distance < Distance - 0.05f)
 				{
-					bObstructsBoss = true;
+					bObstructsView = true;
 					break;
 				}
 			}
-			if (bObstructsBoss) break;
+			if (bObstructsView) break;
 		}
-		if (bObstructsBoss) BossOccluders.Add(Proxy);
+		if (bObstructsView) BossOccluders.Add(Proxy);
 	}
 	std::sort(BossOccluders.begin(), BossOccluders.end(), [this](const auto* A, const auto* B)
 	{
@@ -1162,7 +1184,7 @@ bool FSceneRenderer::AddViewportPasses(FRenderGraphBuilder& Graph, FRenderer* Re
 	}
 	if (!Options.bShowWorldNormal && Options.bDrawPrimitives)
 	{
-		if (!BossOutline.IsEmpty() &&
+		if ((!BossOutline.IsEmpty() || !BossOccluders.IsEmpty()) &&
 			!Graph.AddRasterPass(MakeViewportPass("BossVisibility", SceneColor, Depth),
 				[this, Renderer, Width = Targets.SceneColor->GetWidth(), Height = Targets.SceneColor->GetHeight()]
 				{ RenderBossVisibility(Renderer, Width, Height); }))
@@ -1497,7 +1519,15 @@ void FSceneRenderer::GatherViewVisibilityAndDynamicElements(FScene& Scene, FScen
 	RenderStats.TotalPrimitives = NumPrimitives;
 
 	const uint8* OccludedMask = nullptr;
-	if (Renderer && Renderer->GetGPUOcclusion().GetSettings().bEnabled)
+	// Hi-Z uses opaque occluder geometry. In a cutaway arena it would keep hiding
+	// the floor and props behind walls that the base pass is about to make transparent.
+	const bool bHasCutawayGeometry = bKeepBossVisible && std::any_of(VisibleProxies.begin(), VisibleProxies.end(),
+		[](const FPrimitiveSceneProxy* Proxy)
+		{
+			const AActor* Owner = Proxy->GetComponent()->GetOwner();
+			return Owner && Owner->HasTag("BossCameraOccluder");
+		});
+	if (Renderer && Renderer->GetGPUOcclusion().GetSettings().bEnabled && !bHasCutawayGeometry)
 	{
 		FGPUOcclusion& Occlusion = Renderer->GetGPUOcclusion();
 		if (Occlusion.Run(VisibleProxies.GetData(), static_cast<uint32>(VisibleProxies.Num()), View))

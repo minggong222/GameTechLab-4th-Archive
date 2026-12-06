@@ -213,7 +213,7 @@
                     "Keys": [
                       {
                         "Time": 88800,
-                        "Value": 13,
+                        "Value": 13.5,
                         "Interp": 0,
                         "TangentMode": 0,
                         "Arrive": 0,
@@ -221,7 +221,7 @@
                       },
                       {
                         "Time": 225600,
-                        "Value": 34,
+                        "Value": 39.75,
                         "Interp": 0,
                         "TangentMode": 0,
                         "Arrive": 0,
@@ -233,7 +233,7 @@
                     "Keys": [
                       {
                         "Time": 88800,
-                        "Value": -7,
+                        "Value": -8.75,
                         "Interp": 0,
                         "TangentMode": 0,
                         "Arrive": 0,
@@ -241,7 +241,7 @@
                       },
                       {
                         "Time": 225600,
-                        "Value": -5,
+                        "Value": -6.25,
                         "Interp": 0,
                         "TangentMode": 0,
                         "Arrive": 0,
@@ -253,7 +253,7 @@
                     "Keys": [
                       {
                         "Time": 88800,
-                        "Value": 9,
+                        "Value": 10.799999999999999,
                         "Interp": 0,
                         "TangentMode": 0,
                         "Arrive": 0,
@@ -261,7 +261,7 @@
                       },
                       {
                         "Time": 225600,
-                        "Value": 11,
+                        "Value": 13.2,
                         "Interp": 0,
                         "TangentMode": 0,
                         "Arrive": 0,
