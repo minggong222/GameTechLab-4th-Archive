@@ -1840,10 +1840,10 @@
                                     "Instance": {
                                         "ParameterOverrides": [
                                             {
-                                                "Name": "Texture0",
-                                                "ScalarValue": 0.0,
-                                                "TexturePath": "FBX/Mark23/Textures/Hand_D.png",
-                                                "Type": 2,
+                                                "Name": "SpecularFactor",
+                                                "ScalarValue": 0.10000000149011612,
+                                                "TexturePath": "",
+                                                "Type": 0,
                                                 "VectorValue": {
                                                     "W": 0.0,
                                                     "X": 0.0,
@@ -1852,7 +1852,47 @@
                                                 }
                                             }
                                         ],
-                                        "Parent": "DefaultMaterial",
+                                        "Parent": "",
+                                        "ParentMaterial": {
+                                            "Instance": {
+                                                "ParameterOverrides": [
+                                                    {
+                                                        "Name": "Shininess",
+                                                        "ScalarValue": 4.0,
+                                                        "TexturePath": "",
+                                                        "Type": 0,
+                                                        "VectorValue": {
+                                                            "W": 0.0,
+                                                            "X": 0.0,
+                                                            "Y": 0.0,
+                                                            "Z": 0.0
+                                                        }
+                                                    }
+                                                ],
+                                                "Parent": "",
+                                                "ParentMaterial": {
+                                                    "Instance": {
+                                                        "ParameterOverrides": [
+                                                            {
+                                                                "Name": "Texture0",
+                                                                "ScalarValue": 0.0,
+                                                                "TexturePath": "FBX/Mark23/Textures/Hand_D.png",
+                                                                "Type": 2,
+                                                                "VectorValue": {
+                                                                    "W": 0.0,
+                                                                    "X": 0.0,
+                                                                    "Y": 0.0,
+                                                                    "Z": 0.0
+                                                                }
+                                                            }
+                                                        ],
+                                                        "Parent": "DefaultMaterial",
+                                                        "Properties": {}
+                                                    }
+                                                },
+                                                "Properties": {}
+                                            }
+                                        },
                                         "Properties": {}
                                     }
                                 },
@@ -1870,6 +1910,18 @@
                                                     "Y": 0.0,
                                                     "Z": 0.0
                                                 }
+                                            },
+                                            {
+                                                "Name": "SpecularFactor",
+                                                "ScalarValue": 0.10000000149011612,
+                                                "TexturePath": "",
+                                                "Type": 0,
+                                                "VectorValue": {
+                                                    "W": 0.0,
+                                                    "X": 0.0,
+                                                    "Y": 0.0,
+                                                    "Z": 0.0
+                                                }
                                             }
                                         ],
                                         "Parent": "DefaultMaterial",
@@ -1880,10 +1932,34 @@
                                     "Instance": {
                                         "ParameterOverrides": [
                                             {
-                                                "Name": "Texture0",
-                                                "ScalarValue": 0.0,
-                                                "TexturePath": "FBX/Mark23/Textures/Mark23_D.png",
-                                                "Type": 2,
+                                                "Name": "Shininess",
+                                                "ScalarValue": 4.0,
+                                                "TexturePath": "",
+                                                "Type": 0,
+                                                "VectorValue": {
+                                                    "W": 0.0,
+                                                    "X": 0.0,
+                                                    "Y": 0.0,
+                                                    "Z": 0.0
+                                                }
+                                            },
+                                            {
+                                                "Name": "SpecularFactor",
+                                                "ScalarValue": 1.0,
+                                                "TexturePath": "",
+                                                "Type": 0,
+                                                "VectorValue": {
+                                                    "W": 0.0,
+                                                    "X": 0.0,
+                                                    "Y": 0.0,
+                                                    "Z": 0.0
+                                                }
+                                            },
+                                            {
+                                                "Name": "EmissiveFactor",
+                                                "ScalarValue": 1.0,
+                                                "TexturePath": "",
+                                                "Type": 0,
                                                 "VectorValue": {
                                                     "W": 0.0,
                                                     "X": 0.0,
@@ -1892,7 +1968,27 @@
                                                 }
                                             }
                                         ],
-                                        "Parent": "DefaultMaterial",
+                                        "Parent": "",
+                                        "ParentMaterial": {
+                                            "Instance": {
+                                                "ParameterOverrides": [
+                                                    {
+                                                        "Name": "Texture0",
+                                                        "ScalarValue": 0.0,
+                                                        "TexturePath": "FBX/Mark23/Textures/Mark23_D.png",
+                                                        "Type": 2,
+                                                        "VectorValue": {
+                                                            "W": 0.0,
+                                                            "X": 0.0,
+                                                            "Y": 0.0,
+                                                            "Z": 0.0
+                                                        }
+                                                    }
+                                                ],
+                                                "Parent": "DefaultMaterial",
+                                                "Properties": {}
+                                            }
+                                        },
                                         "Properties": {}
                                     }
                                 },
@@ -3713,69 +3809,6 @@
                     "Class": "AStaticMeshActor",
                     "Components": [
                         {
-                            "Class": "UBoxComponent",
-                            "DefaultSubobjectName": "",
-                            "Name": "UBoxComponent_0",
-                            "Parent": "",
-                            "Properties": {
-                                "AttachSocketName": "",
-                                "BodyInstance": {
-                                    "AngularDamping": 0.4000000059604645,
-                                    "CollisionEnabled": "QueryAndPhysics",
-                                    "CollisionResponses": {
-                                        "Camera": "Block",
-                                        "Destructible": "Block",
-                                        "Pawn": "Block",
-                                        "PhysicsBody": "Block",
-                                        "Vehicle": "Block",
-                                        "Visibility": "Block",
-                                        "Weapon": "Block",
-                                        "WorldDynamic": "Block",
-                                        "WorldStatic": "Block"
-                                    },
-                                    "LinearDamping": 0.20000000298023224,
-                                    "MassInKgOverride": 1,
-                                    "ObjectType": "PhysicsBody",
-                                    "bEnableGravity": true,
-                                    "bSimulatePhysics": true,
-                                    "bUseTriangleMesh": false
-                                },
-                                "BoxExtent": {
-                                    "X": 0.10724767789117184,
-                                    "Y": 0.039552780600443226,
-                                    "Z": 0.12382494918636244
-                                },
-                                "ShapeColor": 4286105710,
-                                "Transform": {
-                                    "Location": {
-                                        "X": -2.7432919760887273,
-                                        "Y": 0.530680452114216,
-                                        "Z": 0.48529186658493284
-                                    },
-                                    "Rotation": {
-                                        "W": 1,
-                                        "X": 0,
-                                        "Y": 0,
-                                        "Z": 0
-                                    },
-                                    "Scale": {
-                                        "X": 1,
-                                        "Y": 1,
-                                        "Z": 1
-                                    }
-                                },
-                                "bAutoActivate": true,
-                                "bCastHiddenShadow": false,
-                                "bCastShadow": false,
-                                "bDrawOnlyIfSelected": true,
-                                "bGenerateOverlapEvents": true,
-                                "bHiddenInGame": false,
-                                "bReceiveShadow": false,
-                                "bReceivesDecals": true,
-                                "bVisible": true
-                            }
-                        },
-                        {
                             "Class": "USceneComponent",
                             "DefaultSubobjectName": "DefaultSceneRoot",
                             "Name": "DefaultSceneRoot",
@@ -3784,20 +3817,20 @@
                                 "AttachSocketName": "",
                                 "Transform": {
                                     "Location": {
-                                        "X": 0,
-                                        "Y": 0,
-                                        "Z": 0
+                                        "X": 0.0,
+                                        "Y": 0.0,
+                                        "Z": 0.0
                                     },
                                     "Rotation": {
-                                        "W": 1,
-                                        "X": 0,
-                                        "Y": 0,
-                                        "Z": 0
+                                        "W": 1.0,
+                                        "X": 0.0,
+                                        "Y": 0.0,
+                                        "Z": 0.0
                                     },
                                     "Scale": {
-                                        "X": 1,
-                                        "Y": 1,
-                                        "Z": 1
+                                        "X": 1.0,
+                                        "Y": 1.0,
+                                        "Z": 1.0
                                     }
                                 },
                                 "bAutoActivate": true,
@@ -3828,7 +3861,7 @@
                                         "WorldStatic": "Block"
                                     },
                                     "LinearDamping": 0.009999999776482582,
-                                    "MassInKgOverride": 0,
+                                    "MassInKgOverride": 0.0,
                                     "ObjectType": "WorldDynamic",
                                     "bEnableGravity": false,
                                     "bSimulatePhysics": false,
@@ -3837,15 +3870,15 @@
                                 "StaticMesh": "FBX/medic/medic_Static.fbx.bin",
                                 "Transform": {
                                     "Location": {
-                                        "X": -0.017684815293108613,
-                                        "Y": -0.030240450626484033,
-                                        "Z": -0.01598569564453367
+                                        "X": -0.0176848154515028,
+                                        "Y": -0.03024045005440712,
+                                        "Z": -0.015985695645213127
                                     },
                                     "Rotation": {
-                                        "W": 1,
-                                        "X": 0,
-                                        "Y": 0,
-                                        "Z": 0
+                                        "W": 1.0,
+                                        "X": 0.0,
+                                        "Y": 0.0,
+                                        "Z": 0.0
                                     },
                                     "Scale": {
                                         "X": 0.0010000000474974513,
@@ -3862,6 +3895,69 @@
                                 "bReceiveShadow": true,
                                 "bReceivesDecals": true,
                                 "bUseComplexAsSimpleCollision": false,
+                                "bVisible": true
+                            }
+                        },
+                        {
+                            "Class": "UBoxComponent",
+                            "DefaultSubobjectName": "",
+                            "Name": "UBoxComponent_0",
+                            "Parent": "",
+                            "Properties": {
+                                "AttachSocketName": "",
+                                "BodyInstance": {
+                                    "AngularDamping": 0.4000000059604645,
+                                    "CollisionEnabled": "QueryAndPhysics",
+                                    "CollisionResponses": {
+                                        "Camera": "Block",
+                                        "Destructible": "Block",
+                                        "Pawn": "Block",
+                                        "PhysicsBody": "Block",
+                                        "Vehicle": "Block",
+                                        "Visibility": "Block",
+                                        "Weapon": "Block",
+                                        "WorldDynamic": "Block",
+                                        "WorldStatic": "Block"
+                                    },
+                                    "LinearDamping": 0.20000000298023224,
+                                    "MassInKgOverride": 1.0,
+                                    "ObjectType": "PhysicsBody",
+                                    "bEnableGravity": true,
+                                    "bSimulatePhysics": true,
+                                    "bUseTriangleMesh": false
+                                },
+                                "BoxExtent": {
+                                    "X": 0.10724768042564392,
+                                    "Y": 0.039552781730890274,
+                                    "Z": 0.12382494658231735
+                                },
+                                "ShapeColor": 4286105710,
+                                "Transform": {
+                                    "Location": {
+                                        "X": -2.7432920932769775,
+                                        "Y": 0.5306804776191711,
+                                        "Z": 0.48529186844825745
+                                    },
+                                    "Rotation": {
+                                        "W": 1.0,
+                                        "X": 0.0,
+                                        "Y": 0.0,
+                                        "Z": 0.0
+                                    },
+                                    "Scale": {
+                                        "X": 1.0,
+                                        "Y": 1.0,
+                                        "Z": 1.0
+                                    }
+                                },
+                                "bAutoActivate": true,
+                                "bCastHiddenShadow": false,
+                                "bCastShadow": false,
+                                "bDrawOnlyIfSelected": true,
+                                "bGenerateOverlapEvents": true,
+                                "bHiddenInGame": false,
+                                "bReceiveShadow": false,
+                                "bReceivesDecals": true,
                                 "bVisible": true
                             }
                         }
