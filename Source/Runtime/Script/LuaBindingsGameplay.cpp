@@ -15,6 +15,7 @@
 #include "Gameplay/Actor/BossShieldDome.h"
 #include "Gameplay/Actor/ProjectileActor.h"
 #include "UI/MechaMovementDebugWidget.h"
+#include "UI/MechaHUDWidget.h"
 #include "GameFramework/PlayerController.h"
 #include "Gameplay/Animation/MechaAnimInstance.h"
 #include "LuaBindingsInternal.h"
@@ -364,6 +365,7 @@ namespace LuaBindingsDetail
         Actor["ClearMechaChargeScriptInput"]=[MechaOf](const FLuaActorRef& R){MechaOf(R).GetMechaCombat()->ClearChargeScriptInput();};
         Actor["TryMechaDashSlash"]=[MechaOf](const FLuaActorRef& R){return MechaOf(R).TryMechaDashSlash();};
         Actor["GetMechaDashState"]=[MechaOf](const FLuaActorRef& R){auto* C=MechaOf(R).GetMechaCombat();return std::make_tuple(C->GetDashPhase(),C->GetDashCooldown(),C->GetDashDirection(),C->HitCount,C->Elapsed,C->GetDashRibbonParticles());};
+        Actor["GetMechaBoostFXState"]=[MechaOf](const FLuaActorRef& R){auto& M=MechaOf(R);return std::make_tuple(M.GetBoostFXMode(),M.GetBoostFXLiveParticles(),M.GetBoostFXEmittingNozzles(),M.GetBoostFXQuickStarts(),M.GetBoostFXAssaultStarts(),M.IsBoostFXReady());};
         Actor["GetMechaDashFXState"]=[MechaOf](const FLuaActorRef& R){auto* C=MechaOf(R).GetMechaCombat();const auto S=C->GetDashSparkStats();return std::make_tuple(C->GetDashRibbonParticles(),int(S.X),int(S.Y),int(S.Z),C->GetDashSparkMaxGap());};
         Actor["ToggleMechaLockOn"]=[MechaOf](const FLuaActorRef& R){return MechaOf(R).GetMechaLockOn()->Toggle();};
         Actor["SetMechaLockTarget"]=[MechaOf](const FLuaActorRef& R,const FLuaActorRef& T){return MechaOf(R).GetMechaLockOn()->SetTarget(T.Get());};
@@ -374,6 +376,50 @@ namespace LuaBindingsDetail
         Actor["GetMechaLockState"]=[MechaOf](const FLuaActorRef& R){auto* L=MechaOf(R).GetMechaLockOn();return std::make_tuple(FLuaActorRef::Make(L->GetTarget()),L->GetAimPoint(),L->GetOccludedTime(),L->GetMovementYaw());};
         Actor["GetMechaWaveState"]=[MechaOf](const FLuaActorRef& R){auto* C=MechaOf(R).GetMechaCombat();return std::make_tuple(C->GetLastWaveDirection(),C->GetLastWavePosition(),C->GetChargeAimDirection());};
         Actor["GetMechaChargeState"]=[MechaOf](const FLuaActorRef& R){auto* C=MechaOf(R).GetMechaCombat();return std::make_tuple(C->IsCharging(),C->GetChargeStage(),C->GetChargeTime(),C->GetChargeCooldown(),C->IsChargeSkill());};
+        Actor["GetMechaFeedbackState"]=[MechaOf](const FLuaActorRef& R)
+        {auto* C=MechaOf(R).GetMechaCombat();return std::make_tuple(int(C->GetHitFeedback()),C->GetHitFeedbackRemaining(),C->GetRingEmphasisRemaining(),C->GetHitSoundCount(),C->GetKillSoundCount());};
+        Actor["ResetMechaHUDFeedback"]=[MechaOf](const FLuaActorRef& R){MechaOf(R).GetMechaCombat()->ClearHitFeedback();};
+        Actor["DebugMechaReceiverHit"]=[MechaOf](const FLuaActorRef& R,const FLuaActorRef& Target,float Damage,bool Strong,bool Ranged,uint64 Id)
+        {
+            auto& M=MechaOf(R);auto* A=Target.Get();
+            if(A)for(auto* Component:A->GetComponents())if(auto* Receiver=Cast<UMechaDamageReceiverComponent>(Component))
+            {
+                FMechaHit Hit;Hit.Attacker=&M;Hit.Damage=Damage;Hit.bStrongFeedback=Strong;Hit.bRanged=Ranged;Hit.AttackId=Id;
+                Hit.Origin=M.GetActorLocation();Hit.Position=A->GetActorLocation();Hit.Direction=(Hit.Position-Hit.Origin).GetSafeNormal();Hit.bHasOrigin=true;
+                const bool Accepted=Receiver->ReceiveHit(Hit);return std::make_tuple(Accepted,int(Receiver->LastHitOutcome),Receiver->Health);
+            }
+            return std::make_tuple(false,0,0.f);
+        };
+        Actor["GetMechaAimState"]=[MechaOf](const FLuaActorRef& R)
+        {
+            auto& M=MechaOf(R);auto* Camera=M.GetMechaCamera();auto* C=M.GetMechaCombat();
+            return std::make_tuple(Camera->GetWorldLocation(),Camera->GetWorldRotation().Quaternion().GetForwardVector(),C->GetChargeAimPoint(),M.GetActorLocation()+FVector(0,0,.5f),C->GetChargeAimDirection());
+        };
+        Actor["GetMechaHUDState"]=[MechaOf](const FLuaActorRef& R)
+        {
+            auto& M=MechaOf(R);auto* HUD=M.GetMechaHUD();const FUIRect Rect=HUD?HUD->GetCachedRect():FUIRect{};
+            const auto L=FMechaHUDLayout::FromRect(Rect);auto* C=M.GetMechaCombat();
+            return std::make_tuple(UMechaHUDWidget::ShouldDraw(&M),M.CanDeployBarrier(),M.CanOperate()&&C->CanStartDashSlash(),M.CanOperate()&&C->CanStartCharge(),
+                Rect.W,Rect.H,L.CenterX,L.CenterY,L.LeftX,L.SkillsX,L.BottomY,L.Scale);
+        };
+        // Explicit diagnostic readback uses the real widget's draw list, not a mock renderer.
+        Actor["GetMechaHUDDrawStats"]=[MechaOf](const FLuaActorRef& R)
+        {
+            auto& M=MechaOf(R);auto* HUD=M.GetMechaHUD();FUIDrawList List;
+            if(HUD)HUD->Paint(List,1);
+            const FUIRect Rect=HUD?HUD->GetCachedRect():FUIRect{};const auto L=FMechaHUDLayout::FromRect(Rect);
+            int Red=0,CenterRed=0,CenterWhite=0,Outside=0;float RedRadius=0;
+            for(const auto& V:List.GetVertices())
+            {
+                const float DX=V.Position.X-L.CenterX,DY=V.Position.Y-L.CenterY;
+                const float Radius=std::sqrt(DX*DX+DY*DY);
+                const bool IsRed=V.Color.R>.9f&&V.Color.G<.3f&&V.Color.A>.5f;
+                if(IsRed){++Red;RedRadius=std::max(RedRadius,Radius);if(Radius<5*L.Scale)++CenterRed;}
+                if(Radius<5*L.Scale&&V.Color.R>.8f&&V.Color.G>.8f)++CenterWhite;
+                if(V.Position.X<Rect.X-.1f||V.Position.X>Rect.X+Rect.W+.1f||V.Position.Y<Rect.Y-.1f||V.Position.Y>Rect.Y+Rect.H+.1f)++Outside;
+            }
+            return std::make_tuple(List.GetVertices().Num(),Red,CenterRed,CenterWhite,Outside,RedRadius,L.Scale);
+        };
         Actor["DebugMechaChargeHit"]=[MechaOf](const FLuaActorRef& R,bool Ranged){MechaOf(R).GetMechaCombat()->DebugChargeHit(Ranged);};
         Actor["ApplyMechaPointDamage"]=[MechaOf](const FLuaActorRef& R,const FLuaActorRef& Source,float Amount,const FVector& Origin,const FVector& Impact,uint64 Id){FMechaHit H;H.Attacker=Source.Get();H.Damage=Amount;H.Origin=Origin;H.Position=Impact;H.Direction=(Impact-Origin).GetSafeNormal();H.bHasOrigin=true;H.AttackId=Id;return MechaOf(R).GetMechaHealth()->ReceiveHit(H);};
         Actor["LaunchProjectile"]=[](const FLuaActorRef& R,const FVector& Position,const FVector& Direction){auto* P=Cast<AProjectileActor>(&Deref(R));if(!P||!std::isfinite(Direction.X)||!std::isfinite(Direction.Y)||!std::isfinite(Direction.Z)||Direction.SizeSquared()<.0001f)return false;P->Launch(Position,Direction,true);return P->IsInFlight();};
@@ -400,7 +446,14 @@ namespace LuaBindingsDetail
                 sol::object Attacker=Hit.Attacker?sol::make_object(L,FLuaActorRef::Make(Hit.Attacker)):sol::make_object(L,sol::lua_nil);
                 sol::protected_function_result Call=Func(Hit.Damage,Attacker,Hit.Direction,Hit.Position,Hit.bRanged,static_cast<double>(Hit.AttackId));
                 if(!Call.valid()){sol::error Err=Call;KRS_LOG(Error,"[Lua] {} : OnMechaHit() Error\n{}",Instance->GetPath(),Err.what());continue;}
-                if(Call.return_count()>0&&Call.get<sol::object>(0).is<bool>()&&Call.get<bool>(0))return true;
+                const bool Accepted=Call.return_count()>0&&Call.get<sol::object>(0).is<bool>()&&Call.get<bool>(0);
+                if(Call.return_count()>1&&Call.get<sol::object>(1).is<FString>())
+                {
+                    const auto Outcome=Call.get<FString>(1);
+                    Receiver.LastHitOutcome=Outcome=="kill"?EMechaHitOutcome::Kill:Outcome=="damage"?EMechaHitOutcome::Damage:
+                        Outcome=="blocked"?EMechaHitOutcome::Blocked:EMechaHitOutcome::None;
+                }
+                if(Accepted)return true;
             }
             return false;
         };
@@ -438,6 +491,10 @@ namespace LuaBindingsDetail
             return true;
         };
 
+        // 스킬 동작 (Mecha/MechaGAS.lua): 1 회전 베기, 2 대지 강타, 3 검풍 난무
+        Actor["PlayMechaSkillPose"]=[MechaOf](const FLuaActorRef& R,int Skill,float Duration){auto* P=MechaOf(R).GetMechaAnimInstance();if(!P||Skill<1||Skill>3||!std::isfinite(Duration))return false;P->PlaySkill(Skill,Duration);return true;};
+        Actor["StopMechaSkillPose"]=[MechaOf](const FLuaActorRef& R){auto* P=MechaOf(R).GetMechaAnimInstance();if(P)P->StopSkill();};
+        Actor["IsMechaSkillPosing"]=[MechaOf](const FLuaActorRef& R){auto* P=MechaOf(R).GetMechaAnimInstance();return P&&P->IsSkillPlaying();};
         Actor["SetDropPreviewFists"]=[MechaOf](const FLuaActorRef& R,bool Enabled){auto* P=MechaOf(R).GetMechaAnimInstance();if(!P)return false;P->SetDropFistsEnabled(Enabled);return true;};
         Actor["GetDropPreviewAnchors"]=[MechaOf](const FLuaActorRef& R){auto* M=MechaOf(R).GetSkeletalMeshComponent();int H=M->FindBoneIndex("HD_Head"),C=M->FindBoneIndex("BD_Spine2");if(H<0||C<0)throw sol::error("Drop preview head/chest bone missing");return std::make_tuple(FTransform(M->GetBoneWorldMatrix(H)).Location,FTransform(M->GetBoneWorldMatrix(C)).Location);};
         Actor["GetDropPreviewEye"]=[](const FLuaActorRef& R){FMinimalViewInfo V;Deref(R).CalcCamera(0,V);return std::make_tuple(V.Location,V.Rotation);};
@@ -475,6 +532,11 @@ namespace LuaBindingsDetail
         Actor["SetMechaIntent"] = [MechaOf](const FLuaActorRef& Ref, const FVector& Move, float Yaw) { MechaOf(Ref).SetMechaIntent(Move, Yaw); };
         Actor["ApplyMovementTuning"] = [MechaOf](const FLuaActorRef& Ref, float S, float A, float B, float R) { return MechaOf(Ref).ApplyMovementTuning(S, A, B, R); };
         Actor["ApplyCameraTuning"] = [MechaOf](const FLuaActorRef& Ref, float D, float H, float F) { return MechaOf(Ref).ApplyCameraTuning(D, H, F); };
+        Actor["ApplyBoostViewTuning"] = [MechaOf](const FLuaActorRef& Ref, float QuickFOV, float LaunchFOV, float CruiseFOV,
+            float QuickBlur, float LaunchBlur, float CruiseBlur, float AttackTime, float ReleaseTime, float SettleTime) {
+            return MechaOf(Ref).ApplyBoostViewTuning(QuickFOV, LaunchFOV, CruiseFOV,
+                QuickBlur, LaunchBlur, CruiseBlur, AttackTime, ReleaseTime, SettleTime);
+        };
 
         Actor["ApplyCameraResponseTuning"] = [MechaOf](const FLuaActorRef& Ref, float S, float F, float Front, float Side, float Back, float Vertical, float Blend) {
             return MechaOf(Ref).ApplyCameraResponseTuning(S, F, Front, Side, Back, Vertical, Blend);
@@ -1135,6 +1197,11 @@ namespace LuaBindingsDetail
 					return sol::nullopt;
 				UParticleSystemComponent* Particles = Spawned->GetParticleSystemComponent();
 				Particles->SetTemplate(System);
+				// options.scale: 이펙트 크기 배율 (숫자 하나)
+				if (Options)
+					if (sol::optional<float> Scale = (*Options)["scale"]; Scale && *Scale > 0.0f && std::isfinite(*Scale))
+						if (USceneComponent* RootComp = Spawned->GetRootComponent())
+							RootComp->SetRelativeScale3D(FVector(*Scale, *Scale, *Scale));
 				World->FinishSpawningActor(Spawned);
 				Particles->Activate(true);
 

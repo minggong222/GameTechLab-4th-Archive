@@ -1,5 +1,6 @@
 #include "EnginePCH.h"
 #include "MechaCharacter.h"
+#include "MechaBoostEffects.h"
 #include "MechaBarrier.h"
 #include "GundamCharacter.h"
 #include "Components/MechaHealthComponent.h"
@@ -57,7 +58,7 @@ AMechaCharacter::AMechaCharacter()
     CameraComponent = CreateDefaultSubobject<UCameraComponent>("CameraComponent");
     CameraComponent->SetupAttachment(SpringArmComponent);
     CameraComponent->SetExternalInputManaged(true);
-    CameraComponent->SetFieldOfView(75.0f);
+    CameraComponent->SetFieldOfView(BaseCameraFOV);
     ControllerScript = CreateDefaultSubobject<UScriptComponent>("MechaControllerScript");
     // Movement ticks this script explicitly before consuming its command.
     ControllerScript->PrimaryComponentTick.bCanEverTick = false;
@@ -80,11 +81,6 @@ AMechaCharacter::AMechaCharacter()
     QuickBoostAudio->SetupAttachment(CapsuleComponent);
     QuickBoostAudio->SoundPath = "Audio/MechaQuickBoost.wav";
     QuickBoostAudio->VolumeMultiplier = 0.4f;
-    Thruster = CreateDefaultSubobject<UParticleSystemComponent>("MechaThruster");
-    Thruster->SetupAttachment(CapsuleComponent);
-    Thruster->SetRelativeLocation(FVector(-0.55f, 0.0f, 0.4f));
-    Thruster->SetRelativeScale3D(FVector(2.0f, 2.0f, 2.0f));
-    Thruster->SetAutoActivate(false);
     EnsureVisualAssets();
 }
 UMechaMovementComponent* AMechaCharacter::GetMechaMovement() const
@@ -117,26 +113,11 @@ void AMechaCharacter::BeginPlay()
     {
         // 강하 충격파·추진기 파티클(BoostShockwave, FootThruster ...)이 건담 머티리얼을 쓴다: 건담이 없는 씬에서도 등록
         AGundamCharacter::EnsureParticleMaterials();
-        if (!UAssetManager::FindLoadedAsset("MechaThrusterGlow"))
-        {
-            if (auto* Texture = UAssetManager::GetAssetByPath<UTexture2D>("Engine/Textures/BeamGlow.png"))
-            {
-                auto* Material = NewObject<UMaterial>();
-                Material->PSOType = EPSOType::Particle_Additive;
-                Material->Shader = FRenderResourceManager::GetShaderProgram("EngineResources/Shaders/ParticleSpriteShader.hlsl");
-                Material->Textures.Add(Texture);
-                Material->BlendState = EBlendState::Additive;
-                Material->DepthStencilState = EDepthStencilState::ReadOnly;
-                Material->SamplerState = ESamplerState::LinearClamp;
-                UAssetManager::Get().RegisterAsset("MechaThrusterGlow", Material);
-            }
-        }
-        if (auto* Effect = UAssetManager::LoadParticleSystem("Particles/MechaThruster.particle"))
-            Thruster->InitializeSystem(Effect);
     }
     if (!SkeletalMeshComponent->GetAnimInstance())
         SkeletalMeshComponent->SetAnimInstance(NewObject<UMechaAnimInstance>(SkeletalMeshComponent));
     Super::BeginPlay();
+    BoostEffects = new FMechaBoostEffects(*this);
     // The mesh is constructed before movement, but both tick in PrePhysics.
     // Append animation after movement so its pose uses this frame's attack time.
     auto& AnimationTick = SkeletalMeshComponent->PrimaryComponentTick;
@@ -220,7 +201,27 @@ bool AMechaCharacter::ApplyCameraTuning(float Distance, float Height, float FOV)
     if (!std::isfinite(Distance) || !std::isfinite(Height) || !std::isfinite(FOV) || Distance <= 0 || FOV < 30 || FOV > 120) return false;
     SpringArmComponent->TargetArmLength = Distance;
     SpringArmComponent->TargetOffset = FVector(0.0f, 0.0f, Height);
-    CameraComponent->SetFieldOfView(FOV);
+    BaseCameraFOV = FOV;
+    CameraComponent->SetFieldOfView(BaseCameraFOV + BoostFOVOffset);
+    return true;
+}
+bool AMechaCharacter::ApplyBoostViewTuning(float QuickFOV, float LaunchFOV, float CruiseFOV,
+    float QuickBlur, float LaunchBlur, float CruiseBlur, float AttackTime, float ReleaseTime, float SettleTime)
+{
+    const auto InRange = [](float Value, float Min, float Max) { return Value >= Min && Value <= Max; };
+    if (!InRange(QuickFOV, 0.0f, 30.0f) || !InRange(LaunchFOV, 0.0f, 30.0f) || !InRange(CruiseFOV, 0.0f, 30.0f) ||
+        !InRange(QuickBlur, 0.0f, 0.15f) || !InRange(LaunchBlur, 0.0f, 0.15f) || !InRange(CruiseBlur, 0.0f, 0.15f) ||
+        !InRange(AttackTime, 0.01f, 2.0f) || !InRange(ReleaseTime, 0.01f, 2.0f) || !InRange(SettleTime, 0.01f, 2.0f))
+        return false;
+    QuickBoostFOV = QuickFOV;
+    AssaultLaunchFOV = LaunchFOV;
+    AssaultCruiseFOV = CruiseFOV;
+    QuickBoostBlur = QuickBlur;
+    AssaultLaunchBlur = LaunchBlur;
+    AssaultCruiseBlur = CruiseBlur;
+    BoostViewAttack = AttackTime;
+    BoostViewRelease = ReleaseTime;
+    AssaultViewSettle = SettleTime;
     return true;
 }
 void AMechaCharacter::Landed(const FHitResult& Hit)
@@ -248,7 +249,69 @@ void AMechaCharacter::Tick(float DeltaTime)
     if(!Controlled&&HUDWidget)HUDWidget->Destroy();
     UpdateDebugKeys();
     CombatComponent->UpdateBlade(DeltaTime);
+    // PostPhysics: collect wave, blade and dash results before choosing one sound.
+    CombatComponent->UpdateHitFeedback(DeltaTime);
     UpdateMovementPresentation(DeltaTime);
+    UpdateBoostView(DeltaTime, Controlled);
+}
+void AMechaCharacter::UpdateBoostView(float DeltaTime, bool bControlled)
+{
+    if (!bControlled || IsMechaDestroyed())
+    {
+        BoostFOVOffset = 0.0f;
+        AssaultViewTime = 0.0f;
+        BoostBlur = FVector::ZeroVector;
+        CameraComponent->SetFieldOfView(BaseCameraFOV);
+        CameraComponent->SetBoostBlur(BoostBlur);
+        return;
+    }
+    if (DeltaTime <= 0.0f) return;
+
+    const auto* Move = GetMechaMovement();
+    const bool bQuick = Move->IsQuickBoosting();
+    const bool bAssault = Move->IsAssaultBoosting();
+    const auto SmoothStep = [](float T)
+    {
+        T = std::clamp(T, 0.0f, 1.0f);
+        return T * T * (3.0f - 2.0f * T);
+    };
+    float TargetFOV = 0.0f;
+    float TargetBlur = 0.0f;
+    float ReferenceSpeed = 1.0f;
+    if (bAssault)
+    {
+        const float Settle = SmoothStep(AssaultViewTime / AssaultViewSettle);
+        TargetFOV = FMath::Lerp(AssaultLaunchFOV, AssaultCruiseFOV, Settle);
+        TargetBlur = FMath::Lerp(AssaultLaunchBlur, AssaultCruiseBlur, Settle);
+        ReferenceSpeed = Move->GetAssaultSpeed();
+        AssaultViewTime = std::min(AssaultViewTime + DeltaTime, AssaultViewSettle);
+    }
+    else
+    {
+        AssaultViewTime = 0.0f;
+    }
+    if (bQuick)
+    {
+        const float Remaining = Move->GetQuickBoostRemaining() / Move->GetQuickBoostDuration();
+        const float Pulse = SmoothStep(Remaining / 0.60f);
+        TargetFOV = std::max(TargetFOV, FMath::Lerp(TargetFOV, QuickBoostFOV, Pulse));
+        TargetBlur = std::max(TargetBlur, FMath::Lerp(TargetBlur, QuickBoostBlur, Pulse));
+        ReferenceSpeed = Move->CruiseSpeed * CmToWorld;
+    }
+
+    const FVector Velocity = Move->Velocity;
+    const float SpeedWeight = SmoothStep(Velocity.Size() / std::max(ReferenceSpeed * 0.65f, 0.01f));
+    const FVector BlurTarget = Velocity.GetSafeNormal() * (TargetBlur * SpeedWeight);
+    const auto ResponseAlpha = [DeltaTime](float Time) { return 1.0f - std::exp(-3.0f * DeltaTime / Time); };
+    BoostFOVOffset = FMath::Lerp(BoostFOVOffset, TargetFOV,
+        ResponseAlpha(TargetFOV > BoostFOVOffset ? BoostViewAttack : BoostViewRelease));
+    // Reduce the smear quickly when collision cuts speed, even during an active boost.
+    const float BlurResponse = bQuick || bAssault ? BoostViewAttack : BoostViewRelease;
+    BoostBlur += (BlurTarget - BoostBlur) * ResponseAlpha(BlurResponse);
+    if (BoostFOVOffset < 0.01f) BoostFOVOffset = 0.0f;
+    if (BoostBlur.SizeSquared() < 0.00000025f) BoostBlur = FVector::ZeroVector;
+    CameraComponent->SetFieldOfView(BaseCameraFOV + BoostFOVOffset);
+    CameraComponent->SetBoostBlur(BoostBlur);
 }
 void AMechaCharacter::UpdateMovementPresentation(float DeltaTime)
 {
@@ -258,30 +321,18 @@ void AMechaCharacter::UpdateMovementPresentation(float DeltaTime)
     SkeletalMeshComponent->SetRelativeRotation(FRotator(0,0,0));
     SkeletalMeshComponent->SetRelativeLocation(MeshRestLocation);
     const bool bBoosting = !IsMechaDestroyed() && (CombatComponent->IsDashTravel() || GetMechaMovement()->IsQuickBoosting() || GetMechaMovement()->IsAssaultBoosting() || GetMechaMovement()->IsAscending());
-    const float Scale = bBoosting ? 3.2f : 2.0f;
-    Thruster->SetRelativeScale3D(FVector(Scale,Scale,Scale));
-    if (bBoosting)
-    {
-        const FVector Dir=CombatComponent->IsDashTravel()?CombatComponent->GetDashDirection():GetMechaMovement()->IsAscending() ? FVector(0,0,1) : GetMechaMovement()->GetDriveDirection();
-        const FQuat Local=GetActorQuat().Inverse();
-        const FVector LocalDir=Local.RotateVector(Dir);
-        FRotator JetRotation;JetRotation.LookDirection(LocalDir);
-        Thruster->SetRelativeRotation(JetRotation);
-    }
-    else Thruster->SetRelativeRotation(FRotator(0,0,0));
     const float Ratio = bBoosting ? 1.0f : std::clamp(GetMechaMovement()->GetPlanarSpeed() / Speed, 0.0f, 1.0f);
     if (Ratio > 0.02f)
     {
         if (!ThrusterAudio->IsPlaying()) ThrusterAudio->Play();
         ThrusterAudio->SetVolumeMultiplier(0.25f * Ratio);
         ThrusterAudio->SetPitchMultiplier(0.8f + Ratio * 0.4f);
-        if (!Thruster->IsActive()) Thruster->Activate();
     }
     else
     {
         if (ThrusterAudio->IsPlaying()) ThrusterAudio->Stop();
-        if (Thruster->IsActive()) Thruster->Deactivate();
     }
+    if (BoostEffects) BoostEffects->Update(DeltaTime);
 }
 
 bool AMechaCharacter::ApplyCameraResponseTuning(float Slow, float Fast, float Forward, float Side, float Back, float Vertical, float Blend)
@@ -408,6 +459,7 @@ void AMechaCharacter::DebugResetMovement()
 }
 void AMechaCharacter::EndPlay()
 {
+    delete BoostEffects; BoostEffects=nullptr;
     CombatComponent->Cancel("종료");
     SetDebugControlsOpen(false);
     if(DebugWidget)DebugWidget->Destroy();
@@ -452,9 +504,13 @@ bool AMechaCharacter::IsBarrierKeyDown() const
     DWORD Process=0;GetWindowThreadProcessId(GetForegroundWindow(),&Process);
     return CanOperate()&&Process==GetCurrentProcessId()&&!GetController()->UsesFreeCursorInput()&&GetController()->IsKeyDown('Q');
 }
+bool AMechaCharacter::CanDeployBarrier() const
+{
+    return CanOperate()&&!CombatComponent->IsDashSkill()&&BarrierCooldown<=0&&!GetActiveBarrier();
+}
 bool AMechaCharacter::TryDeployBarrier()
 {
-    if(!CanOperate()||CombatComponent->IsDashSkill()||BarrierCooldown>0||GetActiveBarrier())return false;
+    if(!CanDeployBarrier())return false;
     const bool bSphere=!GetMechaMovement()->IsMovingOnGround();
     FVector Center=GetActorLocation();
     if(!bSphere)Center.Z-=CapsuleComponent->GetScaledCapsuleHalfHeight();
@@ -471,3 +527,11 @@ void AMechaCharacter::HandleMechaDestroyed()
     SetDebugControlsOpen(false);if(auto* B=GetActiveBarrier())B->Collapse();
     KRS_LOG(Info,"[Mecha] Robot destroyed; gameplay input disabled");
 }
+
+AMechaCharacter::~AMechaCharacter() { delete BoostEffects; }
+int32 AMechaCharacter::GetBoostFXMode() const { return BoostEffects?BoostEffects->Mode:0; }
+int32 AMechaCharacter::GetBoostFXLiveParticles() const { return BoostEffects?BoostEffects->LiveParticles():0; }
+int32 AMechaCharacter::GetBoostFXEmittingNozzles() const { return BoostEffects?BoostEffects->EmittingNozzles():0; }
+int32 AMechaCharacter::GetBoostFXQuickStarts() const { return BoostEffects?BoostEffects->QuickStarts:0; }
+int32 AMechaCharacter::GetBoostFXAssaultStarts() const { return BoostEffects?BoostEffects->AssaultStarts:0; }
+bool AMechaCharacter::IsBoostFXReady() const { return BoostEffects&&BoostEffects->Ready; }

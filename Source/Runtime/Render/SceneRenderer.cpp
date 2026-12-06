@@ -1067,6 +1067,15 @@ bool FSceneRenderer::AddViewportPasses(FRenderGraphBuilder& Graph, FRenderer* Re
 		if (!DOF || !DOF->AddLayeredPasses(Graph, View, SceneColor, Depth, ActiveColor,
 			Options.bVisualizeDOF)) return false;
 	}
+	if (Callbacks.BoostBlurOutput && Callbacks.BoostBlur)
+	{
+		const FRenderGraphTextureRef BlurredColor = Graph.ImportTexture(Callbacks.BoostBlurOutput, "BoostBlurOutput");
+		if (!BlurredColor) return false;
+		FRenderGraphRasterPassDesc Pass = MakeViewportPass("BoostBlur", BlurredColor);
+		Pass.ReadTextures = { ActiveColor };
+		if (!Graph.AddRasterPass(std::move(Pass), Callbacks.BoostBlur)) return false;
+		ActiveColor = BlurredColor;
+	}
 	if (!Options.bShowWorldNormal && !bVisualizeDOF && Callbacks.SceneText &&
 		!Graph.AddRasterPass(MakeViewportPass("SceneText", ActiveColor, Depth), Callbacks.SceneText))
 		return false;
@@ -1272,13 +1281,25 @@ bool FSceneRenderer::Render(FRenderer* Renderer, FSceneViewTargets& Targets, con
 	}
 
 	FFXAARenderer* FXAA = Renderer->GetFXAA();
-	FTexture2D* PostDOFColor = bUseDOF ? DOF->GetOutputTarget().get() : ColorTarget;
+	FTexture2D* PostProcessColor = bUseDOF ? DOF->GetOutputTarget().get() : ColorTarget;
+	FCameraOverlayRenderer* CameraEffects = Renderer->GetCameraOverlay();
+	const bool bUseBoostBlur = View.bGameView && View.bIsPerspective && !View.bIsWireframe &&
+		Options.bDrawPrimitives && !Options.bShowSceneDepth && !Options.bShowWorldNormal &&
+		!(bUseDOF && Options.bVisualizeDOF) && View.BoostBlur.SizeSquared() > 0.0f &&
+		CameraEffects && CameraEffects->PrepareBoostBlurOutput(PostProcessColor);
+	if (bUseBoostBlur)
+	{
+		Callbacks.BoostBlurOutput = CameraEffects->GetBoostBlurOutput().get();
+		Callbacks.BoostBlur = [this, CameraEffects, Source = PostProcessColor]
+			{ CameraEffects->RenderBoostBlur(View, Source); };
+		PostProcessColor = Callbacks.BoostBlurOutput;
+	}
 	const bool bUseFXAA = Options.bEnableFXAA && !Options.bShowSceneDepth && !(bUseDOF && Options.bVisualizeDOF) &&
-		!Options.bShowWorldNormal && FXAA && FXAA->PrepareOutput(PostDOFColor);
+		!Options.bShowWorldNormal && FXAA && FXAA->PrepareOutput(PostProcessColor);
 	if (bUseFXAA)
 	{
 		Callbacks.FXAAOutput = FXAA->GetOutputTarget().get();
-		Callbacks.FXAA = [FXAA, PostDOFColor] { return FXAA->OnRender(PostDOFColor); };
+		Callbacks.FXAA = [FXAA, PostProcessColor] { return FXAA->OnRender(PostProcessColor); };
 	}
 
 	if (ExtraPasses) ExtraPasses(Callbacks);
@@ -1288,10 +1309,12 @@ bool FSceneRenderer::Render(FRenderer* Renderer, FSceneViewTargets& Targets, con
 		!Graph.Execute() || !DidCorePassSucceed() ||
 		(bUseDOF && !DOF->DidLayeredPassSucceed()) || !DidFXAAPassSucceed())
 		return false;
-	if (bUseFXAA && !Targets.SwapSceneColorAndBind(FXAA->GetOutputTarget()))
-		return false;
-	if (!bUseFXAA && bUseDOF && !Targets.SwapSceneColorAndBind(DOF->GetOutputTarget()))
-		return false;
+	if (bUseFXAA || bUseBoostBlur || bUseDOF)
+	{
+		auto& Output = bUseFXAA ? FXAA->GetOutputTarget() :
+			bUseBoostBlur ? CameraEffects->GetBoostBlurOutput() : DOF->GetOutputTarget();
+		if (!Targets.SwapSceneColorAndBind(Output)) return false;
+	}
 
 	RenderCommand::EndRenderPass();
 	return true;

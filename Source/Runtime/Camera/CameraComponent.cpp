@@ -199,6 +199,7 @@ void UCameraComponent::GetCameraView(float DeltaTime, FMinimalViewInfo& OutPOV) 
     OutPOV.FarClip = FarClipPlane;
     OutPOV.bIsOrthogonal = bIsOrthogonal;
 	OutPOV.DepthOfField = GetDepthOfFieldSettings();
+	OutPOV.BoostBlur = GetBoostBlur();
 }
 
 FDepthOfFieldSettings UCameraComponent::GetDepthOfFieldSettings() const

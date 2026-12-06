@@ -40,6 +40,8 @@ public:
 	void Reset();
 
 	void AddRect(const FUIRect& Rect, const FLinearColor& Color);
+	void AddLine(const FVector2& Start,const FVector2& End,float Width,const FLinearColor& Color);
+	void AddArc(const FVector2& Center,float Radius,float StartRadians,float EndRadians,float Width,const FLinearColor& Color);
 	void AddImage(const FUIRect& Rect, UTexture2D* Texture, const FLinearColor& Tint);
 	// Justify: 0 왼쪽, 1 가운데, 2 오른쪽. 세로는 항상 가운데.
 	void AddText(const FUIRect& Rect, const FString& Text, const UFont& Font, float FontSize,

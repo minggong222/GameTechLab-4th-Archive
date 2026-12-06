@@ -355,6 +355,7 @@ FSceneView FGameViewportClient::CalcSceneView(const FRect& InViewRect)
 			OutView.OrthoWidth = POV.OrthoWidth;
 			OutView.bIsPerspective = !POV.bIsOrthogonal;
 			OutView.DepthOfField = POV.DepthOfField;
+			OutView.BoostBlur = POV.BoostBlur;
 			OutView.bIsWireframe = false;
 
 			// 프러스텀 후 반환
@@ -404,6 +405,7 @@ FSceneView FGameViewportClient::CalcSceneView(const FRect& InViewRect)
 		OutView.OrthoWidth = CameraComponent->GetOrthoWidth();
 		OutView.bIsPerspective = !CameraComponent->GetIsOrthogonal();
 		OutView.DepthOfField = CameraComponent->GetDepthOfFieldSettings();
+		OutView.BoostBlur = CameraComponent->GetBoostBlur();
 		OutView.bIsWireframe = false;
 	}
 	else

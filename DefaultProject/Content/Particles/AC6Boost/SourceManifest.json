@@ -1,0 +1,111 @@
+{
+  "style": "AC6 energy/blue; engine-native reconstruction, not an FXR interpreter",
+  "fxr": [
+    411001,
+    451000,
+    441001,
+    441011,
+    441101,
+    411021,
+    411031,
+    451001,
+    410031
+  ],
+  "files": [
+    {
+      "source": "C:\\Users\\JUNGLE\\Desktop\\AC6\\Unpacked\\sfx\\sfxbnd_commoneffects-ffxbnd-dcx\\tex\\s10020_a-tpf\\s10020_a.dds",
+      "output": "DefaultProject\\Content\\Textures\\AC6Boost\\s10020_a.dds",
+      "sha256": "c0eec870a90f612cc2036339359c79d711791855cc9a5dadcb5de0d15577dc3b"
+    },
+    {
+      "source": "C:\\Users\\JUNGLE\\Desktop\\AC6\\Unpacked\\sfx\\sfxbnd_commoneffects-ffxbnd-dcx\\tex\\s10030_a-tpf\\s10030_a.dds",
+      "output": "DefaultProject\\Content\\Textures\\AC6Boost\\s10030_a.dds",
+      "sha256": "f3b76f90ff869ae636811d7dfdb8c06cf4ea50f05cb54ad13dd31206c3baaa82"
+    },
+    {
+      "source": "C:\\Users\\JUNGLE\\Desktop\\AC6\\Unpacked\\sfx\\sfxbnd_commoneffects-ffxbnd-dcx\\tex\\s10110_a-tpf\\s10110_a.dds",
+      "output": "DefaultProject\\Content\\Textures\\AC6Boost\\s10110_a.dds",
+      "sha256": "b471817b18b0d80d33df1766caf2db545697bbb155dacb9f62535ab9414931e1"
+    },
+    {
+      "source": "C:\\Users\\JUNGLE\\Desktop\\AC6\\Unpacked\\sfx\\sfxbnd_commoneffects-ffxbnd-dcx\\tex\\s10170_a-tpf\\s10170_a.dds",
+      "output": "DefaultProject\\Content\\Textures\\AC6Boost\\s10170_a.dds",
+      "sha256": "ed186747cff960c0b517854c7b985cf78e552fdd77df87dbdd022e01e07653b3"
+    },
+    {
+      "source": "C:\\Users\\JUNGLE\\Desktop\\AC6\\Unpacked\\sfx\\sfxbnd_commoneffects-ffxbnd-dcx\\tex\\s21021_a-tpf\\s21021_a.dds",
+      "output": "DefaultProject\\Content\\Textures\\AC6Boost\\s21021_a.dds",
+      "sha256": "9f811eae702c41aae0dbdcf13fc34acb1ede879b94a0a17282e62727d2073eab"
+    },
+    {
+      "source": "C:\\Users\\JUNGLE\\Desktop\\AC6\\Unpacked\\sfx\\sfxbnd_commoneffects-ffxbnd-dcx\\tex\\s21031_a-tpf\\s21031_a.dds",
+      "output": "DefaultProject\\Content\\Textures\\AC6Boost\\s21031_a.dds",
+      "sha256": "3e686140bbbbc38f41f7568c4246717e3aa38eab2b66102cda9c728acd101aec"
+    },
+    {
+      "source": "C:\\Users\\JUNGLE\\Desktop\\AC6\\Unpacked\\sfx\\sfxbnd_commoneffects-ffxbnd-dcx\\tex\\s31411_a-tpf\\s31411_a.dds",
+      "output": "DefaultProject\\Content\\Textures\\AC6Boost\\s31411_a.dds",
+      "sha256": "b495e262a64d98e1a2d39f91bcfb3224ab9f81448ef71d192268644f0e359e77"
+    },
+    {
+      "source": "C:\\Users\\JUNGLE\\Desktop\\AC6\\Unpacked\\sfx\\sfxbnd_commoneffects-ffxbnd-dcx\\tex\\s31421_a-tpf\\s31421_a.dds",
+      "output": "DefaultProject\\Content\\Textures\\AC6Boost\\s31421_a.dds",
+      "sha256": "3538c678d1d1d310c4b97d64ae19676b256cf59ae2739be1e2d4e8b85aac4434"
+    },
+    {
+      "source": "C:\\Users\\JUNGLE\\Desktop\\AC6\\Unpacked\\sfx\\sfxbnd_commoneffects-ffxbnd-dcx\\tex\\s33001_a-tpf\\s33001_a.dds",
+      "output": "DefaultProject\\Content\\Textures\\AC6Boost\\s33001_a.dds",
+      "sha256": "06c6348a46fb50329827d2bc2bf9e9e6a7926a0bbb3ca67f112362070a379582"
+    },
+    {
+      "source": "C:\\Users\\JUNGLE\\Desktop\\AC6\\Unpacked\\sfx\\sfxbnd_commoneffects-ffxbnd-dcx\\tex\\s33020_a-tpf\\s33020_a.dds",
+      "output": "DefaultProject\\Content\\Textures\\AC6Boost\\s33020_a.dds",
+      "sha256": "c5331bbee82b9424d8d861a0172b4e2981ed07d14e63e7859f4d3119aaa82ed4"
+    },
+    {
+      "source": "C:\\Users\\JUNGLE\\Desktop\\AC6\\Unpacked\\sfx\\sfxbnd_commoneffects-ffxbnd-dcx\\tex\\s34010_a-tpf\\s34010_a.dds",
+      "output": "DefaultProject\\Content\\Textures\\AC6Boost\\s34010_a.dds",
+      "sha256": "bad34eae14ef87ad656f3d13d75d1a59383c0e87f0a323f58a694c7f2070ae9e"
+    },
+    {
+      "source": "C:\\Users\\JUNGLE\\Desktop\\AC6\\Unpacked\\sfx\\sfxbnd_commoneffects-ffxbnd-dcx\\tex\\s34020_a-tpf\\s34020_a.dds",
+      "output": "DefaultProject\\Content\\Textures\\AC6Boost\\s34020_a.dds",
+      "sha256": "dd6645cac7017cc43a4eb5d86b41523f9aa3a6241bfd78c940a38801aa84bd48"
+    },
+    {
+      "source": "C:\\Users\\JUNGLE\\Desktop\\AC6\\Unpacked\\sfx\\sfxbnd_commoneffects-ffxbnd-dcx\\tex\\s34060_a-tpf\\s34060_a.dds",
+      "output": "DefaultProject\\Content\\Textures\\AC6Boost\\s34060_a.dds",
+      "sha256": "3ec00a2d82e3254889a4fc55bd11243f8dad95100710485db13083df60e86f8e"
+    },
+    {
+      "source": "C:\\Users\\JUNGLE\\Desktop\\AC6\\Unpacked\\sfx\\sfxbnd_commoneffects-ffxbnd-dcx\\tex\\s34071_a-tpf\\s34071_a.dds",
+      "output": "DefaultProject\\Content\\Textures\\AC6Boost\\s34071_a.dds",
+      "sha256": "2466771a31d9f9ead2aae3a32ef99ae2c0e3a1eb047b6050565d9a85d5b50801"
+    },
+    {
+      "source": "C:\\Users\\JUNGLE\\Desktop\\AC6\\Unpacked\\sfx\\sfxbnd_commoneffects-ffxbnd-dcx\\tex\\s64002_n-tpf\\s64002_n.dds",
+      "output": "DefaultProject\\Content\\Textures\\AC6Boost\\s64002_n.dds",
+      "sha256": "6f5edf6625f59db9fc1c79a8801225bb9351cd64093d225da9332696c07d2299"
+    },
+    {
+      "source": "C:\\Users\\JUNGLE\\Desktop\\AC6\\Converted\\Models\\sfx\\sfxbnd_commoneffects-ffxbnd-dcx\\model\\s81032.glb",
+      "output": "DefaultProject\\Content\\Meshes\\AC6Boost\\s81032.obj",
+      "sha256": "a069226be2c6ede82e211320045b88e165267b63429ab0636c8bc00cf3cfc39e"
+    },
+    {
+      "source": "C:\\Users\\JUNGLE\\Desktop\\AC6\\Converted\\Models\\sfx\\sfxbnd_commoneffects-ffxbnd-dcx\\model\\s81033.glb",
+      "output": "DefaultProject\\Content\\Meshes\\AC6Boost\\s81033.obj",
+      "sha256": "96e98b9dbf21e19c83ec0476a204038fc07403ded1fd43e90bba4ec5c2b6d501"
+    },
+    {
+      "source": "C:\\Users\\JUNGLE\\Desktop\\AC6\\Converted\\Models\\sfx\\sfxbnd_commoneffects-ffxbnd-dcx\\model\\s81035.glb",
+      "output": "DefaultProject\\Content\\Meshes\\AC6Boost\\s81035.obj",
+      "sha256": "4a99444eedcf1732762fef6211462bef17b2e43ed36127495a7e418102d1c446"
+    },
+    {
+      "source": "C:\\Users\\JUNGLE\\Desktop\\AC6\\Converted\\Models\\sfx\\sfxbnd_commoneffects-ffxbnd-dcx\\model\\s81037.glb",
+      "output": "DefaultProject\\Content\\Meshes\\AC6Boost\\s81037.obj",
+      "sha256": "904bc225803f3208d9d97dea91fef7d6541e5dad4b00e99fda9b9912e3f8692d"
+    }
+  ]
+}

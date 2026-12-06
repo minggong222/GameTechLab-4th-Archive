@@ -46,6 +46,11 @@ local function ApplyTuning()
     assert(obj:ApplyMovementTuning(tuning.Speed * speedScale, tuning.Acceleration * speedScale,
         tuning.Braking * speedScale, tuning.TurnRate))
     assert(obj:ApplyCameraTuning(tuning.CameraDistance, tuning.CameraHeight, tuning.CameraFOV))
+    if obj.ApplyBoostViewTuning then
+        assert(obj:ApplyBoostViewTuning(tuning.CameraQuickBoostFOV, tuning.CameraAssaultLaunchFOV, tuning.CameraAssaultCruiseFOV,
+            tuning.CameraQuickBoostBlur, tuning.CameraAssaultLaunchBlur, tuning.CameraAssaultCruiseBlur,
+            tuning.CameraBoostViewAttack, tuning.CameraBoostViewRelease, tuning.CameraAssaultViewSettle))
+    end
     assert(obj:ApplyCameraResponseTuning(tuning.CameraSlowFollow, tuning.CameraFastFollow,
         tuning.CameraForwardLag, tuning.CameraSideLag, tuning.CameraBackLag,
         tuning.CameraVerticalLag, tuning.CameraResponseBlend))
@@ -92,6 +97,21 @@ function Tick(dt)
     end
     wasBarrierDown = barrierDown
     local forward, right, yaw = ReadMoveInput()
+    -- 스킬 1·2·3 (Mecha/MechaGAS.lua). Shift+숫자는 개발자 구역 이동(DropZoneDeveloper)이라 건너뛴다
+    if not IsKeyDown("shift") then
+        for index = 1, 3 do
+            if IsKeyPressed(tostring(index)) then obj:SendMessage("ActivateMechaSkill", index, yaw) end
+        end
+    end
+    -- 스킬 동작 중에는 제자리에서 움직이지 않는다 (점프·돌진·퀵 부스트도 막는다)
+    if obj.IsMechaSkillPosing and obj:IsMechaSkillPosing() then
+        obj:SetMechaIntent(FVector(0, 0, 0), obj.Rotation.yaw)
+        obj:SetMechaAscendHeld(false)
+        local actions = obj:ReadMechaActionInput()
+        wasSpaceDown, wasControlDown = actions.x > 0, actions.y > 0
+        wasQuickBoostDown = obj:IsQuickBoostKeyDown()
+        return
+    end
     local move = BuildCameraRelativeMove(forward, right, yaw)
     obj:SetMechaIntent(move, yaw)
     local actions = obj:ReadMechaActionInput()

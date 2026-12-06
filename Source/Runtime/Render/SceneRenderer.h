@@ -40,6 +40,8 @@ struct FScenePassCallbacks // 기본 도형 다 그려진 후 그려져야 될 �
 	std::function<bool()> FXAA;
 	FTexture2D* FXAAOutput = nullptr;
 	FTexture2D* DepthOfFieldOutput = nullptr;
+	FTexture2D* BoostBlurOutput = nullptr;
+	std::function<void()> BoostBlur;
 	FSceneOverlayCallbacks Overlays;
 };
 

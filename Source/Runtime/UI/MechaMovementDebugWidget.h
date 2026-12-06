@@ -29,7 +29,7 @@ private:
     int SelectedControl=0;
     UFont* Font=nullptr;
     bool bCombat=false;
-    bool bPanelVisible=true,bControlsOpen=false,bDetailed=false;
+    bool bPanelVisible=false,bControlsOpen=false,bDetailed=false; // F3 opens diagnostics over the combat HUD.
     bool bCapsule=false,bDirections=false,bContact=false;
     float EnergyFraction=1;
     bool bWarning=false,bInfinite=false,bGround=true;

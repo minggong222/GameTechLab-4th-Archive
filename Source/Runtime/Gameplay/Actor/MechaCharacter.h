@@ -15,6 +15,7 @@ class UMechaMovementDebugWidget;
 class UMechaHUDWidget;
 class UMechaHealthComponent;
 class AMechaBarrier;
+class FMechaBoostEffects;
 
 UCLASS()
 class AMechaCharacter : public ACharacter
@@ -22,6 +23,13 @@ class AMechaCharacter : public ACharacter
     GENERATED_BODY()
 public:
     AMechaCharacter();
+    ~AMechaCharacter() override;
+    int32 GetBoostFXMode() const;
+    int32 GetBoostFXLiveParticles() const;
+    int32 GetBoostFXEmittingNozzles() const;
+    int32 GetBoostFXQuickStarts() const;
+    int32 GetBoostFXAssaultStarts() const;
+    bool IsBoostFXReady() const;
     UMechaHealthComponent* GetMechaHealth() const { return HealthComponent; }
     bool IsMechaDestroyed() const;
     // 기절 (보스 강공격, MechaGAS.lua가 State.Stunned에 맞춰 부른다): Seconds초 동안 이동·공격·부스트·배리어 입력을 막고
@@ -30,6 +38,10 @@ public:
     bool IsMechaStunned() const { return StunTime > 0.0f; }
     float GetMechaStunRemaining() const { return StunTime; }
     bool TryDeployBarrier();
+    bool CanDeployBarrier() const;
+    bool CanOperate() const;
+    float GetBarrierInterval() const { return BarrierInterval; }
+    UMechaHUDWidget* GetMechaHUD() const { return HUDWidget; }
     bool IsBarrierKeyDown() const;
     AMechaBarrier* GetActiveBarrier() const;
     float GetBarrierCooldown() const { return BarrierCooldown; }
@@ -68,6 +80,8 @@ public:
     void SetMechaIntent(const FVector& Move, float Yaw);
     bool ApplyMovementTuning(float Speed, float Acceleration, float Braking, float TurnRate);
     bool ApplyCameraTuning(float Distance, float Height, float FOV);
+    bool ApplyBoostViewTuning(float QuickFOV, float LaunchFOV, float CruiseFOV,
+        float QuickBlur, float LaunchBlur, float CruiseBlur, float AttackTime, float ReleaseTime, float SettleTime);
     UMechaMovementComponent* GetMechaMovement() const;
     UMechaSpringArmComponent* GetMechaCameraArm() const { return SpringArmComponent; }
     bool ApplyCameraResponseTuning(float Slow, float Fast, float Forward, float Side, float Back, float Vertical, float Blend);
@@ -85,7 +99,6 @@ private:
     bool bDashInputNeedsRelease=true;
     bool bChargeInputNeedsRelease=true,bChargeF6=false,bChargeF7=false,bChargeF8=false;
     bool bHadCombatFocus=false,bAttackInputNeedsRelease=true;
-    bool CanOperate() const;
     void UpdateDebugKeys();
     UMechaEnergyComponent* EnergyComponent=nullptr;
     UMechaMovementDebugWidget* DebugWidget=nullptr;
@@ -96,15 +109,29 @@ private:
 
     void EnsureVisualAssets();
     void UpdateMovementPresentation(float DeltaTime);
+    void UpdateBoostView(float DeltaTime, bool bControlled);
     UMechaSpringArmComponent* SpringArmComponent = nullptr;
     UCameraComponent* CameraComponent = nullptr;
+    float BaseCameraFOV = 75.0f;
+    float BoostFOVOffset = 0.0f;
+    float AssaultViewTime = 0.0f;
+    FVector BoostBlur = FVector::ZeroVector;
+    float QuickBoostFOV = 9.0f;
+    float AssaultLaunchFOV = 11.0f;
+    float AssaultCruiseFOV = 6.0f;
+    float QuickBoostBlur = 0.055f;
+    float AssaultLaunchBlur = 0.045f;
+    float AssaultCruiseBlur = 0.016f;
+    float BoostViewAttack = 0.08f;
+    float BoostViewRelease = 0.25f;
+    float AssaultViewSettle = 0.32f;
     UScriptComponent* ControllerScript = nullptr;
     UScriptComponent* GASScript = nullptr;
     UScriptComponent* HUDScript = nullptr;
     UAudioComponent* ThrusterAudio = nullptr;
     UAudioComponent* QuickBoostAudio = nullptr;
     UAudioComponent* LandingAudio = nullptr;
-    UParticleSystemComponent* Thruster = nullptr;
+    FMechaBoostEffects* BoostEffects = nullptr;
     float LandingTime = 0.0f;
     FVector MeshRestLocation;
     FRotator MeshTilt;

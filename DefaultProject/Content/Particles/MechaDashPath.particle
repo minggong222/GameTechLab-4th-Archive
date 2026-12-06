@@ -25,22 +25,22 @@
                 "Properties": {
                   "StartSize": {
                     "Constant": {
-                      "X": 0.7,
-                      "Y": 0.7,
-                      "Z": 0.7
+                      "X": 1.4,
+                      "Y": 1.4,
+                      "Z": 1.4
                     },
                     "CurveKeysX": [],
                     "CurveKeysY": [],
                     "CurveKeysZ": [],
                     "MaxValue": {
-                      "X": 0.7,
-                      "Y": 0.7,
-                      "Z": 0.7
+                      "X": 1.4,
+                      "Y": 1.4,
+                      "Z": 1.4
                     },
                     "MinValue": {
-                      "X": 0.7,
-                      "Y": 0.7,
-                      "Z": 0.7
+                      "X": 1.4,
+                      "Y": 1.4,
+                      "Z": 1.4
                     },
                     "Mode": "Constant",
                     "bLockAxes": true
@@ -227,22 +227,22 @@
                 "Properties": {
                   "StartSize": {
                     "Constant": {
-                      "X": 3.0,
-                      "Y": 3.0,
-                      "Z": 3.0
+                      "X": 7.0,
+                      "Y": 7.0,
+                      "Z": 7.0
                     },
                     "CurveKeysX": [],
                     "CurveKeysY": [],
                     "CurveKeysZ": [],
                     "MaxValue": {
-                      "X": 3.0,
-                      "Y": 3.0,
-                      "Z": 3.0
+                      "X": 7.0,
+                      "Y": 7.0,
+                      "Z": 7.0
                     },
                     "MinValue": {
-                      "X": 3.0,
-                      "Y": 3.0,
-                      "Z": 3.0
+                      "X": 7.0,
+                      "Y": 7.0,
+                      "Z": 7.0
                     },
                     "Mode": "Constant",
                     "bLockAxes": true

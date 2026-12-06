@@ -102,6 +102,11 @@ Core.StunMecha(actor, seconds)  -- 보스 강공격: 맞은 대상이 메카면 
   피해 = C++ raw 피해(검 25, 3타 ×1.5, 차지 ×1/1.8/3) × 메카 `AttackPower`(기본 0.1). 메카 ASC에 AttackPower 버프를 걸면 모든 메카 공격이 세진다. 여기에 맞는 적의 `mechaDamageTaken`(EnemyCore 설정, 잡몹 기본 4 / 골렘·로봇 보스 1)을 곱한다: 검 한 번이 잡몹에겐 10이라 한 방에 쓸리고, 보스전 밸런스는 그대로다. 골렘 배리어 돔(BossShield)은 자기 ASC라 1이다.
 - **어빌리티**: C++ 입력이 공격을 돌리고, MechaGAS가 `GetMechaGASState()`/`GetMechaChargeState()`를 매 Tick 읽어 `Ability.Mecha.*`를 켜고 끈다 (5장 표). 배리어 키는 `MechaController.lua` → `SendMessage("ActivateMechaBarrier")` → `MechaBarrier` 어빌리티 → `TryDeployMechaBarrier`.
 - **플레이어 여부**: 조종 중인 폰일 때만 `"Player"` 태그와 `PlayerHealth/PlayerMaxHealth/PlayerDead`를 쓴다. 메카 탑승은 `PossessPawn(mecha)` (Lua 전역).
+- **스킬 1·2·3** (`CONFIG.skills`): `MechaController.lua`가 1·2·3번 키(Shift 없이)를 받으면 `SendMessage("ActivateMechaSkill", 번호, 카메라 yaw)` → `Ability.Mecha.Skill1~3`.
+  땅에 서 있고 근접·차지·돌진·퀵 부스트 중이 아닐 때만 발동한다. 카메라 쪽으로 돌아선 뒤 C++ 절차적 동작 `obj:PlayMechaSkillPose(번호, 길이)`(UMechaAnimInstance::ApplySkillPose)을 틀고,
+  그 동작의 시각(`hits`·`at`)에 맞춰 범위 피해·경직·날려 보내기(보스 제외)를 준다. 동작 중(`IsMechaSkillPosing`)에는 이동·점프·돌진·퀵 부스트(Lua)와 근접·차지·돌진 베기(C++)가 막힌다. 쿨다운 5 / 9 / 7초.
+  이펙트는 `SpawnParticle(..., { scale = n })`로 키워 띄운다.
+  스킬 동작은 C++ `UMechaAnimInstance::ApplySkillPose`(3번은 `Skill3Keys` 키프레임)가 만들고, 베는 구간(`Skill1/2/3Slashes`)에는 `UMechaCombatComponent`가 칼을 따라 검 궤적을 그린다. 키프레임·베기 구간 시각을 바꾸면 `CONFIG.skills`의 `duration`·`hits` 시각도 같이 맞춘다.
 - 착지 충격파 같은 일회성 스킬은 이벤트로 발동: `mecha:SendMessage("MechaLanded", radius, damage)` → `Event.Mecha.Landed` → `MechaLanding`.
   `MechaLanding`은 반경 안 살아 있는 적을 전부 경직(`landingStun`)시키고 바깥(바로 밑이면 아무 쪽)으로 `actor:Launch`로 날려 보낸 뒤,
   `landingDamageDelay`초 뒤(공중에서) 거리 감쇠 피해를 준다 (죽으면 공중에서 래그돌). 그때 죽인 수를 게임 값 `MechaLandingKills`에 더하고 `MechaLandingCount`를 1 올린다
@@ -152,6 +157,7 @@ Core.StunMecha(actor, seconds)  -- 보스 강공격: 맞은 대상이 메카면 
 | `Ability.Mecha.Melee` / `.ChargeSlash` | 메카 근접 콤보 / 우클릭 차지 베기 (C++ 상태를 따라 켜지고, 도는 동안 `State.Attacking`) |
 | `Ability.Mecha.QuickBoost` / `.Assault` | 메카 퀵 부스트(시작 0.3초 `State.Invulnerable` 회피) / 돌진 (부딪힌 적에게 들이받기 피해·경직) |
 | `Ability.Mecha.Barrier` / `.Landing` | 메카 배리어 전개 / 낙하 착지 충격파 (`Event.Mecha.Landed`로 발동) |
+| `Ability.Mecha.Skill1` / `.Skill2` / `.Skill3` | 메카 스킬 1·2·3번 키: 회전 베기(주변 8.5m 두 번) / 대지 강타(12m 충격파·날려 보냄) / 검풍 난무(사선 내려베기·올려베기 130° 13m → 두 손 내려찍기 70° 16m → 휘감기 220° 16m). 도는 동안 `State.Attacking`+`State.SuperArmor` |
 | `State.Barrier` | 메카 배리어가 펼쳐져 있는 동안 (`MechaBarrier`) |
 | `Event.Mecha.Landed` | 메카 착지 게임플레이 이벤트 (`asc:SendEvent`, payload `{ radius, damage }`) |
 | `Effect.Damage` / `Effect.Heal` / `Effect.Cooldown` | 이펙트 분류(assetTags) |
