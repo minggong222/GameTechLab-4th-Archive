@@ -11,6 +11,7 @@
 -- 위젯 배치는 Content/UI/PlayerHUD.widget에서 고친다.
 
 local WIDGET_PATH = "Content/UI/PlayerHUD.widget"
+local hiddenByCinematic = false
 local WEAPON_NAMES = { [1] = "M4", [2] = "Mark23", [3] = "Vector" }
 local LOW_AMMO_RATIO = 0.25
 local LOW_HEALTH_RATIO = 0.3
@@ -53,7 +54,7 @@ local function Destroy()
         pcall(function() hud:RemoveFromViewport() end)
         pcall(function() hud:Destroy() end)
     end
-    hud, parts, shownHealth = nil, {}, nil
+    hud, parts, shownHealth, hiddenByCinematic = nil, {}, nil, false
     shownGap, crosshairLayoutAvailable = nil, false
 end
 
@@ -211,6 +212,13 @@ function Tick(dt)
         if not controlled and hud then Destroy() end
     end
     if not hud or not hud:IsValid() then return end
+    -- 시네마틱(MechaDrop 강하 연출) 동안은 HUD를 내린다
+    local cinematic = GetGameValue("CinematicActive", 0) >= 1
+    if cinematic ~= hiddenByCinematic then
+        hiddenByCinematic = cinematic
+        pcall(function() if cinematic then hud:RemoveFromViewport() else hud:AddToViewport(10) end end)
+    end
+    if cinematic then return end
     UpdateCapture(dt)
     UpdateBoss(dt)
     if Valid("PortalText") then parts.PortalText.Visible = GetGameValue("PortalLocked", 0) >= 1 end
