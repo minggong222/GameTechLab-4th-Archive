@@ -32,6 +32,10 @@ public:
     int32 GetBoostFXAssaultStarts() const;
     bool IsBoostFXReady() const;
     FMechaBoostAudioState GetBoostAudioState() const;
+    // Presentation only: scripted descent does not grant control or start movement abilities.
+    void SetDropBoostPresentation(bool Enabled, const FVector& Direction);
+    bool IsDropBoostPresentationActive() const;
+    const FVector& GetDropBoostDirection() const { return DropBoostDirection; }
     UMechaHealthComponent* GetMechaHealth() const { return HealthComponent; }
     bool IsMechaDestroyed() const;
     // 기절 (보스 강공격, MechaGAS.lua가 State.Stunned에 맞춰 부른다): Seconds초 동안 이동·공격·부스트·배리어 입력을 막고
@@ -134,6 +138,8 @@ private:
     UAudioComponent* QuickBoostAudio = nullptr;
     UAudioComponent* LandingAudio = nullptr;
     FMechaBoostEffects* BoostEffects = nullptr;
+    bool bDropBoostPresentation = false;
+    FVector DropBoostDirection = FVector(0,0,-1);
     float LandingTime = 0.0f;
     FVector MeshRestLocation;
     FRotator MeshTilt;

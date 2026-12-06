@@ -48,8 +48,6 @@ local CONFIG = {
     fallTime = 2.1,
     shoulderTime = 1.45,             -- 낙하 시간 (가속하며 내리꽂힌다)
     spinDegrees = 18.0,        -- 낙하하며 도는 각도 (착지할 때 플레이어를 본다)
-    trailInterval = 0.06,       -- 연기 꼬리 간격 (초)
-    trailParticles = { "Particles/EnemyMechImpact.particle", "Particles/FootThruster.particle" },
     landOffset = FVector(0, 0, 0), -- 이 액터 기준 착지 지점
     impactRadius = 14.0,        -- 착지 충격파 반경 (적이 날아가는 범위)
     impactDamage = 60,          -- 착지 충격파 raw 피해 (× 메카 AttackPower)
@@ -75,7 +73,6 @@ local cutscene                  -- 임시 컷씬 위젯
 local invulnerable              -- { asc, handle } 컷씬·시네마틱 무적
 local cinematic                 -- { camera, letterbox, look, timer } 강하 시네마틱
 local startYaw, endYaw = 0.0, 0.0
-local trailTimer = 0.0
 local heroTimer = -1.0
 local pending = {}              -- { at = 남은 시간, fn = 함수 } 착지 연출 예약
 
@@ -144,7 +141,7 @@ local function StartWarning()
 end
 
 local function StartFall()
-    phase, timer, trailTimer = "fall", 0.0, 0.0
+    phase, timer = "fall", 0.0
     -- 플레이어 반대편 하늘에서 비스듬히 날아든다 (플레이어 쪽으로 내리꽂혀 잘 보인다)
     local face = FacePlayer(landing)
     endYaw = face.yaw
@@ -159,6 +156,7 @@ local function StartFall()
     end
     landing = landing + FVector(0, 0, HalfHeight() + 0.05)
     top = landing + away * CONFIG.approach + FVector(0, 0, CONFIG.height)
+    mecha:SetMechaDropBoost(true, (landing - top):Normalize())
     mecha:SetDropPreviewFists(true);
     pcall(function() mecha:SetMechaDropPose(1.0, 0.0) end)
     StartCloudLayer()
@@ -174,14 +172,11 @@ local function Fall(dt)
     -- 높이는 가속(t²), 수평은 조금 먼저 붙는다(사선이 끝에서 살짝 서며 꽂힌다)
     local h = 1.0 - (1.0 - t) ^ 1.6
     local horizontal = Horizontal(top - landing) * (1.0 - h)
+    local previous = mecha.Location
     mecha.Location = FVector(landing.x, landing.y, top.z + (landing.z - top.z) * t * t) + horizontal
+    mecha:SetMechaDropBoost(true, (mecha.Location - previous):Normalize())
     local spin = 1.0 - (1.0 - t) ^ 2
     mecha.Rotation = FRotator(0.0, startYaw + (endYaw - startYaw) * spin, 0.0)
-    trailTimer = trailTimer - dt
-    if trailTimer <= 0.0 and t < 0.85 then -- 땅 가까이선 끊는다 (착지 자세가 연기에 가리지 않게)
-        trailTimer = CONFIG.trailInterval
-        for _, path in ipairs(CONFIG.trailParticles) do EnemyCore.SpawnFx(path, mecha.Location, nil, 1.5) end
-    end
     return t >= 1.0
 end
 
@@ -199,6 +194,7 @@ local function Land()
     assert(previewImpactCount==1,"duplicate landing")
     print("[MechaPreview] IMPACT at="..GetGameValue("MechaPreviewElapsed",0).." yaw="..endYaw)
     phase = "ready"
+    mecha:SetMechaDropBoost(false, FVector())
     mecha.Location = landing
     mecha.Rotation = FRotator(0.0, endYaw, 0.0)
     pcall(function() mecha:StopMovement() end)
@@ -229,6 +225,7 @@ local function Board(player)
         return
     end
     phase = "boarded"
+    mecha:SetMechaDropBoost(false, FVector())
     EndInvulnerable()
     SetValue("MechaBoardPrompt", 0)
     SetValue("MechaBoarded", 1)
@@ -291,6 +288,7 @@ StartPreviewCamera=function()
     print('[MechaPreview] CRISIS, player eye='..tostring(eye))
 end
 FinishPreviewCamera=function()
+    if mecha and mecha:IsValid() then mecha:SetMechaDropBoost(false, FVector()) end
     if not cinematic then return end
     if previewImpactCount > 0 then SetGameValue("MechaDropMusicReady", 1) end
     local camera,letterbox=cinematic.camera,cinematic.letterbox
@@ -451,6 +449,7 @@ function Tick(dt)
 end
 
 function EndPlay()
+    if mecha and mecha:IsValid() then mecha:SetMechaDropBoost(false, FVector()) end
     EndCutscene()
     if cinematic then EndCinematic() end
     EndInvulnerable()

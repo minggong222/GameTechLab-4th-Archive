@@ -530,3 +530,15 @@ int32 AMechaCharacter::GetBoostFXQuickStarts() const { return BoostEffects?Boost
 int32 AMechaCharacter::GetBoostFXAssaultStarts() const { return BoostEffects?BoostEffects->AssaultStarts:0; }
 bool AMechaCharacter::IsBoostFXReady() const { return BoostEffects&&BoostEffects->Ready; }
 FMechaBoostAudioState AMechaCharacter::GetBoostAudioState() const { return BoostEffects?BoostEffects->GetAudioState():FMechaBoostAudioState{}; }
+bool AMechaCharacter::IsDropBoostPresentationActive() const
+{
+    return bDropBoostPresentation && !(GetController() && GetController()->GetPawn()==this);
+}
+void AMechaCharacter::SetDropBoostPresentation(bool Enabled, const FVector& Direction)
+{
+    if (Enabled && (!std::isfinite(Direction.X) || !std::isfinite(Direction.Y) || !std::isfinite(Direction.Z))) return;
+    const bool WasEnabled = bDropBoostPresentation;
+    bDropBoostPresentation = Enabled;
+    if (Enabled) DropBoostDirection = Direction.SizeSquared() > .001f ? Direction.GetSafeNormal() : FVector(0,0,-1);
+    else if (WasEnabled && BoostEffects) BoostEffects->Stop(false);
+}
