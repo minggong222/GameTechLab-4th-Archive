@@ -1,0 +1,355 @@
+{
+    "Slots": [
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "C:/JUNGLE/Week15/Techlab4_Week15_Team2/DefaultProject/Content/FBX/case_low/Textures/case_low_DefaultMaterial_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "C:/JUNGLE/Week15/Techlab4_Week15_Team2/DefaultProject/Content/FBX/case_low/Textures/case_low_DefaultMaterial_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "Default"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "C:/JUNGLE/Week15/Techlab4_Week15_Team2/DefaultProject/Content/FBX/case_low/Textures/case_low_DefaultMaterial_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "C:/JUNGLE/Week15/Techlab4_Week15_Team2/DefaultProject/Content/FBX/case_low/Textures/case_low_DefaultMaterial_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "Default"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "C:/JUNGLE/Week15/Techlab4_Week15_Team2/DefaultProject/Content/FBX/case_low/Textures/case_low_DefaultMaterial_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "C:/JUNGLE/Week15/Techlab4_Week15_Team2/DefaultProject/Content/FBX/case_low/Textures/case_low_DefaultMaterial_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "Default"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "C:/JUNGLE/Week15/Techlab4_Week15_Team2/DefaultProject/Content/FBX/case_low/Textures/case_low_DefaultMaterial_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "C:/JUNGLE/Week15/Techlab4_Week15_Team2/DefaultProject/Content/FBX/case_low/Textures/case_low_DefaultMaterial_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "Default"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "C:/JUNGLE/Week15/Techlab4_Week15_Team2/DefaultProject/Content/FBX/case_low/Textures/case_low_DefaultMaterial_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "C:/JUNGLE/Week15/Techlab4_Week15_Team2/DefaultProject/Content/FBX/case_low/Textures/case_low_DefaultMaterial_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "Default"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "C:/JUNGLE/Week15/Techlab4_Week15_Team2/DefaultProject/Content/FBX/case_low/Textures/case_low_DefaultMaterial_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "C:/JUNGLE/Week15/Techlab4_Week15_Team2/DefaultProject/Content/FBX/case_low/Textures/case_low_DefaultMaterial_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "Default"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "C:/JUNGLE/Week15/Techlab4_Week15_Team2/DefaultProject/Content/FBX/case_low/Textures/case_low_DefaultMaterial_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "C:/JUNGLE/Week15/Techlab4_Week15_Team2/DefaultProject/Content/FBX/case_low/Textures/case_low_DefaultMaterial_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "Default"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "C:/JUNGLE/Week15/Techlab4_Week15_Team2/DefaultProject/Content/FBX/case_low/Textures/case_low_DefaultMaterial_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "C:/JUNGLE/Week15/Techlab4_Week15_Team2/DefaultProject/Content/FBX/case_low/Textures/case_low_DefaultMaterial_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "Default"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "C:/JUNGLE/Week15/Techlab4_Week15_Team2/DefaultProject/Content/FBX/case_low/Textures/case_low_DefaultMaterial_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "C:/JUNGLE/Week15/Techlab4_Week15_Team2/DefaultProject/Content/FBX/case_low/Textures/case_low_DefaultMaterial_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "Default"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "C:/JUNGLE/Week15/Techlab4_Week15_Team2/DefaultProject/Content/FBX/case_low/Textures/case_low_DefaultMaterial_BaseColor.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        },
+                        {
+                            "Name": "Texture1",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "C:/JUNGLE/Week15/Techlab4_Week15_Team2/DefaultProject/Content/FBX/case_low/Textures/case_low_DefaultMaterial_Normal.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "Default"
+        }
+    ],
+    "Version": 1
+}

@@ -11,14 +11,18 @@ local EnemyCore = require("Enemy/EnemyCore") -- 총소리 경보(AlertInRadius)�
 local interactionConfig = {
     range = 2.5, -- m. 화면 가운데로 바라본 픽업과 상호작용할 수 있는 거리.
     pickups = { WeaponPickupM4 = "M4", WeaponPickupVector = "Vector" },
+    ammoPickupTag = "AmmoPickup",
+    medicPickupTag = "MedicPickup",
 }
 
--- 플레이어 총기 소리. 실제 Shoot/Reload 애니메이션 진입 시 재생한다.
+local ammoConfig = { maxReserve = 300 } -- M4/Vector 각각의 예비탄 상한. 탄창 안의 탄약은 별도다.
+
+-- 플레이어 총기 소리. 실제 Draw/Shoot/Reload 애니메이션 진입 시 재생한다.
 local weaponSoundConfig = {
     enabled = true, volume = 0.8, pitch = 1.0,
-    M4 = { Shoot = "Content/Sounds/m4_fire.mp3", Reload = "Content/Sounds/m4_reload.mp3" },
-    Mark23 = { Shoot = "Content/Sounds/mark23_fire.mp3", Reload = "Content/Sounds/mark23_reload.mp3" },
-    Vector = { Shoot = "Content/Sounds/vector_fire.mp3", Reload = "Content/Sounds/vector_reload.mp3" },
+    M4 = { Equip = "Content/Sounds/m4_equip.mp3", Shoot = "Content/Sounds/m4_fire.mp3", Reload = "Content/Sounds/m4_reload.mp3" },
+    Mark23 = { Equip = "Content/Sounds/mark23_equip.mp3", Shoot = "Content/Sounds/mark23_fire.mp3", Reload = "Content/Sounds/mark23_reload.mp3" },
+    Vector = { Equip = "Content/Sounds/vector_equip.mp3", Shoot = "Content/Sounds/vector_fire.mp3", Reload = "Content/Sounds/vector_reload.mp3" },
 }
 
 local dropConfig = {
@@ -263,6 +267,11 @@ local function clamp(value, minimum, maximum)
     return math.max(minimum, math.min(value, maximum))
 end
 
+local function getReserveAmmo(id)
+    if id == "Mark23" then return math.huge end -- 권총은 예비탄 무한, 탄창은 12발 유지.
+    return math.floor(clamp(tonumber(state.weaponReserveAmmo and state.weaponReserveAmmo[id]) or 0, 0, ammoConfig.maxReserve))
+end
+
 local function logAmmo(action)
     print(string.format("[FPS Gun] %s %s | %d/%d", config.name, action, state.ammo, config.magazineSize))
 end
@@ -425,7 +434,11 @@ local function addShotRecoil()
 end
 
 local function completeReload()
-    state.ammo = config.magazineSize
+    local loaded = math.min(math.max(0, config.magazineSize - state.ammo), getReserveAmmo(state.weaponId))
+    state.ammo = state.ammo + loaded
+    if state.weaponId ~= "Mark23" then
+        state.weaponReserveAmmo[state.weaponId] = getReserveAmmo(state.weaponId) - loaded
+    end
     state.reloadRemaining = 0.0
     state.reloading = false
     logAmmo("RELOAD 완료")
@@ -483,7 +496,9 @@ local function setupWeaponAnimation()
             anim:SetBool("ShotRequested", false)
             playWeaponSound("Shoot")
         end
-        local draw = machine:AddState("Draw", drawPose)
+        local draw = machine:AddState("Draw", drawPose, {
+            OnEnter = function() playWeaponSound("Equip") end,
+        })
         local idle = machine:AddState("Idle", idlePose)
         local shootA = machine:AddState("ShootA", shotA, { OnEnter = consumeShot })
         local shootB = machine:AddState("ShootB", shotB, { OnEnter = consumeShot })
@@ -613,6 +628,7 @@ local function equipWeapon(id)
     if hasCamera and cameraComponent:IsValid() then cameraComponent.FieldOfView = aimConfig.normalFOV end
     weaponMesh = mesh
     setupWeaponAnimation()
+    if not graphAvailable() then playWeaponSound("Equip") end
     setupMuzzleFlash()
     logAmmo("장착")
     return true
@@ -622,9 +638,11 @@ local function requestWeapon(id)
     if state.reloading then return end -- 장전 중 전환 입력은 예약하지 않고 무시한다.
     if not weapons[id] or not state.ownedWeapons or not state.ownedWeapons[id] then return end
     if state.weaponId == id then
+        local wasEquipped = state.weaponEquipped
         state.pendingWeapon = nil
         state.weaponEquipped = true
-        if graphAvailable() then weaponGraph:SetBool("Equipped", true) end
+        if graphAvailable() then weaponGraph:SetBool("Equipped", true)
+        elseif not wasEquipped then playWeaponSound("Equip") end
         return
     end
     state.pendingWeapon = id
@@ -671,8 +689,7 @@ end
 
 local function updateInteraction()
     SetGameValue("PlayerCanInteract", 0)
-    if not hasCamera or state.reloading or state.pendingWeapon
-        or GetGameValue("PlayerDead", 0) >= 1 then return end
+    if not hasCamera or GetGameValue("PlayerDead", 0) >= 1 then return end
     local width, height = GetViewportSize()
     if width <= 0 or height <= 0 then return end
     local origin, direction = ScreenToWorldRay(width * 0.5, height * 0.5)
@@ -680,6 +697,30 @@ local function updateInteraction()
     local hit = WeaponTrace(origin, direction, interactionConfig.range)
     local pickup = hit and hit.Actor
     if not pickup or not pickup:IsValid() then return end
+    if pickup:HasTag(interactionConfig.medicPickupTag) then
+        SetGameValue("PlayerCanInteract", 1)
+        if IsKeyPressed("E") then
+            -- HUD 값만 바꾸지 않고 기존 GAS 회복 경로를 사용한다. MaxHealth 상한은 GAS가 적용한다.
+            local amount = math.max(1, GetGameValue("PlayerMaxHealth", 10))
+            if Combat.Heal(obj, amount, obj) then
+                SetGameValue("PlayerCanInteract", 0)
+                pickup:Destroy()
+                print("[FPS Medic] 체력 최대 회복")
+            end
+        end
+        return
+    end
+    if pickup:HasTag(interactionConfig.ammoPickupTag) then
+        SetGameValue("PlayerCanInteract", 1)
+        if IsKeyPressed("E") then
+            state.weaponReserveAmmo.M4, state.weaponReserveAmmo.Vector = ammoConfig.maxReserve, ammoConfig.maxReserve
+            SetGameValue("PlayerCanInteract", 0)
+            pickup:Destroy()
+            print("[FPS Ammo] M4/Vector 예비탄 각각 " .. ammoConfig.maxReserve .. "발 보충")
+        end
+        return
+    end
+    if state.reloading or state.pendingWeapon then return end
     local weaponId
     for tag, id in pairs(interactionConfig.pickups) do
         if pickup:HasTag(tag) then weaponId = id; break end
@@ -718,6 +759,7 @@ end
 
 local function startReload()
     if state.reloading or state.ammo >= config.magazineSize then return end
+    if getReserveAmmo(state.weaponId) <= 0 then return end -- 예비탄이 없어도 탄창에 남은 탄약은 발사할 수 있다.
     state.reloading = true
     state.reloadRemaining = config.reloadDuration
     if graphAvailable() then
@@ -846,7 +888,8 @@ local function updateWeapon(dt)
     if state.pendingWeapon then return end
     if IsKeyPressed("H") then
         state.weaponEquipped = not state.weaponEquipped
-        if animated then weaponGraph:SetBool("Equipped", state.weaponEquipped) end
+        if animated then weaponGraph:SetBool("Equipped", state.weaponEquipped)
+        elseif state.weaponEquipped then playWeaponSound("Equip") end
         print(state.weaponEquipped and "[FPS Gun] 무기 꺼내기" or "[FPS Gun] 무기 넣기")
     end
     if IsKeyPressed("R") and canUseWeapon() then startReload() end
@@ -855,6 +898,9 @@ end
 
 local function publishHud()
     SetGameValue("PlayerAmmo", state.ammo or 0)
+    SetGameValue("PlayerReserveAmmo", state.weaponId == "Mark23" and -1 or getReserveAmmo(state.weaponId))
+    SetGameValue("PlayerM4ReserveAmmo", getReserveAmmo("M4"))
+    SetGameValue("PlayerVectorReserveAmmo", getReserveAmmo("Vector"))
     SetGameValue("PlayerMagazineSize", config.magazineSize or 0)
     SetGameValue("PlayerReloading", state.reloading and 1 or 0)
     SetGameValue("PlayerWeapon", config.hudId or 1)
@@ -877,6 +923,10 @@ local function initialize()
     weaponMesh, weaponGraph, weaponMachine = nil, nil, nil
     muzzleFlash = nil
     state.ownedWeapons = state.ownedWeapons or { M4 = false, Mark23 = true, Vector = false }
+    state.weaponReserveAmmo = state.weaponReserveAmmo or {}
+    for _, id in ipairs({ "M4", "Vector" }) do
+        state.weaponReserveAmmo[id] = math.floor(clamp(tonumber(state.weaponReserveAmmo[id]) or ammoConfig.maxReserve, 0, ammoConfig.maxReserve))
+    end
     state.ownedWeapons.Mark23 = true
     -- 이전 스크립트의 독립 M4/Vector 슬롯도 하나의 1번 슬롯으로 정리한다.
     if state.primaryWeapon ~= "M4" and state.primaryWeapon ~= "Vector" then
@@ -955,6 +1005,7 @@ local function initialize()
 end
 
 function BeginPlay()
+    state.weaponReserveAmmo = { M4 = ammoConfig.maxReserve, Vector = ammoConfig.maxReserve }
     state.primaryWeapon = nil
     state.ownedWeapons = { M4 = false, Mark23 = true, Vector = false }
     state.pitch = nil
