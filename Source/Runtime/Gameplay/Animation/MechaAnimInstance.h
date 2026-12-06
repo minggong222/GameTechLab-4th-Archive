@@ -80,7 +80,7 @@ private:
     void ApplyIdleLook(FCompactPose& Pose, const TArray<FBoneInfo>& Bones) const;
     float IdleTime = 0.0f, IdleAlpha = 0.0f;
     // 공중(점프·낙하, 부스트·강하 연출 제외): 다리를 벌리고 한쪽 무릎을 조금 앞으로 들어 균형 잡는 자세
-    void ApplyAirPose(FCompactPose& Pose, const TArray<FBoneInfo>& Bones) const;
+    void ApplyReadyStance(FCompactPose& Pose, const TArray<FBoneInfo>& Bones) const;
     float AirAlpha = 0.0f;
     void ApplySkillPose(FCompactPose& Pose, const TArray<FBoneInfo>& Bones) const;
     int SkillId = 0;

@@ -5027,6 +5027,7 @@
           "ParentActor": "",
           "ParentComponent": "",
           "Properties": {
+            "Tags": "BossCameraOccluder",
             "ScriptPath": "",
             "bActorEnableCollision": true
           },
@@ -5133,6 +5134,7 @@
           "ParentActor": "",
           "ParentComponent": "",
           "Properties": {
+            "Tags": "BossCameraOccluder",
             "ScriptPath": "",
             "bActorEnableCollision": true
           },
@@ -5239,6 +5241,7 @@
           "ParentActor": "",
           "ParentComponent": "",
           "Properties": {
+            "Tags": "BossCameraOccluder",
             "ScriptPath": "",
             "bActorEnableCollision": true
           },
@@ -5875,6 +5878,7 @@
           "ParentActor": "",
           "ParentComponent": "",
           "Properties": {
+            "Tags": "BossCameraOccluder",
             "ScriptPath": "",
             "bActorEnableCollision": true
           },
@@ -5981,6 +5985,7 @@
           "ParentActor": "",
           "ParentComponent": "",
           "Properties": {
+            "Tags": "BossCameraOccluder",
             "ScriptPath": "",
             "bActorEnableCollision": true
           },
@@ -6087,6 +6092,7 @@
           "ParentActor": "",
           "ParentComponent": "",
           "Properties": {
+            "Tags": "BossCameraOccluder",
             "ScriptPath": "",
             "bActorEnableCollision": true
           },
@@ -21039,6 +21045,7 @@
           "ParentActor": "",
           "ParentComponent": "",
           "Properties": {
+            "Tags": "BossCameraOccluder",
             "ScriptPath": "",
             "bActorEnableCollision": false
           },
@@ -21166,6 +21173,7 @@
           "ParentActor": "",
           "ParentComponent": "",
           "Properties": {
+            "Tags": "BossCameraOccluder",
             "ScriptPath": "",
             "bActorEnableCollision": false
           },
@@ -33868,7 +33876,7 @@
                 "bHiddenInGame": true,
                 "bReceiveShadow": false,
                 "bReceivesDecals": false,
-                "bUseComplexAsSimpleCollision": true,
+                "bUseComplexAsSimpleCollision": false,
                 "bVisible": false
               }
             }
@@ -33877,6 +33885,7 @@
           "ParentActor": "",
           "ParentComponent": "",
           "Properties": {
+            "Tags": "BossArenaCeiling",
             "ScriptPath": "",
             "bActorEnableCollision": true
           },
@@ -40574,6 +40583,7 @@
           "ParentActor": "",
           "ParentComponent": "",
           "Properties": {
+            "Tags": "BossCameraOccluder",
             "ScriptPath": "",
             "bActorEnableCollision": true
           },
@@ -40680,6 +40690,7 @@
           "ParentActor": "",
           "ParentComponent": "",
           "Properties": {
+            "Tags": "BossCameraOccluder",
             "ScriptPath": "",
             "bActorEnableCollision": true
           },
@@ -40786,6 +40797,7 @@
           "ParentActor": "",
           "ParentComponent": "",
           "Properties": {
+            "Tags": "BossCameraOccluder",
             "ScriptPath": "",
             "bActorEnableCollision": true
           },
@@ -40892,6 +40904,7 @@
           "ParentActor": "",
           "ParentComponent": "",
           "Properties": {
+            "Tags": "BossCameraOccluder",
             "ScriptPath": "",
             "bActorEnableCollision": true
           },
@@ -40998,6 +41011,7 @@
           "ParentActor": "",
           "ParentComponent": "",
           "Properties": {
+            "Tags": "BossCameraOccluder",
             "ScriptPath": "",
             "bActorEnableCollision": true
           },
@@ -41104,6 +41118,7 @@
           "ParentActor": "",
           "ParentComponent": "",
           "Properties": {
+            "Tags": "BossCameraOccluder",
             "ScriptPath": "",
             "bActorEnableCollision": true
           },
@@ -41210,6 +41225,7 @@
           "ParentActor": "",
           "ParentComponent": "",
           "Properties": {
+            "Tags": "BossCameraOccluder",
             "ScriptPath": "",
             "bActorEnableCollision": true
           },
@@ -41316,6 +41332,7 @@
           "ParentActor": "",
           "ParentComponent": "",
           "Properties": {
+            "Tags": "BossCameraOccluder",
             "ScriptPath": "",
             "bActorEnableCollision": true
           },
@@ -41422,6 +41439,7 @@
           "ParentActor": "",
           "ParentComponent": "",
           "Properties": {
+            "Tags": "BossCameraOccluder",
             "ScriptPath": "",
             "bActorEnableCollision": true
           },
@@ -41528,6 +41546,7 @@
           "ParentActor": "",
           "ParentComponent": "",
           "Properties": {
+            "Tags": "BossCameraOccluder",
             "ScriptPath": "",
             "bActorEnableCollision": true
           },
@@ -41634,6 +41653,7 @@
           "ParentActor": "",
           "ParentComponent": "",
           "Properties": {
+            "Tags": "BossCameraOccluder",
             "ScriptPath": "",
             "bActorEnableCollision": true
           },

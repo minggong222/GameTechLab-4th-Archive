@@ -1,6 +1,8 @@
 #pragma once
 #include "CharacterMovementComponent.h"
 #include "Collision/CollisionQueryParams.h"
+#include "Math/Box.h"
+#include <optional>
 #include "MechaMovementComponent.generated.h"
 
 class UMechaEnergyComponent;
@@ -11,7 +13,9 @@ class UMechaMovementComponent : public UCharacterMovementComponent
     GENERATED_BODY()
 public:
     UMechaMovementComponent();
+    virtual void BeginPlay() override;
     virtual void TickComponent(float DeltaTime) override;
+    std::optional<float> GetArenaCeilingHeight(const FVector& Position) const;
     void SetMoveIntent(const FVector& Direction);
     bool MoveDash(const FVector& Direction,float Distance,float DT);
     void SetFacingIntent(float Yaw);
@@ -66,6 +70,8 @@ protected:
     virtual bool FindGeometryFloor(const FVector& Center, float Distance, FHitResult& OutFloor) const override;
     virtual bool TryGeometryStepUp(const FVector& Remaining, const FHitResult& OldFloor, const FRotator& Rotation) override;
 private:
+    std::optional<FBox> ArenaCeilingBounds;
+    void EnforceArenaCeiling();
     UMechaEnergyComponent* Energy() const;
     bool bDashMoving=false;
     FCollisionQueryParams DashQuery;

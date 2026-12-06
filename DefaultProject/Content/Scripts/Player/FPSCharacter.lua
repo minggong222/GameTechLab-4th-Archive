@@ -923,7 +923,7 @@ local function canFireWhileMoving()
         or (state.sprintAlpha or 0.0) <= sprintConfig.fireReadyThreshold)
 end
 
-local function fire()
+local function fire(quick, fireInterval)
     -- 단발/연사 모두 탄약 차감·레이·피해·머즐 플래시보다 먼저 차단한다.
     if not canFireWhileMoving() then return end
     if not canUseWeapon() or state.fireCooldown > 0.0 then return end
@@ -947,7 +947,6 @@ local function fire()
     local damaged = false
     if target and target:IsValid() and target:HasTag(config.targetTag) and Combat.IsAlive(target) then
         -- 맞은 위치를 넘기면 적이 그 자리에 자기 피격 파티클(hitParticle)을 띄운다
-        local quick = GetGameValue("DropZoneQuickMode", 0) >= 1
         damaged = Combat.ApplyDamage(obj, target, config.damage, direction, hit.Position, quick) and true or false
         if damaged then
             SetGameValue("PlayerHitSequence", GetGameValue("PlayerHitSequence", 0) + 1)
@@ -960,7 +959,7 @@ local function fire()
         if inRange then EnemyCore.AlertInRadius(hit.Position, config.impactNoiseRadius, obj, 0) end
     end
     state.ammo = state.ammo - 1
-    state.fireCooldown = state.fireCooldown + config.fireInterval
+    state.fireCooldown = state.fireCooldown + fireInterval
     ejectCasing()
     addShotRecoil()
     if graphAvailable() then
@@ -981,7 +980,10 @@ local function updateWeapon(dt)
     if IsKeyPressed("1") and state.primaryWeapon then requestWeapon(state.primaryWeapon) end
     if IsKeyPressed("2") then requestWeapon("Mark23") end
     local animated = graphAvailable()
-    local held = config.automatic and IsLeftMouseButtonDown()
+    local quick = GetGameValue("DropZoneQuickMode", 0) >= 1
+    local automatic = quick or config.automatic
+    local fireInterval = quick and config.fireInterval * 0.5 or config.fireInterval
+    local held = automatic and IsLeftMouseButtonDown()
     local firing = held and canUseWeapon() and canFireWhileMoving()
     -- 계속 연사 중일 때만 초과 시간을 보존한다. 대기/장전/새 클릭은 발사를 적립하지 않는다.
     if firing and state.triggerHeld then
@@ -1014,12 +1016,12 @@ local function updateWeapon(dt)
     if IsLeftMouseButtonPressed() or held then
         local shots = 0
         repeat
-            if not fire() then break end
+            if not fire(quick, fireInterval) then break end
             shots = shots + 1
-        until not config.automatic or state.fireCooldown > 0.0 or shots >= config.maxShotsPerTick
+        until not automatic or state.fireCooldown > 0.0 or shots >= config.maxShotsPerTick
         -- 상한을 넘은 밀린 발사는 버린다. 다음 프레임에도 연속 폭발하지 않게 한다.
         if shots >= config.maxShotsPerTick and state.fireCooldown <= 0.0 then
-            state.fireCooldown = config.fireInterval
+            state.fireCooldown = fireInterval
         end
     end
 end

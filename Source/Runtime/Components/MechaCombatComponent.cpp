@@ -13,6 +13,8 @@
 #include "Components/SkeletalMeshComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "Engine/World.h"
+#include "Engine/GameInstance.h"
+#include "Engine/GameplayStatics.h"
 #include "GameFramework/GameMode.h"
 #include "Engine/Level.h"
 #include "Asset/AssetManager.h"
@@ -331,6 +333,11 @@ void UMechaCombatComponent::Update(float DT)
     if(!IsAttacking())return;
     auto* M=Robot();auto* Move=M->GetMechaMovement();
     if(!M->GetController()||M->GetController()->GetPawn()!=M||M->IsDebugControlsOpen()||(GetWorld()->GetGameMode()&&!GetWorld()->GetGameMode()->AllowsPlayerControllerInput())){Cancel("조작 중단");return;}
+    const UGameInstance* Game = UGameplayStatics::GetGameInstance(GetWorld());
+    const bool bQuickMelee = !bChargeSlash && Game && GetWorld()->GetPlayerController() == M->GetController() &&
+        Game->GetValue("DropZoneQuickMode", 0.0) >= 1.0;
+    const float AttackRate = bQuickMelee ? 1.5f : 1.0f;
+    const float AttackDT = DT * AttackRate;
     const FVector Dir(std::cos(FMath::DegreesToRadians(AttackYaw)),std::sin(FMath::DegreesToRadians(AttackYaw)),0);
     Move->SetFacingIntent(AttackYaw);
     if(bChargeSlash && !bChargeFired)
@@ -346,14 +353,14 @@ void UMechaCombatComponent::Update(float DT)
         const auto* Anim=M->GetMechaAnimInstance();
         const float Speed=Anim&&Anim->HasAttackSequence()
             ?std::clamp(ApproachLeft/std::max(Windup-Elapsed,.01f),8.0f,12.0f):8.0f;
-        const float Amount=std::min(ApproachLeft,Speed*DT);ApproachLeft-=Amount;
+        const float Amount=std::min(ApproachLeft,Speed*AttackDT);ApproachLeft-=Amount;
         Move->Velocity.X=Dir.X*Amount/DT;Move->Velocity.Y=Dir.Y*Amount/DT;
-        Input=Dir*(Speed/std::max(Move->CruiseSpeed*CmToWorld,.01f));
+        Input=Dir*(Speed*AttackRate/std::max(Move->CruiseSpeed*CmToWorld,.01f));
     }
     Move->SetMoveIntent(Input);
     const float Limit=WillContinue()&&Combo<3?std::max(Elapsed,GetChainTime()):Windup+Active+Recovery;
     FrameStartTime=Elapsed;
-    const float NextTime=Elapsed+DT+ClockCarry;
+    const float NextTime=Elapsed+AttackDT+ClockCarry;
     Elapsed=std::min(NextTime,Limit);ClockCarry=std::max(0.f,NextTime-Limit);
     if(bChargeSlash&&!bChargeFired&&Elapsed>=Windup)FireChargeWave();
 }
