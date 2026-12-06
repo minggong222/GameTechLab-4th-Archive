@@ -1,4 +1,7 @@
 -- Owned voice channel, subtitles and cue cancellation shared by gameplay and preview.
+-- 씬에 무전 패널(StoryRadio, Story/RadioDirector.lua)이 있으면 자막·음성을 무전으로 보낸다 (다른 대사와 같은 모양,
+-- 줄 순서도 무전 줄이 맞춘다: StoryLines의 mecha_ai_backup / mecha_ai_controls). 없으면(프리뷰 씬) 아래 자체 위젯.
+local Radio = require("Story/Radio")
 local Dialogue = {}
 Dialogue.__index = Dialogue
 local LINES = {
@@ -12,8 +15,17 @@ function Dialogue.new(owner)
     return setmetatable({ voice = owner:EnsureDialogueAudio(), cancelled = false }, Dialogue)
 end
 
+local function UseRadio()
+    return GetGameValue("RadioOnline", 0) > 0
+end
+
 function Dialogue:Play(key)
-    if self.cancelled or not self.voice:IsValid() then return end
+    if self.cancelled then return end
+    if UseRadio() then
+        Radio.Say("mecha_ai_" .. key)
+        return
+    end
+    if not self.voice:IsValid() then return end
     local line = assert(LINES[key])
     local duration = self.voice:PlayDialogueClip(line.path, 1.0)
     if duration <= 0 then
@@ -39,7 +51,10 @@ function Dialogue:Play(key)
 end
 
 function Dialogue:AfterLanding()
-    if not self.cancelled then self.controlsDelay = 0.6 end
+    if self.cancelled then return end
+    -- 무전은 줄을 세우므로 바로 보낸다 (앞 줄이 끝나면 나온다)
+    if UseRadio() then self:Play("controls") return end
+    self.controlsDelay = 0.6
 end
 
 function Dialogue:Tick(dt)

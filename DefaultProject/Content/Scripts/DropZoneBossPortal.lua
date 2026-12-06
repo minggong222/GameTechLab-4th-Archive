@@ -56,11 +56,11 @@ local function Travel()
     SetGameValue("PortalLocked", 0)
     departure = Cinematic.new({
         sequence = "Sequences/DropZoneBossDepart.sequence",
-        duration = 4.6,
+        duration = 7.5,   -- 무전 대사에 맞췄다 (retime_sequence.py "0:0,2.2:4.9,2.9:5.8,3.9:6.9,4.6:7.5")
         restore = false,
         cues = {
-            { radio = "cine_depart_1", from = 0.3 },
-            { radio = "cine_depart_2", from = 2.7 },
+            { radio = "cine_depart_1", from = 0.3 },   -- 다가간다  0.3 ~ 5.0
+            { radio = "cine_depart_2", from = 5.0 },   -- 뛰어든다  5.0 ~ 6.8 (5.8부터 암전)
         },
         onFinish = function()
             traveling = true
