@@ -83,6 +83,8 @@ public:
 	// UObject 일괄 정리와 GPU 자원 해제 전에 호출된다.
 	virtual void PreExit() {};
 	virtual bool SetGameMouseCapture(const UWorld* InWorld, bool bEnabled) { return false; }
+	// 게임 스크립트의 종료 요청. 독립 실행은 프로그램을 닫고, 에디터는 PIE만 끝낸다.
+	virtual void RequestQuitGame(UWorld* InWorld);
 
 	//UWorld* GetWorld() const { return World; }
 

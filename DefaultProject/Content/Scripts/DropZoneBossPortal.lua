@@ -5,6 +5,8 @@
 -- 열린 뒤 들어오면 점령 HUD 값을 지우고 CONFIG.level을 연다.
 -- 테스트: PIE 중 콘솔 `SetGameValue DropZoneCaptured 1`
 
+local Cinematic = require("Cinematic/CinematicPlayer")
+
 local CONFIG = {
     level = "DropZoneBoss",
     unlockValue = "DropZoneCaptured",
@@ -18,6 +20,8 @@ local CONFIG = {
 local playerWasInside = false
 local unlocked = false
 local membrane
+local departure
+local traveling
 
 local function SetMembraneVisible(visible)
     if membrane and membrane:IsValid() then
@@ -50,10 +54,21 @@ local function Travel()
     SetGameValue("CaptureProgress", 0)
     SetGameValue("CaptureEnemies", 0)
     SetGameValue("PortalLocked", 0)
-    OpenLevel(CONFIG.level)
+    departure = Cinematic.new({
+        sequence = "Sequences/DropZoneBossDepart.sequence",
+        duration = 4.6,
+        restore = false,
+        onFinish = function()
+            traveling = true
+            OpenLevel(CONFIG.level)
+            return "travel"
+        end,
+    })
+    departure:Prepare()
 end
 
 function BeginPlay()
+    departure, traveling = nil, false
     playerWasInside = false
     unlocked = false
     membrane = GetActorByName(CONFIG.membraneName)
@@ -61,8 +76,15 @@ function BeginPlay()
     SetGameValue("PortalLocked", 0)
 end
 
-function Tick()
-    if not unlocked and GetGameValue(CONFIG.unlockValue, 0) >= 1 then
+function Tick(dt)
+    if departure then
+        departure:Tick(dt)
+        return
+    end
+
+    local unlockValue = GetGameValue("DropZoneHUDActive", 0) >= 1
+        and "DropZoneBossApproachOpen" or CONFIG.unlockValue
+    if not unlocked and GetGameValue(unlockValue, 0) >= 1 then
         Unlock()
         if CONFIG.openShake > 0.0 then pcall(function() StartCameraShake(CONFIG.openShake) end) end
     end
@@ -80,4 +102,9 @@ function Tick()
         Travel()
     end
     playerWasInside = inside
+end
+
+function EndPlay()
+    if departure and not traveling then departure:Shutdown(true) end
+    departure = nil
 end

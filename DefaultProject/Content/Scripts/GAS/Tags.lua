@@ -16,7 +16,7 @@
 --   Effect.*            효과 자체의 분류 (예: Effect.Damage)
 --   Cue.*               연출 이름 (예: Cue.Hit)
 --   Boss.Phase2         보스 2페이즈
---   Ability.Golem.*     골렘 보스 패턴 (Light.Combo / .Jab / .Sweep / .Stomp, Heavy.Slam / .Leap / .Spin / .Pound / .DoublePound)
+--   Ability.Golem.*     골렘 보스 패턴 (Light.Combo / .Jab / .Sweep / .Stomp, Heavy.Slam / .Leap / .Spin / .Pound / .DoublePound / .Dash)
 --   Boss.Charging       골렘이 멀리 있는 대상에게 뛰어가는 중 (GE_GolemCharge)
 --   Ability.Mecha.*     메카 어빌리티 (Melee / ChargeSlash / QuickBoost / Assault / Barrier / Landing). Mecha/MechaGAS.lua
 --   State.Barrier       메카 배리어가 펼쳐져 있는 동안

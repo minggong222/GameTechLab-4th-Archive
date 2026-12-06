@@ -42,6 +42,8 @@
 #include "Components/ParticleSystemComponent.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/Pawn.h"
+#include "LevelSequence/LevelSequenceActor.h"
+#include "LevelSequence/LevelSequencePlayer.h"
 #include "Render/Material.h"
 #include "Render/MaterialInstance.h"
 #include "Render/LineBatcher.h"
@@ -412,8 +414,28 @@ namespace LuaBindingsDetail
             Pose->RequestLanding(std::clamp(Duration.value_or(.6f),.05f,3.f),std::clamp(Scale.value_or(2.f),0.f,3.f));
             return true;
         };
+        // 하늘 강하 자세 (MechaDrop.lua): fall 0~1 낙하 웅크림, hero 0~1 착지 웅크림
+        Actor["SetMechaDropPose"]=[MechaOf](const FLuaActorRef& R,float Fall,float Hero)
+        {
+            auto* Pose=MechaOf(R).GetMechaAnimInstance();
+            if(!Pose)return false;
+            Pose->SetDropPose(Fall,Hero);
+            return true;
+        };
+        // 기절 (MechaGAS.lua가 State.Stunned에 맞춰 부른다): seconds초 입력을 막고 기절 애니메이션. 0이면 풀고 털고 일어난다
+        Actor["SetMechaStunned"]=[MechaOf](const FLuaActorRef& R,float Seconds)
+        {
+            MechaOf(R).SetMechaStunned(Seconds);
+            return true;
+        };
+        // 남은 기절 시간 (초, 0이면 기절 아님)
+        Actor["GetMechaStunRemaining"]=[MechaOf](const FLuaActorRef& R)
+        {
+            return MechaOf(R).GetMechaStunRemaining();
+        };
         // 메카 공격·스킬 상태 (GAS 어빌리티가 따라간다): attacking, combo, chargeSkill, bladeActive, quickBoosting, assaulting, destroyed
-        Actor["GetMechaCombatState"]=[MechaOf](const FLuaActorRef& R)
+        // 이름 주의: 아래 디버그 패널용 GetMechaCombatState(Combo, Elapsed, ...)와 겹치면 뒤에 등록된 쪽이 덮어쓴다
+        Actor["GetMechaGASState"]=[MechaOf](const FLuaActorRef& R)
         {
             auto& M=MechaOf(R);auto* C=M.GetMechaCombat();auto* Move=M.GetMechaMovement();
             return std::make_tuple(C->IsAttacking(),C->Combo,C->IsChargeSkill(),C->IsBladeActive(),Move->IsQuickBoosting(),Move->IsAssaultBoosting(),M.IsMechaDestroyed());
@@ -556,6 +578,18 @@ namespace LuaBindingsDetail
 			auto* Capsule = CharacterOf(Ref, "GetCapsuleHalfHeight").GetCapsuleComponent();
 			if (!Capsule) throw sol::error("GetCapsuleHalfHeight: capsule missing.");
 			return Capsule->CapsuleHalfHeight;
+		};
+		// 캡슐 반지름 바꾸기 (몸집을 키운 보스 등). 겹침 검사 없이 바로 바꾼다: 넓은 곳에서 시작할 때 부른다
+		Actor["SetCapsuleRadius"] = [](const FLuaActorRef& Ref, float Radius)
+		{
+			ACharacter& Character = CharacterOf(Ref, "SetCapsuleRadius");
+			auto* Capsule = Character.GetCapsuleComponent();
+			if (!Capsule || !std::isfinite(Radius) || Radius <= 0.0f) return false;
+			const float ScaleX = std::abs(Capsule->GetWorldScale3D().X);
+			if (ScaleX < 1.e-6f) return false;
+			Capsule->CapsuleRadius = std::min(Radius / ScaleX, Capsule->CapsuleHalfHeight);
+			Capsule->UpdateBodySetup();
+			return true;
 		};
 		// Keep the feet in place when crouching; sweep the added top volume before standing.
 		Actor["TrySetCapsuleHalfHeight"] = [](const FLuaActorRef& Ref, float HalfHeight)
@@ -953,6 +987,53 @@ namespace LuaBindingsDetail
 				Dynamic->setAngularVelocity(physx::PxVec3(Spin.X, Spin.Y, Spin.Z));
 			return FLuaActorRef::Make(Spawned);
 		});
+
+		// PlaySequence("Sequences/X.sequence", { restore = true, rate = 1.0 })
+		// 레벨 시퀀스 액터를 띄우고 바로 재생한다. 돌려받은 액터로 IsSequencePlaying / StopSequence를 부른다.
+		// restore = false면 끝난 뒤에도 마지막 값(검은 화면 페이드 등)을 유지한다.
+		Lua.set_function("PlaySequence",
+			[](sol::this_environment Env, const FString& Path, sol::optional<sol::table> Options) -> sol::optional<FLuaActorRef>
+			{
+				UWorld* World = WorldFromEnv(Env, "PlaySequence");
+				ALevelSequenceActor* Actor = Cast<ALevelSequenceActor>(World->SpawnActorDeferred(ALevelSequenceActor::StaticClass()));
+				if (!Actor)
+					return sol::nullopt;
+				FMovieSceneSequencePlaybackSettings Settings = Actor->MakePlaybackSettings();
+				Settings.bAutoPlay = true;
+				bool bRestore = true;
+				if (Options)
+				{
+					if (sol::optional<bool> Restore = (*Options)["restore"]) bRestore = *Restore;
+					if (sol::optional<float> Rate = (*Options)["rate"]; Rate && *Rate > 0.0f) Settings.PlayRate = *Rate;
+				}
+				Settings.FinishCompletionStateOverride = bRestore
+					? EMovieSceneCompletionModeOverride::ForceRestoreState
+					: EMovieSceneCompletionModeOverride::ForceKeepState;
+				Actor->LevelSequenceAsset = Path;
+				Actor->ApplyPlaybackSettings(Settings);
+				World->FinishSpawningActor(Actor);
+				// 재생 중 스폰한 액터의 BeginPlay는 다음 프레임이라, 경로 오류를 바로 알리려고 플레이어를 먼저 만든다 (BeginPlay가 이어서 Play)
+				Actor->InitializePlayer();
+				if (!Actor->GetSequencePlayer())
+				{
+					Actor->Destroy();
+					throw sol::error("PlaySequence: cannot load " + Path);
+				}
+				return FLuaActorRef::Make(Actor);
+			});
+		Lua.set_function("IsSequencePlaying", [](const FLuaActorRef& Ref)
+			{
+				ALevelSequenceActor* Actor = Cast<ALevelSequenceActor>(Ref.Get());
+				return Actor && Actor->GetSequencePlayer() && Actor->GetSequencePlayer()->IsPlaying();
+			});
+		// 처음 위치로 되돌리며 멈추고(복원 상태 적용) 액터를 지운다
+		Lua.set_function("StopSequence", [](const FLuaActorRef& Ref)
+			{
+				ALevelSequenceActor* Actor = Cast<ALevelSequenceActor>(Ref.Get());
+				if (!Actor) return;
+				if (ULevelSequencePlayer* Player = Actor->GetSequencePlayer()) Player->Stop();
+				Actor->Destroy();
+			});
 
 		// SpawnParticle("Particles/X.particle", location, rotation?, { lifetime = 2.0 })
 		// 파티클 시스템 액터를 띄우고 처음부터 재생한다. lifetime(기본 3초) 뒤에 액터를 지운다.

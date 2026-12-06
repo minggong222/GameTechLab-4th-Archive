@@ -24,6 +24,7 @@ public:
 	void StopSoundsUsingResource(USoundWave* SoundWave);
 
 	void SetTransientPrimaryVolume(float Volume) { Mixer.SetMasterVolume(Volume); }
+	float GetTransientPrimaryVolume() const { return Mixer.GetMasterVolume(); }
 	uint32 GetSampleRate() const { return Mixer.GetSampleRate(); }
 
 private:

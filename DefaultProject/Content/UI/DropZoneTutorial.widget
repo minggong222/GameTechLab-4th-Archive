@@ -1,0 +1,1693 @@
+{
+  "Version": 2,
+  "ParentClass": "UUserWidget",
+  "DesignSize": [
+    1920,
+    1080
+  ],
+  "Root": {
+    "Class": "UCanvasPanel",
+    "Properties": {
+      "WidgetName": "Root",
+      "AlignmentX": 0,
+      "AlignmentY": 0,
+      "Anchors": {
+        "X": 0,
+        "Y": 0,
+        "Z": 1,
+        "W": 1
+      },
+      "Offsets": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0,
+        "W": 0
+      },
+      "RenderOpacity": 1,
+      "Visibility": 3,
+      "ZOrder": 0,
+      "bAutoSize": false
+    },
+    "Children": [
+      {
+        "Class": "UCanvasPanel",
+        "Properties": {
+          "WidgetName": "TutorialPanel",
+          "AlignmentX": 0,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0,
+            "Y": 0.45,
+            "Z": 0,
+            "W": 0.45
+          },
+          "Offsets": {
+            "X": 38,
+            "Y": -50,
+            "Z": 486,
+            "W": 100
+          },
+          "RenderOpacity": 1,
+          "Visibility": 1,
+          "ZOrder": 5,
+          "bAutoSize": false
+        },
+        "Children": [
+          {
+            "Class": "UImage",
+            "Properties": {
+              "WidgetName": "TutorialBackground",
+              "AlignmentX": 0,
+              "AlignmentY": 0,
+              "Anchors": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "Offsets": {
+                "X": 0,
+                "Y": 0,
+                "Z": 486,
+                "W": 100
+              },
+              "RenderOpacity": 1,
+              "Visibility": 3,
+              "ZOrder": 0,
+              "bAutoSize": false,
+              "ColorAndOpacity": {
+                "R": 0.035,
+                "G": 0.04,
+                "B": 0.045,
+                "A": 0.77
+              }
+            }
+          },
+          {
+            "Class": "UImage",
+            "Properties": {
+              "WidgetName": "PromptAccent",
+              "AlignmentX": 0,
+              "AlignmentY": 0,
+              "Anchors": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "Offsets": {
+                "X": 169,
+                "Y": 17,
+                "Z": 2,
+                "W": 66
+              },
+              "RenderOpacity": 1,
+              "Visibility": 3,
+              "ZOrder": 1,
+              "bAutoSize": false,
+              "ColorAndOpacity": {
+                "R": 1,
+                "G": 0.66,
+                "B": 0.27,
+                "A": 1
+              }
+            }
+          },
+          {
+            "Class": "UCanvasPanel",
+            "Properties": {
+              "WidgetName": "PromptMoveKeys",
+              "AlignmentX": 0,
+              "AlignmentY": 0,
+              "Anchors": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "Offsets": {
+                "X": 30,
+                "Y": 13,
+                "Z": 122,
+                "W": 74
+              },
+              "RenderOpacity": 1,
+              "Visibility": 1,
+              "ZOrder": 1,
+              "bAutoSize": false
+            },
+            "Children": [
+              {
+                "Class": "UCanvasPanel",
+                "Properties": {
+                  "WidgetName": "MoveW",
+                  "AlignmentX": 0,
+                  "AlignmentY": 0,
+                  "Anchors": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 0,
+                    "W": 0
+                  },
+                  "Offsets": {
+                    "X": 37,
+                    "Y": 0,
+                    "Z": 32,
+                    "W": 32
+                  },
+                  "RenderOpacity": 1,
+                  "Visibility": 3,
+                  "ZOrder": 0,
+                  "bAutoSize": false
+                },
+                "Children": [
+                  {
+                    "Class": "UImage",
+                    "Properties": {
+                      "WidgetName": "MoveWBorder",
+                      "AlignmentX": 0,
+                      "AlignmentY": 0,
+                      "Anchors": {
+                        "X": 0,
+                        "Y": 0,
+                        "Z": 0,
+                        "W": 0
+                      },
+                      "Offsets": {
+                        "X": 0,
+                        "Y": 0,
+                        "Z": 32,
+                        "W": 32
+                      },
+                      "RenderOpacity": 1,
+                      "Visibility": 3,
+                      "ZOrder": 0,
+                      "bAutoSize": false,
+                      "ColorAndOpacity": {
+                        "R": 0.76,
+                        "G": 0.74,
+                        "B": 0.7,
+                        "A": 0.95
+                      }
+                    }
+                  },
+                  {
+                    "Class": "UImage",
+                    "Properties": {
+                      "WidgetName": "MoveWFill",
+                      "AlignmentX": 0,
+                      "AlignmentY": 0,
+                      "Anchors": {
+                        "X": 0,
+                        "Y": 0,
+                        "Z": 0,
+                        "W": 0
+                      },
+                      "Offsets": {
+                        "X": 1,
+                        "Y": 1,
+                        "Z": 30,
+                        "W": 30
+                      },
+                      "RenderOpacity": 1,
+                      "Visibility": 3,
+                      "ZOrder": 1,
+                      "bAutoSize": false,
+                      "ColorAndOpacity": {
+                        "R": 0.075,
+                        "G": 0.075,
+                        "B": 0.07,
+                        "A": 0.9
+                      }
+                    }
+                  },
+                  {
+                    "Class": "UTextBlock",
+                    "Properties": {
+                      "WidgetName": "MoveWKey",
+                      "AlignmentX": 0,
+                      "AlignmentY": 0,
+                      "Anchors": {
+                        "X": 0,
+                        "Y": 0,
+                        "Z": 0,
+                        "W": 0
+                      },
+                      "Offsets": {
+                        "X": 0,
+                        "Y": 6,
+                        "Z": 32,
+                        "W": 32
+                      },
+                      "RenderOpacity": 1,
+                      "Visibility": 3,
+                      "ZOrder": 2,
+                      "bAutoSize": false,
+                      "Text": "W",
+                      "FontPath": "Engine/Fonts/Pretendard.json",
+                      "FontSize": 20,
+                      "Justification": 1,
+                      "ColorAndOpacity": {
+                        "R": 0.98,
+                        "G": 0.96,
+                        "B": 0.92,
+                        "A": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "Class": "UCanvasPanel",
+                "Properties": {
+                  "WidgetName": "MoveA",
+                  "AlignmentX": 0,
+                  "AlignmentY": 0,
+                  "Anchors": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 0,
+                    "W": 0
+                  },
+                  "Offsets": {
+                    "X": 0,
+                    "Y": 36,
+                    "Z": 32,
+                    "W": 32
+                  },
+                  "RenderOpacity": 1,
+                  "Visibility": 3,
+                  "ZOrder": 0,
+                  "bAutoSize": false
+                },
+                "Children": [
+                  {
+                    "Class": "UImage",
+                    "Properties": {
+                      "WidgetName": "MoveABorder",
+                      "AlignmentX": 0,
+                      "AlignmentY": 0,
+                      "Anchors": {
+                        "X": 0,
+                        "Y": 0,
+                        "Z": 0,
+                        "W": 0
+                      },
+                      "Offsets": {
+                        "X": 0,
+                        "Y": 0,
+                        "Z": 32,
+                        "W": 32
+                      },
+                      "RenderOpacity": 1,
+                      "Visibility": 3,
+                      "ZOrder": 0,
+                      "bAutoSize": false,
+                      "ColorAndOpacity": {
+                        "R": 0.76,
+                        "G": 0.74,
+                        "B": 0.7,
+                        "A": 0.95
+                      }
+                    }
+                  },
+                  {
+                    "Class": "UImage",
+                    "Properties": {
+                      "WidgetName": "MoveAFill",
+                      "AlignmentX": 0,
+                      "AlignmentY": 0,
+                      "Anchors": {
+                        "X": 0,
+                        "Y": 0,
+                        "Z": 0,
+                        "W": 0
+                      },
+                      "Offsets": {
+                        "X": 1,
+                        "Y": 1,
+                        "Z": 30,
+                        "W": 30
+                      },
+                      "RenderOpacity": 1,
+                      "Visibility": 3,
+                      "ZOrder": 1,
+                      "bAutoSize": false,
+                      "ColorAndOpacity": {
+                        "R": 0.075,
+                        "G": 0.075,
+                        "B": 0.07,
+                        "A": 0.9
+                      }
+                    }
+                  },
+                  {
+                    "Class": "UTextBlock",
+                    "Properties": {
+                      "WidgetName": "MoveAKey",
+                      "AlignmentX": 0,
+                      "AlignmentY": 0,
+                      "Anchors": {
+                        "X": 0,
+                        "Y": 0,
+                        "Z": 0,
+                        "W": 0
+                      },
+                      "Offsets": {
+                        "X": 0,
+                        "Y": 6,
+                        "Z": 32,
+                        "W": 32
+                      },
+                      "RenderOpacity": 1,
+                      "Visibility": 3,
+                      "ZOrder": 2,
+                      "bAutoSize": false,
+                      "Text": "A",
+                      "FontPath": "Engine/Fonts/Pretendard.json",
+                      "FontSize": 20,
+                      "Justification": 1,
+                      "ColorAndOpacity": {
+                        "R": 0.98,
+                        "G": 0.96,
+                        "B": 0.92,
+                        "A": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "Class": "UCanvasPanel",
+                "Properties": {
+                  "WidgetName": "MoveS",
+                  "AlignmentX": 0,
+                  "AlignmentY": 0,
+                  "Anchors": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 0,
+                    "W": 0
+                  },
+                  "Offsets": {
+                    "X": 37,
+                    "Y": 36,
+                    "Z": 32,
+                    "W": 32
+                  },
+                  "RenderOpacity": 1,
+                  "Visibility": 3,
+                  "ZOrder": 0,
+                  "bAutoSize": false
+                },
+                "Children": [
+                  {
+                    "Class": "UImage",
+                    "Properties": {
+                      "WidgetName": "MoveSBorder",
+                      "AlignmentX": 0,
+                      "AlignmentY": 0,
+                      "Anchors": {
+                        "X": 0,
+                        "Y": 0,
+                        "Z": 0,
+                        "W": 0
+                      },
+                      "Offsets": {
+                        "X": 0,
+                        "Y": 0,
+                        "Z": 32,
+                        "W": 32
+                      },
+                      "RenderOpacity": 1,
+                      "Visibility": 3,
+                      "ZOrder": 0,
+                      "bAutoSize": false,
+                      "ColorAndOpacity": {
+                        "R": 0.76,
+                        "G": 0.74,
+                        "B": 0.7,
+                        "A": 0.95
+                      }
+                    }
+                  },
+                  {
+                    "Class": "UImage",
+                    "Properties": {
+                      "WidgetName": "MoveSFill",
+                      "AlignmentX": 0,
+                      "AlignmentY": 0,
+                      "Anchors": {
+                        "X": 0,
+                        "Y": 0,
+                        "Z": 0,
+                        "W": 0
+                      },
+                      "Offsets": {
+                        "X": 1,
+                        "Y": 1,
+                        "Z": 30,
+                        "W": 30
+                      },
+                      "RenderOpacity": 1,
+                      "Visibility": 3,
+                      "ZOrder": 1,
+                      "bAutoSize": false,
+                      "ColorAndOpacity": {
+                        "R": 0.075,
+                        "G": 0.075,
+                        "B": 0.07,
+                        "A": 0.9
+                      }
+                    }
+                  },
+                  {
+                    "Class": "UTextBlock",
+                    "Properties": {
+                      "WidgetName": "MoveSKey",
+                      "AlignmentX": 0,
+                      "AlignmentY": 0,
+                      "Anchors": {
+                        "X": 0,
+                        "Y": 0,
+                        "Z": 0,
+                        "W": 0
+                      },
+                      "Offsets": {
+                        "X": 0,
+                        "Y": 6,
+                        "Z": 32,
+                        "W": 32
+                      },
+                      "RenderOpacity": 1,
+                      "Visibility": 3,
+                      "ZOrder": 2,
+                      "bAutoSize": false,
+                      "Text": "S",
+                      "FontPath": "Engine/Fonts/Pretendard.json",
+                      "FontSize": 20,
+                      "Justification": 1,
+                      "ColorAndOpacity": {
+                        "R": 0.98,
+                        "G": 0.96,
+                        "B": 0.92,
+                        "A": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "Class": "UCanvasPanel",
+                "Properties": {
+                  "WidgetName": "MoveD",
+                  "AlignmentX": 0,
+                  "AlignmentY": 0,
+                  "Anchors": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 0,
+                    "W": 0
+                  },
+                  "Offsets": {
+                    "X": 74,
+                    "Y": 36,
+                    "Z": 32,
+                    "W": 32
+                  },
+                  "RenderOpacity": 1,
+                  "Visibility": 3,
+                  "ZOrder": 0,
+                  "bAutoSize": false
+                },
+                "Children": [
+                  {
+                    "Class": "UImage",
+                    "Properties": {
+                      "WidgetName": "MoveDBorder",
+                      "AlignmentX": 0,
+                      "AlignmentY": 0,
+                      "Anchors": {
+                        "X": 0,
+                        "Y": 0,
+                        "Z": 0,
+                        "W": 0
+                      },
+                      "Offsets": {
+                        "X": 0,
+                        "Y": 0,
+                        "Z": 32,
+                        "W": 32
+                      },
+                      "RenderOpacity": 1,
+                      "Visibility": 3,
+                      "ZOrder": 0,
+                      "bAutoSize": false,
+                      "ColorAndOpacity": {
+                        "R": 0.76,
+                        "G": 0.74,
+                        "B": 0.7,
+                        "A": 0.95
+                      }
+                    }
+                  },
+                  {
+                    "Class": "UImage",
+                    "Properties": {
+                      "WidgetName": "MoveDFill",
+                      "AlignmentX": 0,
+                      "AlignmentY": 0,
+                      "Anchors": {
+                        "X": 0,
+                        "Y": 0,
+                        "Z": 0,
+                        "W": 0
+                      },
+                      "Offsets": {
+                        "X": 1,
+                        "Y": 1,
+                        "Z": 30,
+                        "W": 30
+                      },
+                      "RenderOpacity": 1,
+                      "Visibility": 3,
+                      "ZOrder": 1,
+                      "bAutoSize": false,
+                      "ColorAndOpacity": {
+                        "R": 0.075,
+                        "G": 0.075,
+                        "B": 0.07,
+                        "A": 0.9
+                      }
+                    }
+                  },
+                  {
+                    "Class": "UTextBlock",
+                    "Properties": {
+                      "WidgetName": "MoveDKey",
+                      "AlignmentX": 0,
+                      "AlignmentY": 0,
+                      "Anchors": {
+                        "X": 0,
+                        "Y": 0,
+                        "Z": 0,
+                        "W": 0
+                      },
+                      "Offsets": {
+                        "X": 0,
+                        "Y": 6,
+                        "Z": 32,
+                        "W": 32
+                      },
+                      "RenderOpacity": 1,
+                      "Visibility": 3,
+                      "ZOrder": 2,
+                      "bAutoSize": false,
+                      "Text": "D",
+                      "FontPath": "Engine/Fonts/Pretendard.json",
+                      "FontSize": 20,
+                      "Justification": 1,
+                      "ColorAndOpacity": {
+                        "R": 0.98,
+                        "G": 0.96,
+                        "B": 0.92,
+                        "A": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "Class": "UCanvasPanel",
+            "Properties": {
+              "WidgetName": "PromptSingle",
+              "AlignmentX": 0,
+              "AlignmentY": 0,
+              "Anchors": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "Offsets": {
+                "X": 52,
+                "Y": 26,
+                "Z": 85,
+                "W": 45
+              },
+              "RenderOpacity": 1,
+              "Visibility": 1,
+              "ZOrder": 1,
+              "bAutoSize": false
+            },
+            "Children": [
+              {
+                "Class": "UImage",
+                "Properties": {
+                  "WidgetName": "PromptSingleBorder",
+                  "AlignmentX": 0,
+                  "AlignmentY": 0,
+                  "Anchors": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 0,
+                    "W": 0
+                  },
+                  "Offsets": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 85,
+                    "W": 45
+                  },
+                  "RenderOpacity": 1,
+                  "Visibility": 3,
+                  "ZOrder": 0,
+                  "bAutoSize": false,
+                  "ColorAndOpacity": {
+                    "R": 0.76,
+                    "G": 0.74,
+                    "B": 0.7,
+                    "A": 0.95
+                  }
+                }
+              },
+              {
+                "Class": "UImage",
+                "Properties": {
+                  "WidgetName": "PromptSingleFill",
+                  "AlignmentX": 0,
+                  "AlignmentY": 0,
+                  "Anchors": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 0,
+                    "W": 0
+                  },
+                  "Offsets": {
+                    "X": 1,
+                    "Y": 1,
+                    "Z": 83,
+                    "W": 43
+                  },
+                  "RenderOpacity": 1,
+                  "Visibility": 3,
+                  "ZOrder": 1,
+                  "bAutoSize": false,
+                  "ColorAndOpacity": {
+                    "R": 0.075,
+                    "G": 0.075,
+                    "B": 0.07,
+                    "A": 0.9
+                  }
+                }
+              },
+              {
+                "Class": "UTextBlock",
+                "Properties": {
+                  "WidgetName": "PromptSingleKey",
+                  "AlignmentX": 0,
+                  "AlignmentY": 0,
+                  "Anchors": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 0,
+                    "W": 0
+                  },
+                  "Offsets": {
+                    "X": 0,
+                    "Y": 13,
+                    "Z": 85,
+                    "W": 45
+                  },
+                  "RenderOpacity": 1,
+                  "Visibility": 3,
+                  "ZOrder": 2,
+                  "bAutoSize": false,
+                  "Text": "Space",
+                  "FontPath": "Engine/Fonts/Pretendard.json",
+                  "FontSize": 19,
+                  "Justification": 1,
+                  "ColorAndOpacity": {
+                    "R": 0.98,
+                    "G": 0.96,
+                    "B": 0.92,
+                    "A": 1
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "Class": "UCanvasPanel",
+            "Properties": {
+              "WidgetName": "PromptChord",
+              "AlignmentX": 0,
+              "AlignmentY": 0,
+              "Anchors": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "Offsets": {
+                "X": 18,
+                "Y": 27,
+                "Z": 142,
+                "W": 44
+              },
+              "RenderOpacity": 1,
+              "Visibility": 1,
+              "ZOrder": 1,
+              "bAutoSize": false
+            },
+            "Children": [
+              {
+                "Class": "UCanvasPanel",
+                "Properties": {
+                  "WidgetName": "PromptChordFirst",
+                  "AlignmentX": 0,
+                  "AlignmentY": 0,
+                  "Anchors": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 0,
+                    "W": 0
+                  },
+                  "Offsets": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 61,
+                    "W": 43
+                  },
+                  "RenderOpacity": 1,
+                  "Visibility": 3,
+                  "ZOrder": 0,
+                  "bAutoSize": false
+                },
+                "Children": [
+                  {
+                    "Class": "UImage",
+                    "Properties": {
+                      "WidgetName": "PromptChordFirstBorder",
+                      "AlignmentX": 0,
+                      "AlignmentY": 0,
+                      "Anchors": {
+                        "X": 0,
+                        "Y": 0,
+                        "Z": 0,
+                        "W": 0
+                      },
+                      "Offsets": {
+                        "X": 0,
+                        "Y": 0,
+                        "Z": 61,
+                        "W": 43
+                      },
+                      "RenderOpacity": 1,
+                      "Visibility": 3,
+                      "ZOrder": 0,
+                      "bAutoSize": false,
+                      "ColorAndOpacity": {
+                        "R": 0.76,
+                        "G": 0.74,
+                        "B": 0.7,
+                        "A": 0.95
+                      }
+                    }
+                  },
+                  {
+                    "Class": "UImage",
+                    "Properties": {
+                      "WidgetName": "PromptChordFirstFill",
+                      "AlignmentX": 0,
+                      "AlignmentY": 0,
+                      "Anchors": {
+                        "X": 0,
+                        "Y": 0,
+                        "Z": 0,
+                        "W": 0
+                      },
+                      "Offsets": {
+                        "X": 1,
+                        "Y": 1,
+                        "Z": 59,
+                        "W": 41
+                      },
+                      "RenderOpacity": 1,
+                      "Visibility": 3,
+                      "ZOrder": 1,
+                      "bAutoSize": false,
+                      "ColorAndOpacity": {
+                        "R": 0.075,
+                        "G": 0.075,
+                        "B": 0.07,
+                        "A": 0.9
+                      }
+                    }
+                  },
+                  {
+                    "Class": "UTextBlock",
+                    "Properties": {
+                      "WidgetName": "PromptChordKey",
+                      "AlignmentX": 0,
+                      "AlignmentY": 0,
+                      "Anchors": {
+                        "X": 0,
+                        "Y": 0,
+                        "Z": 0,
+                        "W": 0
+                      },
+                      "Offsets": {
+                        "X": 0,
+                        "Y": 14,
+                        "Z": 61,
+                        "W": 43
+                      },
+                      "RenderOpacity": 1,
+                      "Visibility": 3,
+                      "ZOrder": 2,
+                      "bAutoSize": false,
+                      "Text": "Shift",
+                      "FontPath": "Engine/Fonts/Pretendard.json",
+                      "FontSize": 16,
+                      "Justification": 1,
+                      "ColorAndOpacity": {
+                        "R": 0.98,
+                        "G": 0.96,
+                        "B": 0.92,
+                        "A": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "Class": "UTextBlock",
+                "Properties": {
+                  "WidgetName": "PromptChordPlus",
+                  "AlignmentX": 0,
+                  "AlignmentY": 0,
+                  "Anchors": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 0,
+                    "W": 0
+                  },
+                  "Offsets": {
+                    "X": 61,
+                    "Y": 10,
+                    "Z": 20,
+                    "W": 27
+                  },
+                  "RenderOpacity": 1,
+                  "Visibility": 3,
+                  "ZOrder": 2,
+                  "bAutoSize": false,
+                  "Text": "+",
+                  "FontPath": "Engine/Fonts/Pretendard.json",
+                  "FontSize": 16,
+                  "Justification": 1,
+                  "ColorAndOpacity": {
+                    "R": 0.72,
+                    "G": 0.72,
+                    "B": 0.69,
+                    "A": 1
+                  }
+                }
+              },
+              {
+                "Class": "UCanvasPanel",
+                "Properties": {
+                  "WidgetName": "PromptChordSecond",
+                  "AlignmentX": 0,
+                  "AlignmentY": 0,
+                  "Anchors": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 0,
+                    "W": 0
+                  },
+                  "Offsets": {
+                    "X": 81,
+                    "Y": 0,
+                    "Z": 61,
+                    "W": 43
+                  },
+                  "RenderOpacity": 1,
+                  "Visibility": 3,
+                  "ZOrder": 0,
+                  "bAutoSize": false
+                },
+                "Children": [
+                  {
+                    "Class": "UImage",
+                    "Properties": {
+                      "WidgetName": "PromptChordSecondBorder",
+                      "AlignmentX": 0,
+                      "AlignmentY": 0,
+                      "Anchors": {
+                        "X": 0,
+                        "Y": 0,
+                        "Z": 0,
+                        "W": 0
+                      },
+                      "Offsets": {
+                        "X": 0,
+                        "Y": 0,
+                        "Z": 61,
+                        "W": 43
+                      },
+                      "RenderOpacity": 1,
+                      "Visibility": 3,
+                      "ZOrder": 0,
+                      "bAutoSize": false,
+                      "ColorAndOpacity": {
+                        "R": 0.76,
+                        "G": 0.74,
+                        "B": 0.7,
+                        "A": 0.95
+                      }
+                    }
+                  },
+                  {
+                    "Class": "UImage",
+                    "Properties": {
+                      "WidgetName": "PromptChordSecondFill",
+                      "AlignmentX": 0,
+                      "AlignmentY": 0,
+                      "Anchors": {
+                        "X": 0,
+                        "Y": 0,
+                        "Z": 0,
+                        "W": 0
+                      },
+                      "Offsets": {
+                        "X": 1,
+                        "Y": 1,
+                        "Z": 59,
+                        "W": 41
+                      },
+                      "RenderOpacity": 1,
+                      "Visibility": 3,
+                      "ZOrder": 1,
+                      "bAutoSize": false,
+                      "ColorAndOpacity": {
+                        "R": 0.075,
+                        "G": 0.075,
+                        "B": 0.07,
+                        "A": 0.9
+                      }
+                    }
+                  },
+                  {
+                    "Class": "UTextBlock",
+                    "Properties": {
+                      "WidgetName": "PromptChordAlt",
+                      "AlignmentX": 0,
+                      "AlignmentY": 0,
+                      "Anchors": {
+                        "X": 0,
+                        "Y": 0,
+                        "Z": 0,
+                        "W": 0
+                      },
+                      "Offsets": {
+                        "X": 0,
+                        "Y": 14,
+                        "Z": 61,
+                        "W": 43
+                      },
+                      "RenderOpacity": 1,
+                      "Visibility": 3,
+                      "ZOrder": 2,
+                      "bAutoSize": false,
+                      "Text": "Ctrl",
+                      "FontPath": "Engine/Fonts/Pretendard.json",
+                      "FontSize": 16,
+                      "Justification": 1,
+                      "ColorAndOpacity": {
+                        "R": 0.98,
+                        "G": 0.96,
+                        "B": 0.92,
+                        "A": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "Class": "UImage",
+            "Properties": {
+              "WidgetName": "PromptMouseLeft",
+              "AlignmentX": 0,
+              "AlignmentY": 0,
+              "Anchors": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "Offsets": {
+                "X": 65,
+                "Y": 17,
+                "Z": 54,
+                "W": 64
+              },
+              "RenderOpacity": 1,
+              "Visibility": 1,
+              "ZOrder": 1,
+              "bAutoSize": false,
+              "ColorAndOpacity": {
+                "R": 0.98,
+                "G": 0.96,
+                "B": 0.92,
+                "A": 1
+              },
+              "TexturePath": "Textures/UI/Tutorial/TutorialMouseLeft.png"
+            }
+          },
+          {
+            "Class": "UImage",
+            "Properties": {
+              "WidgetName": "PromptMouseRight",
+              "AlignmentX": 0,
+              "AlignmentY": 0,
+              "Anchors": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "Offsets": {
+                "X": 65,
+                "Y": 17,
+                "Z": 54,
+                "W": 64
+              },
+              "RenderOpacity": 1,
+              "Visibility": 1,
+              "ZOrder": 1,
+              "bAutoSize": false,
+              "ColorAndOpacity": {
+                "R": 0.98,
+                "G": 0.96,
+                "B": 0.92,
+                "A": 1
+              },
+              "TexturePath": "Textures/UI/Tutorial/TutorialMouseRight.png"
+            }
+          },
+          {
+            "Class": "UTextBlock",
+            "Properties": {
+              "WidgetName": "PromptTitle",
+              "AlignmentX": 0,
+              "AlignmentY": 0,
+              "Anchors": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "Offsets": {
+                "X": 188,
+                "Y": 15,
+                "Z": 286,
+                "W": 41
+              },
+              "RenderOpacity": 1,
+              "Visibility": 3,
+              "ZOrder": 2,
+              "bAutoSize": false,
+              "Text": "이동",
+              "FontPath": "Engine/Fonts/Pretendard.json",
+              "FontSize": 32,
+              "Justification": 0,
+              "ColorAndOpacity": {
+                "R": 0.98,
+                "G": 0.96,
+                "B": 0.92,
+                "A": 1
+              }
+            }
+          },
+          {
+            "Class": "UTextBlock",
+            "Properties": {
+              "WidgetName": "PromptText",
+              "AlignmentX": 0,
+              "AlignmentY": 0,
+              "Anchors": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "Offsets": {
+                "X": 188,
+                "Y": 55,
+                "Z": 286,
+                "W": 31
+              },
+              "RenderOpacity": 1,
+              "Visibility": 3,
+              "ZOrder": 2,
+              "bAutoSize": false,
+              "Text": "앞으로 이동하세요",
+              "FontPath": "Engine/Fonts/Pretendard.json",
+              "FontSize": 22,
+              "Justification": 0,
+              "ColorAndOpacity": {
+                "R": 0.72,
+                "G": 0.72,
+                "B": 0.69,
+                "A": 1
+              }
+            }
+          }
+        ]
+      },
+      {
+        "Class": "UCanvasPanel",
+        "Properties": {
+          "WidgetName": "TutorialSkipHint",
+          "AlignmentX": 0,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 1,
+            "Y": 0,
+            "Z": 1,
+            "W": 0
+          },
+          "Offsets": {
+            "X": -254,
+            "Y": 26,
+            "Z": 222,
+            "W": 68
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 6,
+          "bAutoSize": false
+        },
+        "Children": [
+          {
+            "Class": "UImage",
+            "Properties": {
+              "WidgetName": "TutorialSkipBackground",
+              "AlignmentX": 0,
+              "AlignmentY": 0,
+              "Anchors": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "Offsets": {
+                "X": 0,
+                "Y": 0,
+                "Z": 222,
+                "W": 68
+              },
+              "RenderOpacity": 1,
+              "Visibility": 3,
+              "ZOrder": 0,
+              "bAutoSize": false,
+              "ColorAndOpacity": {
+                "R": 0.035,
+                "G": 0.045,
+                "B": 0.058,
+                "A": 0.88
+              }
+            }
+          },
+          {
+            "Class": "UCanvasPanel",
+            "Properties": {
+              "WidgetName": "SkipKeyCap",
+              "AlignmentX": 0,
+              "AlignmentY": 0,
+              "Anchors": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "Offsets": {
+                "X": 12,
+                "Y": 12,
+                "Z": 52,
+                "W": 44
+              },
+              "RenderOpacity": 1,
+              "Visibility": 3,
+              "ZOrder": 1,
+              "bAutoSize": false
+            },
+            "Children": [
+              {
+                "Class": "UImage",
+                "Properties": {
+                  "WidgetName": "SkipBorder",
+                  "AlignmentX": 0,
+                  "AlignmentY": 0,
+                  "Anchors": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 0,
+                    "W": 0
+                  },
+                  "Offsets": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 52,
+                    "W": 44
+                  },
+                  "RenderOpacity": 1,
+                  "Visibility": 3,
+                  "ZOrder": 0,
+                  "bAutoSize": false,
+                  "ColorAndOpacity": {
+                    "R": 0.49,
+                    "G": 0.59,
+                    "B": 0.64,
+                    "A": 1
+                  }
+                }
+              },
+              {
+                "Class": "UImage",
+                "Properties": {
+                  "WidgetName": "SkipFill",
+                  "AlignmentX": 0,
+                  "AlignmentY": 0,
+                  "Anchors": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 0,
+                    "W": 0
+                  },
+                  "Offsets": {
+                    "X": 1,
+                    "Y": 1,
+                    "Z": 50,
+                    "W": 42
+                  },
+                  "RenderOpacity": 1,
+                  "Visibility": 3,
+                  "ZOrder": 1,
+                  "bAutoSize": false,
+                  "ColorAndOpacity": {
+                    "R": 0.07,
+                    "G": 0.09,
+                    "B": 0.11,
+                    "A": 0.96
+                  }
+                }
+              },
+              {
+                "Class": "UTextBlock",
+                "Properties": {
+                  "WidgetName": "SkipKey",
+                  "AlignmentX": 0,
+                  "AlignmentY": 0,
+                  "Anchors": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 0,
+                    "W": 0
+                  },
+                  "Offsets": {
+                    "X": 0,
+                    "Y": 8,
+                    "Z": 52,
+                    "W": 31
+                  },
+                  "RenderOpacity": 1,
+                  "Visibility": 3,
+                  "ZOrder": 2,
+                  "bAutoSize": false,
+                  "Text": "Y",
+                  "FontPath": "Engine/Fonts/Pretendard.json",
+                  "FontSize": 22,
+                  "ColorAndOpacity": {
+                    "R": 0.95,
+                    "G": 0.97,
+                    "B": 0.98,
+                    "A": 1
+                  },
+                  "Justification": 1
+                }
+              }
+            ]
+          },
+          {
+            "Class": "UTextBlock",
+            "Properties": {
+              "WidgetName": "SkipText",
+              "AlignmentX": 0,
+              "AlignmentY": 0,
+              "Anchors": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "Offsets": {
+                "X": 82,
+                "Y": 20,
+                "Z": 126,
+                "W": 35
+              },
+              "RenderOpacity": 1,
+              "Visibility": 3,
+              "ZOrder": 2,
+              "bAutoSize": false,
+              "Text": "건너뛰기",
+              "FontPath": "Engine/Fonts/Pretendard.json",
+              "FontSize": 24,
+              "ColorAndOpacity": {
+                "R": 0.95,
+                "G": 0.97,
+                "B": 0.98,
+                "A": 1
+              },
+              "Justification": 0
+            }
+          }
+        ]
+      },
+      {
+        "Class": "UImage",
+        "Properties": {
+          "WidgetName": "TargetBrackets",
+          "AlignmentX": 0,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0,
+            "Y": 0,
+            "Z": 0,
+            "W": 0
+          },
+          "Offsets": {
+            "X": 0,
+            "Y": 0,
+            "Z": 96,
+            "W": 96
+          },
+          "RenderOpacity": 1,
+          "Visibility": 1,
+          "ZOrder": 3,
+          "bAutoSize": false,
+          "TexturePath": "Textures/UI/Tutorial/MarkerBrackets.png",
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 1
+          }
+        }
+      },
+      {
+        "Class": "UCanvasPanel",
+        "Properties": {
+          "WidgetName": "TargetMarker",
+          "AlignmentX": 0,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0,
+            "Y": 0,
+            "Z": 0,
+            "W": 0
+          },
+          "Offsets": {
+            "X": 0,
+            "Y": 0,
+            "Z": 240,
+            "W": 100
+          },
+          "RenderOpacity": 1,
+          "Visibility": 1,
+          "ZOrder": 3,
+          "bAutoSize": false
+        },
+        "Children": [
+          {
+            "Class": "UTextBlock",
+            "Properties": {
+              "WidgetName": "TargetLabel",
+              "AlignmentX": 0,
+              "AlignmentY": 0,
+              "Anchors": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "Offsets": {
+                "X": 0,
+                "Y": 0,
+                "Z": 200,
+                "W": 23
+              },
+              "RenderOpacity": 1,
+              "Visibility": 3,
+              "ZOrder": 2,
+              "bAutoSize": false,
+              "Text": "훈련 표적",
+              "FontPath": "Engine/Fonts/Pretendard.json",
+              "FontSize": 19,
+              "ColorAndOpacity": {
+                "R": 1,
+                "G": 0.66,
+                "B": 0.27,
+                "A": 1
+              },
+              "Justification": 1
+            }
+          },
+          {
+            "Class": "UTextBlock",
+            "Properties": {
+              "WidgetName": "TargetDistance",
+              "AlignmentX": 0,
+              "AlignmentY": 0,
+              "Anchors": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "Offsets": {
+                "X": 0,
+                "Y": 24,
+                "Z": 200,
+                "W": 22
+              },
+              "RenderOpacity": 1,
+              "Visibility": 3,
+              "ZOrder": 2,
+              "bAutoSize": false,
+              "Text": "",
+              "FontPath": "Engine/Fonts/Pretendard.json",
+              "FontSize": 17,
+              "ColorAndOpacity": {
+                "R": 0.98,
+                "G": 0.96,
+                "B": 0.92,
+                "A": 1
+              },
+              "Justification": 1
+            }
+          }
+        ]
+      },
+      {
+        "Class": "UCanvasPanel",
+        "Properties": {
+          "WidgetName": "EdgeRight",
+          "AlignmentX": 0,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0,
+            "Y": 0,
+            "Z": 0,
+            "W": 0
+          },
+          "Offsets": {
+            "X": 0,
+            "Y": 0,
+            "Z": 200,
+            "W": 56
+          },
+          "RenderOpacity": 1,
+          "Visibility": 1,
+          "ZOrder": 4,
+          "bAutoSize": false
+        },
+        "Children": [
+          {
+            "Class": "UTextBlock",
+            "Properties": {
+              "WidgetName": "EdgeRightText",
+              "AlignmentX": 0,
+              "AlignmentY": 0,
+              "Anchors": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "Offsets": {
+                "X": 0,
+                "Y": 8,
+                "Z": 150,
+                "W": 40
+              },
+              "RenderOpacity": 1,
+              "Visibility": 3,
+              "ZOrder": 2,
+              "bAutoSize": false,
+              "Text": "",
+              "FontPath": "Engine/Fonts/Pretendard.json",
+              "FontSize": 28,
+              "ColorAndOpacity": {
+                "R": 0.96,
+                "G": 0.95,
+                "B": 0.92,
+                "A": 1
+              },
+              "Justification": 2
+            }
+          },
+          {
+            "Class": "UImage",
+            "Properties": {
+              "WidgetName": "EdgeRightChevron",
+              "AlignmentX": 0,
+              "AlignmentY": 0,
+              "Anchors": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "Offsets": {
+                "X": 160,
+                "Y": 4,
+                "Z": 32,
+                "W": 48
+              },
+              "RenderOpacity": 1,
+              "Visibility": 3,
+              "ZOrder": 1,
+              "bAutoSize": false,
+              "TexturePath": "Textures/UI/Tutorial/MarkerChevronRight.png",
+              "ColorAndOpacity": {
+                "R": 1,
+                "G": 1,
+                "B": 1,
+                "A": 1
+              }
+            }
+          }
+        ]
+      },
+      {
+        "Class": "UCanvasPanel",
+        "Properties": {
+          "WidgetName": "EdgeLeft",
+          "AlignmentX": 0,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0,
+            "Y": 0,
+            "Z": 0,
+            "W": 0
+          },
+          "Offsets": {
+            "X": 0,
+            "Y": 0,
+            "Z": 200,
+            "W": 56
+          },
+          "RenderOpacity": 1,
+          "Visibility": 1,
+          "ZOrder": 4,
+          "bAutoSize": false
+        },
+        "Children": [
+          {
+            "Class": "UImage",
+            "Properties": {
+              "WidgetName": "EdgeLeftChevron",
+              "AlignmentX": 0,
+              "AlignmentY": 0,
+              "Anchors": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "Offsets": {
+                "X": 8,
+                "Y": 4,
+                "Z": 32,
+                "W": 48
+              },
+              "RenderOpacity": 1,
+              "Visibility": 3,
+              "ZOrder": 1,
+              "bAutoSize": false,
+              "TexturePath": "Textures/UI/Tutorial/MarkerChevronLeft.png",
+              "ColorAndOpacity": {
+                "R": 1,
+                "G": 1,
+                "B": 1,
+                "A": 1
+              }
+            }
+          },
+          {
+            "Class": "UTextBlock",
+            "Properties": {
+              "WidgetName": "EdgeLeftText",
+              "AlignmentX": 0,
+              "AlignmentY": 0,
+              "Anchors": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "Offsets": {
+                "X": 50,
+                "Y": 8,
+                "Z": 150,
+                "W": 40
+              },
+              "RenderOpacity": 1,
+              "Visibility": 3,
+              "ZOrder": 2,
+              "bAutoSize": false,
+              "Text": "",
+              "FontPath": "Engine/Fonts/Pretendard.json",
+              "FontSize": 28,
+              "ColorAndOpacity": {
+                "R": 0.96,
+                "G": 0.95,
+                "B": 0.92,
+                "A": 1
+              },
+              "Justification": 0
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

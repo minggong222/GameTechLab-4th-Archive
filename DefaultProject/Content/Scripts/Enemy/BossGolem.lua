@@ -8,7 +8,8 @@
 --   약  휘두르기    GolemSweep       Attack1 큰 가로 휘두르기 (0.97초). 휘두르기 전에 빠르게 돌아서 옆·뒤도 친다
 --   약  발 구르기   GolemStomp       왼발로 바닥을 굴러 주변을 밀어낸다 (0.68초). 붙어 있는 대상용, 2페이즈는 고리 충격파
 --   강  점프 내려찍기 GolemHammerSlam 대상이 갈 곳을 내다보고 뛰어올라 찍는다 (1.02초), 2페이즈는 충격파
---   강  도약 강타   GolemLeapSmash   Attack4 루트 모션으로 약 3m 뛰어들어 찍는다 (1.40초)
+--   강  도약 강타   GolemLeapSmash   대상이 갈 곳을 향해 높이 뛰어올라(메시를 띄운다, 공중에서 몽타주를 느리게) 찍는다 (1.40초)
+--   강  돌진 강타   GolemDashStrike  망치를 뒤로 감으며 대상에게 돌진해 그대로 넓게 휘두른다 (Attack1, 0.97초). 2페이즈는 한 번 더 돌진
 --   강  회전 후려치기 GolemSpin       망치를 뒤로 감았다가 한 바퀴 돌며 휘두른다 (0.60~1.10초, 망치가 지나가는 각도로 판정)
 --   강  지면 충격파 GolemPound       제자리에서 찍어 대상 쪽으로 바닥을 타고 가는 충격파 3줄(2페이즈 5줄)을 보낸다 (1.02초)
 --   강  2연속 내려찍기 GolemDoublePound 앞 오른쪽을 한 번 찍고, 다시 겨눠 정면을 크게 한 번 더 (0.72 / 1.52초)
@@ -17,7 +18,7 @@
 --   대상 읽기   속도(내다보기), 평균 거리(멀리서 쏘는지), 뒤·옆에 붙은 시간, 바짝 붙은 시간, 다가오는/멀어지는 속도,
 --               강공격을 피한 비율(dodge), 최근에 받은 피해(burst), 마지막으로 맞힌 뒤 지난 시간, 대상 체력
 --   패턴 고르기 거리·각도로 쓸 수 있는 패턴만 남기고, 위 상황으로 가중치를 곱한 뒤 랜덤:
---               뒤·옆 → 휘두르기·회전 / 바짝 붙음 → 발 구르기 / 멀리서 쏨 → 지면 충격파·도약·점프 / 다가옴 → 빠른 2연타·휘두르기
+--               뒤·옆 → 휘두르기·회전 / 바짝 붙음 → 발 구르기 / 멀리서 쏨 → 돌진·지면 충격파·도약·점프 / 다가옴 → 빠른 2연타·휘두르기
 --               피하기를 잘하면 → 2연속 내려찍기(다시 겨눈다)와 내다보기가 정확해진다 / 몰아치면 → 회전·발 구르기로 떼어낸다
 --               약공격 3번 뒤에는 강공격만, 강공격 2번 뒤에는 약공격 쪽으로, 같은 패턴·ABAB 반복은 확률이 준다
 --   이어 치기   패턴 끝 무렵 상황을 다시 보고 다음 패턴으로 바로 잇는다 (FOLLOW_UPS). 1페이즈 1번, 2페이즈 2번까지
@@ -25,6 +26,10 @@
 --   공격성      오래 못 맞히거나, 몰아쳐 맞거나, 대상 체력이 낮으면 오른다. 패턴 간격·간보기·이어 치기·강공격 비중이 따라 변한다
 --   간보기      패턴 사이에 가끔 옆걸음으로 돈다. 대상이 옆으로 가는 쪽으로 따라 돌며 앞을 막고, 멀면 다가가고, 붙으면 바로 친다
 --   추격        멀리 있으면 뛰어서(MoveSpeed 버프) 다가간다. 정면 패턴은 대상이 앞쪽 frontAngle 안에 있어야 쓴다 (아니면 돌아선다)
+--
+-- 크기: 판정 거리·반경·사거리는 메시 배율 0.021(쇼케이스·스포너 기준) 값이다. 씬의 메시가 더 크면(보스방 0.05)
+--   Reset이 SCALED_KEYS / SCALED_HITS를 그 배율만큼 늘린다 (망치가 닿아 보이는 곳까지 맞는다).
+-- 휘두르기: 약공격 판정마다 짧게 앞으로 내딛고(lunge), 망치가 지나간 호를 따라 바닥 자국·파티클(SwingTrail)을 남긴다.
 --
 -- 경직: 약공격(발 구르기 제외)과 강공격 준비 동작 중에는 경직으로 끊긴다. 찍는 순간·도는 동안·도약 강타 전체는 State.SuperArmor.
 -- 기절(그로기): 받은 피해가 기절 게이지(groggyMax)를 채우면 무릎을 꿇고 groggyRecoverAt초 동안 무방비가 된다 (GolemGroggy).
@@ -42,7 +47,7 @@
 --   어빌리티    GolemIntro / GolemPhaseShift (Ability.Boss.Intro / .PhaseShift, State.Invulnerable)
 --               약 Ability.Golem.Light.*  GolemComboLight(.Combo) GolemQuickJab(.Jab) GolemSweep(.Sweep) GolemStomp(.Stomp)
 --               강 Ability.Golem.Heavy.*  GolemHammerSlam(.Slam) GolemLeapSmash(.Leap) GolemSpin(.Spin) GolemPound(.Pound)
---                                         GolemDoublePound(.DoublePound) — 각자 쿨다운 Cooldown.<이름>
+--                                         GolemDoublePound(.DoublePound) GolemDashStrike(.Dash) — 각자 쿨다운 Cooldown.<이름>
 --               GolemGroggy      (Ability.Boss.Groggy, State.Groggy + State.SuperArmor 동안 다른 패턴 금지)
 --   이펙트      GE_GolemPhase2 (무한): Boss.Phase2, MoveSpeed ×1.2, AnimRate ×1.15, CooldownScale ×0.7
 --               GE_GolemPatternCooldown: 패턴 사이 간격 (Cooldown.Boss.Pattern)
@@ -55,10 +60,14 @@ local Ability = require("GAS/Ability")
 local AbilitySystem = require("GAS/AbilitySystem")
 local Combat = require("GAS/Combat")
 local Core = require("Enemy/EnemyCore")
+Core.ALLOW_SHAKE = true -- 일반 몹은 화면을 흔들지 않는다. 보스는 흔든다
 
 local atan2 = math.atan2 or math.atan
 
 local CONFIG = {
+    meshName = "SkeletalMeshComponent",
+    referenceMeshScale = 0.021, -- 아래 거리 값이 맞춰진 메시 배율. 씬 메시가 크면 그 비율만큼 늘린다
+    capsuleScaleMax = 1.8,      -- 몸집이 커지면 캡슐(충돌·피격)도 이 배율까지 같이 키운다 (더 크면 길목에 걸린다)
     maxHealth = 60,
     walkSpeed = 260.0,
     turnRate = 220.0,
@@ -129,11 +138,13 @@ local CONFIG = {
     comboMontage = "Animations/GolemComboLight.animmontage",
     comboLength = 2.77,
     comboRange = 3.8,
+    -- lunge: 판정 직전 lungeTime초 동안 앞으로 내딛는 거리 (m)
     comboHits = {
-        { time = 0.30, forward = 1.4, radius = 2.6, halfAngle = 80, damage = 1 },
-        { time = 0.93, forward = 1.6, radius = 2.8, halfAngle = 80, damage = 1 },
-        { time = 1.57, forward = 2.2, radius = 3.4, halfAngle = 70, damage = 2 },
+        { time = 0.30, forward = 1.5, radius = 2.9, halfAngle = 95, damage = 1, lunge = 0.7 },
+        { time = 0.93, forward = 1.7, radius = 3.1, halfAngle = 100, damage = 1, lunge = 0.7 },
+        { time = 1.57, forward = 2.2, radius = 3.8, halfAngle = 110, damage = 2, lunge = 1.2 },
     },
+    lungeTime = 0.22,
     telegraphLead = 0.3,        -- 약공격 판정 이만큼 전에 바닥 예고
     comboTrackFrom = 1.0,       -- 마지막 훅 전에 대상 쪽으로 천천히 돈다
     comboTrackTo = 1.35,
@@ -144,8 +155,8 @@ local CONFIG = {
     jabMontage = "Animations/GolemQuickJab.animmontage",
     jabRange = 3.3,
     jabHits = {
-        { time = 0.30, forward = 1.4, radius = 2.6, halfAngle = 80, damage = 1 },
-        { time = 0.93, forward = 1.6, radius = 2.8, halfAngle = 80, damage = 1 },
+        { time = 0.30, forward = 1.5, radius = 2.9, halfAngle = 95, damage = 1, lunge = 0.8 },
+        { time = 0.93, forward = 1.7, radius = 3.1, halfAngle = 100, damage = 1, lunge = 0.8 },
     },
     jabTrackFrom = 0.45,
     jabTrackTo = 0.75,
@@ -158,7 +169,7 @@ local CONFIG = {
     sweepRange = 3.8,
     sweepTurnRate = 420.0,
     sweepTrackTo = 0.75,
-    sweepHit = { time = 0.97, forward = 1.0, radius = 4.6, halfAngle = 115, damage = 2 },
+    sweepHit = { time = 0.97, forward = 1.2, radius = 5.0, halfAngle = 135, damage = 2, lunge = 1.0 },
     sweepChainAt = 1.7,
     sweepEnd = 2.3,
     sweepRecover = 0.15,
@@ -189,6 +200,7 @@ local CONFIG = {
     slamTakeoff = 0.50,
     slamLand = 1.00,
     slamMaxTravel = 6.5,
+    slamLift = 1.0,             -- 클립의 점프(약 1.6m) 위에 더 띄우는 높이 (메시를 올린다)
     slamArmorFrom = 0.45,
     slamForward = 2.3,          -- 착지한 몸에서 망치 머리까지 (판정 원 중심)
     slamRight = 0.37,
@@ -201,20 +213,49 @@ local CONFIG = {
     slamChainAt = 1.6,
     slamRecover = 0.2,
 
-    -- 강공격: 도약 강타 (Attack4 루트 모션). 착지 판정 원은 시작 위치 기준 앞 forward m
+    -- 강공격: 도약 강타 (Attack4). 클립은 한 걸음 뛰어드는 정도라, 공중 구간(leapAirFrom~leapAirTo)에는
+    -- 몽타주를 leapHang배로 느리게 돌리며 메시를 leapHeight m 띄우고, 캡슐은 대상이 갈 곳까지 직접 옮긴다 (루트 모션 대신)
     leapMontage = "Animations/GolemLeapSmash.animmontage",
     leapLength = 2.93,
-    leapMin = 4.0,
-    leapMax = 8.0,
+    leapMin = 3.0,
+    leapMax = 9.5,
     leapImpact = 1.40,
-    leapForward = 4.3,
+    leapAirFrom = 0.62,         -- 발이 땅을 떠나는 몽타주 시각
+    leapAirTo = 1.26,           -- 다시 닿는 시각 (타격 직전)
+    leapHang = 0.5,             -- 공중 구간 몽타주 속도 배율 (작을수록 오래 떠 있다)
+    leapHeight = 2.6,           -- 꼭대기 높이 (m)
+    leapPeak = 0.42,            -- 공중 시간 중 꼭대기 위치 (빨리 오르고 무겁게 떨어진다)
+    leapTravelMin = 1.5,        -- 공중에서 앞으로 가는 거리 (대상까지 거리로 정한다)
+    leapTravelMax = 8.5,
+    leapHeadOffset = 1.1,       -- 착지한 몸에서 망치 머리까지 (판정 원 중심)
     leapRight = -0.28,
-    leapRadius = 3.3,
+    leapRadius = 3.4,
     leapDamage = 3,
-    leapShake = 0.8,
+    leapShake = 1.0,
     leapCooldown = 6.0,
     leapChainAt = 2.1,
     leapRecover = 0.3,
+    leapWaveBolts = 12,         -- 2페이즈 착지 충격파
+    leapWaveSpeed = 8.0,
+
+    -- 강공격: 돌진 강타 (Attack1). 망치를 뒤로 감는 동안(dashFrom~dashTo) 대상에게 돌진하고 그대로 넓게 휘두른다
+    dashMontage = "Animations/GolemSweep.animmontage",
+    dashMin = 3.5,
+    dashMax = 10.0,
+    dashFrom = 0.18,
+    dashTo = 0.86,
+    dashTurnRate = 70.0,        -- 돌진 중 대상 쪽으로 꺾는 속도 (도/초)
+    dashStopShort = 2.2,        -- 대상 앞 이만큼에서 멈춘다
+    dashTravelMin = 2.0,
+    dashTravelMax = 9.0,
+    dashHit = { time = 0.97, forward = 1.3, radius = 5.2, halfAngle = 140, damage = 3 },
+    dashBodyRadius = 1.6,       -- 돌진 중 몸에 부딪힌 대상도 맞는다
+    dashBodyDamage = 1,
+    dashBumpUntil = 0.6,        -- 돌진 진행 비율 이때까지만 박치기
+    dashCooldown = 5.0,
+    dashChainAt = 1.6,
+    dashEnd = 2.3,
+    dashRecover = 0.45,         -- 강공격이라 빈틈이 길다
 
     -- 강공격: 회전 후려치기. 망치 각도(몸 앞 기준, 오른쪽 +) = spinHammerAngle + 회전각 (make_golem_attacks.py SPIN_* 와 같은 값)
     spinMontage = "Animations/GolemSpin.animmontage",
@@ -285,11 +326,40 @@ local CONFIG = {
     groggyLockout = 8.0,        -- 일어난 뒤 게이지가 쌓이지 않는 시간
     groggyShake = 0.5,
 
+    -- 메카 기절 (초). 강공격에 맞은 메카가 휘청이며 조작이 잠긴다 (Core.StunMecha). 잔타(콤보·잽·쓸기·충격파)는 안 묶는다
+    mechaStun = {
+        stomp = 0.8,
+        slam = 1.4,
+        leap = 1.8,
+        dash = 1.2,             -- 돌진 끝 휘두르기 (몸통 박치기는 기절 없음)
+        spin = 0.9,
+        pound = 1.2,
+        double = 1.5,           -- 2연속 내려찍기의 2타 (1타는 기절 없음)
+    },
+
     impactSound = "Sounds/Weapons_Rifle_Noise-Exterior-Close_01.WAV",
+    swingFx = "Particles/EnemyWarriorSlash.particle",   -- 휘두른 호를 따라
+    smashFx = "Particles/EnemyToiletMechSmash.particle", -- 도약·돌진 착지
+    dashFx = "Particles/BoostShockwave.particle",        -- 도약·돌진 출발
     swingSound = nil,
     impactFx = nil,
     roarFx = nil,
 }
+
+-- 메시 배율에 맞춰 늘리는 거리 값 (m)
+local SCALED_KEYS = {
+    "hugDistance", "kiteDistance", "maxLead", "stalkPunishRange", "stalkKeepDistance",
+    "chargeDistance", "chargeStop", "phaseShiftPushRadius",
+    "comboRange", "jabRange", "sweepRange", "stompRange", "stompRadius",
+    "slamMin", "slamMax", "slamMaxTravel", "slamForward", "slamRight", "slamRadius", "slamLift",
+    "leapMin", "leapMax", "leapHeight", "leapTravelMin", "leapTravelMax", "leapHeadOffset", "leapRight", "leapRadius",
+    "dashMin", "dashMax", "dashStopShort", "dashTravelMin", "dashTravelMax", "dashBodyRadius",
+    "spinRange", "spinRadius",
+    "poundMin", "poundMax", "poundForward", "poundRight", "poundRadius", "poundWaveLength", "poundWaveRadius",
+    "doubleRange",
+}
+-- 판정 표 (하나 또는 목록): forward / right / radius / lunge를 늘린다
+local SCALED_HITS = { "comboHits", "jabHits", "sweepHit", "dashHit", "doubleHit1", "doubleHit2" }
 
 -- ---------- GAS 정의 ----------
 
@@ -303,6 +373,9 @@ local cfg
 local asc
 local started
 local brain         -- 패턴 기록, 대상 읽기, 간보기 상태
+local mesh          -- 도약 때 띄우는 메시 컴포넌트
+local meshBase      -- 메시 기본 상대 위치
+local capsuleBase   -- 씬에 놓인 캡슐 { radius, halfHeight, meshZ } (처음 한 번 읽는다)
 
 local PATTERN_BLOCKED = { "State.Dead", "State.Stunned", "State.Recovering", "Cooldown.Boss.Pattern" }
 
@@ -405,6 +478,30 @@ local function SetCharging(on)
     elseif not on and active then
         asc:RemoveEffectsByName(ChargeEffect.name)
     end
+end
+
+-- 메시를 h m 띄운다 (캡슐은 바닥에 그대로, 공중에 뜬 것처럼 보이기만 한다)
+local function SetLift(h)
+    if not mesh or not meshBase then return end
+    pcall(function() mesh.Location = meshBase + FVector(0.0, 0.0, h) end)
+end
+
+-- 빨리 오르고 무겁게 떨어지는 포물선 (u 0~1, 꼭대기는 peak)
+local function LiftCurve(u, peak)
+    if u <= 0.0 or u >= 1.0 then return 0.0 end
+    local x = u < peak and (u / peak) or (1.0 - (u - peak) / (1.0 - peak))
+    return u < peak and (1.0 - (1.0 - x) * (1.0 - x)) or (1.0 - (1.0 - x) * (1.0 - x)) * x ^ 0.35
+end
+
+local function SetMontageRate(rate)
+    pcall(function()
+        local graph = obj:GetAnimGraph()
+        if graph then graph:SetMontagePlayRate(rate) end
+    end)
+end
+
+local function SetVelocity(v)
+    pcall(function() obj:OverrideGroundVelocity(v) end)
 end
 
 -- ---------- 대상 읽기 ----------
@@ -523,8 +620,9 @@ local function StopMontage(blendOut)
 end
 
 -- 원 판정 + 데칼·소리·흔들림. 맞힌 대상이 있으면 true
-local function Impact(center, radius, damage, shake)
+local function Impact(center, radius, damage, shake, stun)
     local hits = Core.DamageInRadius(center, radius, cfg.targetTag, damage, obj)
+    for _, actor in ipairs(hits) do Core.StunMecha(actor, stun) end
     Core.SpawnGroundDecal(center, radius, 0.45, Core.COLOR_DANGER, Core.RING_TEXTURE, { 0.0, 0.02, 0.1, 0.3 })
     Core.PlaySound(cfg.impactSound, center, 1.0, 0.5)
     Core.ActivateFx(cfg.impactFx)
@@ -535,7 +633,7 @@ local function Impact(center, radius, damage, shake)
 end
 
 -- 앞쪽 부채꼴(반지름 radius, 반각 halfAngle도) 안의 대상에게 피해. 부채꼴 원점은 몸 중심
-local function SweepHit(hit)
+local function SweepHit(hit, stun)
     local forward = Forward()
     local center = obj.Location
     local landed = false
@@ -549,6 +647,7 @@ local function SweepHit(hit)
             or offset:Normalize():Dot(forward) >= math.cos(math.min(math.pi, math.rad(hit.halfAngle) + widen))
         if inside and actor:IsValid() then
             if Combat.ApplyDamage(obj, actor, hit.damage, forward) then
+                Core.StunMecha(actor, stun)
                 Core.Shake(0.15 * hit.damage)
                 landed = true
             end
@@ -556,6 +655,47 @@ local function SweepHit(hit)
     end
     if landed then Landed() end
     return landed
+end
+
+-- 망치가 지나간 호를 따라 바닥 자국과 파티클을 남긴다 (오른쪽 → 왼쪽으로 차례로)
+local function SwingTrail(hit)
+    local reach = hit.forward + hit.radius * 0.6
+    local half = math.rad(math.min(170.0, hit.halfAngle))
+    local yaw = math.rad(obj.Rotation.yaw)
+    local count = 9
+    for i = 0, count - 1 do
+        local a = yaw + half - 2.0 * half * i / (count - 1)
+        local point = obj.Location + FVector(math.cos(a), math.sin(a), 0.0) * reach
+        Core.SpawnGroundDecal(point, hit.radius * 0.22, 0.6, Core.COLOR_WARN, Core.RING_TEXTURE,
+            { 0.025 * i, 0.03, 0.2, 0.3 })
+        if i % 2 == 0 then
+            Core.SpawnFx(cfg.swingFx, Core.GroundAt(point) + FVector(0.0, 0.0, 1.0),
+                FVector(-math.sin(a), math.cos(a), 0.0) * -1.0, 1.0)
+        end
+    end
+    Core.Shake(0.08 + 0.05 * hit.damage)
+end
+
+-- 판정 직전 앞으로 내딛기: self.data.lunges에 넣어 두면 ApplyLunges(OnTick)가 캡슐을 민다
+local function AddLunge(self, hit)
+    if not hit.lunge or hit.lunge <= 0.0 then return end
+    self.data.lunges = self.data.lunges or {}
+    local from = At(math.max(0.0, hit.time - cfg.lungeTime))
+    local to = At(hit.time)
+    table.insert(self.data.lunges, { from = from, to = to, speed = hit.lunge / math.max(0.05, to - from) })
+end
+
+local function ApplyLunges(self)
+    if not self.data.lunges then return end
+    -- 이미 바짝 붙었으면 밀고 들어가지 않는다
+    if brain.read.dist < cfg.hugDistance then return end
+    local t = self.elapsed
+    for _, l in ipairs(self.data.lunges) do
+        if t >= l.from and t < l.to then
+            SetVelocity(Forward() * l.speed)
+            return
+        end
+    end
 end
 
 -- 바닥 원 중심에서 사방으로 퍼지는 충격파
@@ -599,8 +739,8 @@ end
 local StartPattern, PickFollowUp -- 패턴 선택 절에서 정의한다 (이어 치기용)
 
 -- 몽타주 시각 montageTime에 상황을 다시 보고, 고를 만한 다음 패턴이 있으면 지금 패턴을 끝내고 바로 잇는다
-local function ChainAt(self, from, montageTime)
-    self:Delay(At(montageTime), function()
+local function ChainAt(self, from, montageTime, timeOf)
+    self:Delay((timeOf or At)(montageTime), function()
         local t = self.data.target
         local nextName = PickFollowUp(from, t)
         if nextName then
@@ -617,7 +757,11 @@ local function ScheduleSweepHits(self, hits)
         self:Delay(At(math.max(0.0, hit.time - cfg.telegraphLead)), function()
             Core.ShowTelegraph(LocalPoint(hit.forward, 0.0), hit.radius * 0.75, At(cfg.telegraphLead), Core.COLOR_WARN)
         end)
-        self:Delay(At(hit.time), function() SweepHit(hit) end)
+        AddLunge(self, hit)
+        self:Delay(At(hit.time), function()
+            SwingTrail(hit)
+            SweepHit(hit)
+        end)
     end
 end
 
@@ -640,8 +784,8 @@ local function TrackTarget(self, from, to, rate, dt, lead)
     end
 end
 
-local function FinishAfter(self, montageTime, recover, blendOut)
-    self:Delay(At(montageTime), function()
+local function FinishAfter(self, montageTime, recover, blendOut, timeOf)
+    self:Delay((timeOf or At)(montageTime), function()
         if blendOut then StopMontage(blendOut) end
         Core.Stop()
         Recover(recover)
@@ -712,6 +856,7 @@ local Combo = Ability.Define({
 
     OnTick = function(self, dt)
         TrackTarget(self, cfg.comboTrackFrom, cfg.comboTrackTo, nil, dt)
+        ApplyLunges(self)
     end,
 
     OnEnd = function(self, cancelled) OnInterrupted(self, cancelled) end,
@@ -735,6 +880,7 @@ local Jab = Ability.Define({
 
     OnTick = function(self, dt)
         TrackTarget(self, cfg.jabTrackFrom, cfg.jabTrackTo, nil, dt)
+        ApplyLunges(self)
     end,
 
     OnEnd = function(self, cancelled) OnInterrupted(self, cancelled) end,
@@ -754,7 +900,11 @@ local Sweep = Ability.Define({
         self:Delay(At(hit.time - cfg.telegraphLead - 0.1), function()
             Core.ShowTelegraph(obj.Location, hit.forward + hit.radius * 0.5, At(cfg.telegraphLead + 0.1), Core.COLOR_WARN)
         end)
-        self:Delay(At(hit.time), function() SweepHit(hit) end)
+        AddLunge(self, hit)
+        self:Delay(At(hit.time), function()
+            SwingTrail(hit)
+            SweepHit(hit)
+        end)
         ChainAt(self, "sweep", cfg.sweepChainAt)
         FinishAfter(self, cfg.sweepEnd, cfg.sweepRecover, 0.35)
     end,
@@ -762,6 +912,7 @@ local Sweep = Ability.Define({
     -- 휘두르기 전까지 빠르게 돌아선다 (뒤에 있던 대상도 친다)
     OnTick = function(self, dt)
         TrackTarget(self, 0.0, cfg.sweepTrackTo, cfg.sweepTurnRate, dt)
+        ApplyLunges(self)
     end,
 
     OnEnd = function(self, cancelled) OnInterrupted(self, cancelled) end,
@@ -786,7 +937,7 @@ local Stomp = Ability.Define({
         self:Delay(impact, function()
             self:RemoveOwnedTag("State.SuperArmor")
             local center = obj.Location
-            local hit = Impact(center, cfg.stompRadius, cfg.stompDamage, cfg.stompShake)
+            local hit = Impact(center, cfg.stompRadius, cfg.stompDamage, cfg.stompShake, cfg.mechaStun.stomp)
             -- 맞았든 아니든 원 안의 대상은 밀어낸다
             for _, actor in ipairs(Core.FindInCylinder(center, cfg.stompRadius, cfg.targetTag)) do
                 local away = Core.Horizontal(actor.Location - center)
@@ -832,7 +983,7 @@ local Slam = Ability.Define({
         self:Delay(impact, function()
             self:RemoveOwnedTag("State.SuperArmor")
             self.data.struck = true
-            NoteDodge(wasInside, Impact(center, cfg.slamRadius, cfg.slamDamage, cfg.slamShake))
+            NoteDodge(wasInside, Impact(center, cfg.slamRadius, cfg.slamDamage, cfg.slamShake, cfg.mechaStun.slam))
             if IsPhase2() then RingWave(center, cfg.slamWaveBolts, cfg.slamWaveSpeed, cfg.slamRadius * 0.6) end
         end)
         self:Delay(At(cfg.slamLand), function() Core.Stop() end)
@@ -843,12 +994,18 @@ local Slam = Ability.Define({
     -- 공중에 있는 동안 캡슐을 착지 지점 쪽으로 옮긴다 (벽·캐릭터는 이동 쓸기로 막힌다)
     OnTick = function(self)
         local time = self.elapsed * Rate()
-        if self.data.speed > 0.0 and time >= cfg.slamTakeoff and time < cfg.slamLand then
-            pcall(function() obj:OverrideGroundVelocity(self.data.direction * self.data.speed) end)
+        if time >= cfg.slamTakeoff and time < cfg.slamLand then
+            if self.data.speed > 0.0 then SetVelocity(self.data.direction * self.data.speed) end
+            SetLift(cfg.slamLift * LiftCurve((time - cfg.slamTakeoff) / (cfg.slamLand - cfg.slamTakeoff), 0.45))
+            self.data.lifted = true
+        elseif self.data.lifted then
+            self.data.lifted = false
+            SetLift(0.0)
         end
     end,
 
     OnEnd = function(self, cancelled)
+        SetLift(0.0)
         if cancelled and self.data.struck then
             StopMontage(0.15)
             Core.Stop()
@@ -858,8 +1015,14 @@ local Slam = Ability.Define({
     end,
 })
 
--- ---------- 어빌리티: 강공격 도약 강타 (루트 모션) ----------
--- 몽타주의 루트 모션이 캡슐을 앞으로 옮긴다. 도는 동안 이동·회전 입력을 주지 않는다.
+-- ---------- 어빌리티: 강공격 도약 강타 ----------
+-- 공중 구간에는 몽타주를 느리게 돌리고 메시를 높이 띄운다. 캡슐은 속도 덮어쓰기로 착지 지점까지 간다 (루트 모션은 버려진다).
+
+-- 도약 몽타주 시각 → 실제 초 (공중 구간은 leapHang배 느리다)
+local function LeapAt(montageTime)
+    local slow = math.max(0.0, math.min(montageTime, cfg.leapAirTo) - cfg.leapAirFrom)
+    return (montageTime + slow * (1.0 / cfg.leapHang - 1.0)) / Rate()
+end
 
 local Leap = Ability.Define({
     name = "GolemLeapSmash",
@@ -871,22 +1034,122 @@ local Leap = Ability.Define({
 
     OnActivate = function(self, targetActor)
         self.data.target = targetActor
-        Core.FaceLocation(Predict(targetActor, At(cfg.leapImpact) * 0.6), true)
+        local impact = LeapAt(cfg.leapImpact)
+        local aim = Predict(targetActor, impact * 0.8)
+        Core.FaceLocation(aim, true)
         PlayMontage(cfg.leapMontage)
-        local center = LocalPoint(cfg.leapForward, cfg.leapRight)
-        local impact = At(cfg.leapImpact)
+        local distance = Core.Horizontal(aim - obj.Location):Length()
+        local travel = Clamp(distance - cfg.leapHeadOffset, cfg.leapTravelMin, cfg.leapTravelMax)
+        self.data.airFrom = LeapAt(cfg.leapAirFrom)
+        self.data.airTo = LeapAt(cfg.leapAirTo)
+        self.data.direction = Forward()
+        self.data.speed = travel / math.max(0.1, self.data.airTo - self.data.airFrom)
+        local center = LocalPoint(travel + cfg.leapHeadOffset, cfg.leapRight)
         Core.ShowTelegraph(center, cfg.leapRadius, impact)
         local wasInside = InsideCircle(targetActor, center, cfg.leapRadius + 1.0)
 
-        self:Delay(impact, function()
-            NoteDodge(wasInside, Impact(center, cfg.leapRadius, cfg.leapDamage, cfg.leapShake))
+        self:Delay(self.data.airFrom, function()
+            SetMontageRate(Rate() * cfg.leapHang)
+            Core.SpawnFx(cfg.dashFx, Core.GroundAt(obj.Location) + FVector(0.0, 0.0, 0.3), nil, 1.5)
+            Core.Shake(0.3)
         end)
-        ChainAt(self, "leap", cfg.leapChainAt)
-        FinishAfter(self, cfg.leapLength, cfg.leapRecover)
+        self:Delay(self.data.airTo, function()
+            SetMontageRate(Rate())
+            SetLift(0.0)
+            Core.Stop()
+        end)
+        self:Delay(impact, function()
+            NoteDodge(wasInside, Impact(center, cfg.leapRadius, cfg.leapDamage, cfg.leapShake, cfg.mechaStun.leap))
+            Core.SpawnFx(cfg.smashFx, Core.GroundAt(center) + FVector(0.0, 0.0, 0.3), nil, 2.0)
+            Core.SpawnFx(cfg.dashFx, Core.GroundAt(center) + FVector(0.0, 0.0, 0.3), nil, 1.5)
+            if IsPhase2() then RingWave(center, cfg.leapWaveBolts, cfg.leapWaveSpeed, cfg.leapRadius * 0.6) end
+        end)
+        ChainAt(self, "leap", cfg.leapChainAt, LeapAt)
+        FinishAfter(self, cfg.leapLength, cfg.leapRecover, nil, LeapAt)
+    end,
+
+    OnTick = function(self)
+        local t = self.elapsed
+        if t >= self.data.airFrom and t < self.data.airTo then
+            SetVelocity(self.data.direction * self.data.speed)
+            SetLift(cfg.leapHeight * LiftCurve((t - self.data.airFrom) / (self.data.airTo - self.data.airFrom), cfg.leapPeak))
+        end
     end,
 
     OnEnd = function(self, cancelled)
+        SetLift(0.0)
         if cancelled then StopMontage(0.2) end
+    end,
+})
+
+-- ---------- 어빌리티: 강공격 돌진 강타 ----------
+-- 망치를 뒤로 감는 동안 대상에게 돌진한다 (빠르게 출발해 휘두르기 직전에 멈춘다). 돌진 중 부딪히면 몸통 박치기 피해.
+
+local DashStrike = Ability.Define({
+    name = "GolemDashStrike",
+    tags = { "Ability.Golem.Heavy.Dash" },
+    activationBlocked = PATTERN_BLOCKED,
+    activationOwnedTags = { "State.Attacking", "State.SuperArmor" },
+    cancelOnTags = { "State.Dead" },
+    cooldown = function() return cfg.dashCooldown * asc:Get("CooldownScale", 1) end,
+
+    OnActivate = function(self, targetActor)
+        self.data.target = targetActor
+        local from, to = At(cfg.dashFrom), At(cfg.dashTo)
+        local aim = Predict(targetActor, to)
+        Core.FaceLocation(aim, true)
+        PlayMontage(cfg.dashMontage)
+        local distance = Core.Horizontal(aim - obj.Location):Length()
+        local travel = Clamp(distance - cfg.dashStopShort, cfg.dashTravelMin, cfg.dashTravelMax)
+        self.data.from, self.data.to = from, to
+        -- 속도 = sin 모양 (출발·멈춤이 부드럽다): 면적이 travel이 되도록 꼭대기 = travel·π / (2·시간)
+        self.data.peak = travel * math.pi / (2.0 * math.max(0.1, to - from))
+        self.data.bumped = {}
+        local hit = cfg.dashHit
+        Core.ShowLineTelegraph(obj.Location, Forward(), travel + hit.forward, cfg.dashBodyRadius * 1.6, from + At(0.2),
+            Core.COLOR_DANGER)
+        self:Delay(from, function()
+            Core.SpawnFx(cfg.dashFx, Core.GroundAt(obj.Location) + FVector(0.0, 0.0, 0.3), nil, 1.5)
+            Core.Shake(0.25)
+        end)
+        self:Delay(At(hit.time - cfg.telegraphLead - 0.1), function()
+            Core.ShowTelegraph(LocalPoint(hit.forward, 0.0), hit.radius * 0.8, At(cfg.telegraphLead + 0.1), Core.COLOR_DANGER)
+        end)
+        self:Delay(At(hit.time), function()
+            SwingTrail(hit)
+            local landed = SweepHit(hit, cfg.mechaStun.dash)
+            Core.SpawnFx(cfg.smashFx, Core.GroundAt(LocalPoint(hit.forward + hit.radius * 0.4, 0.0)) + FVector(0, 0, 0.3), nil, 2.0)
+            Core.Shake(0.4)
+            Core.HitStop(0.06)
+            self.data.struck = landed
+        end)
+        ChainAt(self, "dash", cfg.dashChainAt)
+        FinishAfter(self, cfg.dashEnd, cfg.dashRecover, 0.35)
+    end,
+
+    OnTick = function(self, dt)
+        local t = self.elapsed
+        if t < self.data.from or t >= self.data.to then return end
+        local u = (t - self.data.from) / (self.data.to - self.data.from)
+        local target = self.data.target
+        if target and target:IsValid() then TurnToward(target.Location, cfg.dashTurnRate, dt) end
+        SetVelocity(Forward() * (self.data.peak * math.sin(math.pi * u)))
+        -- 빠르게 달리는 동안 몸에 닿은 대상은 한 번 박치기 (멈추는 끝에서는 안 친다: 맞은 뒤 무적이 휘두르기를 먹지 않게)
+        if u > cfg.dashBumpUntil then return end
+        for _, actor in ipairs(Core.FindInCylinder(obj.Location + Forward() * cfg.dashBodyRadius * 0.5,
+            cfg.dashBodyRadius, cfg.targetTag)) do
+            if actor:IsValid() and not self.data.bumped[actor.UUID] then
+                self.data.bumped[actor.UUID] = true
+                if Combat.ApplyDamage(obj, actor, cfg.dashBodyDamage, Forward()) then Core.Shake(0.3) end
+            end
+        end
+    end,
+
+    OnEnd = function(self, cancelled)
+        if cancelled then
+            StopMontage(0.2)
+            Core.Stop()
+        end
     end,
 })
 
@@ -941,11 +1204,12 @@ local Spin = Ability.Define({
         for _, actor in ipairs(Core.FindInCylinder(obj.Location, cfg.spinRadius, cfg.targetTag)) do
             local key = actor.UUID
             if actor:IsValid() and not self.data.hit[key] then
-                local close = Core.Horizontal(actor.Location - obj.Location):Length() < 1.2 + Core.BodyExtra(actor)
+                local close = Core.Horizontal(actor.Location - obj.Location):Length() < 1.2 * cfg.bodyScale + Core.BodyExtra(actor)
                 if close or SweptPast(prev, current, AngleTo(actor.Location)) then
                     self.data.hit[key] = true
                     local away = Core.Horizontal(actor.Location - obj.Location):Normalize()
                     if Combat.ApplyDamage(obj, actor, cfg.spinDamage, away) then
+                        Core.StunMecha(actor, cfg.mechaStun.spin)
                         Core.Shake(0.3)
                         Core.HitStop(0.05)
                         Landed()
@@ -1007,7 +1271,7 @@ local Pound = Ability.Define({
             self:RemoveOwnedTag("State.SuperArmor")
             self.data.struck = true
             local center = self.data.center or LocalPoint(cfg.poundForward, cfg.poundRight)
-            Impact(center, cfg.poundRadius, cfg.poundDamage, cfg.poundShake)
+            Impact(center, cfg.poundRadius, cfg.poundDamage, cfg.poundShake, cfg.mechaStun.pound)
             for _, direction in ipairs(self.data.directions or { Forward() }) do
                 Core.FireGroundProjectile({
                     from = center + direction * 1.0,
@@ -1069,7 +1333,7 @@ local DoublePound = Ability.Define({
             self:RemoveOwnedTag("State.SuperArmor")
             self.data.struck = true
             local center2 = self.data.center2
-            NoteDodge(self.data.wasInside, Impact(center2, h2.radius, h2.damage, cfg.doubleShake))
+            NoteDodge(self.data.wasInside, Impact(center2, h2.radius, h2.damage, cfg.doubleShake, cfg.mechaStun.double))
             if IsPhase2() then RingWave(center2, cfg.doubleWaveBolts, cfg.doubleWaveSpeed, h2.radius * 0.6) end
         end)
         ChainAt(self, "double", cfg.doubleChainAt)
@@ -1116,7 +1380,7 @@ local Groggy = Ability.Define({
         StopMontage(0.1)
         Core.PlayMontage(cfg.groggyMontage, 1.0)
         Core.Shake(cfg.groggyShake)
-        Core.SpawnGroundDecal(obj.Location, 3.5, 0.8, Core.COLOR_WARN, Core.RING_TEXTURE, { 0.0, 0.05, 0.25, 0.3 })
+        Core.SpawnGroundDecal(obj.Location, 3.5 * cfg.bodyScale, 0.8, Core.COLOR_WARN, Core.RING_TEXTURE, { 0.0, 0.05, 0.25, 0.3 })
         SetGameValue("BossStunned", 1)
         self:Delay(cfg.groggyRecoverAt, function() SetGameValue("BossStunned", 0) end)
         self:Delay(cfg.groggyLength, function()
@@ -1193,8 +1457,10 @@ local PATTERNS = {
         min = function() return cfg.poundMin end, max = function() return cfg.poundMax end },
     double = { tag = "Ability.Golem.Heavy.DoublePound", heavy = true, front = true, cooldown = "Cooldown.GolemDoublePound",
         max = function() return cfg.doubleRange end },
+    dash = { tag = "Ability.Golem.Heavy.Dash", heavy = true, cooldown = "Cooldown.GolemDashStrike",
+        min = function() return cfg.dashMin end, max = function() return cfg.dashMax end },
 }
-local PATTERN_ORDER = { "combo", "jab", "sweep", "stomp", "slam", "leap", "spin", "pound", "double" }
+local PATTERN_ORDER = { "combo", "jab", "sweep", "stomp", "slam", "leap", "spin", "pound", "double", "dash" }
 
 local function Available(name, ignoreCooldown)
     local p = PATTERNS[name]
@@ -1216,10 +1482,11 @@ local function Weights()
         sweep = 0.45,
         stomp = 0.2,
         slam = 0.5 + 0.3 * brain.lightStreak,
-        leap = 0.6 + (r.dist - cfg.leapMin) * 0.25,
+        leap = 0.7 + math.max(0.0, r.dist - cfg.leapMin) / cfg.leapMin * 0.6,
         spin = 0.25,
         pound = 0.35 + math.max(0.0, r.dist - 6.0) * 0.08,
         double = 0.45,
+        dash = 1.0 + math.max(0.0, r.dist - cfg.dashMin) / cfg.dashMin * 0.5,
     }
     for _, name in ipairs(PATTERN_ORDER) do
         if Available(name) then w[name] = base[name] end
@@ -1241,13 +1508,15 @@ local function Weights()
     end
     -- 멀리서 싸우면 거리를 좁히거나 멀리 닿는 패턴
     if r.avgDist > cfg.kiteDistance then
-        Scale("pound", 2.2); Scale("leap", 1.5); Scale("slam", 1.3)
+        Scale("pound", 2.2); Scale("leap", 1.5); Scale("slam", 1.3); Scale("dash", 2.0)
     end
+    -- 뛰어서 쫓아가던 중이면 그대로 돌진해 친다
+    if asc:HasTag("Boss.Charging") then Scale("dash", 2.5); Scale("leap", 1.3) end
     -- 다가오면 빠른 패턴으로 맞받아치고, 물러나면 뛰어든다
     if r.closing > 3.0 and r.dist < 6.0 then
         Scale("jab", 1.6); Scale("sweep", 1.4)
     elseif r.closing < -2.5 then
-        Scale("slam", 1.5); Scale("leap", 1.3); Scale("pound", 1.3)
+        Scale("slam", 1.5); Scale("leap", 1.3); Scale("pound", 1.3); Scale("dash", 1.8)
     end
     -- 강공격을 잘 피하면 다시 겨누는 2연속 내려찍기로, 한 번에 읽히는 점프는 덜
     if r.dodge > 0.5 then
@@ -1308,7 +1577,8 @@ local function Behind(r) return r.angle > cfg.behindAngle end
 local function Hugging(r) return r.dist < cfg.hugDistance + 0.3 end
 local FOLLOW_UPS = {
     combo = {
-        { "slam", function(r) return r.dist > 3.2 end, 1.0 },     -- 물러나면 뛰어든다
+        { "slam", function(r) return r.dist > cfg.comboRange * 0.85 end, 1.0 },     -- 물러나면 뛰어든다
+        { "dash", function(r) return r.dist > cfg.dashMin end, 1.0 },
         { "spin", Behind, 1.2 },
         { "stomp", Hugging, 1.0 },
         { "double", function(r) return r.angle < 40 end, 0.5 },
@@ -1320,12 +1590,13 @@ local FOLLOW_UPS = {
         { "double", function(r) return r.angle <= 35 end, 0.6 },
     },
     sweep = {
+        { "dash", function(r) return r.dist > cfg.dashMin end, 1.0 },  -- 휘두르기를 피해 물러나면 돌진
         { "spin", Behind, 1.0, true },
         { "stomp", Hugging, 0.8 },
         { "pound", function(r) return r.dist > 6.0 end, 0.8, true },
     },
     stomp = {
-        { "slam", function(r) return r.dist > 3.0 end, 1.0 },     -- 밀려난 대상에게 뛰어든다
+        { "slam", function(r) return r.dist > cfg.stompRadius * 0.9 end, 1.0 },     -- 밀려난 대상에게 뛰어든다
         { "spin", function(r) return r.dist < 3.5 end, 0.6, true },
     },
     slam = {
@@ -1343,20 +1614,30 @@ local FOLLOW_UPS = {
         { "slam", function(r) return r.dist > 4.0 end, 0.6, true },
     },
     pound = {
+        { "dash", nil, 1.0, true },
         { "leap", nil, 1.0, true },
         { "slam", nil, 0.8, true },
     },
     double = {
         { "spin", function(r) return Behind(r) or Hugging(r) end, 1.0, true },
         { "stomp", Hugging, 0.8 },
+        { "dash", function(r) return r.dist > cfg.dashMin end, 0.8 },
+    },
+    dash = {
+        { "dash", function(r) return r.dist > cfg.dashMin end, 1.0, true, true }, -- 2페이즈: 피하면 한 번 더 돌진
+        { "spin", function(r) return Behind(r) or Hugging(r) end, 0.8, true },
+        { "stomp", Hugging, 0.8 },
+        { "leap", function(r) return r.dist > cfg.leapMin end, 0.6, true },
     },
 }
 local FOLLOW_UP_CHANCE = {
     combo = 0.3, jab = 0.45, sweep = 0.25, stomp = 0.35, slam = 0.3, leap = 0.3, spin = 0.2, pound = 0.35, double = 0.25,
+    dash = 0.3,
 }
 
 PickFollowUp = function(from, targetActor)
     if not targetActor or not targetActor:IsValid() or Core.IsDead() then return nil end
+    if not Core.IsAlive(targetActor) then return nil end -- 대상이 쓰러졌으면 이어 치지 않는다
     if brain.groggyPending or asc:HasTag("State.Groggy") then return nil end
     local phase2 = IsPhase2()
     local maxChain = phase2 and cfg.maxChainPhase2 or cfg.maxChain
@@ -1465,8 +1746,76 @@ local function OnBossDeath()
     end
 end
 
+-- 씬 메시 배율 / 기준 배율
+local function BodyScale()
+    local ok, scale = pcall(function() return obj:GetComponentRelativeScale(CONFIG.meshName) end)
+    if ok and scale and scale.x > 0.0 then return math.max(0.2, scale.x / CONFIG.referenceMeshScale) end
+    return 1.0
+end
+
+local function ScaledConfig(k)
+    local out = {}
+    for key, value in pairs(CONFIG) do out[key] = value end
+    for _, key in ipairs(SCALED_KEYS) do
+        if type(out[key]) == "number" then out[key] = out[key] * k end
+    end
+    local function ScaleHit(hit)
+        local copy = {}
+        for key, value in pairs(hit) do copy[key] = value end
+        for _, key in ipairs({ "forward", "right", "radius", "lunge" }) do
+            if copy[key] then copy[key] = copy[key] * k end
+        end
+        return copy
+    end
+    for _, key in ipairs(SCALED_HITS) do
+        local value = out[key]
+        if type(value) == "table" then
+            if value[1] then
+                local list = {}
+                for i, hit in ipairs(value) do list[i] = ScaleHit(hit) end
+                out[key] = list
+            else
+                out[key] = ScaleHit(value)
+            end
+        end
+    end
+    out.bodyScale = k
+    return out
+end
+
+-- 캡슐을 몸집에 맞춘다: 발 위치는 그대로 두고 키운 만큼 메시를 내린다 (메시 원점 = 발)
+local function FitCapsule(k)
+    if not mesh then return end
+    if not capsuleBase then
+        local ok = pcall(function()
+            capsuleBase = { obj:GetCapsuleRadius(), obj:GetCapsuleHalfHeight(), mesh.Location.z }
+        end)
+        if not ok then capsuleBase = nil return end
+    end
+    local scale = Clamp(k, 1.0, CONFIG.capsuleScaleMax)
+    local radius, half, meshZ = capsuleBase[1], capsuleBase[2], capsuleBase[3]
+    local current = half
+    pcall(function() current = obj:GetCapsuleHalfHeight() end)
+    local fitted = current
+    if pcall(function() return obj:TrySetCapsuleHalfHeight(half * scale) end) then
+        pcall(function() fitted = obj:GetCapsuleHalfHeight() end)
+    end
+    pcall(function() obj:SetCapsuleRadius(math.min(radius * scale, fitted)) end)
+    pcall(function()
+        local location = mesh.Location
+        mesh.Location = FVector(location.x, location.y, meshZ - (fitted - half))
+    end)
+    Core.Log(string.format("capsule radius %.2f half %.2f", math.min(radius * scale, fitted), fitted))
+end
+
 local function Reset()
-    cfg = Core.Setup(CONFIG, {
+    if mesh and meshBase then SetLift(0.0) end
+    mesh = GetComponentByName(CONFIG.meshName)
+    local k = BodyScale()
+    FitCapsule(k)
+    meshBase = nil
+    if mesh then pcall(function() meshBase = mesh.Location end) end
+    cfg = Core.Setup(ScaledConfig(k), {
         onDamaged = function(amount)
             if Core.IsDead() then return end
             if started then
@@ -1481,7 +1830,8 @@ local function Reset()
         onDeath = OnBossDeath,
     })
     asc = Core.GetAbilitySystem()
-    for _, def in ipairs({ Intro, PhaseShift, Combo, Jab, Sweep, Stomp, Slam, Leap, Spin, Pound, DoublePound, Groggy }) do
+    Core.Log(string.format("body scale %.2f", cfg.bodyScale))
+    for _, def in ipairs({ Intro, PhaseShift, Combo, Jab, Sweep, Stomp, Slam, Leap, DashStrike, Spin, Pound, DoublePound, Groggy }) do
         asc:GiveAbility(def)
     end
     started = false

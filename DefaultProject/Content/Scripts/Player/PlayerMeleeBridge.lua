@@ -49,7 +49,7 @@ local MeleeAttack = Ability.Define({
             local center = obj.Location + SwingDirection() * CONFIG.reach
             if #Core.DamageInRadius(center, CONFIG.radius, "Enemy", CONFIG.damage, obj) > 0 then
                 Core.HitStop(CONFIG.hitStop)
-                Core.Shake(CONFIG.hitShake)
+                pcall(function() StartCameraShake(CONFIG.hitShake) end) -- 플레이어 근접 적중 손맛 (Core.Shake는 일반 몹용이라 꺼져 있다)
             end
             self:End()
         end)

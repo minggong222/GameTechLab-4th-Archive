@@ -1,0 +1,201 @@
+{
+  "Version": 2,
+  "ParentClass": "UUserWidget",
+  "DesignSize": [
+    1920,
+    1080
+  ],
+  "Root": {
+    "Class": "UCanvasPanel",
+    "Properties": {
+      "WidgetName": "Root",
+      "AlignmentX": 0,
+      "AlignmentY": 0,
+      "Anchors": {
+        "X": 0,
+        "Y": 0,
+        "Z": 1,
+        "W": 1
+      },
+      "Offsets": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0,
+        "W": 0
+      },
+      "RenderOpacity": 1,
+      "Visibility": 3,
+      "ZOrder": 0,
+      "bAutoSize": false
+    },
+    "Children": [
+      {
+        "Class": "UImage",
+        "Properties": {
+          "WidgetName": "Blackout",
+          "AlignmentX": 0,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0,
+            "Y": 0,
+            "Z": 1,
+            "W": 1
+          },
+          "Offsets": {
+            "X": 0,
+            "Y": 0,
+            "Z": 0,
+            "W": 0
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "TexturePath": "",
+          "ColorAndOpacity": {
+            "R": 0,
+            "G": 0,
+            "B": 0,
+            "A": 1
+          }
+        }
+      },
+      {
+        "Class": "UTextBlock",
+        "Properties": {
+          "WidgetName": "Title",
+          "AlignmentX": 0,
+          "AlignmentY": 1,
+          "Anchors": {
+            "X": 0,
+            "Y": 1,
+            "Z": 0,
+            "W": 1
+          },
+          "Offsets": {
+            "X": 130,
+            "Y": -250,
+            "Z": 1500,
+            "W": 96
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "Text": "",
+          "FontPath": "Engine/Fonts/Pretendard.json",
+          "FontSize": 78,
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 0.93,
+            "B": 0.8,
+            "A": 0
+          },
+          "Justification": 0
+        }
+      },
+      {
+        "Class": "UTextBlock",
+        "Properties": {
+          "WidgetName": "Subtitle",
+          "AlignmentX": 0,
+          "AlignmentY": 1,
+          "Anchors": {
+            "X": 0,
+            "Y": 1,
+            "Z": 0,
+            "W": 1
+          },
+          "Offsets": {
+            "X": 136,
+            "Y": -200,
+            "Z": 1500,
+            "W": 40
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "Text": "",
+          "FontPath": "Engine/Fonts/Pretendard.json",
+          "FontSize": 30,
+          "ColorAndOpacity": {
+            "R": 0.82,
+            "G": 0.86,
+            "B": 0.9,
+            "A": 0
+          },
+          "Justification": 0
+        }
+      },
+      {
+        "Class": "UTextBlock",
+        "Properties": {
+          "WidgetName": "Caption",
+          "AlignmentX": 0.5,
+          "AlignmentY": 1,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 1,
+            "Z": 0.5,
+            "W": 1
+          },
+          "Offsets": {
+            "X": 0,
+            "Y": -46,
+            "Z": 1600,
+            "W": 48
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "Text": "",
+          "FontPath": "Engine/Fonts/Pretendard.json",
+          "FontSize": 34,
+          "ColorAndOpacity": {
+            "R": 0.55,
+            "G": 0.92,
+            "B": 1,
+            "A": 0
+          },
+          "Justification": 1
+        }
+      },
+      {
+        "Class": "UTextBlock",
+        "Properties": {
+          "WidgetName": "SkipHint",
+          "AlignmentX": 1,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 1,
+            "Y": 0,
+            "Z": 1,
+            "W": 0
+          },
+          "Offsets": {
+            "X": -56,
+            "Y": 44,
+            "Z": 420,
+            "W": 30
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "Text": "SPACE  건너뛰기",
+          "FontPath": "Engine/Fonts/Pretendard.json",
+          "FontSize": 22,
+          "ColorAndOpacity": {
+            "R": 0.75,
+            "G": 0.78,
+            "B": 0.82,
+            "A": 0
+          },
+          "Justification": 2
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,209 @@
+{
+  "Version": 4,
+  "World": {
+    "NavigationSettings": {
+      "DefaultPresetId": "3481D11C4CEB43C38C51AA05C21BA7D6",
+      "Presets": [
+        {
+          "AgentHeight": 2,
+          "AgentRadius": 0.49000000953674316,
+          "CellHeight": 0.02500000037252903,
+          "CellSize": 0.10000000149011612,
+          "ColorA": 1,
+          "ColorB": 0.6200000047683716,
+          "ColorG": 0.7300000190734863,
+          "ColorR": 0.02500000037252903,
+          "Enabled": true,
+          "Id": "3481D11C4CEB43C38C51AA05C21BA7D6",
+          "MaxStepHeight": 0.44999998807907104,
+          "Name": "Quinn",
+          "TileSizeCells": 128,
+          "WalkableFloorAngle": 45
+        },
+        {
+          "AgentHeight": 3,
+          "AgentRadius": 0.8500000238418579,
+          "CellHeight": 0.02500000037252903,
+          "CellSize": 0.10000000149011612,
+          "ColorA": 1,
+          "ColorB": 0.07999999821186066,
+          "ColorG": 0.3700000047683716,
+          "ColorR": 0.9599999785423279,
+          "Enabled": true,
+          "Id": "E5413D92FF614DF8939496AAF211CB96",
+          "MaxStepHeight": 0.14999999105930328,
+          "Name": "Zombie",
+          "TileSizeCells": 128,
+          "WalkableFloorAngle": 45
+        }
+      ]
+    },
+    "PersistentLevel": {
+      "Actors": [
+        {
+          "Class": "ACameraActor",
+          "Components": [
+            {
+              "Class": "USceneComponent",
+              "DefaultSubobjectName": "DefaultSceneRoot",
+              "Name": "DefaultSceneRoot",
+              "Parent": "",
+              "Properties": {
+                "AttachSocketName": "",
+                "Transform": {
+                  "Location": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 0
+                  },
+                  "Rotation": {
+                    "W": 1,
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 0
+                  },
+                  "Scale": {
+                    "X": 1,
+                    "Y": 1,
+                    "Z": 1
+                  }
+                },
+                "bAutoActivate": true,
+                "bHiddenInGame": false,
+                "bVisible": true
+              }
+            },
+            {
+              "Class": "UCameraComponent",
+              "DefaultSubobjectName": "CameraComponent",
+              "Name": "CameraComponent",
+              "Parent": "",
+              "Properties": {
+                "ApertureFStop": 4,
+                "AttachSocketName": "",
+                "DepthBlurKmFor50Percent": 1,
+                "DepthBlurRadius": 0,
+                "DiaphragmBladeCount": 5,
+                "FarBlurScale": 1,
+                "FarMaxBlurRadius": 20,
+                "FocalDistance": 500,
+                "MinimumFStop": 1.2000000476837158,
+                "NearBlurScale": 1,
+                "NearMaxBlurRadius": 20,
+                "SensorWidthMM": 36,
+                "Transform": {
+                  "Location": {
+                    "X": 2.5,
+                    "Y": 1,
+                    "Z": 3.6
+                  },
+                  "Rotation": {
+                    "W": 0.4211145897077021,
+                    "X": 0.032427766981411935,
+                    "Y": 0.015067605331381321,
+                    "Z": -0.9063023278870527
+                  },
+                  "Scale": {
+                    "X": 1,
+                    "Y": 1,
+                    "Z": 1
+                  }
+                },
+                "bAutoActivate": true,
+                "bEnableDepthOfField": false,
+                "bExternalInputManaged": true,
+                "bHiddenInGame": false,
+                "bUsePawnControlRotation": false,
+                "bVisible": true
+              }
+            },
+            {
+              "Class": "UBillboardComponent",
+              "DefaultSubobjectName": "UBillboardComponent",
+              "Material": {},
+              "Name": "UBillboardComponent",
+              "Parent": "CameraComponent",
+              "Properties": {
+                "AttachSocketName": "",
+                "BodyInstance": {
+                  "AngularDamping": 0.05000000074505806,
+                  "CollisionEnabled": "QueryAndPhysics",
+                  "CollisionResponses": {
+                    "Camera": "Block",
+                    "Destructible": "Block",
+                    "Pawn": "Block",
+                    "PhysicsBody": "Block",
+                    "Vehicle": "Block",
+                    "Visibility": "Block",
+                    "Weapon": "Block",
+                    "WorldDynamic": "Block",
+                    "WorldStatic": "Block"
+                  },
+                  "LinearDamping": 0.009999999776482582,
+                  "MassInKgOverride": 0,
+                  "ObjectType": "WorldStatic",
+                  "bEnableGravity": true,
+                  "bSimulatePhysics": false,
+                  "bUseTriangleMesh": false
+                },
+                "Transform": {
+                  "Location": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 0
+                  },
+                  "Rotation": {
+                    "W": 1,
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 0
+                  },
+                  "Scale": {
+                    "X": 1,
+                    "Y": 1,
+                    "Z": 1
+                  }
+                },
+                "bAutoActivate": true,
+                "bCastShadow": true,
+                "bGenerateOverlapEvents": true,
+                "bHiddenInGame": true,
+                "bReceiveShadow": true,
+                "bReceivesDecals": true,
+                "bVisible": true
+              }
+            },
+            {
+              "Class": "UScriptComponent",
+              "DefaultSubobjectName": "",
+              "Name": "TitleMenuScript",
+              "Parent": "",
+              "Properties": {
+                "ScriptPath": "Content/Scripts/UI/TitleMenu.lua",
+                "bAutoActivate": true,
+                "bHiddenInGame": false,
+                "bVisible": true
+              }
+            }
+          ],
+          "Name": "UI_TitleMenu",
+          "ParentActor": "",
+          "ParentComponent": "",
+          "Properties": {
+            "ScriptPath": "",
+            "bActorEnableCollision": false
+          },
+          "RootComponentName": "CameraComponent"
+        }
+      ],
+      "Properties": {}
+    },
+    "Properties": {
+      "GameModeClassName": "",
+      "GlobalTimeDilation": 1,
+      "HUDClassName": "",
+      "PlayerControllerClassName": "",
+      "PlayerPawnClassName": ""
+    }
+  }
+}

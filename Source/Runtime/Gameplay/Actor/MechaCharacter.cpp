@@ -1,6 +1,7 @@
 #include "EnginePCH.h"
 #include "MechaCharacter.h"
 #include "MechaBarrier.h"
+#include "GundamCharacter.h"
 #include "Components/MechaHealthComponent.h"
 #include "UI/MechaHUDWidget.h"
 #include "Components/MechaCombatComponent.h"
@@ -112,6 +113,8 @@ void AMechaCharacter::BeginPlay()
     EnsureVisualAssets();
     if (FPaths::HasProject())
     {
+        // 강하 충격파·추진기 파티클(BoostShockwave, FootThruster ...)이 건담 머티리얼을 쓴다: 건담이 없는 씬에서도 등록
+        AGundamCharacter::EnsureParticleMaterials();
         if (!UAssetManager::FindLoadedAsset("MechaThrusterGlow"))
         {
             if (auto* Texture = UAssetManager::GetAssetByPath<UTexture2D>("Engine/Textures/BeamGlow.png"))
@@ -178,7 +181,7 @@ FVector AMechaCharacter::ReadMechaInput()
     APlayerController* PC = GetController();
     DWORD ForegroundProcess = 0;
     GetWindowThreadProcessId(GetForegroundWindow(), &ForegroundProcess);
-    if (IsMechaDestroyed() || bDebugControlsOpen || !PC || PC->GetPawn() != this || ForegroundProcess != GetCurrentProcessId() || PC->UsesFreeCursorInput() ||
+    if (IsMechaDestroyed() || IsMechaStunned() || bDebugControlsOpen || !PC || PC->GetPawn() != this || ForegroundProcess != GetCurrentProcessId() || PC->UsesFreeCursorInput() ||
         (GetWorld()->GetGameMode() && !GetWorld()->GetGameMode()->AllowsPlayerControllerInput()))
         return FVector(0.0f, 0.0f, GetActorRotation().Yaw);
     float Forward = float(PC->IsKeyDown('W')) - float(PC->IsKeyDown('S'));
@@ -188,7 +191,7 @@ FVector AMechaCharacter::ReadMechaInput()
 }
 void AMechaCharacter::SetMechaIntent(const FVector& Move, float Yaw)
 {
-    GetMechaMovement()->SetMoveIntent(IsMechaDestroyed()?FVector::ZeroVector:Move);
+    GetMechaMovement()->SetMoveIntent(IsMechaDestroyed()||IsMechaStunned()?FVector::ZeroVector:Move);
     GetMechaMovement()->SetFacingIntent(Yaw);
 }
 bool AMechaCharacter::ApplyMovementTuning(float Speed, float Acceleration, float Braking, float TurnRate)
@@ -220,6 +223,11 @@ void AMechaCharacter::Tick(float DeltaTime)
 {
     Super::Tick(DeltaTime);
     BarrierCooldown=std::max(0.0f,BarrierCooldown-DeltaTime);
+    if(StunTime>0)
+    {
+        StunTime=std::max(0.0f,StunTime-DeltaTime);
+        if(StunTime<=0)KRS_LOG(Info,"[Mecha] Stun ended");
+    }
     auto* PC=GetController();
     const bool Controlled=PC&&PC->GetPawn()==this&&GetWorld()->GetPlayerController()==PC;
     if(Controlled&&!HUDWidget)
@@ -282,13 +290,13 @@ bool AMechaCharacter::IsQuickBoostKeyDown() const
 {
     const auto* PC=GetController();
     DWORD Process=0; GetWindowThreadProcessId(GetForegroundWindow(),&Process);
-    return !IsMechaDestroyed() && !bDebugControlsOpen && PC && PC->GetPawn()==this && Process==GetCurrentProcessId() && !PC->UsesFreeCursorInput() &&
+    return !IsMechaDestroyed() && !IsMechaStunned() && !bDebugControlsOpen && PC && PC->GetPawn()==this && Process==GetCurrentProcessId() && !PC->UsesFreeCursorInput() &&
         (!GetWorld()->GetGameMode() || GetWorld()->GetGameMode()->AllowsPlayerControllerInput()) &&
         PC->IsKeyDown(static_cast<int32>(EKeyCode::Shift));
 }
 bool AMechaCharacter::RequestQuickBoost(const FVector& Direction)
 {
-    if (IsMechaDestroyed() || bDebugControlsOpen || !GetController() || GetController()->GetPawn()!=this ||
+    if (IsMechaDestroyed() || IsMechaStunned() || bDebugControlsOpen || !GetController() || GetController()->GetPawn()!=this ||
         (GetWorld()->GetGameMode() && !GetWorld()->GetGameMode()->AllowsPlayerControllerInput())) return false;
     if (!CombatComponent->CanEvade()) return false;
     if (!GetMechaMovement()->TryQuickBoost(Direction)) return false;
@@ -300,7 +308,7 @@ bool AMechaCharacter::RequestQuickBoost(const FVector& Direction)
 
 bool AMechaCharacter::CanOperate() const
 {
-    return !IsMechaDestroyed() && !bDebugControlsOpen && GetController() && GetController()->GetPawn()==this &&
+    return !IsMechaDestroyed() && !IsMechaStunned() && !bDebugControlsOpen && GetController() && GetController()->GetPawn()==this &&
         (!GetWorld()->GetGameMode()||GetWorld()->GetGameMode()->AllowsPlayerControllerInput());
 }
 void AMechaCharacter::Attack() { if(CanOperate())CombatComponent->RequestAttack(); }
@@ -396,6 +404,26 @@ void AMechaCharacter::EndPlay()
 }
 
 bool AMechaCharacter::IsMechaDestroyed() const { return HealthComponent&&HealthComponent->IsDestroyed(); }
+void AMechaCharacter::SetMechaStunned(float Seconds)
+{
+    if(!std::isfinite(Seconds))return;
+    auto* Pose=GetMechaAnimInstance();
+    if(Seconds<=0.0f||IsMechaDestroyed())
+    {
+        if(StunTime>0){StunTime=0;KRS_LOG(Info,"[Mecha] Stun cleared");}
+        if(Pose)Pose->StartStun(0.0f);
+        return;
+    }
+    if(StunTime<=0)KRS_LOG(Info,"[Mecha] Stunned for {:.2f}s",Seconds);
+    StunTime=std::max(StunTime,Seconds);
+    // 하던 공격·충전·돌진·상승을 끊는다 (입력은 IsMechaStunned 동안 CanOperate/ReadMechaInput이 막는다)
+    CombatComponent->Cancel("기절");
+    CombatComponent->SetAttackHeld(false);CombatComponent->SetChargeHardwareHeld(false);
+    bAttackInputNeedsRelease=bChargeInputNeedsRelease=true;
+    GetMechaMovement()->StopAssaultBoost("기절");
+    GetMechaMovement()->SetAscendHeld(false);
+    if(Pose)Pose->StartStun(Seconds);
+}
 AMechaBarrier* AMechaCharacter::GetActiveBarrier() const
 {
     return ActiveBarrier&&IsValid(ActiveBarrier)&&!GetWorld()->IsPendingDestroy(ActiveBarrier)&&ActiveBarrier->IsDeployed()?ActiveBarrier:nullptr;

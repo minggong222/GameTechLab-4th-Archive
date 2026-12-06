@@ -23,6 +23,11 @@ public:
     AMechaCharacter();
     UMechaHealthComponent* GetMechaHealth() const { return HealthComponent; }
     bool IsMechaDestroyed() const;
+    // 기절 (보스 강공격, MechaGAS.lua가 State.Stunned에 맞춰 부른다): Seconds초 동안 이동·공격·부스트·배리어 입력을 막고
+    // 기절 애니메이션을 튼다. 이미 기절 중이면 더 긴 쪽으로 늘린다. 0 이하면 바로 풀고 털고 일어나는 마무리만 남긴다
+    void SetMechaStunned(float Seconds);
+    bool IsMechaStunned() const { return StunTime > 0.0f; }
+    float GetMechaStunRemaining() const { return StunTime; }
     bool TryDeployBarrier();
     bool IsBarrierKeyDown() const;
     AMechaBarrier* GetActiveBarrier() const;
@@ -69,6 +74,7 @@ private:
     UMechaHealthComponent* HealthComponent=nullptr;
     UMechaHUDWidget* HUDWidget=nullptr;
     AMechaBarrier* ActiveBarrier=nullptr;
+    float StunTime=0;
     float BarrierCooldown=0,BarrierMaxHealth=600,BarrierRadius=6,BarrierDuration=8,BarrierInterval=12;
     UMechaCombatComponent* CombatComponent=nullptr;
     bool bChargeInputNeedsRelease=true,bChargeF6=false,bChargeF7=false,bChargeF8=false;

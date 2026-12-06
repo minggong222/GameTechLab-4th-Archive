@@ -25,6 +25,7 @@ local Effect = require("GAS/Effect")
 local Ability = require("GAS/Ability")
 local Combat = require("GAS/Combat")
 local Core = require("Enemy/EnemyCore")
+Core.ALLOW_SHAKE = true -- 일반 몹은 화면을 흔들지 않는다. 보스는 흔든다
 
 local CONFIG = {
     maxHealth = 40,
@@ -52,6 +53,7 @@ local CONFIG = {
     slamDamage = 2,
     slamRecover = 0.9,
     slamShake = 0.5,
+    slamMechaStun = 1.3,        -- 내려찍기에 맞은 메카 기절 (초, Core.StunMecha)
     slamWaveBolts = 8,          -- 2페이즈 내려찍기에서 사방으로 나가는 충격파 수
     slamWaveSpeed = 7.0,
 
@@ -64,6 +66,7 @@ local CONFIG = {
     chargeMaxTime = 1.4,        -- 돌진 최대 시간 (초)
     chargeHitRadius = 1.6,
     chargeDamage = 2,
+    chargeMechaStun = 1.1,      -- 돌진에 치인 메카 기절 (초)
     chargeRecover = 1.0,
 
     -- 포격 (2페이즈만): 대상 위치와 그 주변에 원이 차례로 떨어진다
@@ -159,8 +162,10 @@ local function RecoverFromStagger()
     end
 end
 
-local function Impact(center, radius, damage, shake)
-    Core.DamageInRadius(center, radius, cfg.targetTag, damage, obj)
+local function Impact(center, radius, damage, shake, stun)
+    for _, actor in ipairs(Core.DamageInRadius(center, radius, cfg.targetTag, damage, obj)) do
+        Core.StunMecha(actor, stun)
+    end
     Core.SpawnGroundDecal(center, radius, 0.4, Core.COLOR_DANGER, Core.RING_TEXTURE, { 0.0, 0.02, 0.1, 0.28 })
     Core.PlaySound(cfg.impactSound, center, 0.9, 0.6)
     Core.ActivateFx(cfg.impactFx)
@@ -245,7 +250,7 @@ local Slam = Ability.Define({
 
         self:Delay(windup, function()
             self.data.windup = false
-            Impact(center, cfg.slamRadius, cfg.slamDamage, cfg.slamShake)
+            Impact(center, cfg.slamRadius, cfg.slamDamage, cfg.slamShake, cfg.slamMechaStun)
             Core.HitStop(0.06)
             if IsPhase2() then
                 for i = 1, cfg.slamWaveBolts do
@@ -317,6 +322,7 @@ local Charge = Ability.Define({
             if not self.data.hits[actor.UUID] then
                 self.data.hits[actor.UUID] = true
                 if Combat.ApplyDamage(obj, actor, cfg.chargeDamage, direction) then
+                    Core.StunMecha(actor, cfg.chargeMechaStun)
                     pcall(function() actor:Launch((direction + FVector(0, 0, 0.4)):Normalize(), 8.0) end)
                     Core.Shake(0.3)
                 end

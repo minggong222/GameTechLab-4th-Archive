@@ -2027,7 +2027,7 @@
                                 "bConstrainToPlane": false,
                                 "bHiddenInGame": false,
                                 "bOrientRotationToMovement": false,
-                                "bUsePhysXGroundMovement": false,
+                                "bUsePhysXGroundMovement": true,
                                 "bVisible": true
                             }
                         },

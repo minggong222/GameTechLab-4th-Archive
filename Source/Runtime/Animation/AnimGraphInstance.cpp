@@ -1013,6 +1013,21 @@ void UAnimGraphInstance::SetMontagePaused(bool bInPaused, const FString& SlotNam
 	}
 }
 
+bool UAnimGraphInstance::SetMontagePlayRate(float InPlayRate, const FString& SlotName)
+{
+	if (!std::isfinite(InPlayRate) || InPlayRate <= 0.0f) return false;
+	bool bChanged = false;
+	for (FActiveMontage& Montage : ActiveMontages)
+	{
+		if (Montage.bPlaying && !Montage.bStopping && (SlotName.empty() || Montage.Asset.SlotName == SlotName))
+		{
+			Montage.PlayRate = InPlayRate;
+			bChanged = true;
+		}
+	}
+	return bChanged;
+}
+
 bool UAnimGraphInstance::IsMontagePaused(const FString& SlotName) const
 {
 	for (const FActiveMontage& Montage : ActiveMontages)
