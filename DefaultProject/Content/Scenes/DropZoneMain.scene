@@ -702647,6 +702647,131 @@
                         "bActorEnableCollision": true
                     },
                     "RootComponentName": "UBoxComponent_0"
+                },
+                {
+                    "Class": "AActor",
+                    "Components": [
+                        {
+                            "Class": "USceneComponent",
+                            "DefaultSubobjectName": "DefaultSceneRoot",
+                            "Name": "DefaultSceneRoot",
+                            "Parent": "",
+                            "Properties": {
+                                "Transform": {
+                                    "Location": {
+                                        "X": 0,
+                                        "Y": 0,
+                                        "Z": 0
+                                    },
+                                    "Rotation": {
+                                        "W": 1,
+                                        "X": 0,
+                                        "Y": 0,
+                                        "Z": 0
+                                    },
+                                    "Scale": {
+                                        "X": 1,
+                                        "Y": 1,
+                                        "Z": 1
+                                    }
+                                },
+                                "bAutoActivate": true,
+                                "bHiddenInGame": false,
+                                "bVisible": true
+                            }
+                        },
+                        {
+                            "Class": "UAudioComponent",
+                            "DefaultSubobjectName": "",
+                            "Name": "HackingMusic",
+                            "Parent": "DefaultSceneRoot",
+                            "Properties": {
+                                "SoundPath": "Sounds/hacking.mp3",
+                                "VolumeMultiplier": 0.45,
+                                "PitchMultiplier": 1,
+                                "bLooping": true,
+                                "bIsUISound": false,
+                                "bAllowSpatialization": false,
+                                "Transform": {
+                                    "Location": {
+                                        "X": 0,
+                                        "Y": 0,
+                                        "Z": 0
+                                    },
+                                    "Rotation": {
+                                        "W": 1,
+                                        "X": 0,
+                                        "Y": 0,
+                                        "Z": 0
+                                    },
+                                    "Scale": {
+                                        "X": 1,
+                                        "Y": 1,
+                                        "Z": 1
+                                    }
+                                },
+                                "bAutoActivate": false,
+                                "bHiddenInGame": false,
+                                "bVisible": true
+                            }
+                        },
+                        {
+                            "Class": "UAudioComponent",
+                            "DefaultSubobjectName": "",
+                            "Name": "SkynetMusic",
+                            "Parent": "DefaultSceneRoot",
+                            "Properties": {
+                                "SoundPath": "Sounds/skynet.mp3",
+                                "VolumeMultiplier": 0.45,
+                                "PitchMultiplier": 1,
+                                "bLooping": true,
+                                "bIsUISound": false,
+                                "bAllowSpatialization": false,
+                                "Transform": {
+                                    "Location": {
+                                        "X": 0,
+                                        "Y": 0,
+                                        "Z": 0
+                                    },
+                                    "Rotation": {
+                                        "W": 1,
+                                        "X": 0,
+                                        "Y": 0,
+                                        "Z": 0
+                                    },
+                                    "Scale": {
+                                        "X": 1,
+                                        "Y": 1,
+                                        "Z": 1
+                                    }
+                                },
+                                "bAutoActivate": false,
+                                "bHiddenInGame": false,
+                                "bVisible": true
+                            }
+                        },
+                        {
+                            "Class": "UScriptComponent",
+                            "DefaultSubobjectName": "",
+                            "Name": "BackgroundMusicScript",
+                            "Parent": "",
+                            "Properties": {
+                                "ScriptPath": "Content/Scripts/Player/BackgroundMusic.lua",
+                                "bAutoActivate": true,
+                                "bHiddenInGame": false,
+                                "bVisible": true
+                            }
+                        }
+                    ],
+                    "Name": "FPSBackgroundMusic",
+                    "ParentActor": "",
+                    "ParentComponent": "",
+                    "Properties": {
+                        "ScriptPath": "",
+                        "Tags": "BackgroundMusic",
+                        "bActorEnableCollision": false
+                    },
+                    "RootComponentName": "DefaultSceneRoot"
                 }
             ],
             "Properties": {}

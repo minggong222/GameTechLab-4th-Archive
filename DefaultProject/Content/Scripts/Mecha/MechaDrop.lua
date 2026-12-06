@@ -195,6 +195,7 @@ local function Land()
         end)
     end
     print("[MechaDrop] landed")
+    if not cinematic then SetValue("MechaDropMusicReady", 1) end
 end
 
 local function Board(player)
@@ -258,6 +259,9 @@ StartDropCamera=function()
     print('[MechaDrop] CUTSCENE capture='..GetGameValue('DropZoneCaptured',0)..' ground='..tostring(dropGround)..' pilot='..tostring(dropEye))
 end
 FinishDropCamera=function(restorePlayer)
+    if restorePlayer ~= false and dropImpactCount > 0 then
+        SetValue("MechaDropMusicReady", 1)
+    end
     if not cinematic then return end
     local camera,letterbox=cinematic.camera,cinematic.letterbox
     cinematic=nil

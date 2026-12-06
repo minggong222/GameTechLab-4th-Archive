@@ -1112,6 +1112,10 @@ local function initialize()
     print("[FPS] 우클릭 유지: 조준 / 해제: 평상시 시야")
 end
 
+function IsFPSPlayer()
+    return true
+end
+
 function BeginPlay()
     SetGameValue("PlayerHitSequence", 0)
     state.weaponReserveAmmo = { M4 = ammoConfig.maxReserve, Vector = ammoConfig.maxReserve }
