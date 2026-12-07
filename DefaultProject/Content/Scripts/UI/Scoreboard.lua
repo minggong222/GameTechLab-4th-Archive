@@ -1,5 +1,5 @@
 -- 클리어 타임 스코어보드. 엔딩(Story/EndingDirector.lua)이 끝나면 연다.
---   1) 이름 입력: A-Z / 0-9 / Space, Backspace 지우기, Enter 저장 (최대 NAME_MAX자)
+--   1) 이름 입력: 한글·영문·숫자·Space (IME 문자 입력), Backspace 지우기, Enter 저장 (최대 NAME_MAX자)
 --   2) 순위표: 클리어 타임이 짧은 순 상위 10개, 방금 기록은 주황색. Enter / Space로 닫는다
 -- 저장: Build/Saved/Scoreboard.txt (LoadScoreboard / SaveScoreboard 바인딩). 한 줄에 "이름\t초"
 local RunTimer = require("UI/RunTimer")
@@ -18,6 +18,20 @@ local CYAN = { 0.42, 0.88, 1.0 }
 
 local KEYS = {}
 for c in ("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"):gmatch(".") do KEYS[#KEYS + 1] = c end
+
+-- UTF-8 글자 단위 처리 (한글은 3바이트)
+local UTF8_CHAR = "[\1-\127\194-\244][\128-\191]*"
+local function CharCount(s)
+    local n = 0
+    for _ in s:gmatch(UTF8_CHAR) do n = n + 1 end
+    return n
+end
+local function DropLastChar(s)
+    local last = 0
+    for start in s:gmatch("()" .. UTF8_CHAR) do last = start end
+    return last > 0 and s:sub(1, last - 1) or s
+end
+local hasTextInput = type(GetTypedText) == "function"
 
 local widget, parts = nil, {}
 local phase = nil          -- nil(닫힘) / "entry" / "board"
@@ -76,7 +90,7 @@ local function ShowEntry()
     SetText("Header", "MISSION CLEAR")
     SetText("ClearTime", "CLEAR TIME  " .. RunTimer.FormatPrecise(clearTime))
     SetText("Prompt", "이름을 입력하세요")
-    SetText("Hint", "A-Z · 0-9 · Space 입력   |   Backspace 지우기   |   Enter 저장")
+    SetText("Hint", "한글 · 영문 · 숫자 입력 (한/영 전환)   |   Backspace 지우기   |   Enter 저장")
     Img("EntryBox", 0.12, 0.14, 0.16, 0.95)
     DrawRows()
 end
@@ -160,17 +174,25 @@ function Scoreboard.Tick(dt)
     if inputDelay > 0 then inputDelay = inputDelay - dt return end
 
     if phase == "entry" then
-        if #name < NAME_MAX then
+        local composing = ""
+        if hasTextInput then
+            -- 이번 프레임에 입력된 문자 (한글 완성 글자 포함). 탭 같은 제어 문자는 엔진에서 이미 걸러진다
+            for ch in GetTypedText():gmatch(UTF8_CHAR) do
+                if CharCount(name) >= NAME_MAX then break end
+                if ch ~= " " or name ~= "" then name = name .. ch end
+            end
+            composing = GetImeComposition() or ""
+        elseif #name < NAME_MAX then
             for _, k in ipairs(KEYS) do
                 if IsKeyPressed(k) then name = name .. k end
             end
             if IsKeyPressed("space") and #name > 0 then name = name .. " " end
         end
-        if IsKeyPressed("backspace") and #name > 0 then name = name:sub(1, -2) end
-        if #name > NAME_MAX then name = name:sub(1, NAME_MAX) end
+        -- 조합 중일 때 Backspace / Enter는 IME가 처리한다
+        if composing == "" and IsKeyPressed("backspace") and #name > 0 then name = DropLastChar(name) end
         local cursor = (blink % 1.0) < 0.55 and "_" or " "
-        SetText("Entry", name .. cursor)
-        if IsKeyPressed("enter") then Submit() end
+        SetText("Entry", name .. composing .. (composing == "" and cursor or ""))
+        if composing == "" and IsKeyPressed("enter") then Submit() end
         return
     end
 

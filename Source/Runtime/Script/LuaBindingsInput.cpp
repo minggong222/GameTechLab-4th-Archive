@@ -90,6 +90,9 @@ namespace LuaBindingsDetail
 		Lua.set_function("IsKeyReleased", [](const std::string& K) {
 			return FInputSystem::IsKeyReleased(ToKeyCode(K));
 			});
+		// 이번 프레임에 입력된 문자(UTF-8, 한글 완성 글자 포함)와 IME 조합 중인 글자
+		Lua.set_function("GetTypedText", []() { return FInputSystem::GetTypedTextUtf8(); });
+		Lua.set_function("GetImeComposition", []() { return FInputSystem::GetCompositionUtf8(); });
 
 		Lua.set_function("IsLeftMouseButtonPressed", []() {
 			return FInputSystem::IsMousePressed(EMouseButton::Left);

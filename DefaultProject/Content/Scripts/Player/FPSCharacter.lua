@@ -958,7 +958,8 @@ local function fire(quick, fireInterval)
         EnemyCore.AlertInRadius(obj.Location, config.shotNoiseRadius, obj, 0)
         if inRange then EnemyCore.AlertInRadius(hit.Position, config.impactNoiseRadius, obj, 0) end
     end
-    state.ammo = state.ammo - 1
+    -- 퀵모드: 탄약을 깎지 않는다 (재장전 없음)
+    if not quick then state.ammo = state.ammo - 1 end
     state.fireCooldown = state.fireCooldown + fireInterval
     ejectCasing()
     addShotRecoil()
@@ -1012,7 +1013,9 @@ local function updateWeapon(dt)
         elseif state.weaponEquipped then playWeaponSound("Equip") end
         print(state.weaponEquipped and "[FPS Gun] 무기 꺼내기" or "[FPS Gun] 무기 넣기")
     end
-    if IsKeyPressed("R") and canUseWeapon() then startReload() end
+    -- 퀵모드: 탄창을 늘 가득 채우고 R 재장전도 막는다
+    if quick then state.ammo = config.magazineSize end
+    if IsKeyPressed("R") and canUseWeapon() and not quick then startReload() end
     if IsLeftMouseButtonPressed() or held then
         local shots = 0
         repeat

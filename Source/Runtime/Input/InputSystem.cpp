@@ -111,6 +111,8 @@ void FInputSystem::SyncMousePosition(int32 x, int32 y)
 
 void FInputSystem::ClearAllStates()
 {
+    TypedText.clear();
+    CompositionText.clear();
     // 포커스를 잃으면 WM_KEYUP / WM_*BUTTONUP 이 이 창으로 오지 않는다.
     // 현재 상태만 비워서 다음 UpdateInputStates 에서 Released 가 한 번 발생하도록 한다.
     std::memset(bKeyStates, 0, sizeof(bKeyStates));
@@ -123,6 +125,7 @@ void FInputSystem::ClearAllStates()
 
 void FInputSystem::UpdateInputStates()
 {
+    TypedText.clear(); // 지난 프레임에 입력된 문자는 버린다 (이번 프레임 문자는 ProcessMessage가 채운다)
     std::memcpy(bPrevKeyStates, bKeyStates, sizeof(bKeyStates));
     std::memcpy(bPrevMouseStates, bMouseStates, sizeof(bMouseStates));
 
@@ -151,3 +154,39 @@ void FInputSystem::SetRelativeMouseMode(bool bEnabled)
 	DeltaY = 0;
 }
 
+
+namespace
+{
+    std::string WideToUtf8(const std::wstring& Text)
+    {
+        if (Text.empty())
+            return {};
+        const int Size = WideCharToMultiByte(CP_UTF8, 0, Text.data(), static_cast<int>(Text.size()), nullptr, 0, nullptr, nullptr);
+        std::string Result(static_cast<size_t>(Size), '\0');
+        WideCharToMultiByte(CP_UTF8, 0, Text.data(), static_cast<int>(Text.size()), Result.data(), Size, nullptr, nullptr);
+        return Result;
+    }
+}
+
+void FInputSystem::OnChar(wchar_t Char)
+{
+    // 제어 문자(백스페이스, 엔터, ESC 등)는 키 입력으로 따로 처리한다
+    if (Char < 0x20 || Char == 0x7F)
+        return;
+    TypedText.push_back(Char);
+}
+
+void FInputSystem::SetComposition(const std::wstring& Text)
+{
+    CompositionText = Text;
+}
+
+std::string FInputSystem::GetTypedTextUtf8()
+{
+    return WideToUtf8(TypedText);
+}
+
+std::string FInputSystem::GetCompositionUtf8()
+{
+    return WideToUtf8(CompositionText);
+}

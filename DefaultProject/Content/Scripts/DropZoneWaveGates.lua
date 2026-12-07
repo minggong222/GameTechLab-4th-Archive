@@ -49,8 +49,8 @@ local stages = {
         entry = { 210, 314, 22, 94, 8.5 },
         developerSpawn = { 258, 52, 1.1 },
         waves = {
-            { "Spawner_Sword_FreightLink", "Spawner_Sword_Freight_West" },
-            { "Spawner_Sword_Freight_East", "Spawner_Sword_Freight_North" },
+            { "Spawner_Sword_FreightLink", "Spawner_Sword_Freight_West", spawnMin = 50, spawnMax = 60 },
+            { "Spawner_Sword_Freight_East", "Spawner_Sword_Freight_North", spawnMin = 50, spawnMax = 60 },
         },
     },
     {
@@ -58,9 +58,9 @@ local stages = {
         entry = { 282, 396, 77, 168, 8.5 },
         developerSpawn = { 332, 122, 4.1 },
         waves = {
-            { "Spawner_Sword_DepotLink" },
-            { "Spawner_Sword_Depot_West", "Spawner_Sword_Depot_East" },
-            { "Spawner_Sword_Depot_Gate" },
+            { "Spawner_Sword_DepotLink", spawnMin = 50, spawnMax = 60 },
+            { "Spawner_Sword_Depot_West", "Spawner_Sword_Depot_East", spawnMin = 50, spawnMax = 60 },
+            { "Spawner_Sword_Depot_Gate", spawnMin = 50, spawnMax = 60 },
         },
     },
 }
@@ -156,7 +156,8 @@ function BeginPlay()
             SetGameValue(waveKey(index, waveNumber), 0)
             totalWaves = totalWaves + 1
             local spawners = { refill = names.refillAfterMechaBoarding == true, excluded = 0,
-                boardingSpawnMin = names.boardingSpawnMin, boardingSpawnMax = names.boardingSpawnMax }
+                boardingSpawnMin = names.boardingSpawnMin, boardingSpawnMax = names.boardingSpawnMax,
+                spawnMin = names.spawnMin, spawnMax = names.spawnMax }
             local refillNames = {}
             for _, name in ipairs(names.refillSpawners or {}) do refillNames[name] = true end
             for index, name in ipairs(names) do
@@ -236,6 +237,7 @@ end
 -- 받은 적은 대상을 잡고 EnemyCore chaseForever(기본)로 죽을 때까지 쫓는다.
 -- 스포너는 켜진 다음 프레임에 적을 만들므로 시작 뒤 huntWindow초 동안 폴링마다 알린다 (늦게 나온 적도 받는다).
 local huntWindow = 3.0
+local stallLimit = 2.0
 local huntRadius = 25.0
 local function huntWave(spawners)
     if GetTime() > (spawners.huntUntil or 0) then return end
@@ -263,6 +265,20 @@ local function updateWaveStatus(spawners)
     local cleared = true
     for _, spawner in ipairs(spawners) do
         local spawned, alive, planned = spawner.actor:GetEnemySpawnerWaveStatus()
+        -- 플레이어가 스포너를 먼저 지나치면(퀵모드 4배속 등) 스포너가 스폰을 멈춰 웨이브가 영원히 안 끝난다.
+        -- 살아 있는 적 없이 남은 수가 stallLimit초 넘게 그대로면 남은 적을 지금 한꺼번에 만든다.
+        if planned > 0 and spawned < planned and alive == 0 then
+            spawner.stallSince = spawner.stallSince or GetTime()
+            if GetTime() - spawner.stallSince >= stallLimit then
+                spawner.stallSince = nil
+                local made = spawner.actor:SpawnRemainingNow(planned - spawned)
+                spawners.huntUntil = GetTime() + huntWindow
+                print(string.format("[DropZoneWaveGates] stalled spawner forced: %d/%d", made, planned - spawned))
+                spawned, alive, planned = spawner.actor:GetEnemySpawnerWaveStatus()
+            end
+        else
+            spawner.stallSince = nil
+        end
         if planned <= 0 or spawned < planned or alive > 0 then
             cleared = false
         end
@@ -295,8 +311,31 @@ local function prespawnStage(index)
     end
 end
 
+-- 메카 탑승 뒤 웨이브(spawnMin~spawnMax): 웨이브가 시작될 때 스포너 원래 수(비율)대로 나눠 전체를 그 수만큼 만든다.
+-- 미리 켜져 이미 나온 적은 그대로 두고 모자란 만큼만 더 만든다. 스포너는 SpawnRemainingNow 뒤로 더 만들지 않는다.
+local function boostWave(spawners)
+    if not spawners.spawnMin or spawners.boosted then return end
+    spawners.boosted = true
+    local target = math.random(spawners.spawnMin, spawners.spawnMax or spawners.spawnMin)
+    local weights, sum = {}, 0
+    for i, spawner in ipairs(spawners) do
+        local _, _, planned = spawner.actor:GetEnemySpawnerWaveStatus()
+        weights[i] = math.max(1, planned)
+        sum = sum + weights[i]
+    end
+    local assigned, made = 0, 0
+    for i, spawner in ipairs(spawners) do
+        local share = i == #spawners and (target - assigned) or math.floor(target * weights[i] / sum + 0.5)
+        assigned = assigned + share
+        local spawned = spawner.actor:GetEnemySpawnerWaveStatus()
+        if share > spawned then made = made + spawner.actor:SpawnRemainingNow(share - spawned) end
+    end
+    print(string.format("[DropZoneWaveGates] wave boosted to %d (new %d)", target, made))
+end
+
 local function beginWave(stage)
     local spawners = stage.spawners[waveIndex]
+    boostWave(spawners)
     spawners.landingKillBase = GetGameValue("MechaLandingKills", 0)
     spawners.landingCountBase = GetGameValue("MechaLandingCount", 0)
     spawners.huntUntil = GetTime() + huntWindow
