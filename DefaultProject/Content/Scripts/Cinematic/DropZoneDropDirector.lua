@@ -33,6 +33,10 @@ local PARACHUTE_NAME = "Cine_Drop_Parachute"
 local JUMP_TIME = 9.6
 local PARACHUTE_TIME = 12.6
 local LAND_CUT_TIME = 14.6
+-- Lua 표시 갱신과 시퀀서 카메라 컷의 프레임 차이를 가리도록 미리 전환한다.
+local PARACHUTE_VISIBILITY_LEAD = 0.2
+local PARACHUTE_SHOW_TIME = PARACHUTE_TIME - PARACHUTE_VISIBILITY_LEAD
+local PARACHUTE_HIDE_TIME = LAND_CUT_TIME - PARACHUTE_VISIBILITY_LEAD
 -- Main.scene의 Olive 메시 보정(-100 * 0.01 = -1m)을 유지하므로 액터 원점은 발보다 1m 높다.
 local LANDING = FVector(12.0, -42.45, 1.035)
 local BOOT_NAMES = { "Cine_Drop_BootL", "Cine_Drop_BootR" }
@@ -168,7 +172,7 @@ local function updateEvents(t)
         if olive then olive.Location = LANDING end
     end)
     setVisible(MARK_NAME, t < JUMP_TIME or t >= LAND_CUT_TIME)
-    setVisible(PARACHUTE_NAME, t >= PARACHUTE_TIME and t < LAND_CUT_TIME)
+    setVisible(PARACHUTE_NAME, t >= PARACHUTE_SHOW_TIME and t < PARACHUTE_HIDE_TIME)
 
     -- 작전 지도: 아군 신호가 차례로 붉게, 게이트 표시는 깜빡임
     while dotsRed < SQUAD_DOTS and t >= DOT_TIMES[dotsRed + 1] do
