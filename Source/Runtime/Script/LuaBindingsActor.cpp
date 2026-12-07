@@ -159,6 +159,12 @@ namespace LuaBindingsDetail
 
 				return std::make_tuple(Spawner->GetSpawnedCount(), Spawner->GetAliveCount(), Spawner->TotalSpawnCount);
 			},
+			// 플레이어가 스포너를 지나쳐 스폰을 멈췄는지 (bStopWhenPlayerPasses)
+			"HasEnemySpawnerPlayerPassed", [](const FLuaActorRef& Ref)
+			{
+				const AEnemySpawner* Spawner = Cast<AEnemySpawner>(Ref.Get());
+				return Spawner && Spawner->HasPlayerPassed();
+			},
 			// 남은 적 Count마리를 지금 한꺼번에 만들고 그 뒤로는 더 만들지 않는다. 실제로 만든 수
 			"SpawnRemainingNow", [](const FLuaActorRef& Ref, int32 Count)
 			{

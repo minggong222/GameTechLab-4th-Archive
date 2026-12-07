@@ -266,8 +266,10 @@ local function updateWaveStatus(spawners)
     for _, spawner in ipairs(spawners) do
         local spawned, alive, planned = spawner.actor:GetEnemySpawnerWaveStatus()
         -- 플레이어가 스포너를 먼저 지나치면(퀵모드 4배속 등) 스포너가 스폰을 멈춰 웨이브가 영원히 안 끝난다.
-        -- 살아 있는 적 없이 남은 수가 stallLimit초 넘게 그대로면 남은 적을 지금 한꺼번에 만든다.
-        if planned > 0 and spawned < planned and alive == 0 then
+        -- 그렇게 멈춘 스포너만, 살아 있는 적 없이 stallLimit초가 지나면 남은 적을 지금 한꺼번에 만든다.
+        -- (점령 중 조금씩 나오는 스포너·점령 완료를 기다리는 스포너는 건드리지 않는다)
+        if planned > 0 and spawned < planned and alive == 0
+            and spawner.actor:HasEnemySpawnerPlayerPassed() then
             spawner.stallSince = spawner.stallSince or GetTime()
             if GetTime() - spawner.stallSince >= stallLimit then
                 spawner.stallSince = nil
