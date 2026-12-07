@@ -54,6 +54,7 @@ public:
 
 	FConstantBuffer* GetToneMapConstants() const { return ToneMapConstants.get(); }
 	FConstantBuffer* GetDecalConstants() const { return DecalConstants.get(); }
+	FConstantBuffer* GetBossVisibilityConstants() const { return BossVisibilityConstants.get(); }
 	FGPUOcclusion& GetGPUOcclusion() { return GPUOcclusion; }
 
 private:
@@ -75,6 +76,7 @@ private:
 	TUniquePtr<FConstantBuffer> DrawBatchCB;
 	TUniquePtr<FConstantBuffer> ToneMapConstants;
 	TUniquePtr<FConstantBuffer> DecalConstants;
+	TUniquePtr<FConstantBuffer> BossVisibilityConstants;
 	TUniquePtr<FStructuredBuffer> InstanceIdBuffer;
 	uint32 InstanceIdCapacity = 0;
 

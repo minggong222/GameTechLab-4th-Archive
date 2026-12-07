@@ -51,107 +51,11 @@
           "Visibility": 3,
           "ZOrder": 0,
           "bAutoSize": false,
-          "TexturePath": "",
-          "ColorAndOpacity": {
-            "R": 0.02,
-            "G": 0.018,
-            "B": 0.015,
-            "A": 0.62
-          }
-        }
-      },
-      {
-        "Class": "UImage",
-        "Properties": {
-          "WidgetName": "ShadeLeft",
-          "AlignmentX": 0,
-          "AlignmentY": 0,
-          "Anchors": {
-            "X": 0,
-            "Y": 0,
-            "Z": 1,
-            "W": 1
-          },
-          "Offsets": {
-            "X": 0,
-            "Y": 0,
-            "Z": 0,
-            "W": 0
-          },
-          "RenderOpacity": 1,
-          "Visibility": 3,
-          "ZOrder": 1,
-          "bAutoSize": false,
-          "TexturePath": "Textures/UI/Menu/MenuShadeLeft.png",
+          "TexturePath": "Textures/UI/Menu/Pause/UI_Pause_Dim.png",
           "ColorAndOpacity": {
             "R": 1,
             "G": 1,
             "B": 1,
-            "A": 1
-          }
-        }
-      },
-      {
-        "Class": "UTextBlock",
-        "Properties": {
-          "WidgetName": "PauseTitle",
-          "AlignmentX": 0,
-          "AlignmentY": 0,
-          "Anchors": {
-            "X": 0,
-            "Y": 0.5,
-            "Z": 0,
-            "W": 0.5
-          },
-          "Offsets": {
-            "X": 148,
-            "Y": -300,
-            "Z": 1100,
-            "W": 100
-          },
-          "RenderOpacity": 1,
-          "Visibility": 3,
-          "ZOrder": 5,
-          "bAutoSize": false,
-          "Text": "일시정지",
-          "FontPath": "Engine/Fonts/Pretendard.json",
-          "FontSize": 84,
-          "ColorAndOpacity": {
-            "R": 0.96,
-            "G": 0.94,
-            "B": 0.9,
-            "A": 1
-          },
-          "Justification": 0
-        }
-      },
-      {
-        "Class": "UImage",
-        "Properties": {
-          "WidgetName": "TitleBar",
-          "AlignmentX": 0,
-          "AlignmentY": 0,
-          "Anchors": {
-            "X": 0,
-            "Y": 0.5,
-            "Z": 0,
-            "W": 0.5
-          },
-          "Offsets": {
-            "X": 154,
-            "Y": -190,
-            "Z": 120,
-            "W": 4
-          },
-          "RenderOpacity": 1,
-          "Visibility": 3,
-          "ZOrder": 5,
-          "bAutoSize": false,
-          "TexturePath": "",
-          "ColorAndOpacity": {
-            "R": 0.93,
-            "G": 0.55,
-            "B": 0.11,
             "A": 1
           }
         }
@@ -183,6 +87,37 @@
           {
             "Class": "UImage",
             "Properties": {
+              "WidgetName": "PauseTitle",
+              "AlignmentX": 0,
+              "AlignmentY": 0,
+              "Anchors": {
+                "X": 0,
+                "Y": 0.5,
+                "Z": 0,
+                "W": 0.5
+              },
+              "Offsets": {
+                "X": 104,
+                "Y": -405,
+                "Z": 825,
+                "W": 150
+              },
+              "RenderOpacity": 1,
+              "Visibility": 3,
+              "ZOrder": 5,
+              "bAutoSize": false,
+              "ColorAndOpacity": {
+                "R": 1,
+                "G": 1,
+                "B": 1,
+                "A": 1
+              },
+              "TexturePath": "Textures/UI/Menu/Pause/UI_Pause_Title.png"
+            }
+          },
+          {
+            "Class": "UImage",
+            "Properties": {
               "WidgetName": "RowGlow",
               "AlignmentX": 0,
               "AlignmentY": 0,
@@ -193,47 +128,16 @@
                 "W": 0.5
               },
               "Offsets": {
-                "X": 130,
-                "Y": -110,
-                "Z": 800,
-                "W": 90
+                "X": 104,
+                "Y": -217.5,
+                "Z": 825,
+                "W": 150
               },
               "RenderOpacity": 1,
               "Visibility": 3,
               "ZOrder": 1,
               "bAutoSize": false,
-              "TexturePath": "Textures/UI/Menu/MenuRowGlow.png",
-              "ColorAndOpacity": {
-                "R": 1,
-                "G": 1,
-                "B": 1,
-                "A": 1
-              }
-            }
-          },
-          {
-            "Class": "UImage",
-            "Properties": {
-              "WidgetName": "Underline",
-              "AlignmentX": 0,
-              "AlignmentY": 0,
-              "Anchors": {
-                "X": 0,
-                "Y": 0.5,
-                "Z": 0,
-                "W": 0.5
-              },
-              "Offsets": {
-                "X": 302,
-                "Y": -28,
-                "Z": 620,
-                "W": 4
-              },
-              "RenderOpacity": 1,
-              "Visibility": 3,
-              "ZOrder": 2,
-              "bAutoSize": false,
-              "TexturePath": "Textures/UI/Menu/MenuUnderline.png",
+              "TexturePath": "Textures/UI/Menu/Pause/UI_Pause_Selection.png",
               "ColorAndOpacity": {
                 "R": 1,
                 "G": 1,
@@ -255,39 +159,39 @@
                 "W": 0.5
               },
               "Offsets": {
-                "X": 130,
-                "Y": -110,
-                "Z": 720,
-                "W": 90
+                "X": 104,
+                "Y": -217.5,
+                "Z": 825,
+                "W": 150
               },
               "RenderOpacity": 1,
               "Visibility": 0,
               "ZOrder": 10,
               "bAutoSize": false,
               "NormalColor": {
-                "R": 0.96,
-                "G": 0.94,
-                "B": 0.9,
+                "R": 0,
+                "G": 0,
+                "B": 0,
                 "A": 0
               },
               "HoveredColor": {
-                "R": 0.96,
-                "G": 0.94,
-                "B": 0.9,
+                "R": 0,
+                "G": 0,
+                "B": 0,
                 "A": 0
               },
               "PressedColor": {
-                "R": 0.93,
-                "G": 0.55,
-                "B": 0.11,
-                "A": 0.1
+                "R": 0,
+                "G": 0,
+                "B": 0,
+                "A": 0
               }
             },
             "Children": [
               {
-                "Class": "UTextBlock",
+                "Class": "UImage",
                 "Properties": {
-                  "WidgetName": "Num1",
+                  "WidgetName": "InactiveLabel1",
                   "AlignmentX": 0,
                   "AlignmentY": 0,
                   "Anchors": {
@@ -297,31 +201,28 @@
                     "W": 0
                   },
                   "Offsets": {
-                    "X": 22,
-                    "Y": 12,
-                    "Z": 120,
-                    "W": 70
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 825,
+                    "W": 150
                   },
                   "RenderOpacity": 1,
-                  "Visibility": 3,
-                  "ZOrder": 0,
+                  "Visibility": 1,
+                  "ZOrder": 1,
                   "bAutoSize": false,
-                  "Text": "01",
-                  "FontPath": "Engine/Fonts/Pretendard.json",
-                  "FontSize": 52,
+                  "TexturePath": "Textures/UI/Menu/Pause/UI_Pause_Inactive_Resume.png",
                   "ColorAndOpacity": {
-                    "R": 0.62,
-                    "G": 0.62,
-                    "B": 0.62,
+                    "R": 1,
+                    "G": 1,
+                    "B": 1,
                     "A": 1
-                  },
-                  "Justification": 0
+                  }
                 }
               },
               {
-                "Class": "UTextBlock",
+                "Class": "UImage",
                 "Properties": {
-                  "WidgetName": "Label1",
+                  "WidgetName": "SelectedLabel1",
                   "AlignmentX": 0,
                   "AlignmentY": 0,
                   "Anchors": {
@@ -331,25 +232,22 @@
                     "W": 0
                   },
                   "Offsets": {
-                    "X": 172,
-                    "Y": 12,
-                    "Z": 540,
-                    "W": 70
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 825,
+                    "W": 150
                   },
                   "RenderOpacity": 1,
                   "Visibility": 3,
-                  "ZOrder": 0,
+                  "ZOrder": 2,
                   "bAutoSize": false,
-                  "Text": "계속하기",
-                  "FontPath": "Engine/Fonts/Pretendard.json",
-                  "FontSize": 52,
+                  "TexturePath": "Textures/UI/Menu/Pause/UI_Pause_Text_Resume.png",
                   "ColorAndOpacity": {
-                    "R": 0.62,
-                    "G": 0.62,
-                    "B": 0.62,
+                    "R": 1,
+                    "G": 1,
+                    "B": 1,
                     "A": 1
-                  },
-                  "Justification": 0
+                  }
                 }
               }
             ]
@@ -367,39 +265,39 @@
                 "W": 0.5
               },
               "Offsets": {
-                "X": 130,
-                "Y": -6,
-                "Z": 720,
-                "W": 90
+                "X": 104,
+                "Y": -52.5,
+                "Z": 825,
+                "W": 150
               },
               "RenderOpacity": 1,
               "Visibility": 0,
               "ZOrder": 10,
               "bAutoSize": false,
               "NormalColor": {
-                "R": 0.96,
-                "G": 0.94,
-                "B": 0.9,
+                "R": 0,
+                "G": 0,
+                "B": 0,
                 "A": 0
               },
               "HoveredColor": {
-                "R": 0.96,
-                "G": 0.94,
-                "B": 0.9,
+                "R": 0,
+                "G": 0,
+                "B": 0,
                 "A": 0
               },
               "PressedColor": {
-                "R": 0.93,
-                "G": 0.55,
-                "B": 0.11,
-                "A": 0.1
+                "R": 0,
+                "G": 0,
+                "B": 0,
+                "A": 0
               }
             },
             "Children": [
               {
-                "Class": "UTextBlock",
+                "Class": "UImage",
                 "Properties": {
-                  "WidgetName": "Num2",
+                  "WidgetName": "InactiveLabel2",
                   "AlignmentX": 0,
                   "AlignmentY": 0,
                   "Anchors": {
@@ -409,31 +307,28 @@
                     "W": 0
                   },
                   "Offsets": {
-                    "X": 22,
-                    "Y": 12,
-                    "Z": 120,
-                    "W": 70
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 825,
+                    "W": 150
                   },
                   "RenderOpacity": 1,
                   "Visibility": 3,
-                  "ZOrder": 0,
+                  "ZOrder": 1,
                   "bAutoSize": false,
-                  "Text": "02",
-                  "FontPath": "Engine/Fonts/Pretendard.json",
-                  "FontSize": 52,
+                  "TexturePath": "Textures/UI/Menu/Pause/UI_Pause_Inactive_Settings.png",
                   "ColorAndOpacity": {
-                    "R": 0.62,
-                    "G": 0.62,
-                    "B": 0.62,
+                    "R": 1,
+                    "G": 1,
+                    "B": 1,
                     "A": 1
-                  },
-                  "Justification": 0
+                  }
                 }
               },
               {
-                "Class": "UTextBlock",
+                "Class": "UImage",
                 "Properties": {
-                  "WidgetName": "Label2",
+                  "WidgetName": "SelectedLabel2",
                   "AlignmentX": 0,
                   "AlignmentY": 0,
                   "Anchors": {
@@ -443,25 +338,22 @@
                     "W": 0
                   },
                   "Offsets": {
-                    "X": 172,
-                    "Y": 12,
-                    "Z": 540,
-                    "W": 70
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 825,
+                    "W": 150
                   },
                   "RenderOpacity": 1,
-                  "Visibility": 3,
-                  "ZOrder": 0,
+                  "Visibility": 1,
+                  "ZOrder": 2,
                   "bAutoSize": false,
-                  "Text": "설정",
-                  "FontPath": "Engine/Fonts/Pretendard.json",
-                  "FontSize": 52,
+                  "TexturePath": "Textures/UI/Menu/Pause/UI_Pause_Text_Settings.png",
                   "ColorAndOpacity": {
-                    "R": 0.62,
-                    "G": 0.62,
-                    "B": 0.62,
+                    "R": 1,
+                    "G": 1,
+                    "B": 1,
                     "A": 1
-                  },
-                  "Justification": 0
+                  }
                 }
               }
             ]
@@ -479,39 +371,39 @@
                 "W": 0.5
               },
               "Offsets": {
-                "X": 130,
-                "Y": 98,
-                "Z": 720,
-                "W": 90
+                "X": 104,
+                "Y": 112.5,
+                "Z": 825,
+                "W": 150
               },
               "RenderOpacity": 1,
               "Visibility": 0,
               "ZOrder": 10,
               "bAutoSize": false,
               "NormalColor": {
-                "R": 0.96,
-                "G": 0.94,
-                "B": 0.9,
+                "R": 0,
+                "G": 0,
+                "B": 0,
                 "A": 0
               },
               "HoveredColor": {
-                "R": 0.96,
-                "G": 0.94,
-                "B": 0.9,
+                "R": 0,
+                "G": 0,
+                "B": 0,
                 "A": 0
               },
               "PressedColor": {
-                "R": 0.93,
-                "G": 0.55,
-                "B": 0.11,
-                "A": 0.1
+                "R": 0,
+                "G": 0,
+                "B": 0,
+                "A": 0
               }
             },
             "Children": [
               {
-                "Class": "UTextBlock",
+                "Class": "UImage",
                 "Properties": {
-                  "WidgetName": "Num3",
+                  "WidgetName": "InactiveLabel3",
                   "AlignmentX": 0,
                   "AlignmentY": 0,
                   "Anchors": {
@@ -521,31 +413,28 @@
                     "W": 0
                   },
                   "Offsets": {
-                    "X": 22,
-                    "Y": 12,
-                    "Z": 120,
-                    "W": 70
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 825,
+                    "W": 150
                   },
                   "RenderOpacity": 1,
                   "Visibility": 3,
-                  "ZOrder": 0,
+                  "ZOrder": 1,
                   "bAutoSize": false,
-                  "Text": "03",
-                  "FontPath": "Engine/Fonts/Pretendard.json",
-                  "FontSize": 52,
+                  "TexturePath": "Textures/UI/Menu/Pause/UI_Pause_Inactive_MainMenu.png",
                   "ColorAndOpacity": {
-                    "R": 0.62,
-                    "G": 0.62,
-                    "B": 0.62,
+                    "R": 1,
+                    "G": 1,
+                    "B": 1,
                     "A": 1
-                  },
-                  "Justification": 0
+                  }
                 }
               },
               {
-                "Class": "UTextBlock",
+                "Class": "UImage",
                 "Properties": {
-                  "WidgetName": "Label3",
+                  "WidgetName": "SelectedLabel3",
                   "AlignmentX": 0,
                   "AlignmentY": 0,
                   "Anchors": {
@@ -555,25 +444,22 @@
                     "W": 0
                   },
                   "Offsets": {
-                    "X": 172,
-                    "Y": 12,
-                    "Z": 540,
-                    "W": 70
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 825,
+                    "W": 150
                   },
                   "RenderOpacity": 1,
-                  "Visibility": 3,
-                  "ZOrder": 0,
+                  "Visibility": 1,
+                  "ZOrder": 2,
                   "bAutoSize": false,
-                  "Text": "처음으로",
-                  "FontPath": "Engine/Fonts/Pretendard.json",
-                  "FontSize": 52,
+                  "TexturePath": "Textures/UI/Menu/Pause/UI_Pause_Text_MainMenu.png",
                   "ColorAndOpacity": {
-                    "R": 0.62,
-                    "G": 0.62,
-                    "B": 0.62,
+                    "R": 1,
+                    "G": 1,
+                    "B": 1,
                     "A": 1
-                  },
-                  "Justification": 0
+                  }
                 }
               }
             ]
@@ -591,39 +477,39 @@
                 "W": 0.5
               },
               "Offsets": {
-                "X": 130,
-                "Y": 202,
-                "Z": 720,
-                "W": 90
+                "X": 104,
+                "Y": 277.5,
+                "Z": 825,
+                "W": 150
               },
               "RenderOpacity": 1,
               "Visibility": 0,
               "ZOrder": 10,
               "bAutoSize": false,
               "NormalColor": {
-                "R": 0.96,
-                "G": 0.94,
-                "B": 0.9,
+                "R": 0,
+                "G": 0,
+                "B": 0,
                 "A": 0
               },
               "HoveredColor": {
-                "R": 0.96,
-                "G": 0.94,
-                "B": 0.9,
+                "R": 0,
+                "G": 0,
+                "B": 0,
                 "A": 0
               },
               "PressedColor": {
-                "R": 0.93,
-                "G": 0.55,
-                "B": 0.11,
-                "A": 0.1
+                "R": 0,
+                "G": 0,
+                "B": 0,
+                "A": 0
               }
             },
             "Children": [
               {
-                "Class": "UTextBlock",
+                "Class": "UImage",
                 "Properties": {
-                  "WidgetName": "Num4",
+                  "WidgetName": "InactiveLabel4",
                   "AlignmentX": 0,
                   "AlignmentY": 0,
                   "Anchors": {
@@ -633,31 +519,28 @@
                     "W": 0
                   },
                   "Offsets": {
-                    "X": 22,
-                    "Y": 12,
-                    "Z": 120,
-                    "W": 70
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 825,
+                    "W": 150
                   },
                   "RenderOpacity": 1,
                   "Visibility": 3,
-                  "ZOrder": 0,
+                  "ZOrder": 1,
                   "bAutoSize": false,
-                  "Text": "04",
-                  "FontPath": "Engine/Fonts/Pretendard.json",
-                  "FontSize": 52,
+                  "TexturePath": "Textures/UI/Menu/Pause/UI_Pause_Inactive_Exit.png",
                   "ColorAndOpacity": {
-                    "R": 0.62,
-                    "G": 0.62,
-                    "B": 0.62,
+                    "R": 1,
+                    "G": 1,
+                    "B": 1,
                     "A": 1
-                  },
-                  "Justification": 0
+                  }
                 }
               },
               {
-                "Class": "UTextBlock",
+                "Class": "UImage",
                 "Properties": {
-                  "WidgetName": "Label4",
+                  "WidgetName": "SelectedLabel4",
                   "AlignmentX": 0,
                   "AlignmentY": 0,
                   "Anchors": {
@@ -667,25 +550,22 @@
                     "W": 0
                   },
                   "Offsets": {
-                    "X": 172,
-                    "Y": 12,
-                    "Z": 540,
-                    "W": 70
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 825,
+                    "W": 150
                   },
                   "RenderOpacity": 1,
-                  "Visibility": 3,
-                  "ZOrder": 0,
+                  "Visibility": 1,
+                  "ZOrder": 2,
                   "bAutoSize": false,
-                  "Text": "게임 종료",
-                  "FontPath": "Engine/Fonts/Pretendard.json",
-                  "FontSize": 52,
+                  "TexturePath": "Textures/UI/Menu/Pause/UI_Pause_Text_Exit.png",
                   "ColorAndOpacity": {
-                    "R": 0.62,
-                    "G": 0.62,
-                    "B": 0.62,
+                    "R": 1,
+                    "G": 1,
+                    "B": 1,
                     "A": 1
-                  },
-                  "Justification": 0
+                  }
                 }
               }
             ]
@@ -732,7 +612,7 @@
                 "X": 0,
                 "Y": 0,
                 "Z": 1000,
-                "W": 500
+                "W": 402
               },
               "RenderOpacity": 1,
               "Visibility": 0,
@@ -756,7 +636,7 @@
                     "X": 0,
                     "Y": 0,
                     "Z": 1000,
-                    "W": 500
+                    "W": 402
                   },
                   "RenderOpacity": 1,
                   "Visibility": 3,
@@ -1277,146 +1157,6 @@
                 }
               },
               {
-                "Class": "UTextBlock",
-                "Properties": {
-                  "WidgetName": "QuickModeLabel",
-                  "AlignmentX": 0,
-                  "AlignmentY": 0,
-                  "Anchors": {
-                    "X": 0,
-                    "Y": 0,
-                    "Z": 0,
-                    "W": 0
-                  },
-                  "Offsets": {
-                    "X": 76,
-                    "Y": 334,
-                    "Z": 330,
-                    "W": 55
-                  },
-                  "RenderOpacity": 1,
-                  "Visibility": 3,
-                  "ZOrder": 2,
-                  "bAutoSize": false,
-                  "Text": "퀵 모드",
-                  "FontPath": "Engine/Fonts/Pretendard.json",
-                  "FontSize": 37,
-                  "ColorAndOpacity": {
-                    "R": 0.96,
-                    "G": 0.95,
-                    "B": 0.92,
-                    "A": 1
-                  },
-                  "Justification": 0
-                }
-              },
-              {
-                "Class": "UButton",
-                "Properties": {
-                  "WidgetName": "QuickModeToggle",
-                  "AlignmentX": 0,
-                  "AlignmentY": 0,
-                  "Anchors": {
-                    "X": 0,
-                    "Y": 0,
-                    "Z": 0,
-                    "W": 0
-                  },
-                  "Offsets": {
-                    "X": 58,
-                    "Y": 314,
-                    "Z": 895,
-                    "W": 79
-                  },
-                  "RenderOpacity": 1,
-                  "Visibility": 0,
-                  "ZOrder": 5,
-                  "bAutoSize": false,
-                  "NormalColor": {
-                    "R": 0,
-                    "G": 0,
-                    "B": 0,
-                    "A": 0
-                  },
-                  "HoveredColor": {
-                    "R": 0.85,
-                    "G": 0.56,
-                    "B": 0.23,
-                    "A": 0.07
-                  },
-                  "PressedColor": {
-                    "R": 0.95,
-                    "G": 0.62,
-                    "B": 0.23,
-                    "A": 0.09
-                  }
-                },
-                "Children": [
-                  {
-                    "Class": "UImage",
-                    "Properties": {
-                      "WidgetName": "QuickModeOutline",
-                      "AlignmentX": 0,
-                      "AlignmentY": 0,
-                      "Anchors": {
-                        "X": 0,
-                        "Y": 0,
-                        "Z": 0,
-                        "W": 0
-                      },
-                      "Offsets": {
-                        "X": 811,
-                        "Y": 11,
-                        "Z": 68,
-                        "W": 68
-                      },
-                      "RenderOpacity": 1,
-                      "Visibility": 3,
-                      "ZOrder": 1,
-                      "bAutoSize": false,
-                      "ColorAndOpacity": {
-                        "R": 0.63,
-                        "G": 0.65,
-                        "B": 0.6,
-                        "A": 1
-                      },
-                      "TexturePath": "Textures/UI/DropZone/CheckOutline.png"
-                    }
-                  },
-                  {
-                    "Class": "UImage",
-                    "Properties": {
-                      "WidgetName": "QuickModeCheck",
-                      "AlignmentX": 0,
-                      "AlignmentY": 0,
-                      "Anchors": {
-                        "X": 0,
-                        "Y": 0,
-                        "Z": 0,
-                        "W": 0
-                      },
-                      "Offsets": {
-                        "X": 811,
-                        "Y": 11,
-                        "Z": 68,
-                        "W": 68
-                      },
-                      "RenderOpacity": 1,
-                      "Visibility": 1,
-                      "ZOrder": 2,
-                      "bAutoSize": false,
-                      "ColorAndOpacity": {
-                        "R": 1,
-                        "G": 0.65,
-                        "B": 0.2,
-                        "A": 1
-                      },
-                      "TexturePath": "Textures/UI/DropZone/CheckDone.png"
-                    }
-                  }
-                ]
-              },
-              {
                 "Class": "UButton",
                 "Properties": {
                   "WidgetName": "SettingsBack",
@@ -1430,7 +1170,7 @@
                   },
                   "Offsets": {
                     "X": 785,
-                    "Y": 422,
+                    "Y": 324,
                     "Z": 152,
                     "W": 53
                   },

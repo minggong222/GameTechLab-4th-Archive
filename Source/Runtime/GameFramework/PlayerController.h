@@ -34,6 +34,7 @@ public:
 	void PushCinematicInputBlock() { ++CinematicInputBlocks; ClearInputState(); }
 	void PopCinematicInputBlock() { if(CinematicInputBlocks>0)--CinematicInputBlocks; ClearInputState(); }
 	bool IsCinematicInputBlocked() const { return CinematicInputBlocks>0; }
+	bool IsSequenceGameplayLocked() const;
 	AGameHUD* GetHUD() const { return HUD; }
 	void SetHUD(AGameHUD* InHUD) { HUD = InHUD; }
 	void SetCursorMode(ECursorMode Mode);

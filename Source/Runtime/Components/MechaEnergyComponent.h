@@ -9,9 +9,10 @@ public:
     bool Configure(float Max, float Quick, float Rise, float Assault, float Ground, float Air, float Delay);
     bool TryConsume(float Amount);
     bool ConfigureBoostCosts(float StartCost, float EmptyDelay);
-    bool CanConsume(float Amount) const { return !bEmpDisabled && (bInfinite || Current >= Amount); }
+    bool CanConsume(float Amount) const;
+    bool HasQuickModeEnergy() const;
     void SetEmpDisabled(bool Value) { bEmpDisabled=Value; }
-    void Drain() { Current=0; RechargeWait=RecoveryDelay; bSpent=true; }
+    void Drain();
     void UpdateEnergy(float DeltaTime, bool bGrounded);
     void Refill() { Current=Maximum; RechargeWait=0; }
     void SetInfinite(bool Value) { bInfinite=Value; }

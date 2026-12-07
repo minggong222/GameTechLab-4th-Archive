@@ -5,6 +5,14 @@
 #include "Audio/SoundWave.h"
 #include <cmath>
 
+namespace
+{
+	// 대사(bIsDialogue, 무전 더빙·기체 AI)가 묻히지 않게 대사 외 모든 소리(효과음·음악·UI)를 늘 이만큼 줄인다.
+	constexpr float EffectsGain = 0.7f;        // 약 -3dB
+	// 대사가 나오는 동안 대사 외 소리를 더 줄인다 (덕킹). 무시 플래그가 있는 소리는 빼고.
+	constexpr float DialogueDuckTarget = 0.25f; // 약 -12dB
+}
+
 bool FAudioDevice::Init()
 {
 	bInitialized = Mixer.Init(MakeUnique<FAudioPlatformMiniaudio>(), FAudioStreamParams{});
@@ -17,6 +25,7 @@ void FAudioDevice::Teardown()
 {
 	Mixer.Shutdown();
 	ActiveSounds.Empty();
+	DialogueDuckGains.Empty();
 	bInitialized = false;
 }
 
@@ -37,6 +46,9 @@ void FAudioDevice::AddNewActiveSound(const FActiveSound& NewActiveSound)
 	FActiveSound& Added = ActiveSounds.Emplace_GetRef(NewActiveSound);   // 엔진 TArray에 맞게: Add 후 Last()
 	Added.Wave = Wave;
 	Added.SourceId = Mixer.CreateSource(Wave, ComputeSourceParams(Added, true), Added.RequestedStartTime);
+	if (Added.bIgnoreDialogueDucking)
+		KRS_LOG(Info, "[Audio] duck-exempt cue={} volume={} mixedVolume={} dialogueGain={}", Wave->SourcePath,
+			Added.VolumeMultiplier, ComputeSourceParams(Added, true).Volume, GetDialogueDuckGain(Added.World));
 }
 
 FActiveSound* FAudioDevice::FindActiveSound(uint64 AudioComponentID)
@@ -59,6 +71,8 @@ void FAudioDevice::Flush(UWorld* WorldToFlush)
 		if (!WorldToFlush || ActiveSounds[Index].World == WorldToFlush)
 			RemoveActiveSoundAt(Index, false);
 	if (Listener.World == WorldToFlush) Listener.World = nullptr;
+	if (WorldToFlush) DialogueDuckGains.Remove(WorldToFlush);
+	else DialogueDuckGains.Empty();
 }
 
 void FAudioDevice::StopSoundsUsingResource(USoundWave* SoundWave)
@@ -79,7 +93,20 @@ void FAudioDevice::RemoveActiveSoundAt(int32 Index, bool bNotifyComponent)
 }
 
 // UE FAudioDevice::Update (AudioDevice.cpp:4725): 끝난 소스 수거 → 리스너 기준으로 각 사운드 재계산 → 믹서로 전송
-void FAudioDevice::Update(bool bGameTicking)
+bool FAudioDevice::IsDialoguePlaying(UWorld* World) const
+{
+	for (const auto& Sound : ActiveSounds)
+		if (Sound.World == World && Sound.bIsDialogue && !Sound.bFinished) return true;
+	return false;
+}
+
+float FAudioDevice::GetDialogueDuckGain(UWorld* World) const
+{
+	const float* Gain = DialogueDuckGains.Find(World);
+	return Gain ? *Gain : 1.0f;
+}
+
+void FAudioDevice::Update(bool bGameTicking, float DeltaTime)
 {
 	if (!bInitialized) return;
 
@@ -98,14 +125,30 @@ void FAudioDevice::Update(bool bGameTicking)
 			RemoveActiveSoundAt(Index, true);
 			continue;
 		}
-		Mixer.UpdateSource(ActiveSound.SourceId, ComputeSourceParams(ActiveSound, bGameTicking));
 	}
+	// Scope the envelope to the voice's world; PIE must not duck another world.
+	for (const auto& Sound : ActiveSounds)
+		if (Sound.bIsDialogue && !DialogueDuckGains.Contains(Sound.World)) DialogueDuckGains.Add(Sound.World, 1.0f);
+	for (auto& [World, Gain] : DialogueDuckGains)
+	{
+		const float Target = IsDialoguePlaying(World) ? DialogueDuckTarget : 1.0f;
+		const float Response = Target < Gain ? 0.08f : 0.3f;
+		Gain += (Target - Gain) * (1.0f - std::exp(-3.0f * std::clamp(DeltaTime, 0.0f, 0.1f) / Response));
+		if (std::abs(Target - Gain) < 0.0001f) Gain = Target;
+	}
+	for (const auto& ActiveSound : ActiveSounds)
+		Mixer.UpdateSource(ActiveSound.SourceId, ComputeSourceParams(ActiveSound, bGameTicking));
 }
 
 FMixerSourceParams FAudioDevice::ComputeSourceParams(const FActiveSound& ActiveSound, bool bGameTicking) const
 {
 	FMixerSourceParams Params;
 	Params.Volume = ActiveSound.VolumeMultiplier;
+	if (!ActiveSound.bIsDialogue)
+	{
+		Params.Volume *= EffectsGain;
+		if (!ActiveSound.bIgnoreDialogueDucking) Params.Volume *= GetDialogueDuckGain(ActiveSound.World);
+	}
 	Params.Pitch = ActiveSound.PitchMultiplier;
 	Params.bLooping = ActiveSound.bLooping;
 	Params.bPaused = !bGameTicking && !ActiveSound.bIsUISound;

@@ -3,6 +3,8 @@
 #include "Gameplay/Animation/MechaAnimInstance.h"
 #include "Components/AudioComponent.h"
 #include "Camera/CameraComponent.h"
+#include "Camera/PlayerCameraManager.h"
+#include "Camera/CameraShakeBase.h"
 #include "MechaDamageReceiverComponent.h"
 #include "MechaLockOnComponent.h"
 #include "Components/CapsuleComponent.h"
@@ -13,6 +15,8 @@
 #include "Components/SkeletalMeshComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "Engine/World.h"
+#include "Engine/GameInstance.h"
+#include "Engine/GameplayStatics.h"
 #include "GameFramework/GameMode.h"
 #include "Engine/Level.h"
 #include "Asset/AssetManager.h"
@@ -25,12 +29,30 @@
 #include "Gameplay/Actor/MechaBarrier.h"
 #include "Components/ParticleSystemComponent.h"
 #include "Particles/ParticleEmitterInstance.h"
+#include "Particles/ParticleMeshEmitterInstance.h"
 #include "Particles/ParticleRibbonEmitterInstance.h"
 #include "Particles/ParticleHelper.h"
 #include "Render/Material.h"
 #include "Render/RenderResourceManager.h"
 namespace
 {
+    constexpr float CrescentAfterimageInterval = 0.045f;
+    constexpr int32 CrescentAfterimageLimit = 8;
+
+    FBaseParticle* SpawnCrescent(FParticleEmitterInstance& Emitter, const FVector& Position,
+        const FVector& Rotation)
+    {
+        const int32 PreviousCount = Emitter.ActiveParticles;
+        Emitter.ForceSpawn(1, Position, FVector::ZeroVector);
+        if (Emitter.ActiveParticles == PreviousCount) return nullptr;
+
+        auto& MeshEmitter = static_cast<FParticleMeshEmitterInstance&>(Emitter);
+        auto* Particle = reinterpret_cast<FBaseParticle*>(Emitter.ParticleData
+            + Emitter.ParticleIndices[PreviousCount] * Emitter.ParticleStride);
+        MeshEmitter.GetMeshRotationPayload(*Particle).Rotation = Rotation;
+        return Particle;
+    }
+
     void RandomizeDashSparkRotation(FParticleEmitterInstance& E,int First)
     {
         int Index=0;
@@ -47,6 +69,13 @@ namespace
         FMatrix M=FMatrix::Identity; M.SetAxis(0,Axis); M.SetAxis(1,Edge.Cross(Axis)); M.SetAxis(2,Edge);
         return FQuat(M).Normalized();
     }
+}
+bool UMechaCombatComponent::IsQuickModePlayer() const
+{
+    auto* M=Robot();auto* W=GetWorld();
+    if(!M||!W||!M->GetController()||W->GetPlayerController()!=M->GetController())return false;
+    const UGameInstance* Game=UGameplayStatics::GetGameInstance(W);
+    return Game&&Game->GetValue("DropZoneQuickMode",0.0)>=1.0;
 }
 AMechaCharacter* UMechaCombatComponent::Robot() const {return Cast<AMechaCharacter>(GetOwner());}
 void UMechaCombatComponent::BeginPlay()
@@ -76,12 +105,20 @@ void UMechaCombatComponent::BeginPlay()
     SwordTrail=Cast<UParticleSystemComponent>(M->AddComponent(UParticleSystemComponent::StaticClass(),"SwordSwingTrail"));
     if(auto* FX=UAssetManager::LoadParticleSystem("Particles/MechaSwordSwing.particle"))SwordTrail->InitializeSystem(FX);
     SwordTrail->SetComponentTickEnabled(false);SwordTrail->DeactivateSystem();
+    auto* Crescent = UAssetManager::LoadParticleSystem("Particles/MechaHeavySlash1.particle");
     for(int I=0;I<8;++I)
     {
         FChargeWave W;
         W.Effect=Cast<UParticleSystemComponent>(M->AddComponent(UParticleSystemComponent::StaticClass(),FName(std::format("ChargeWave{}",I))));
-                if(auto* FX=UAssetManager::LoadParticleSystem("Particles/MechaChargeWave.particle"))W.Effect->InitializeSystem(FX);
+        if (Crescent) W.Effect->InitializeSystem(Crescent);
         W.Effect->DeactivateSystem();Waves.Add(W);
+    }
+    // 검기 적중 스파크 풀 (월드 공간 파티클이라 메카가 움직여도 맞은 자리에 남는다)
+    auto* ImpactTemplate = UAssetManager::LoadParticleSystem("Particles/MechaSlashImpact.particle");
+    for(int I=0;I<6&&ImpactTemplate;++I)
+    {
+        auto* FX=Cast<UParticleSystemComponent>(M->AddComponent(UParticleSystemComponent::StaticClass(),FName(std::format("WaveImpact{}",I))));
+        FX->InitializeSystem(ImpactTemplate);FX->DeactivateSystem();ImpactFX.Add(FX);
     }
     Weapon=Cast<UStaticMeshComponent>(M->AddComponent(UStaticMeshComponent::StaticClass(),"MechaTrainingBlade"));
     Weapon->SetStaticMesh(UAssetManager::GetAssetByPath<UStaticMesh>("FBX/Mech_Sword_1/Mech_Sword_1_Static.fbx.bin"));
@@ -185,9 +222,20 @@ void UMechaCombatComponent::RecordHitFeedback(EMechaFeedback Kind)
         Kind==EMechaFeedback::Hit?HUDSettings.HitDuration:HUDSettings.BlockedDuration;
     if(Kind==EMechaFeedback::StrongHit){RingEmphasisRemaining=HUDSettings.RingEmphasisDuration;bRingRefreshed=true;}
 }
+void UMechaCombatComponent::AddDamagePopup(const FVector& Position,float Damage,bool bStrong)
+{
+    auto* M=Robot();auto* PC=M?M->GetController():nullptr;
+    if(!PC||PC!=GetWorld()->GetPlayerController()||PC->GetPawn()!=M||!std::isfinite(Damage)||Damage<=0)return;
+    DamagePopupSeed=DamagePopupSeed*1664525u+1013904223u;
+    FDamagePopup P;P.Position=Position;P.Damage=Damage;P.bStrong=bStrong;
+    P.OffsetX=(float((DamagePopupSeed>>8)&1023)/1023.f-.5f)*70.f;
+    if(DamagePopups.Num()>=12)DamagePopups.RemoveAt(0);
+    DamagePopups.Add(P);
+}
 void UMechaCombatComponent::UpdateHitFeedback(float DT)
 {
     if(!std::isfinite(DT)||DT<=0)return;
+    for(int I=DamagePopups.Num()-1;I>=0;--I)if((DamagePopups[I].Age+=DT)>=DamagePopupLife)DamagePopups.RemoveAt(I);
     auto* M=Robot();auto* PC=M?M->GetController():nullptr;
     if(!PC||PC!=GetWorld()->GetPlayerController()||PC->GetPawn()!=M){ClearHitFeedback();return;}
     // An event generated this frame must reach at least one rendered frame, even after a loading hitch.
@@ -323,6 +371,7 @@ void UMechaCombatComponent::Update(float DT)
     if(!std::isfinite(DT)||DT<=0)return;
     DashCooldownLeft=std::max(0.f,DashCooldownLeft-DT);
     ChargeCooldownLeft=std::max(0.f,ChargeCooldownLeft-DT);
+    if(IsQuickModePlayer()){DashCooldownLeft=0;ChargeCooldownLeft=0;} // 퀵모드: 스킬 재사용 대기시간 없음
     ChargeHitWindowLeft=std::max(0.f,ChargeHitWindowLeft-DT);
     UpdateWaves(DT);
     if(IsDashSkill())return;
@@ -331,6 +380,11 @@ void UMechaCombatComponent::Update(float DT)
     if(!IsAttacking())return;
     auto* M=Robot();auto* Move=M->GetMechaMovement();
     if(!M->GetController()||M->GetController()->GetPawn()!=M||M->IsDebugControlsOpen()||(GetWorld()->GetGameMode()&&!GetWorld()->GetGameMode()->AllowsPlayerControllerInput())){Cancel("조작 중단");return;}
+    const UGameInstance* Game = UGameplayStatics::GetGameInstance(GetWorld());
+    const bool bQuickMelee = !bChargeSlash && Game && GetWorld()->GetPlayerController() == M->GetController() &&
+        Game->GetValue("DropZoneQuickMode", 0.0) >= 1.0;
+    const float AttackRate = bQuickMelee ? 1.5f : 1.0f;
+    const float AttackDT = DT * AttackRate;
     const FVector Dir(std::cos(FMath::DegreesToRadians(AttackYaw)),std::sin(FMath::DegreesToRadians(AttackYaw)),0);
     Move->SetFacingIntent(AttackYaw);
     if(bChargeSlash && !bChargeFired)
@@ -346,14 +400,14 @@ void UMechaCombatComponent::Update(float DT)
         const auto* Anim=M->GetMechaAnimInstance();
         const float Speed=Anim&&Anim->HasAttackSequence()
             ?std::clamp(ApproachLeft/std::max(Windup-Elapsed,.01f),8.0f,12.0f):8.0f;
-        const float Amount=std::min(ApproachLeft,Speed*DT);ApproachLeft-=Amount;
+        const float Amount=std::min(ApproachLeft,Speed*AttackDT);ApproachLeft-=Amount;
         Move->Velocity.X=Dir.X*Amount/DT;Move->Velocity.Y=Dir.Y*Amount/DT;
-        Input=Dir*(Speed/std::max(Move->CruiseSpeed*CmToWorld,.01f));
+        Input=Dir*(Speed*AttackRate/std::max(Move->CruiseSpeed*CmToWorld,.01f));
     }
     Move->SetMoveIntent(Input);
     const float Limit=WillContinue()&&Combo<3?std::max(Elapsed,GetChainTime()):Windup+Active+Recovery;
     FrameStartTime=Elapsed;
-    const float NextTime=Elapsed+DT+ClockCarry;
+    const float NextTime=Elapsed+AttackDT+ClockCarry;
     Elapsed=std::min(NextTime,Limit);ClockCarry=std::max(0.f,NextTime-Limit);
     if(bChargeSlash&&!bChargeFired&&Elapsed>=Windup)FireChargeWave();
 }
@@ -422,15 +476,14 @@ void UMechaCombatComponent::UpdateBlade(float DT)
             {
                 SwordTrail->ActivateSystem();SwordTrailAttackId=AttackId;
                 SwordTrailLastTime=-1;SwordTrailSamples=0;
-                SwordTrailColor=bChargeSlash?GetChargeColor():FVector(.55f,.85f,1);
+                SwordTrailColor=bChargeSlash?GetChargeColor():FVector(.61f,.29f,1);
             }
             if(Time>SwordTrailLastTime+1e-6f)
             {
                 const float Life=std::max(.01f,bChargeSlash&&ChargeStage==3?FullChargeTrailLifetime:SwordTrailLifetime);
                 const float Brightness=bChargeSlash&&ChargeStage==3?1.15f:1.f;
-                const FLinearColor Color(SwordTrailColor.X*Brightness,SwordTrailColor.Y*Brightness,SwordTrailColor.Z*Brightness,.8f);
-                for(auto* E:SwordTrail->GetEmitterInstances())
-                    if(static_cast<FParticleRibbonEmitterInstance*>(E)->AddBladeSample(B,ReachT,DT*(1-Alpha),Life,Color,NewTrail))++SwordTrailSamples;
+                const FLinearColor Color(SwordTrailColor.X*Brightness,SwordTrailColor.Y*Brightness,SwordTrailColor.Z*Brightness,.65f);
+                AddSwordTrailSample(B, ReachT, DT*(1-Alpha), Life, Color, NewTrail);
                 SwordTrailLastTime=Time;
             }
         }
@@ -461,12 +514,11 @@ void UMechaCombatComponent::UpdateBlade(float DT)
     {
         const uint64 TrailId=0x8000000000000000ull|SkillKey;
         const bool NewTrail=SwordTrailAttackId!=TrailId;
-        if(NewTrail){SwordTrail->ActivateSystem();SwordTrailAttackId=TrailId;SwordTrailSamples=0;SwordTrailColor=FVector(.75f,.92f,1);}
+        if(NewTrail){SwordTrail->ActivateSystem();SwordTrailAttackId=TrailId;SwordTrailSamples=0;SwordTrailColor=FVector(.68f,.32f,1);}
         FVector B,T;BladePoints(Palm,BladeRotation(Palm,End),B,T);
         const FVector ReachT=B+(T-B)*std::max(1.0f,SlashReachScale);
-        const FLinearColor Color(SwordTrailColor.X,SwordTrailColor.Y,SwordTrailColor.Z,.85f);
-        for(auto* E:SwordTrail->GetEmitterInstances())
-            if(static_cast<FParticleRibbonEmitterInstance*>(E)->AddBladeSample(B,ReachT,0.0f,SkillTrailLifetime,Color,NewTrail))++SwordTrailSamples;
+        const FLinearColor Color(SwordTrailColor.X,SwordTrailColor.Y,SwordTrailColor.Z,.65f);
+        AddSwordTrailSample(B, ReachT, 0.0f, SkillTrailLifetime, Color, NewTrail);
     }
     const FQuat Q=BladeRotation(Palm,End);
     const FVector Grip=Palm.GetLocalMatrix().TransformPosition(GripPoint)+Offset;
@@ -677,15 +729,81 @@ void UMechaCombatComponent::FireChargeWave()
     const FVector Dir=GetChargeAimDirection();
     LastWaveDirection=Dir;
     AttackYaw=FMath::RadiansToDegrees(std::atan2(Dir.Y,Dir.X));
-    for(auto& W:Waves)if(W.Remaining<=0)
+    FChargeWave* AvailableWave = nullptr;
+    for (auto& Wave : Waves)
     {
-        W.Position=Robot()->GetActorLocation()+FVector(0,0,.5f);W.Direction=Dir;
-        W.Remaining=std::max(.1f,ChargeRange*ChargeRangeScales[ChargeStage-1]);W.Radius=std::max(.01f,ChargeRadius*ChargeSizeScales[ChargeStage-1]);
-        W.Damage=ChargeDamage*ChargeDamageScales[ChargeStage-1];W.bUnlimitedPiercing=ChargeStage==3;W.bStrongFeedback=ChargeStage==3;W.Limit=std::max(1,int(ChargeTargetLimits[ChargeStage-1]));W.Speed=std::max(.1f,ChargeWaveSpeed);W.Id=AttackId;W.Hit.Reset();
-        FRotator Rot;Rot.LookDirection(Dir);W.Effect->SetWorldTransform(FTransform(Rot,W.Position,FVector(W.Radius,W.Radius,W.Radius)).GetLocalMatrix(),false);W.Effect->SetTemplate(UAssetManager::LoadParticleSystem(std::format("Particles/MechaChargeWave{}.particle",ChargeStage)));W.Effect->ActivateSystem(true);
+        if (Wave.Remaining > 0.0f) continue;
+        if (!AvailableWave) AvailableWave = &Wave;
+        if (Wave.Id != 0 && !Wave.Effect->HasCompleted() && Wave.Effect->GetTemplate()) continue;
+        AvailableWave = &Wave;
         break;
     }
+    if (AvailableWave)
+    {
+        FChargeWave& W = *AvailableWave;
+        W.Position=Robot()->GetActorLocation()+FVector(0,0,.5f);W.Direction=Dir;
+        W.Remaining=std::max(.1f,ChargeRange*ChargeRangeScales[ChargeStage-1]);W.Radius=std::max(.01f,ChargeRadius*ChargeSizeScales[ChargeStage-1]);
+        W.Damage=ChargeDamage*ChargeDamageScales[ChargeStage-1];W.bUnlimitedPiercing=ChargeStage==3;W.bStrongFeedback=ChargeStage==3;W.Limit=std::max(1,int(ChargeTargetLimits[ChargeStage-1]));W.Speed=std::max(.1f,ChargeWaveSpeed*(ChargeStage==3?1.25f:ChargeStage==2?1.1f:1.f));W.Id=AttackId;W.Hit.Reset();W.Stage=ChargeStage;W.bImpactPlayed=false;
+        // 초승달 판을 진행 방향 평면에 눕힌다.
+        // 메시 로컬 -Y(텍스처 아래쪽 = 볼록한 면)가 Dir을 향하도록 X=N×Dir, Z=N을 잡는다.
+        FVector Normal = FVector(0, 0, 1) - Dir * Dir.Z;
+        if (Normal.SizeSquared() < 1.e-4f) Normal = FVector(1, 0, 0) - Dir * Dir.X;
+        Normal = Normal.GetSafeNormal();
+        const FVector Axis = Normal.Cross(Dir).GetSafeNormal();
+        // 뒤에서 봐도 두께가 보이도록 좌우 축 기준으로 기울인 판을 겹친다.
+        constexpr float LayerDegrees[5] = { -16.0f, -8.0f, 0.0f, 8.0f, 16.0f };
+        for (int32 L = 0; L < 5; ++L)
+        {
+            const float Rad = FMath::DegreesToRadians(LayerDegrees[L]);
+            const FVector Tilted = Normal * std::cos(Rad) + Axis.Cross(Normal) * std::sin(Rad);
+            const FRotator R = BladeBasis(Axis, Tilted).ToFRotator();
+            W.LayerRotations[L] = FVector(R.Roll, R.Pitch, R.Yaw);
+        }
+        W.VisualRotation = W.LayerRotations[2];
+        W.AfterimageDistance = 0.0f;
+
+        W.Effect->SetWorldLocation(W.Position, false);
+        // 단계별 검기 텍스처 (1 하늘 / 2 코발트 / 3 보라)
+        if (auto* StageFX = UAssetManager::LoadParticleSystem(std::format("Particles/MechaHeavySlash{}.particle", ChargeStage)))
+            if (W.Effect->GetTemplate() != StageFX) W.Effect->SetTemplate(StageFX);
+        W.Effect->SetWorldScale3D(FVector(W.Radius, W.Radius, W.Radius));
+        W.Effect->ActivateSystem(true);
+        const auto& Emitters = W.Effect->GetEmitterInstances();
+        if (Emitters.Num() == 2)
+        {
+            for (const FVector& LayerRotation : W.LayerRotations)
+                if (auto* Core = SpawnCrescent(*Emitters[0], W.Position, LayerRotation))
+                    Core->OneOverMaxLifetime = 1.0f / (W.Remaining / W.Speed + 0.25f);
+            W.Effect->RefreshParticleRenderData();
+        }
+    }
     Message=std::format("{}단계 검기 발사",ChargeStage);
+}
+void UMechaCombatComponent::PlayWaveImpact(const FVector& Position,int Stage,bool bBoss)
+{
+    if(ImpactFX.IsEmpty())return;
+    auto* FX=ImpactFX[ImpactFXNext];ImpactFXNext=(ImpactFXNext+1)%ImpactFX.Num();
+    const float Scale=(Stage==3?1.7f:Stage==2?1.3f:1.f)*(bBoss?1.35f:1.f);
+    FX->SetWorldLocation(Position,false);
+    FX->SetWorldScale3D(FVector(Scale,Scale,Scale));
+    FX->ActivateSystem(true);
+    // 섬광 스프라이트(1: 본체, 2: 순간 글린트)는 직접 1장씩 뿌리고 매번 각도를 달리해 반복감을 없앤다
+    const auto& Emitters=FX->GetEmitterInstances();
+    if(Emitters.Num()>=3)
+    {
+        DamagePopupSeed=DamagePopupSeed*1664525u+1013904223u;
+        const float Base=(float((DamagePopupSeed>>8)&1023)/1023.f-.5f)*1.f+(((DamagePopupSeed>>20)&1)?PI:0.f);
+        for(int32 E=1;E<=2;++E)
+        {
+            auto& Emitter=*Emitters[E];
+            const int32 Before=Emitter.ActiveParticles;
+            Emitter.ForceSpawn(1,Position,FVector::ZeroVector);
+            if(Emitter.ActiveParticles==Before)continue;
+            auto* P=reinterpret_cast<FBaseParticle*>(Emitter.ParticleData+Emitter.ParticleIndices[Before]*Emitter.ParticleStride);
+            P->Rotation=Base+(E==2?.35f:0.f);P->RotationRate=P->BaseRotationRate=0;
+        }
+        FX->RefreshParticleRenderData();
+    }
 }
 void UMechaCombatComponent::UpdateWaves(float DT)
 {
@@ -726,8 +844,35 @@ void UMechaCombatComponent::UpdateWaves(float DT)
             if(W.Hit.Contains(C.R->GetOwner()))continue;
             FMechaHit Hit;Hit.Attacker=GetOwner();Hit.Damage=W.Damage;Hit.Position=Start+D*C.T;Hit.Direction=W.Direction;Hit.AttackId=W.Id;Hit.Origin=Start;Hit.bHasOrigin=true;Hit.bRanged=true;
             Hit.bStrongFeedback=W.bStrongFeedback;W.Hit.Add(C.R->GetOwner());
-            if(C.R->ReceiveHit(Hit))++HitCount;
-            if(!W.bUnlimitedPiercing&&W.Hit.Num()>=W.Limit){W.Position=Hit.Position;Spent=true;break;}
+            const bool bBoss=C.R->GetOwner()->HasTag("Boss");
+            if(C.R->ReceiveHit(Hit))
+            {
+                ++HitCount;
+                PlayWaveImpact(Hit.Position,W.Stage,bBoss);
+                // 히트스톱/셰이크는 검기 하나당 첫 적중에만 (관통 시 연속 정지 방지)
+                if(!W.bImpactPlayed||bBoss)
+                {
+                    W.bImpactPlayed=true;
+                    if(auto* PC=GetWorld()->GetPlayerController();PC&&PC->GetPawn()==Robot())
+                    {
+                        const float Power=W.Stage==3?1.f:W.Stage==2?.7f:.45f;
+                        GetWorld()->StartHitStop((bBoss?.05f:.035f)+.045f*Power,.04f);
+                        if(auto* Cam=PC->GetCameraManager())
+                            if(UCameraShakeBase* Shake=Cam->StartCameraShake(UCameraShakeBase::StaticClass(),Power*(bBoss?1.3f:1.f)))
+                            {
+                                Shake->Duration=.28f;Shake->BlendInTime=0;Shake->BlendOutTime=.2f;
+                                Shake->LocationZ={.12f,22.f,EInitialWaveOscillatorOffsetType::Zero};
+                                Shake->LocationY={.08f,26.f,EInitialWaveOscillatorOffsetType::Random};
+                                Shake->RotationPitch={1.4f,18.f,EInitialWaveOscillatorOffsetType::Zero};
+                                Shake->RotationRoll={1.f,14.f,EInitialWaveOscillatorOffsetType::Random};
+                                Shake->FOV={2.f,8.f,EInitialWaveOscillatorOffsetType::Zero};
+                                Shake->StartShake(Power*(bBoss?1.3f:1.f));
+                            }
+                    }
+                }
+            }
+            // 보스에 닿으면 단계와 관계없이 검기가 사라진다
+            if(bBoss||(!W.bUnlimitedPiercing&&W.Hit.Num()>=W.Limit)){W.Position=Hit.Position;Spent=true;break;}
         }
         if(!Spent)W.Position=Start+D;
         if(Barrier&&!Spent)
@@ -736,8 +881,39 @@ void UMechaCombatComponent::UpdateWaves(float DT)
             if(Barrier->Absorb(Hit))RecordHitFeedback(EMechaFeedback::Blocked);
         }
         W.Remaining=Blocked||Spent||Barrier?0:std::max(0.f,W.Remaining-Step);
-        W.Effect->SetWorldLocation(W.Position,false);
-        if(W.Remaining<=0)W.Effect->DeactivateSystem();
+        W.Effect->SetWorldLocation(W.Position, false);
+        const auto& Emitters = W.Effect->GetEmitterInstances();
+        if (Emitters.Num() == 2)
+        {
+            auto& Core = *Emitters[0];
+            auto& Afterimages = *Emitters[1];
+            const float Distance = (W.Position - Start).Size();
+            const float Spacing = std::max(0.25f, W.Speed * CrescentAfterimageInterval);
+            const float Accumulated = W.AfterimageDistance + Distance;
+            const int32 Samples = static_cast<int32>(Accumulated / Spacing);
+            const int32 FirstSample = std::max(1, Samples - CrescentAfterimageLimit + 1);
+            for (int32 Index = FirstSample; Index <= Samples; ++Index)
+            {
+                const float Along = Spacing * Index - W.AfterimageDistance;
+                for (int32 L = 1; L <= 3; ++L) SpawnCrescent(Afterimages, Start + W.Direction * Along, W.LayerRotations[L]);
+            }
+            W.AfterimageDistance = Accumulated - Spacing * Samples;
+
+            if (W.Remaining > 0.0f)
+            {
+                ParticleHelper::ForEachParticle(Core, [&W](FBaseParticle& Particle, uint8*)
+                {
+                    Particle.Location = Particle.OldLocation = W.Position;
+                });
+            }
+            else
+            {
+                Core.KillAllParticles();
+                for (int32 L = 1; L <= 3; ++L) SpawnCrescent(Afterimages, W.Position, W.LayerRotations[L]);
+            }
+            W.Effect->RefreshParticleRenderData();
+        }
+        if (W.Remaining <= 0.0f) W.Effect->DeactivateSystem();
     }
 }
 
@@ -758,9 +934,21 @@ int UMechaCombatComponent::GetSwordTrailParticles() const
 {
     int Count=0;if(SwordTrail)for(auto* E:SwordTrail->GetEmitterInstances())Count+=E->ActiveParticles;return Count;
 }
+void UMechaCombatComponent::AddSwordTrailSample(const FVector& Base, const FVector& Tip, float Age,
+    float Life, const FLinearColor& Color, bool bNewTrail)
+{
+    const auto& Emitters = SwordTrail->GetEmitterInstances();
+    if (Emitters.IsEmpty()) return;
+    auto* Ribbon = static_cast<FParticleRibbonEmitterInstance*>(Emitters[0]);
+    if (Ribbon->AddBladeSample(Base, Tip, Age, Life, Color, bNewTrail)) ++SwordTrailSamples;
+    if (Emitters.Num() < 2) return;
+    auto* Edge = static_cast<FParticleRibbonEmitterInstance*>(Emitters[1]);
+    Edge->AddBladeSample(FMath::Lerp(Base, Tip, 0.88f), Tip, Age, Life * 0.62f,
+        FLinearColor(1.55f, 0.62f, 0.15f, 0.9f), bNewTrail);
+}
 FVector UMechaCombatComponent::GetChargeColor() const
 {
-    return ChargeStage==1?FVector(83.f/255,229.f/255,1):ChargeStage==2?FVector(84.f/255,140.f/255,1):FVector(189.f/255,120.f/255,1);
+    return ChargeStage==1?FVector(.25f,.8f,1.1f):ChargeStage==2?FVector(.25f,.45f,1.2f):FVector(.76f,.38f,1.12f);
 }
 void UMechaCombatComponent::RefreshChargeEffect()
 {

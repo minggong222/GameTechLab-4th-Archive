@@ -16,6 +16,7 @@ class UMechaHUDWidget;
 class UMechaHealthComponent;
 class AMechaBarrier;
 class FMechaBoostEffects;
+struct FMechaBoostAudioState;
 
 UCLASS()
 class AMechaCharacter : public ACharacter
@@ -30,6 +31,11 @@ public:
     int32 GetBoostFXQuickStarts() const;
     int32 GetBoostFXAssaultStarts() const;
     bool IsBoostFXReady() const;
+    FMechaBoostAudioState GetBoostAudioState() const;
+    // Presentation only: scripted descent does not grant control or start movement abilities.
+    void SetDropBoostPresentation(bool Enabled, const FVector& Direction);
+    bool IsDropBoostPresentationActive() const;
+    const FVector& GetDropBoostDirection() const { return DropBoostDirection; }
     UMechaHealthComponent* GetMechaHealth() const { return HealthComponent; }
     bool IsMechaDestroyed() const;
     // 기절 (보스 강공격, MechaGAS.lua가 State.Stunned에 맞춰 부른다): Seconds초 동안 이동·공격·부스트·배리어 입력을 막고
@@ -45,6 +51,11 @@ public:
     bool IsBarrierKeyDown() const;
     AMechaBarrier* GetActiveBarrier() const;
     float GetBarrierCooldown() const { return BarrierCooldown; }
+    // 1·2·3번 키 스킬 HUD 상태. 스킬은 Lua GAS(Mecha/MechaGAS.lua)에 있어서 거기서 매 Tick 채워 준다
+    struct FSkillHUDState { float Cooldown = 0.0f, MaxCooldown = 0.0f; bool bReady = false; };
+    void SetSkillHUDState(int Index, float Cooldown, float MaxCooldown, bool bReady)
+    { if (Index >= 0 && Index < 3) SkillHUD[Index] = { std::max(Cooldown, 0.0f), std::max(MaxCooldown, 0.0f), bReady }; }
+    const FSkillHUDState& GetSkillHUDState(int Index) const { return SkillHUD[std::clamp(Index, 0, 2)]; }
     bool ApplyDefenseTuning(float HP,float ShieldHP,float Radius,float Duration,float Cooldown);
     void NotifyBarrierEnded(AMechaBarrier* Barrier);
     void HandleMechaDestroyed();
@@ -89,6 +100,7 @@ public:
     void ResetMechaCamera();
     UMechaAnimInstance* GetMechaAnimInstance() const;
 private:
+    FSkillHUDState SkillHUD[3];
     UMechaHealthComponent* HealthComponent=nullptr;
     UMechaHUDWidget* HUDWidget=nullptr;
     AMechaBarrier* ActiveBarrier=nullptr;
@@ -132,6 +144,8 @@ private:
     UAudioComponent* QuickBoostAudio = nullptr;
     UAudioComponent* LandingAudio = nullptr;
     FMechaBoostEffects* BoostEffects = nullptr;
+    bool bDropBoostPresentation = false;
+    FVector DropBoostDirection = FVector(0,0,-1);
     float LandingTime = 0.0f;
     FVector MeshRestLocation;
     FRotator MeshTilt;

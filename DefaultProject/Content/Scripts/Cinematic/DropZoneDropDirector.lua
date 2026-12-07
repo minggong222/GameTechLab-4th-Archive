@@ -1,12 +1,14 @@
--- DropZoneMain 시작 컷씬: 점령된 기지 탈환 강하 (17초, 크레딧 포함). Cine_IntroDirector 액터에 붙는다.
+-- DropZoneMain 시작 컷씬: 점령된 기지 탈환 강하 (28.4초, 크레딧 포함). Cine_IntroDirector 액터에 붙는다.
 -- 이전 인트로(DropZoneIntroDirector.lua + DropZoneIntro.sequence)는 그대로 두었다. 씬의 ScriptPath만 바꾸면 되돌릴 수 있다.
---  0.0~ 3.4  선실: Mark1_olive는 해치 앞에 고정, 출구(+Y)를 바라보며 IdlePose
---  3.4~ 6.6  작전 지도: 아군 신호가 하나씩 붉게 꺼진다. Olive는 해치 앞에서 그대로 대기
---  6.6~ 9.6  해치: 경고등이 초록으로 바뀌고 해치가 내려가며 기지가 드러난다
---  9.6~12.6  강하: 열린 착지장으로 접근
--- 12.6~14.6  낙하산: 지면에 수직인 고정 탑뷰로 낙하산 윗면만 촬영. Olive는 숨긴다
--- 14.6~17.0  착륙 후: IdlePose의 Olive 얼굴로 접근하며 페이드 아웃
--- 17.0~17.55 암전 상태에서 플레이어 1인칭 복원 후 화면을 밝힌다
+-- 무전 대사(cine_intro_1~7, 영어 음성) 길이에 맞춰 늘렸다. 시퀀스는 Tools/Story/retime_sequence.py로 같은 기준점을 썼다:
+--   옛 17초 → 새 28.4초 "0:0,3.4:4.2,3.9:7.4,5.75:10.6,6.6:12.0,6.9:16.4,9.6:19.6,12.6:22.8,14.6:24.8,17:28.4"
+--  0.0~ 4.2  선실: Mark1_olive는 해치 앞에 고정, 출구(+Y)를 바라보며 IdlePose        (대사 1 "케른 채석장 상공")
+--  4.2~12.0  작전 지도: 아군 신호가 하나씩 붉게 꺼진다 (7.4~10.6)                    (대사 2 신호 확인, 3 전원 소실)
+-- 12.0~19.6  해치: 경고등이 초록으로 바뀌고(16.4) 해치가 내려가며 기지가 드러난다      (대사 4 남은 건 너, 5 해치 개방)
+-- 19.6~22.8  강하: 열린 착지장으로 접근                                              (대사 6 "강하한다")
+-- 22.8~24.8  낙하산: 지면에 수직인 고정 탑뷰로 낙하산 윗면만 촬영. Olive는 숨긴다
+-- 24.8~28.4  착륙 후: IdlePose의 Olive 얼굴로 접근하며 페이드 아웃                    (대사 7 착지 확인)
+-- 28.4~      암전 상태에서 플레이어 1인칭 복원 후 화면을 밝힌다
 -- 수송선 세트(Cine_Ship_*)는 하늘(z 68~72)에 떠 있으므로 컷씬이 끝나거나 건너뛰면 숨긴다.
 -- 한 게임(GameInstance)에서 한 번만 재생한다. Space / Enter로 건너뛴다.
 local Cinematic = require("Cinematic/CinematicPlayer")
@@ -17,13 +19,13 @@ local INTRO_START_BLACKOUT = 0.2 -- 실제 시퀀스 재생 확인 후에도 처
 local CREDIT_LAYOUT = {
     cabin = {
         text = "KRAFTON JUNGLE\n GAME TECH LAB 4th",
-        x = 110, y = 800, width = 1700, height = 220,
+        x = 110, y = 60, width = 1700, height = 220, -- 왼쪽 위 (아래 대사 자막과 겹치지 않게)
         from = 1.4, to = 3.9,
     },
     hatch = {
         text = "Team2 권성욱 김민곤 이재용 현동윤",
-        x = 110, y = 800, width = 1700, height = 200,
-        from = 6.85, to = 9.9,
+        x = 110, y = 60, width = 1700, height = 120, -- 왼쪽 위 (아래 대사 자막과 겹치지 않게)
+        from = 12.6, to = 17.6,
     },
 }
 
@@ -41,8 +43,9 @@ local PARACHUTE_HIDE_TIME = LAND_CUT_TIME - PARACHUTE_VISIBILITY_LEAD
 local LANDING = FVector(12.0, -42.45, 1.035)
 local BOOT_NAMES = { "Cine_Drop_BootL", "Cine_Drop_BootR" }
 local SQUAD_DOTS = 8
-local DOT_TIMES = { 3.9, 4.25, 4.55, 4.85, 5.1, 5.35, 5.55, 5.75 } -- 아군 신호가 붉게 바뀌는 시각
-local LAMP_SWITCH = 6.9
+local DOT_TIMES = { 7.4, 8.0, 8.5, 9.05, 9.5, 9.9, 10.25, 10.6 } -- 아군 신호가 붉게 바뀌는 시각 (대사 3과 함께)
+local MAP_FROM, MAP_TO = 4.2, 12.0  -- 작전 지도 컷
+local LAMP_SWITCH = 16.4
 local CABIN_POSITION = FVector(12.0, -95.8, 69.5)
 
 local SHIP_PARTS = {
@@ -180,7 +183,7 @@ local function updateEvents(t)
         setVisible("Cine_Ship_DotR" .. dotsRed, true)
         dotsRed = dotsRed + 1
     end
-    if t >= 3.4 and t < 6.6 then
+    if t >= MAP_FROM and t < MAP_TO then
         setVisible("Cine_Ship_DotGate", math.floor(t / 0.25) % 2 == 0)
     end
 
@@ -188,12 +191,12 @@ local function updateEvents(t)
         setVisible("Cine_Ship_LampRed", false)
         setVisible("Cine_Ship_LampGreen", true)
     end)
-    once("hatchShake", 7.2, t, function() pcall(function() StartCameraShake(0.35) end) end)
-    once("jump", 9.65, t, function() pcall(function() StartCameraShake(0.7) end) end)
-    once("fall1", 10.6, t, function() pcall(function() StartCameraShake(0.5) end) end)
-    once("fall2", 11.6, t, function() pcall(function() StartCameraShake(0.6) end) end)
+    once("hatchShake", 16.76, t, function() pcall(function() StartCameraShake(0.35) end) end)
+    once("jump", 19.65, t, function() pcall(function() StartCameraShake(0.7) end) end)
+    once("fall1", 20.67, t, function() pcall(function() StartCameraShake(0.5) end) end)
+    once("fall2", 21.73, t, function() pcall(function() StartCameraShake(0.6) end) end)
 
-    once("hide", 15.8, t, function()
+    once("hide", 26.6, t, function()
         for _, name in ipairs(BOOT_NAMES) do setVisible(name, false) end
         for _, name in ipairs(SHIP_PARTS) do setVisible(name, false) end
     end)
@@ -212,12 +215,21 @@ function BeginPlay()
     SetGameValue("DropZoneIntroHideViewModel", 1)
     cine = Cinematic.new({
         sequence = "Sequences/DropZoneDrop.sequence",
-        duration = 17.0,
+        duration = 28.4,
         blackoutAtStart = true,
         startBlackoutHold = INTRO_START_BLACKOUT,
         cues = {
             { slot = "Title", text = CREDIT_LAYOUT.cabin.text, from = CREDIT_LAYOUT.cabin.from, to = CREDIT_LAYOUT.cabin.to },
             { slot = "Title", text = CREDIT_LAYOUT.hatch.text, from = CREDIT_LAYOUT.hatch.from, to = CREDIT_LAYOUT.hatch.to },
+            -- 대사 (Docs/Story.md 2장): StoryLines의 cine_intro_* 키. 무전 자막칸에 나온다
+            -- 한 줄이 끝나기 전에 다음 줄을 보내면 무전이 줄을 세워 뒤로 밀린다 (줄 길이 ≈ 음성 + 0.9초)
+            { radio = "cine_intro_1", from = 0.5 },   -- 선실       0.5 ~ 4.0
+            { radio = "cine_intro_2", from = 4.35 },  -- 작전 지도  4.35 ~ 7.0
+            { radio = "cine_intro_3", from = 7.05 },  --            7.05 ~ 11.8 (신호가 꺼진다)
+            { radio = "cine_intro_4", from = 12.1 },  -- 해치       12.1 ~ 15.4
+            { radio = "cine_intro_5", from = 15.5 },  --            15.5 ~ 19.2 (경고등 초록, 해치 개방)
+            { radio = "cine_intro_6", from = 19.35 }, -- 뛰어내린다 19.35 ~ 20.8
+            { radio = "cine_intro_7", from = 24.95 }, -- 착지       24.95 ~ 28.0
         },
         onFinish = function(skipped)
             beginReturnFade(skipped)

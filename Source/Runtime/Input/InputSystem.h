@@ -3,6 +3,7 @@
 #include "KeyCode.h"
 #include "MouseButton.h"
 #include "Core/Types.h"
+#include <string>
 
 enum class EGameInputAxis : uint8 { MouseX, MouseY, MouseWheel };
 
@@ -28,6 +29,12 @@ public:
     static void OnMouseDown(EMouseButton MouseButton);
     static void OnMouseMove(int32 x, int32 y);
     static void OnMouseWheelDelta(int32 Wheel);
+
+    // 문자 입력(WM_CHAR, IME 완성 글자 포함)과 조합 중 글자(한글 IME). 텍스트 입력창용
+    static void OnChar(wchar_t Char);
+    static void SetComposition(const std::wstring& Text);
+    static std::string GetTypedTextUtf8();
+    static std::string GetCompositionUtf8();
 
     static inline int32 GetMouseX() { return MouseX; }
     static inline int32 GetMouseY() { return MouseY; }
@@ -57,4 +64,6 @@ private:
 
     static inline int32 WheelDelta = 0;
 	static inline bool bRelativeMouseMode = false;
+    static inline std::wstring TypedText;
+    static inline std::wstring CompositionText;
 };

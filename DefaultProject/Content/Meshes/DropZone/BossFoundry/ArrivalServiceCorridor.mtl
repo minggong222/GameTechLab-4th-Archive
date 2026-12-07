@@ -1,0 +1,29 @@
+newmtl StripeWall
+Kd 1.0 1.0 1.0
+
+newmtl Armor
+Kd 1.0 1.0 1.0
+
+newmtl SteelFloor
+Kd 1.0 1.0 1.0
+
+newmtl Frame
+Kd 1.0 1.0 1.0
+
+newmtl Ceiling
+Kd 1.0 1.0 1.0
+
+newmtl Concrete
+Kd 1.0 1.0 1.0
+
+newmtl Hazard
+Kd 1.0 1.0 1.0
+
+newmtl AmberLamp
+Kd 1.0 1.0 1.0
+
+newmtl CeilingLamp
+Kd 1.0 1.0 1.0
+
+newmtl BoltPlate
+Kd 1.0 1.0 1.0

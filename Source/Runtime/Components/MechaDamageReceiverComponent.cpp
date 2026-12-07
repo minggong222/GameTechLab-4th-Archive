@@ -19,6 +19,15 @@ namespace
             M->GetMechaCombat()->RecordHitFeedback(Kind);
         }
     }
+    void PopupFor(const UMechaDamageReceiverComponent& R,const FMechaHit& Hit,bool bScriptOwned)
+    {
+        auto* M=Cast<AMechaCharacter>(Hit.Attacker);
+        if(!M||!R.GetOwner())return;
+        // Lua(GAS) 적은 실제로 깎인 체력을 Combat.ApplyDamage가 띄운다. C++ 체력만 쓰는 대상은 여기서 띄운다
+        if(!bScriptOwned)M->GetMechaCombat()->AddDamagePopup(Hit.Position,Hit.Damage,Hit.bStrongFeedback);
+        // 근접·돌진베기 타격 이펙트 (검기는 UpdateWaves가 직접 재생)
+        if(!Hit.bRanged)M->GetMechaCombat()->PlayWaveImpact(Hit.Position,Hit.bStrongFeedback?2:1,R.GetOwner()->HasTag("Boss"));
+    }
 }
 bool UMechaDamageReceiverComponent::ReceiveHit(const FMechaHit& Hit)
 {
@@ -34,12 +43,12 @@ bool UMechaDamageReceiverComponent::ReceiveHit(const FMechaHit& Hit)
         const bool Accepted=ScriptHitHandler&&ScriptHitHandler(*this,Hit);
         FeedbackFor(Hit,LastHitOutcome);
         if(!Accepted)return false;
-        LastDamage=Hit.Damage;LastPosition=Hit.Position;LastDirection=Hit.Direction;Flash=.18f;++HitCount;
+        LastDamage=Hit.Damage;LastPosition=Hit.Position;LastDirection=Hit.Direction;Flash=.18f;++HitCount;PopupFor(*this,Hit,true);
         return true;
     }
-    LastDamage=Hit.Damage;LastPosition=Hit.Position;LastDirection=Hit.Direction;Flash=.18f;++HitCount;
+    LastDamage=Hit.Damage;LastPosition=Hit.Position;LastDirection=Hit.Direction;Flash=.18f;++HitCount;PopupFor(*this,Hit,false);
     const float Before=Health;
-    if(!bInvincible)Health=std::max(0.0f,Health-Hit.Damage);
+    if(!bInvincible)Health=std::max(GetMinimumHealthAfterHit(),Health-Hit.Damage);
     if(Health<Before)LastHitOutcome=Health<=0?EMechaHitOutcome::Kill:EMechaHitOutcome::Damage;
     FeedbackFor(Hit,LastHitOutcome);
     if(bKnockback && GetOwner() && GetOwner()->GetRootComponent())

@@ -422,7 +422,7 @@
                   "Visibility": 3,
                   "ZOrder": 1,
                   "bAutoSize": false,
-                  "TexturePath": "Textures/UI/Menu/ProtocolGTL/UI_Menu_Inactive_Exit.png",
+                  "TexturePath": "Textures/UI/Menu/ProtocolGTL/UI_Menu_Inactive_Leaderboard.png",
                   "ColorAndOpacity": {
                     "R": 1,
                     "G": 1,
@@ -435,6 +435,112 @@
                 "Class": "UImage",
                 "Properties": {
                   "WidgetName": "SelectedLabel3",
+                  "AlignmentX": 0,
+                  "AlignmentY": 0,
+                  "Anchors": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 0,
+                    "W": 0
+                  },
+                  "Offsets": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 495,
+                    "W": 90
+                  },
+                  "RenderOpacity": 1,
+                  "Visibility": 1,
+                  "ZOrder": 2,
+                  "bAutoSize": false,
+                  "TexturePath": "Textures/UI/Menu/ProtocolGTL/UI_Menu_Text_Leaderboard.png",
+                  "ColorAndOpacity": {
+                    "R": 1,
+                    "G": 1,
+                    "B": 1,
+                    "A": 1
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "Class": "UButton",
+            "Properties": {
+              "WidgetName": "Item4",
+              "AlignmentX": 0,
+              "AlignmentY": 0,
+              "Anchors": {
+                "X": 0,
+                "Y": 0.5,
+                "Z": 0,
+                "W": 0.5
+              },
+              "Offsets": {
+                "X": 104,
+                "Y": 155,
+                "Z": 495,
+                "W": 90
+              },
+              "RenderOpacity": 1,
+              "Visibility": 0,
+              "ZOrder": 10,
+              "bAutoSize": false,
+              "NormalColor": {
+                "R": 0,
+                "G": 0,
+                "B": 0,
+                "A": 0
+              },
+              "HoveredColor": {
+                "R": 0,
+                "G": 0,
+                "B": 0,
+                "A": 0
+              },
+              "PressedColor": {
+                "R": 0,
+                "G": 0,
+                "B": 0,
+                "A": 0
+              }
+            },
+            "Children": [
+              {
+                "Class": "UImage",
+                "Properties": {
+                  "WidgetName": "InactiveLabel4",
+                  "AlignmentX": 0,
+                  "AlignmentY": 0,
+                  "Anchors": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 0,
+                    "W": 0
+                  },
+                  "Offsets": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 495,
+                    "W": 90
+                  },
+                  "RenderOpacity": 1,
+                  "Visibility": 3,
+                  "ZOrder": 1,
+                  "bAutoSize": false,
+                  "TexturePath": "Textures/UI/Menu/ProtocolGTL/UI_Menu_Inactive_Exit.png",
+                  "ColorAndOpacity": {
+                    "R": 1,
+                    "G": 1,
+                    "B": 1,
+                    "A": 1
+                  }
+                }
+              },
+              {
+                "Class": "UImage",
+                "Properties": {
+                  "WidgetName": "SelectedLabel4",
                   "AlignmentX": 0,
                   "AlignmentY": 0,
                   "Anchors": {
@@ -506,7 +612,7 @@
                 "X": 0,
                 "Y": 0,
                 "Z": 1000,
-                "W": 500
+                "W": 402
               },
               "RenderOpacity": 1,
               "Visibility": 0,
@@ -530,7 +636,7 @@
                     "X": 0,
                     "Y": 0,
                     "Z": 1000,
-                    "W": 500
+                    "W": 402
                   },
                   "RenderOpacity": 1,
                   "Visibility": 3,
@@ -1051,146 +1157,6 @@
                 }
               },
               {
-                "Class": "UTextBlock",
-                "Properties": {
-                  "WidgetName": "QuickModeLabel",
-                  "AlignmentX": 0,
-                  "AlignmentY": 0,
-                  "Anchors": {
-                    "X": 0,
-                    "Y": 0,
-                    "Z": 0,
-                    "W": 0
-                  },
-                  "Offsets": {
-                    "X": 76,
-                    "Y": 334,
-                    "Z": 330,
-                    "W": 55
-                  },
-                  "RenderOpacity": 1,
-                  "Visibility": 3,
-                  "ZOrder": 2,
-                  "bAutoSize": false,
-                  "Text": "퀵 모드",
-                  "FontPath": "Engine/Fonts/Pretendard.json",
-                  "FontSize": 37,
-                  "ColorAndOpacity": {
-                    "R": 0.96,
-                    "G": 0.95,
-                    "B": 0.92,
-                    "A": 1
-                  },
-                  "Justification": 0
-                }
-              },
-              {
-                "Class": "UButton",
-                "Properties": {
-                  "WidgetName": "QuickModeToggle",
-                  "AlignmentX": 0,
-                  "AlignmentY": 0,
-                  "Anchors": {
-                    "X": 0,
-                    "Y": 0,
-                    "Z": 0,
-                    "W": 0
-                  },
-                  "Offsets": {
-                    "X": 58,
-                    "Y": 314,
-                    "Z": 895,
-                    "W": 79
-                  },
-                  "RenderOpacity": 1,
-                  "Visibility": 0,
-                  "ZOrder": 5,
-                  "bAutoSize": false,
-                  "NormalColor": {
-                    "R": 0,
-                    "G": 0,
-                    "B": 0,
-                    "A": 0
-                  },
-                  "HoveredColor": {
-                    "R": 0.85,
-                    "G": 0.56,
-                    "B": 0.23,
-                    "A": 0.07
-                  },
-                  "PressedColor": {
-                    "R": 0.95,
-                    "G": 0.62,
-                    "B": 0.23,
-                    "A": 0.09
-                  }
-                },
-                "Children": [
-                  {
-                    "Class": "UImage",
-                    "Properties": {
-                      "WidgetName": "QuickModeOutline",
-                      "AlignmentX": 0,
-                      "AlignmentY": 0,
-                      "Anchors": {
-                        "X": 0,
-                        "Y": 0,
-                        "Z": 0,
-                        "W": 0
-                      },
-                      "Offsets": {
-                        "X": 811,
-                        "Y": 11,
-                        "Z": 68,
-                        "W": 68
-                      },
-                      "RenderOpacity": 1,
-                      "Visibility": 3,
-                      "ZOrder": 1,
-                      "bAutoSize": false,
-                      "ColorAndOpacity": {
-                        "R": 0.63,
-                        "G": 0.65,
-                        "B": 0.6,
-                        "A": 1
-                      },
-                      "TexturePath": "Textures/UI/DropZone/CheckOutline.png"
-                    }
-                  },
-                  {
-                    "Class": "UImage",
-                    "Properties": {
-                      "WidgetName": "QuickModeCheck",
-                      "AlignmentX": 0,
-                      "AlignmentY": 0,
-                      "Anchors": {
-                        "X": 0,
-                        "Y": 0,
-                        "Z": 0,
-                        "W": 0
-                      },
-                      "Offsets": {
-                        "X": 811,
-                        "Y": 11,
-                        "Z": 68,
-                        "W": 68
-                      },
-                      "RenderOpacity": 1,
-                      "Visibility": 1,
-                      "ZOrder": 2,
-                      "bAutoSize": false,
-                      "ColorAndOpacity": {
-                        "R": 1,
-                        "G": 0.65,
-                        "B": 0.2,
-                        "A": 1
-                      },
-                      "TexturePath": "Textures/UI/DropZone/CheckDone.png"
-                    }
-                  }
-                ]
-              },
-              {
                 "Class": "UButton",
                 "Properties": {
                   "WidgetName": "SettingsBack",
@@ -1204,7 +1170,7 @@
                   },
                   "Offsets": {
                     "X": 785,
-                    "Y": 422,
+                    "Y": 324,
                     "Z": 152,
                     "W": 53
                   },

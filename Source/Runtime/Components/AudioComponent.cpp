@@ -51,6 +51,7 @@ FActiveSound UAudioComponent::MakeActiveSound(float StartTime) const
 	NewActiveSound.RequestedStartTime = StartTime;
 	NewActiveSound.bLooping = bLooping;
 	NewActiveSound.bIsUISound = bIsUISound;
+	NewActiveSound.bIsDialogue = bIsDialogue;
 	NewActiveSound.bHasAttenuationSettings = bAllowSpatialization;
 	NewActiveSound.AttenuationSettings.InnerRadius = AttenuationInnerRadius;
 	NewActiveSound.AttenuationSettings.FalloffDistance = AttenuationFalloffDistance;

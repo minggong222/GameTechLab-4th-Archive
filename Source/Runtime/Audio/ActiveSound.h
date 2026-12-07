@@ -29,6 +29,8 @@ struct FActiveSound
 	float RequestedStartTime = 0.0f;
 	bool bLooping = false;
 	bool bIsUISound = false;        // 게임 일시정지 중에도 재생
+	bool bIsDialogue = false;      // Speech stays at its own gain while background audio ducks.
+	bool bIgnoreDialogueDucking = false; // Critical impact cues retain their authored gain.
 
 	// 장치 내부 상태
 	USoundWave* Wave = nullptr;

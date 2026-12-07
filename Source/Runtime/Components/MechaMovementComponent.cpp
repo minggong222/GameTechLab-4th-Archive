@@ -5,12 +5,14 @@
 #include "MechaDamageReceiverComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/GameMode.h"
+#include "GameFramework/Actor/StaticMeshActor.h"
 #include "Gameplay/Actor/MechaCharacter.h"
 #include "Gameplay/Actor/MechaTrainingDummy.h"
 #include "Collision/HitResult.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/PrimitiveComponent.h"
 #include "Engine/World.h"
+#include "Engine/Level.h"
 #include "Physics/PhysScene.h"
 #include <algorithm>
 #include <cmath>
@@ -23,6 +25,59 @@ UMechaMovementComponent::UMechaMovementComponent()
     BrakingDecelerationWalking = 6000.0f;
     GroundFriction = 0.0f; // Preserve momentum when reversing; no instantaneous direction snap.
     AirControl = 0.2f;
+}
+
+void UMechaMovementComponent::BeginPlay()
+{
+    Super::BeginPlay();
+    ArenaCeilingBounds.reset();
+    ArenaCameraBounds.reset();
+    const UWorld* World = GetWorld();
+    const ULevel* Level = World ? World->GetPersistentLevel() : nullptr;
+    if (!Level) return;
+
+    for (AActor* Actor : Level->GetActors())
+    {
+        if (!Actor) continue;
+        const auto* Box = Cast<AStaticMeshActor>(Actor);
+        if (!Box || !Box->GetStaticMeshComponent()) continue;
+        if (!ArenaCeilingBounds && Actor->HasTag("BossArenaCeiling")) ArenaCeilingBounds = Box->GetStaticMeshComponent()->CalcBounds();
+        if (!ArenaCameraBounds && Actor->HasTag("BossArenaCameraBounds")) ArenaCameraBounds = Box->GetStaticMeshComponent()->CalcBounds();
+    }
+}
+
+std::optional<float> UMechaMovementComponent::GetArenaCeilingHeight(const FVector& Position) const
+{
+    if (!ArenaCeilingBounds) return std::nullopt;
+    const FBox& Bounds = *ArenaCeilingBounds;
+    if (Position.X < Bounds.Min.X || Position.X > Bounds.Max.X ||
+        Position.Y < Bounds.Min.Y || Position.Y > Bounds.Max.Y) return std::nullopt;
+    return Bounds.Min.Z;
+}
+
+std::optional<FBox> UMechaMovementComponent::GetArenaCameraBounds(const FVector& Position) const
+{
+    if (!ArenaCameraBounds) return std::nullopt;
+    const FBox& Bounds = *ArenaCameraBounds;
+    if (Position.X < Bounds.Min.X || Position.X > Bounds.Max.X ||
+        Position.Y < Bounds.Min.Y || Position.Y > Bounds.Max.Y) return std::nullopt;
+    return Bounds;
+}
+
+void UMechaMovementComponent::EnforceArenaCeiling()
+{
+    const auto* Capsule = Cast<UCapsuleComponent>(UpdatedComponent);
+    if (!Capsule) return;
+    FVector Position = Capsule->GetWorldLocation();
+    const auto Ceiling = GetArenaCeilingHeight(Position);
+    if (!Ceiling) return;
+
+    const float HeightLimit = *Ceiling - Capsule->GetScaledCapsuleHalfHeight() - 0.05f;
+    if (Position.Z <= HeightLimit) return;
+    Position.Z = HeightLimit;
+    Velocity.Z = std::min(0.0f, Velocity.Z);
+    UpdatedComponent->SetWorldLocation(Position, false);
+    UpdateComponentVelocity();
 }
 void UMechaMovementComponent::SetMoveIntent(const FVector& Direction)
 {
@@ -57,8 +112,18 @@ void UMechaMovementComponent::TickComponent(float DeltaTime)
     bAscendHeld=false;
     bAssaultDescentHeld=false;
     MoveIntent = FVector::ZeroVector; // Missing/broken scripts cannot leave a stale movement command.
-    if (auto* Mecha = Cast<AMechaCharacter>(GetOwner())) Mecha->UpdateMoveIntent(DeltaTime);
-    if(auto* M=Cast<AMechaCharacter>(GetOwner()))if(M->IsMechaDestroyed()){StopMovementImmediately();return;}
+    if (auto* Mecha = Cast<AMechaCharacter>(GetOwner()))
+    {
+        Mecha->UpdateMoveIntent(DeltaTime);
+        const auto* Controller = Mecha->GetController();
+        if (Mecha->IsMechaDestroyed() ||
+            (Controller && Controller->GetPawn() == Mecha && Controller->IsSequenceGameplayLocked()))
+        {
+            StopMovementImmediately();
+            bAscending = false;
+            return;
+        }
+    }
     const FVector Before = Velocity;
     const float InputSize = MoveIntent.Size();
     MaxWalkSpeed = CruiseSpeed * InputSize; // Limit speed by movement intent magnitude.
@@ -71,7 +136,12 @@ void UMechaMovementComponent::TickComponent(float DeltaTime)
         ContactTime=std::max(0.0f,ContactTime-Step);
         auto* DashOwner=Cast<AMechaCharacter>(GetOwner());
         if(DashOwner&&DashOwner->GetMechaCombat()->IsDashSkill())
-        {DashOwner->GetMechaCombat()->AdvanceDash(Step);if(auto* E=Energy())E->UpdateEnergy(Step,IsMovingOnGround());continue;}
+        {
+            DashOwner->GetMechaCombat()->AdvanceDash(Step);
+            EnforceArenaCeiling();
+            if (auto* E = Energy()) E->UpdateEnergy(Step, IsMovingOnGround());
+            continue;
+        }
         UpdateFacingRotation(Step);
         auto* Mecha=Cast<AMechaCharacter>(GetOwner());
         if (!PawnOwner || !PawnOwner->GetController() || (Mecha && Mecha->IsDebugControlsOpen()) ||
@@ -86,6 +156,7 @@ void UMechaMovementComponent::TickComponent(float DeltaTime)
         else if (bAttackGliding) UpdateAttackGlide(Step);
         else if (bBraking) UpdateBraking(Step);
         else UpdateFlight(Step);
+        EnforceArenaCeiling();
         if (auto* E=Energy()) E->UpdateEnergy(Step,IsMovingOnGround());
     }
     if (UpdatedComponent && MoveIntent.SizeSquared() > 0.001f && DiagnosticCooldown <= 0.0f)
@@ -299,6 +370,7 @@ bool UMechaMovementComponent::TryQuickBoost(const FVector& Direction)
 void UMechaMovementComponent::FinishQuickBoost() { bQuickBoosting=false; }
 void UMechaMovementComponent::InterruptBoostsForEmp()
 {
+    if (const auto* Battery = Energy(); Battery && Battery->HasQuickModeEnergy()) return;
     FinishQuickBoost();
     StopAssaultBoost("EMP");
     bAttackGliding=bBraking=bAscending=bAscendHeld=false;

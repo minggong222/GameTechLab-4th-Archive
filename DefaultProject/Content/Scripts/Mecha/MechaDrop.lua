@@ -1,4 +1,6 @@
--- DropZoneCaptured → 2초 대기 → 1인칭 위기 → 어깨 시점 강하 → 실제 착지 → E 탑승.
+-- DropZoneCaptured → 3.2초 대기 → 1인칭 위기 → 어깨 시점 강하 → 실제 착지 → E 탑승.
+-- 시간은 무전 대사(음성) 길이에 맞췄다: cap_done(2줄) → drop_warn → mecha_ai_backup(낙하) → drop_landed
+--   → mecha_ai_controls. 착지 뒤 시네마틱은 cinematicHold 이상, 컷신용 무전이 다 끝날 때까지 (최대 cinematicMaxHold).
 -- Main_CapturePoint의 기존 MechaDropScript가 사용한다. 점령/웨이브/시작 위치는 변경하지 않는다.
 -- Space는 연출을 건너뛰되 실제 로봇과 착지 충격파는 한 번만 실행한다.
 -- PIE 콘솔: SetGameValue DropZoneCaptured 1. 정상 게임은 기존 25초 거점 점령으로 발동.
@@ -6,6 +8,9 @@
 local EnemyCore = require("Enemy/EnemyCore")
 local AbilitySystem = require("GAS/AbilitySystem")
 local Effect = require("GAS/Effect")
+local DropDialogue = require("Mecha/MechaDropDialogue")
+local dialogue
+local Radio = require("Story/Radio")
 
 -- 컷씬 동안 보병 플레이어는 무적 (화면이 가려져 있는 동안 맞지 않게). 컷씬이 끝나면 뗀다
 local CutsceneInvulnerable = Effect.Infinite({
@@ -17,27 +22,30 @@ local CONFIG = {
     trigger = "DropZoneCaptured",
     mechaClass = "AMechaCharacter",
     mechaName = "PlayerMecha",
-    delay = 2.0,                -- 점령 완료 뒤 컷씬까지
-    cutsceneTime = 1.8,
+    delay = 3.2,                -- 점령 완료 뒤 컷씬까지 (cap_done 첫 줄)
+    cutsceneTime = 4.8,         -- 패드를 바라보는 시간 (cap_done 둘째 줄, 데이비드)
     cutsceneSkipKey = "space",
     -- 플레이어는 무적, 돌아온 뒤에도 invulnerableGrace초 더 무적
     letterboxWidget = "Content/UI/MechaDropLetterbox.widget",
-    cinematicHold = 3.2,        -- 착지 뒤 시네마틱을 더 보여 주는 시간
+    cinematicHold = 6.5,        -- 착지 뒤 시네마틱을 더 보여 주는 최소 시간 (그 뒤 컷신용 무전이 끝나면 돌아간다)
+    cinematicMaxHold = 12.0,    -- 무전이 밀려도 이 이상은 붙잡지 않는다
+    cinematicPushIn = 0.22,     -- 착지 뒤 카메라가 메카 쪽으로 다가가는 비율
     cinematicBlendBack = 0.8,   -- 플레이어 시점으로 돌아가는 블렌드 시간
     invulnerableGrace = 1.5,
-    warnTime = 0.65,             -- 경고 고리만 보이는 시간 (그 뒤 낙하)
+    warnTime = 3.4,             -- 경고 고리만 보이는 시간 (그 뒤 낙하, drop_warn)
     height = 95.0,              -- 낙하 시작 높이 (m)
     approach = 30.0,            -- 낙하 시작 지점의 수평 거리 (플레이어 반대편에서 비스듬히 날아든다)
     fallTime = 2.1,
     shoulderTime = 1.45,        -- 어깨 시점 이후 마지막 낙하는 파일럿 시점
     spinDegrees = 18.0,        -- 낙하하며 도는 각도 (착지할 때 플레이어를 본다)
-    trailInterval = 0.06,       -- 연기 꼬리 간격 (초)
-    trailParticles = { "Particles/EnemyMechImpact.particle", "Particles/FootThruster.particle" },
     landOffset = FVector(0, 0, 0), -- 이 액터 기준 착지 지점
+    approachSound = "Cinematics/MechaFallV2/MechaDropApproach.wav",
+    impactSound = "Cinematics/MechaFallV2/MechaDropImpact.wav",
+    impactVolume = 0.8,
     impactRadius = 14.0,        -- 착지 충격파 반경 (적이 날아가는 범위)
     impactDamage = 60,          -- 착지 충격파 raw 피해 (× 메카 AttackPower)
     impactShake = 1.4,
-    heroHold = 2.5,             -- 착지 자세(주먹으로 땅 짚기)로 버티는 시간
+    heroHold = 5.0,             -- 착지 자세(주먹으로 땅 짚기)로 버티는 시간 (mecha_ai_controls 즈음 일어선다)
     impactParticles = { "Particles/MechaDropShockwave.particle", "Particles/BoostShockwave.particle",
                         "Particles/EnemyRobotExplosion.particle" },
     -- 바깥으로 퍼지는 먼지 고리: 반경 r에 n개, delay초 뒤
@@ -57,7 +65,6 @@ local top
 local invulnerable              -- { asc, handle } 컷씬·시네마틱 무적
 local cinematic                 -- { camera, letterbox, timer } 강하 시네마틱
 local startYaw, endYaw = 0.0, 0.0
-local trailTimer = 0.0
 local heroTimer = -1.0
 local pending = {}              -- { at = 남은 시간, fn = 함수 } 착지 연출 예약
 
@@ -111,12 +118,13 @@ local function StartWarning()
     local ground = dropGround
     EnemyCore.ShowTelegraph(ground, CONFIG.impactRadius, CONFIG.warnTime + CONFIG.fallTime, CONFIG.ringColor, true) -- 착지 지점 표시 (공격 예고 아님)
     landing = ground
+    Radio.Say("drop_warn")
     StartCinematic(ground)
     print("[MechaDrop] incoming at " .. tostring(ground))
 end
 
 local function StartFall()
-    phase, timer, trailTimer = "fall", 0.0, 0.0
+    phase, timer = "fall", 0.0
     -- 플레이어 반대편 하늘에서 비스듬히 날아든다 (플레이어 쪽으로 내리꽂혀 잘 보인다)
     local face = FacePlayer(landing)
     endYaw = face.yaw
@@ -133,6 +141,8 @@ local function StartFall()
     end
     landing = landing + FVector(0, 0, HalfHeight() + 0.05)
     top = landing + away * CONFIG.approach + FVector(0, 0, CONFIG.height)
+    if dialogue then dialogue:Play("backup") end
+    mecha:SetMechaDropBoost(true, (landing - top):Normalize())
     mecha:SetDropPreviewFists(true);
     pcall(function() mecha:SetMechaDropPose(1.0, 0.0) end)
     StartCloudLayer()
@@ -148,14 +158,11 @@ local function Fall(dt)
     -- 높이는 가속(t²), 수평은 조금 먼저 붙는다(사선이 끝에서 살짝 서며 꽂힌다)
     local h = 1.0 - (1.0 - t) ^ 1.6
     local horizontal = Horizontal(top - landing) * (1.0 - h)
+    local previous = mecha.Location
     mecha.Location = FVector(landing.x, landing.y, top.z + (landing.z - top.z) * t * t) + horizontal
+    mecha:SetMechaDropBoost(true, (mecha.Location - previous):Normalize())
     local spin = 1.0 - (1.0 - t) ^ 2
     mecha.Rotation = FRotator(0.0, startYaw + (endYaw - startYaw) * spin, 0.0)
-    trailTimer = trailTimer - dt
-    if trailTimer <= 0.0 and t < 0.85 then -- 땅 가까이선 끊는다 (착지 자세가 연기에 가리지 않게)
-        trailTimer = CONFIG.trailInterval
-        for _, path in ipairs(CONFIG.trailParticles) do EnemyCore.SpawnFx(path, mecha.Location, nil, 1.5) end
-    end
     return t >= 1.0
 end
 
@@ -173,6 +180,10 @@ local function Land()
     dropImpactCount=1
     print("[MechaDrop] IMPACT count=1 yaw="..endYaw)
     phase = "ready"
+    obj:StopAudio()
+    PlaySound2D(CONFIG.impactSound, CONFIG.impactVolume, 1.0, true)
+    print("[MechaDrop] LANDING_AUDIO once volume=" .. CONFIG.impactVolume)
+    mecha:SetMechaDropBoost(false, FVector())
     mecha.Location = landing
     mecha.Rotation = FRotator(0.0, endYaw, 0.0)
     pcall(function() mecha:StopMovement() end)
@@ -195,6 +206,8 @@ local function Land()
         end)
     end
     print("[MechaDrop] landed")
+    Radio.Say("drop_landed")
+    if dialogue then dialogue:AfterLanding() end   -- 관제 착지 확인 뒤에 기체 AI
     if not cinematic then SetValue("MechaDropMusicReady", 1) end
 end
 
@@ -204,12 +217,15 @@ local function Board(player)
         return
     end
     phase = "boarded"
+    if dialogue then dialogue:Shutdown() end
+    mecha:SetMechaDropBoost(false, FVector())
     EndInvulnerable()
     mecha:SetDropPreviewFists(false)
     SetValue("MechaBoardPrompt", 0)
     SetValue("MechaBoarded", 1)
     SetValue("PlayerCanInteract", 0)
     print("[MechaDrop] boarded " .. mecha.Name)
+    Radio.Say("drop_boarded")
     -- 조종사는 메카 안으로 들어간다: 보병 플레이어(무기·HUD·체력 스크립트 포함)를 없앤다
     if player and player:IsValid() and player.UUID ~= mecha.UUID then player:Destroy() end
 end
@@ -254,11 +270,14 @@ StartDropCamera=function()
     SetValue('CinematicActive',1)
     SetViewTargetWithBlend(camera,0)
     local w=CreateWidget(CONFIG.letterboxWidget)
-    if w then cinematic.letterbox=w;w:AddToViewport(100) end
-    obj:PlayAudio()
+    -- 무전 자막(RadioDirector, Z 70) 아래에 깐다: 레터박스 바 위에 자막이 보이게
+    if w then cinematic.letterbox=w;w:AddToViewport(65) end
+    obj:PlayAudio(CONFIG.approachSound)
     print('[MechaDrop] CUTSCENE capture='..GetGameValue('DropZoneCaptured',0)..' ground='..tostring(dropGround)..' pilot='..tostring(dropEye))
 end
 FinishDropCamera=function(restorePlayer)
+    if dialogue then dialogue:Shutdown() end
+    if mecha and mecha:IsValid() then mecha:SetMechaDropBoost(false, FVector()) end
     if restorePlayer ~= false and dropImpactCount > 0 then
         SetValue("MechaDropMusicReady", 1)
     end
@@ -341,8 +360,14 @@ UpdateDropCamera=function(dt)
     elseif phase=='ready' then
         target=dropGround+FVector(0,0,1.8)
         cinematic.timer=cinematic.timer<0 and 0 or cinematic.timer+dt
-        camera:SetDropPreviewFOV(76)
-        if cinematic.timer>=CONFIG.cinematicHold then FinishDropCamera();return end
+        -- 무전을 듣는 동안 천천히 다가간다
+        local push=Smooth(cinematic.timer/CONFIG.cinematicHold)
+        eye=dropPilotEye+(target-dropPilotEye)*(CONFIG.cinematicPushIn*push)
+        camera:SetDropPreviewFOV(76-6*push)
+        local radioDone=GetGameValue('RadioCinematicBusy',0)<1
+        if (cinematic.timer>=CONFIG.cinematicHold and radioDone) or cinematic.timer>=CONFIG.cinematicMaxHold then
+            FinishDropCamera();return
+        end
     end
     camera.Location=eye
     local r=Look(eye,target)
@@ -355,6 +380,8 @@ UpdateDropCamera=function(dt)
 end
 SkipDrop=function()
     if phase=='wait' or phase=='boarded' or not cinematic then return end
+    Radio.Clear()   -- 컷신 무전(기다리는 줄 포함)을 같이 건너뛴다
+    if dialogue then dialogue:Shutdown() end
     obj:StopAudio()
     if not landing then landing=dropGround end
     if not mecha or not mecha:IsValid() then StartFall() end
@@ -365,6 +392,7 @@ SkipDrop=function()
 end
 
 function BeginPlay()
+    dialogue = DropDialogue.new(obj)
     phase, timer = "wait", 0.0
     mecha, landing, top, heroTimer, pending = nil, nil, nil, -1.0, {}
     dropImpactCount,dropPilotShot=0,false
@@ -397,6 +425,7 @@ end
 
 function Tick(dt)
     if IsKeyPressed("space") and cinematic then SkipDrop();return end
+    if dialogue then dialogue:Tick(dt) end
     UpdatePending(dt)
     if phase == "wait" then
         local player=GetPlayerPawn()
@@ -438,6 +467,8 @@ function Tick(dt)
 end
 
 function EndPlay()
+    if dialogue then dialogue:Shutdown() end
+    if mecha and mecha:IsValid() then mecha:SetMechaDropBoost(false, FVector()) end
     FinishDropCamera(false)
     ClearClouds()
     EndInvulnerable()

@@ -45,6 +45,7 @@ local Ability = require("GAS/Ability")
 local Combat = require("GAS/Combat")
 local Effect = require("GAS/Effect")
 local EnemyCore = require("Enemy/EnemyCore")   -- 파티클·바닥 자국 도우미만 쓴다
+local Radio = require("Story/Radio")
 
 local CONFIG = {
     maxHealth = 40,             -- GAS 기준 최대 체력 (C++ 최대 체력이 이 값으로 줄어든다). 보스 강타 3 → 열세 대 남짓
@@ -296,6 +297,7 @@ local MechaAssault = Ability.Define({
                 self.data.hit[enemy.UUID] = true
                 local direction = Horizontal(enemy.Location - obj.Location):Normalize()
                 if Combat.ApplyDamage(obj, enemy, CONFIG.ramDamage, direction, enemy.Location) then
+                    pcall(function() obj:PlayMechaHitImpact(enemy.Location + FVector(0, 0, 1.0), 2) end)
                     self:ApplyEffectToTarget(enemy, Combat.StunEffect, { setByCaller = { Duration = CONFIG.ramStun } })
                     if CONFIG.assaultShake > 0.0 then pcall(function() StartCameraShake(CONFIG.assaultShake) end) end
                 end
@@ -357,7 +359,7 @@ local MechaLanding = Ability.Define({
                     if not Combat.IsAlive(v.enemy) then kills = kills + 1 end
                 end
             end
-            -- 웨이브 진행(DropZoneWaveGates)이 읽는다: 강하로 죽은 적은 처치 수에서 빼고, 착지가 끝나면 남은 적을 한 번에 내보낸다
+            -- 웨이브 진행(DropZoneWaveGates)이 읽는다: 강하 처치는 제외하고, 착지 피해 처리와 메카 탑승이 끝난 뒤 새 적을 내보낸다.
             pcall(function()
                 SetGameValue("MechaLandingKills", GetGameValue("MechaLandingKills", 0) + kills)
                 SetGameValue("MechaLandingCount", GetGameValue("MechaLandingCount", 0) + 1)
@@ -387,6 +389,7 @@ end
 -- 적 하나에 스킬 피해 + 경직 + 날려 보내기 (보스는 날리지 않는다). 맞았으면 true
 local function SkillHit(self, enemy, raw, away, stunSeconds, launch, up)
     if not Combat.ApplyDamage(obj, enemy, raw, away, enemy.Location) then return false end
+    pcall(function() obj:PlayMechaHitImpact(enemy.Location + FVector(0, 0, 1.0), 2) end)
     if (stunSeconds or 0) > 0 then
         self:ApplyEffectToTarget(enemy, Combat.StunEffect, { setByCaller = { Duration = stunSeconds } })
     end
@@ -426,7 +429,8 @@ local function DefineSkill(index, Run)
         activationBlocked = { "State.Dead", "State.Stunned" },
         activationOwnedTags = { "State.Attacking", "State.SuperArmor" },
         cancelOnTags = { "State.Dead" },
-        cooldown = cfg.cooldown,
+        -- 퀵모드(개발자 Shift+0)에서는 재사용 대기시간이 없다
+        cooldown = function() return GetGameValue("DropZoneQuickMode", 0) >= 1 and 0 or cfg.cooldown end,
         CanActivate = function() return SkillCanStart() end,
         OnActivate = function(self, yaw)
             yaw = tonumber(yaw) or obj.Rotation.yaw
@@ -435,6 +439,7 @@ local function DefineSkill(index, Run)
             local ok, played = pcall(function() return obj:PlayMechaSkillPose(index, cfg.duration) end)
             if not ok or not played then self:Cancel() return end
             print(string.format("[MechaGAS] skill %d %s", index, cfg.name))
+            Radio.Say("skill" .. index) -- 처음 쓸 때 한 번 (한 레벨에 한 번)
             Run(self, facing, cfg)
             self:Delay(cfg.duration, function(instance) instance:End() end)
         end,
@@ -831,6 +836,16 @@ function OnReload()
     Reset()
 end
 
+-- 1·2·3번 스킬 쿨다운·사용 가능 여부를 C++ HUD(UMechaHUDWidget)에 넘긴다
+local function UpdateSkillHUD()
+    if not isPlayer or not asc then return end
+    local canStart = SkillCanStart() and not asc:HasTag("State.Dead") and not asc:HasTag("State.Stunned")
+    for i, tag in ipairs(SKILL_TAGS) do
+        local cooldown = asc:GetCooldownRemaining(tag) or 0
+        pcall(function() obj:SetMechaSkillHUD(i, cooldown, CONFIG.skills[i].cooldown, canStart and cooldown <= 0) end)
+    end
+end
+
 function Tick(dt)
     UpdateDeath(dt)
     UpdateDeathCamera(dt)
@@ -847,6 +862,7 @@ function Tick(dt)
         UpdateStun(dt)
     end
     asc:Tick(dt)
+    UpdateSkillHUD()
 end
 
 function EndPlay()

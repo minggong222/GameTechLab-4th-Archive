@@ -6,6 +6,8 @@
 #include "Input/MouseCapture.h"
 
 #include <dwmapi.h>
+#include <imm.h>
+#pragma comment(lib, "imm32.lib")
 #pragma comment(lib, "dwmapi.lib")
 
 namespace
@@ -387,6 +389,38 @@ LRESULT FWindow::HandleMessage(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam
 	// Alt+문자 조합이 메뉴 단축키를 찾다 경고음을 내지 않도록 먹는다
 	case WM_SYSCHAR:
 		break;
+
+	// 문자 입력 (한글 IME의 완성 글자도 WM_IME_CHAR -> DefWindowProc -> WM_CHAR로 온다)
+	case WM_CHAR:
+		FInputSystem::OnChar(static_cast<wchar_t>(wParam));
+		break;
+
+	// 조합 중인 한글(아직 완성 안 된 글자)을 입력창에 보여주기 위해 저장한다
+	case WM_IME_COMPOSITION:
+		if (lParam & GCS_COMPSTR)
+		{
+			std::wstring Text;
+			if (HIMC Context = ImmGetContext(hWnd))
+			{
+				const LONG Bytes = ImmGetCompositionStringW(Context, GCS_COMPSTR, nullptr, 0);
+				if (Bytes > 0)
+				{
+					Text.resize(static_cast<size_t>(Bytes) / sizeof(wchar_t));
+					ImmGetCompositionStringW(Context, GCS_COMPSTR, Text.data(), Bytes);
+				}
+				ImmReleaseContext(hWnd, Context);
+			}
+			FInputSystem::SetComposition(Text);
+		}
+		else if (lParam & GCS_RESULTSTR)
+		{
+			FInputSystem::SetComposition({});
+		}
+		return DefWindowProc(hWnd, msg, wParam, lParam);
+
+	case WM_IME_ENDCOMPOSITION:
+		FInputSystem::SetComposition({});
+		return DefWindowProc(hWnd, msg, wParam, lParam);
 
 	// 포커스를 잃으면 이후의 KeyUp/ButtonUp 메시지가 이 창으로 오지 않으므로
 	// 눌린 상태가 그대로 남는다. 여기서 전부 비워준다.

@@ -15,6 +15,8 @@
 #include "GameFramework/PlayerController.h"
 #include "Camera/CameraComponent.h"
 #include "Components/AudioComponent.h"
+#include "Audio/SoundWave.h"
+#include "Asset/AssetManager.h"
 #include "Gameplay/TestCharacter.h"
 #include "Gameplay/Actor/EnemySpawner.h"
 #include "Gameplay/Actor/ZombieActor.h"
@@ -110,15 +112,42 @@ namespace LuaBindingsDetail
 		Lua.new_usertype<FLuaActorRef>("Actor",
 			sol::no_constructor, // 액터는 Lua에서 생성할 수 없음
 
-			"PlayAudio", [](const FLuaActorRef& Ref)
+			"PlayAudio", [](const FLuaActorRef& Ref, sol::optional<FString> Path)
 			{
 				for (UActorComponent* Component : Deref(Ref).GetComponents())
-					if (UAudioComponent* Audio = Cast<UAudioComponent>(Component)) { Audio->Play(); return; }
+					if (UAudioComponent* Audio = Cast<UAudioComponent>(Component))
+					{
+						if (Path)
+						{
+							Audio->Stop();
+							auto* Sound = UAssetManager::Get().LoadSound(*Path);
+							if (!Sound) return;
+							Audio->SetSound(Sound);
+						}
+						Audio->Play();return;
+					}
 			},
 			"StopAudio", [](const FLuaActorRef& Ref)
 			{
 				for (UActorComponent* Component : Deref(Ref).GetComponents())
 					if (UAudioComponent* Audio = Cast<UAudioComponent>(Component)) { Audio->Stop(); return; }
+			},
+			"EnsureDialogueAudio", [](const FLuaActorRef& Ref)
+			{
+				auto& Owner = Deref(Ref);
+				auto* Existing = Owner.FindComponentByName(FName("CinematicDialogue"));
+				auto* Voice = Cast<UAudioComponent>(Existing);
+				if (Existing && !Voice) throw sol::error("CinematicDialogue name belongs to another component type.");
+				if (!Voice)
+				{
+					Voice = Cast<UAudioComponent>(Owner.AddComponent(UAudioComponent::StaticClass(), FName("CinematicDialogue")));
+					if (!Voice) throw sol::error("Cannot create cinematic dialogue audio.");
+					Voice->UnregisterComponent();Voice->SetAutoActivate(false);
+					Voice->SetupAttachment(Owner.GetRootComponent());
+					Voice->bAllowSpatialization = false;Voice->bIsDialogue = true;
+					if (!Owner.IsComponentRegistrationDeferred()) Voice->RegisterComponent();
+				}
+				return FLuaComponentRef::Make(Voice);
 			},
 			"UUID", sol::property([](const FLuaActorRef& Ref) { return Ref.UUID; }),
 			"IsValid", [](const FLuaActorRef& Ref) { return Ref.Get() != nullptr; },
@@ -172,6 +201,18 @@ namespace LuaBindingsDetail
 					}
 					return Follower->RequestMoveTo(Request);
 				}),
+			"IsNavigationMoving", [](const FLuaActorRef& Ref)
+			{
+				auto* Character = Cast<ACharacter>(Ref.Get());
+				auto* Follower = Character ? Character->GetPathFollowingComponent() : nullptr;
+				return Follower && Follower->GetMoveState() == ENavMoveState::Following;
+			},
+			"IsNavigationBlocked", [](const FLuaActorRef& Ref)
+			{
+				auto* Character = Cast<ACharacter>(Ref.Get());
+				auto* Follower = Character ? Character->GetPathFollowingComponent() : nullptr;
+				return Follower && Follower->GetMoveState() == ENavMoveState::Blocked;
+			},
 			"CancelNavigationMove", [](const FLuaActorRef& Ref)
 			{
 				if (auto* Character = Cast<ACharacter>(Ref.Get()))
@@ -471,6 +512,26 @@ namespace LuaBindingsDetail
 			"Activate", [](const FLuaComponentRef& R, sol::optional<bool> bReset) { Deref(R).Activate(bReset.value_or(false)); },
 			"Deactivate", [](const FLuaComponentRef& R) { Deref(R).Deactivate(); },
 			"IsActive", sol::property([](const FLuaComponentRef& R) { return Deref(R).IsActive(); }),
+			"PlayDialogueClip", [](const FLuaComponentRef& R, const FString& Path, float Volume)
+			{
+				auto* Voice = Cast<UAudioComponent>(&Deref(R));
+				if (!Voice || !std::isfinite(Volume)) throw sol::error("PlayDialogueClip requires audio and a finite volume.");
+				Voice->Stop();
+				auto* Sound = UAssetManager::Get().LoadSound(Path);
+				if (!Sound) return 0.0f;
+				Voice->SetSound(Sound);Voice->bLooping = false;Voice->bAllowSpatialization = false;Voice->bIsDialogue = true;
+				Voice->SetVolumeMultiplier(std::clamp(Volume, 0.0f, 1.0f));Voice->Play();
+				return Voice->IsPlaying() ? Sound->GetDuration() : 0.0f;
+			},
+			"IsAudioPlaying", [](const FLuaComponentRef& R)
+			{
+				auto* Voice = Cast<UAudioComponent>(&Deref(R));
+				return Voice && Voice->IsPlaying();
+			},
+			"StopAudio", [](const FLuaComponentRef& R)
+			{
+				if (auto* Voice = Cast<UAudioComponent>(&Deref(R))) Voice->Stop();
+			},
 			"FieldOfView", sol::property(
 				[](const FLuaComponentRef& Ref)
 				{

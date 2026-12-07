@@ -78,10 +78,20 @@ void FGameViewportClient::DispatchMenuPointer(float LocalX, float LocalY)
 		HandleUIKey(Left, true);
 	if (FInputSystem::IsMouseReleased(EMouseButton::Left))
 		HandleUIKey(Left, false);
+}
 
-	for (EKeyCode Key : { EKeyCode::Escape, EKeyCode::F10 })
-		if (FInputSystem::IsKeyPressed(Key))
+void FGameViewportClient::DispatchMenuKeyboard()
+{
+	if (!UsesMenuPointer()) return;
+	for (EKeyCode Key : { EKeyCode::Escape, EKeyCode::F10, EKeyCode::Up, EKeyCode::Down, EKeyCode::Enter, EKeyCode::Space })
+	{
+		const bool bBack = Key == EKeyCode::Escape || Key == EKeyCode::F10;
+		if ((bBack || (World && World->IsPaused())) && FInputSystem::IsKeyPressed(Key))
+		{
 			OfferMenuKeyToScripts(static_cast<int32>(Key));
+			return;
+		}
+	}
 }
 
 void FGameViewportClient::DispatchFreeCursorInput(

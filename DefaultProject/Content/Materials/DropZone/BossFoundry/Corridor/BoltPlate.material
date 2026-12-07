@@ -1,0 +1,157 @@
+{
+  "Class": "UMaterial",
+  "Object": {
+    "BaseColor": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1,
+      "W": 1
+    },
+    "BlendState": "Opaque",
+    "EmissiveColor": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "EmissiveFactor": 0,
+    "ExpressionConnections": [
+      {
+        "OutputNodeId": 1,
+        "OutputPin": 0,
+        "InputNodeId": 2,
+        "InputPin": 0
+      },
+      {
+        "OutputNodeId": 2,
+        "OutputPin": 0,
+        "InputNodeId": 3,
+        "InputPin": 0
+      },
+      {
+        "OutputNodeId": 2,
+        "OutputPin": 0,
+        "InputNodeId": 4,
+        "InputPin": 0
+      },
+      {
+        "OutputNodeId": 4,
+        "OutputPin": 0,
+        "InputNodeId": 3,
+        "InputPin": 7
+      }
+    ],
+    "ExpressionNodes": [
+      {
+        "Id": 1,
+        "Type": 7,
+        "Position": [
+          135,
+          265
+        ],
+        "ScalarValue": 0,
+        "VectorValue": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0,
+          "W": 0
+        },
+        "ParameterName": "",
+        "ParameterGroup": "Default",
+        "TexturePath": "",
+        "CoordinateIndex": 0
+      },
+      {
+        "Id": 2,
+        "Type": 6,
+        "Position": [
+          270,
+          100
+        ],
+        "ScalarValue": 0,
+        "VectorValue": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0,
+          "W": 0
+        },
+        "ParameterName": "",
+        "ParameterGroup": "Default",
+        "TexturePath": "Textures/DropZone/Foundry/Corridor/Decals/Metal_BoltPlate.png",
+        "CoordinateIndex": 0,
+        "SRGB": false
+      },
+      {
+        "Id": 3,
+        "Type": 12,
+        "Position": [
+          405,
+          265
+        ],
+        "ScalarValue": 0,
+        "VectorValue": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0,
+          "W": 0
+        },
+        "ParameterName": "",
+        "ParameterGroup": "Default",
+        "TexturePath": "",
+        "CoordinateIndex": 0
+      },
+      {
+        "Id": 4,
+        "Type": 23,
+        "Position": [
+          540,
+          100
+        ],
+        "ScalarValue": 0,
+        "VectorValue": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0,
+          "W": 0
+        },
+        "ParameterName": "",
+        "ParameterGroup": "Default",
+        "TexturePath": "",
+        "CoordinateIndex": 0,
+        "ComponentMask": 8
+      }
+    ],
+    "FlipNormalY": false,
+    "OutputNodeId": 3,
+    "OverrideShadingModel": false,
+    "PSOType": 0,
+    "Properties": {},
+    "SamplerState": "LinearClamp",
+    "ShadingModel": 2,
+    "Shininess": 24,
+    "SpecularColor": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "SpecularFactor": 0.19,
+    "Textures": [
+      "Textures/DropZone/Foundry/Corridor/Decals/Metal_BoltPlate.png",
+      "FlatNormalTexture"
+    ],
+    "UVScrollSpeed": [
+      0,
+      0
+    ],
+    "UVTiling": [
+      1,
+      1
+    ],
+    "UsageFlags": 3,
+    "WorldUVLocalSpace": false,
+    "WorldUVTileSize": [
+      0,
+      0
+    ]
+  },
+  "Version": 1
+}

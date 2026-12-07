@@ -31,7 +31,7 @@ void FCameraOverlayRenderer::Init(FRenderer* InRenderer)
     assert(Shader && Shader->VertexShader && Shader->PixelShader && ConstantBuffer);
 
     BoostBlurPipeline = PipelineState;
-    BoostBlurPipeline.Shader = FRenderResourceManager::GetShaderProgram("EngineResources/Shaders/BoostBlur.hlsl");
+    BoostBlurPipeline.Shader = FRenderResourceManager::FindShaderProgram("EngineResources/Shaders/BoostBlur.hlsl");
     BoostBlurPipeline.BlendState = EBlendState::Opaque;
     BoostBlurConstants = RenderCommand::CreateConstantBuffer(sizeof(FBoostBlurData));
 }

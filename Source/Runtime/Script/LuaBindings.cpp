@@ -23,6 +23,9 @@
 #include "GameFramework/PlayerController.h"
 #include "Input/MouseCapture.h"
 #include <cmath>
+#include <fstream>
+#include <filesystem>
+#include "Core/Misc/Paths.h"
 
 namespace
 {
@@ -71,12 +74,18 @@ namespace LuaBindingsDetail
 
 	void RegisterAudio(sol::state& Lua)
 	{
+		Lua.set_function("GetDialogueMixState", [](sol::this_environment Env)
+		{
+			auto* World = WorldFromEnv(Env, "GetDialogueMixState");
+			auto* Device = GEngine ? GEngine->GetMainAudioDevice() : nullptr;
+			return std::make_tuple(Device && Device->IsDialoguePlaying(World), Device ? Device->GetDialogueDuckGain(World) : 1.0f);
+		});
 		Lua.set_function("PlaySound2D", [](sol::this_environment ThisEnv, const FString& Path,
-			sol::optional<float> Volume, sol::optional<float> Pitch)
+			sol::optional<float> Volume, sol::optional<float> Pitch, sol::optional<bool> IgnoreDialogueDucking)
 			{
 				if (USoundWave* Sound = UAssetManager::Get().LoadSound(Path))
 					UGameplayStatics::PlaySound2D(WorldFromEnv(ThisEnv, "PlaySound2D"), Sound,
-						Volume.value_or(1.0f), Pitch.value_or(1.0f));
+						Volume.value_or(1.0f), Pitch.value_or(1.0f), 0.0f, true, IgnoreDialogueDucking.value_or(false));
 			});
 
 		Lua.set_function("PlaySoundAtLocation", [](sol::this_environment ThisEnv, const FString& Path,
@@ -142,6 +151,20 @@ namespace LuaBindingsDetail
 		Lua.set_function("IsGamePaused", [](sol::this_environment ThisEnv) {
 			UWorld* World = WorldFromEnv(ThisEnv, "IsGamePaused");
 			return World && World->IsPaused();
+			});
+		// 스코어보드 저장 파일 (Saved/Scoreboard.txt). Lua에는 io가 없어서 고정 경로 하나만 읽고 쓴다.
+		Lua.set_function("LoadScoreboard", []() -> std::string {
+			std::ifstream File(FPaths::ProjectSavedDir() / "Scoreboard.txt", std::ios::binary);
+			if (!File) return {};
+			return std::string((std::istreambuf_iterator<char>(File)), std::istreambuf_iterator<char>());
+			});
+		Lua.set_function("SaveScoreboard", [](const std::string& Text) {
+			std::error_code Error;
+			std::filesystem::create_directories(FPaths::ProjectSavedDir(), Error);
+			std::ofstream File(FPaths::ProjectSavedDir() / "Scoreboard.txt", std::ios::binary | std::ios::trunc);
+			if (!File) return false;
+			File << Text;
+			return bool(File);
 			});
 		// 게임 종료. PIE에서는 플레이만 끝낸다.
 		Lua.set_function("QuitGame", [](sol::this_environment ThisEnv) {

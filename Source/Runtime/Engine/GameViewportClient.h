@@ -124,6 +124,7 @@ public:
 	void DispatchFreeCursorInput(float LocalX, float LocalY, float DeltaTime);
 	bool UsesMenuPointer() const;
 	void DispatchMenuPointer(float LocalX, float LocalY);
+	void DispatchMenuKeyboard();
 protected:
 	virtual bool HandleUIKey(int32 Key, bool bDown);
 	virtual bool HandleUIAxis(EGameInputAxis AxisKey, float Delta);

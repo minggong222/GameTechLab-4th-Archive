@@ -73,6 +73,7 @@ AMechaCharacter::AMechaCharacter()
     ThrusterAudio->SoundPath = "Audio/MechaThruster.wav";
     ThrusterAudio->bLooping = true;
     ThrusterAudio->VolumeMultiplier = 0.0f;
+    ThrusterAudio->SetAutoActivate(false);
     LandingAudio = CreateDefaultSubobject<UAudioComponent>("LandingAudio");
     LandingAudio->SetupAttachment(CapsuleComponent);
     LandingAudio->SoundPath = "Audio/MechaLanding.wav";
@@ -80,7 +81,8 @@ AMechaCharacter::AMechaCharacter()
     QuickBoostAudio = CreateDefaultSubobject<UAudioComponent>("QuickBoostAudio");
     QuickBoostAudio->SetupAttachment(CapsuleComponent);
     QuickBoostAudio->SoundPath = "Audio/MechaQuickBoost.wav";
-    QuickBoostAudio->VolumeMultiplier = 0.4f;
+    QuickBoostAudio->VolumeMultiplier = 0.0f;
+    QuickBoostAudio->SetAutoActivate(false);
     EnsureVisualAssets();
 }
 UMechaMovementComponent* AMechaCharacter::GetMechaMovement() const
@@ -108,6 +110,12 @@ void AMechaCharacter::EnsureVisualAssets()
 }
 void AMechaCharacter::BeginPlay()
 {
+    // Old scenes still contain these components; all boost playback now follows VFX.
+    for(auto* C:{ThrusterAudio,QuickBoostAudio})
+    {
+        C->UnregisterComponent();C->SetAutoActivate(false);
+        C->SetVolumeMultiplier(0);C->Stop();
+    }
     EnsureVisualAssets();
     if (FPaths::HasProject())
     {
@@ -234,6 +242,7 @@ void AMechaCharacter::Tick(float DeltaTime)
 {
     Super::Tick(DeltaTime);
     BarrierCooldown=std::max(0.0f,BarrierCooldown-DeltaTime);
+    if(CombatComponent&&CombatComponent->IsQuickModePlayer())BarrierCooldown=0; // 퀵모드: 쉴드 재사용 대기시간 없음
     if(StunTime>0)
     {
         StunTime=std::max(0.0f,StunTime-DeltaTime);
@@ -256,10 +265,12 @@ void AMechaCharacter::Tick(float DeltaTime)
 }
 void AMechaCharacter::UpdateBoostView(float DeltaTime, bool bControlled)
 {
+    const bool bHasEffect = BoostFOVOffset > 0.0f || BoostBlur.SizeSquared() > 0.0f;
     if (!bControlled || IsMechaDestroyed())
     {
-        BoostFOVOffset = 0.0f;
         AssaultViewTime = 0.0f;
+        if (!bHasEffect) return;
+        BoostFOVOffset = 0.0f;
         BoostBlur = FVector::ZeroVector;
         CameraComponent->SetFieldOfView(BaseCameraFOV);
         CameraComponent->SetBoostBlur(BoostBlur);
@@ -270,6 +281,8 @@ void AMechaCharacter::UpdateBoostView(float DeltaTime, bool bControlled)
     const auto* Move = GetMechaMovement();
     const bool bQuick = Move->IsQuickBoosting();
     const bool bAssault = Move->IsAssaultBoosting();
+    if (!bAssault) AssaultViewTime = 0.0f;
+    if (!bQuick && !bAssault && !bHasEffect) return;
     const auto SmoothStep = [](float T)
     {
         T = std::clamp(T, 0.0f, 1.0f);
@@ -286,17 +299,13 @@ void AMechaCharacter::UpdateBoostView(float DeltaTime, bool bControlled)
         ReferenceSpeed = Move->GetAssaultSpeed();
         AssaultViewTime = std::min(AssaultViewTime + DeltaTime, AssaultViewSettle);
     }
-    else
-    {
-        AssaultViewTime = 0.0f;
-    }
     if (bQuick)
     {
         const float Remaining = Move->GetQuickBoostRemaining() / Move->GetQuickBoostDuration();
         const float Pulse = SmoothStep(Remaining / 0.60f);
         TargetFOV = std::max(TargetFOV, FMath::Lerp(TargetFOV, QuickBoostFOV, Pulse));
         TargetBlur = std::max(TargetBlur, FMath::Lerp(TargetBlur, QuickBoostBlur, Pulse));
-        ReferenceSpeed = Move->CruiseSpeed * CmToWorld;
+        ReferenceSpeed = Move->GetQuickBoostPeakSpeed();
     }
 
     const FVector Velocity = Move->Velocity;
@@ -316,22 +325,9 @@ void AMechaCharacter::UpdateBoostView(float DeltaTime, bool bControlled)
 void AMechaCharacter::UpdateMovementPresentation(float DeltaTime)
 {
     if (DeltaTime <= 0) return;
-    const float Speed = std::max(GetMechaMovement()->CruiseSpeed * CmToWorld, 0.01f);
     // Bone animation owns lean and landing compression. Keep the mesh/capsule alignment unchanged.
     SkeletalMeshComponent->SetRelativeRotation(FRotator(0,0,0));
     SkeletalMeshComponent->SetRelativeLocation(MeshRestLocation);
-    const bool bBoosting = !IsMechaDestroyed() && (CombatComponent->IsDashTravel() || GetMechaMovement()->IsQuickBoosting() || GetMechaMovement()->IsAssaultBoosting() || GetMechaMovement()->IsAscending());
-    const float Ratio = bBoosting ? 1.0f : std::clamp(GetMechaMovement()->GetPlanarSpeed() / Speed, 0.0f, 1.0f);
-    if (Ratio > 0.02f)
-    {
-        if (!ThrusterAudio->IsPlaying()) ThrusterAudio->Play();
-        ThrusterAudio->SetVolumeMultiplier(0.25f * Ratio);
-        ThrusterAudio->SetPitchMultiplier(0.8f + Ratio * 0.4f);
-    }
-    else
-    {
-        if (ThrusterAudio->IsPlaying()) ThrusterAudio->Stop();
-    }
     if (BoostEffects) BoostEffects->Update(DeltaTime);
 }
 
@@ -357,19 +353,18 @@ bool AMechaCharacter::IsQuickBoostKeyDown() const
 }
 bool AMechaCharacter::RequestQuickBoost(const FVector& Direction)
 {
-    if (IsMechaDestroyed() || IsMechaStunned() || bDebugControlsOpen || !GetController() || GetController()->GetPawn()!=this ||
-        (GetWorld()->GetGameMode() && !GetWorld()->GetGameMode()->AllowsPlayerControllerInput())) return false;
+    if (!CanOperate()) return false;
     if (!CombatComponent->CanEvade()) return false;
     if (!GetMechaMovement()->TryQuickBoost(Direction)) return false;
     if(CombatComponent->IsAttacking())CombatComponent->Cancel("퀵부스트로 회복 취소");
     NotifyCameraBoost(GetMechaMovement()->GetQuickBoostDuration()+0.05f);
-    QuickBoostAudio->Play();
     return true;
 }
 
 bool AMechaCharacter::CanOperate() const
 {
     return !IsMechaDestroyed() && !IsMechaStunned() && !bDebugControlsOpen && GetController() && GetController()->GetPawn()==this &&
+        !GetController()->IsCinematicInputBlocked() && !GetController()->IsSequenceGameplayLocked() &&
         (!GetWorld()->GetGameMode()||GetWorld()->GetGameMode()->AllowsPlayerControllerInput());
 }
 void AMechaCharacter::Attack() { if(CanOperate())CombatComponent->RequestAttack(); }
@@ -381,7 +376,7 @@ bool AMechaCharacter::TryMechaAssault()
 {
     if(!CanOperate()||(CombatComponent->IsAttacking()&&!CombatComponent->IsCharging())||!GetMechaMovement()->TryAssaultBoost())return false;
     if(CombatComponent->IsCharging())CombatComponent->Cancel("어썰트 부스트로 충전 취소");
-    NotifyCameraBoost(0.25f);QuickBoostAudio->Play();return true;
+    NotifyCameraBoost(0.25f);return true;
 }
 void AMechaCharacter::StopMechaAssault(const FString& Reason) {GetMechaMovement()->StopAssaultBoost(Reason);}
 FVector AMechaCharacter::ReadMechaActionInput() const
@@ -535,3 +530,16 @@ int32 AMechaCharacter::GetBoostFXEmittingNozzles() const { return BoostEffects?B
 int32 AMechaCharacter::GetBoostFXQuickStarts() const { return BoostEffects?BoostEffects->QuickStarts:0; }
 int32 AMechaCharacter::GetBoostFXAssaultStarts() const { return BoostEffects?BoostEffects->AssaultStarts:0; }
 bool AMechaCharacter::IsBoostFXReady() const { return BoostEffects&&BoostEffects->Ready; }
+FMechaBoostAudioState AMechaCharacter::GetBoostAudioState() const { return BoostEffects?BoostEffects->GetAudioState():FMechaBoostAudioState{}; }
+bool AMechaCharacter::IsDropBoostPresentationActive() const
+{
+    return bDropBoostPresentation && !(GetController() && GetController()->GetPawn()==this);
+}
+void AMechaCharacter::SetDropBoostPresentation(bool Enabled, const FVector& Direction)
+{
+    if (Enabled && (!std::isfinite(Direction.X) || !std::isfinite(Direction.Y) || !std::isfinite(Direction.Z))) return;
+    const bool WasEnabled = bDropBoostPresentation;
+    bDropBoostPresentation = Enabled;
+    if (Enabled) DropBoostDirection = Direction.SizeSquared() > .001f ? Direction.GetSafeNormal() : FVector(0,0,-1);
+    else if (WasEnabled && BoostEffects) BoostEffects->Stop(false);
+}

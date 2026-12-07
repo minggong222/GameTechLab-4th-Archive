@@ -172,21 +172,29 @@ return function(config)
     end
 
     local function FireVolley(aimDirection, volley, aimPoint)
+        local projectiles = {}
+        local attackPower = Core.GetAbilitySystem():Get("AttackPower", 1)
         for _, shot in ipairs(Shots(aimDirection, volley)) do
-            Core.FireGroundProjectile({
+            projectiles[#projectiles + 1] = {
                 from = shot.from,
                 direction = shot.direction,
                 aimPoint = aimPoint,
                 speed = volley.speed or cfg.boltSpeed,
                 radius = volley.radius or cfg.boltRadius,
-                damage = volley.damage or cfg.boltDamage,
+                damage = (volley.damage or cfg.boltDamage) * attackPower,
+                targetTag = cfg.targetTag,
                 lifetime = volley.lifetime or cfg.boltLifetime,
                 color = volley.color or cfg.boltColor,
                 trail = volley.trail or cfg.trailFx,
                 trailHeight = cfg.trailHeight,
                 impact = volley.impact or cfg.impactFx,
-            })
+            }
         end
+        -- 발사된 탄은 스포너가 사수의 시체를 숨기거나 재사용해도 살아 있어야 한다.
+        SpawnActor("AActor", obj.Location, nil, {
+            script = "Content/Scripts/Enemy/RangedVolley.lua",
+            args = projectiles,
+        })
         for _, muzzle in ipairs(volley.muzzles or { { 1.0, 0.0 } }) do
             Core.SpawnFx(volley.muzzleFx or cfg.muzzleFx, MuzzlePosition(aimDirection, muzzle), aimDirection, 1.5)
         end
@@ -299,7 +307,7 @@ return function(config)
     end
 
     function Tick(dt)
-        Core.Tick(dt) -- 쏜 탄은 죽은 뒤에도 정리될 때까지 움직인다
+        Core.Tick(dt)
         if (cfg.leadTarget or 0) > 0 then TrackTarget(Core.GetTarget(), dt) end -- 공격 중에도 대상 움직임을 잰다
         if Core.IsBusy() then return end -- 죽음·경직·멈춤·공격 중
 

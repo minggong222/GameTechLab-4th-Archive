@@ -260,6 +260,7 @@ void APlayerCameraManager::CheckViewTarget(FViewTarget& VT)
 
 void APlayerCameraManager::UpdateViewTarget(FViewTarget& OutVT, float DeltaTime)
 {
+	OutVT.POV.BoostBlur = FVector::ZeroVector;
 	if (OutVT.Target) OutVT.Target->CalcCamera(DeltaTime, OutVT.POV);
 }
 

@@ -146,7 +146,20 @@ function Combat.ApplyDamage(instigator, target, amount, direction, hitPoint, let
             setByCaller = { Damage = amount },
             context = { direction = direction, hitPoint = hitPoint, lethal = lethal },
         })
-        return targetAsc:ApplyEffectSpec(spec) ~= nil
+        local before = targetAsc:Get("Health") or 0
+        local applied = targetAsc:ApplyEffectSpec(spec) ~= nil
+        -- 메카가 때렸으면 실제로 깎인 체력을 데미지 숫자로 띄운다 (메카가 아니면 바인딩이 무시)
+        local lost = before - (targetAsc:Get("Health") or before)
+        if lost > 0 and instigator and instigator:IsValid() then
+            pcall(function()
+                local at = (hitPoint or target.Location) + FVector(0, 0, 1.2)
+                -- 보스는 표시값 10.7배, 모두 정수 부분만
+                local shown = math.floor(lost * (target:HasTag("Boss") and 10.7 or 1.0))
+                if shown < 1 then shown = 1 end
+                instigator:AddMechaDamagePopup(at, shown, targetAsc:HasTag("State.Dead"))
+            end)
+        end
+        return applied
     end
     return target:SendMessage("OnDamage", amount, instigator, direction) == true
 end

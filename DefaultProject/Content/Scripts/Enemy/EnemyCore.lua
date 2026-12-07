@@ -601,7 +601,7 @@ local function BodyExtra(actor)
 end
 Core.BodyExtra = BodyExtra
 
-function Core.FindInCylinder(center, radius, tag, height)
+function Core.FindInCylinder(center, radius, tag, height, includeBarriers)
     height = height or Core.DEFAULT_HEIGHT
     local result = {}
     for _, actor in ipairs(FindActorsInRadius(center, radius + height + 2.0, tag)) do
@@ -613,7 +613,7 @@ function Core.FindInCylinder(center, radius, tag, height)
     end
     -- A shield is an attackable surface, even when the robot is beyond melee range.
     -- Replace protected bodies so one area hit cannot damage both body and shield.
-    if cfg and tag == cfg.targetTag then
+    if includeBarriers or tag == cfg.targetTag then
         local fields, blocked = {}, {}
         for _, field in ipairs(GetActorsWithTag("MechaBarrier")) do
             local owner = field:GetMechaBarrierOwner()
@@ -636,9 +636,9 @@ end
 
 -- 바닥 원 안의 tag 액터 모두에게 피해(GE_Damage)를 준다. 피해를 받은 액터 목록을 돌려준다.
 -- 적·플레이어 어느 스크립트에서나 쓸 수 있다.
-function Core.DamageInRadius(center, radius, tag, amount, instigator, height)
+function Core.DamageInRadius(center, radius, tag, amount, instigator, height, includeBarriers)
     local hit = {}
-    for _, actor in ipairs(Core.FindInCylinder(center, radius, tag, height)) do
+    for _, actor in ipairs(Core.FindInCylinder(center, radius, tag, height, includeBarriers)) do
         if actor:IsValid() and (not instigator or actor.UUID ~= instigator.UUID) then
             local direction = Horizontal(actor.Location - center)
             if Combat.ApplyDamage(instigator, actor, amount, direction) then
@@ -679,8 +679,9 @@ function Core.HandleHit(other)
 end
 
 -- ---------- 지면 발사체 ----------
--- 바닥을 미끄러지는 데칼 구체. 이 적의 Tick(Core.Tick)이 움직이고 판정한다.
+-- 바닥을 미끄러지는 데칼 구체. 발사체를 가진 스크립트가 움직이고 판정한다.
 -- spec = { from, direction, speed, radius, damage, lifetime, color, texture }
+--   벽·지형(Weapon 채널)에 막히면 그 자리에서 터진다. passWalls = true면 벽을 뚫고 간다 (지면 충격파 같은 것)
 --   decal = false면 바닥 데칼 없이 움직인다. 이때는 burst(파티클 경로)를 burstInterval초마다 지나가는 자리에 터뜨려 보이게 한다
 function Core.FireGroundProjectile(spec)
     local direction = Horizontal(spec.direction):Normalize()
@@ -712,6 +713,7 @@ function Core.FireGroundProjectile(spec)
         speed = spec.speed or 8.0,
         radius = radius,
         damage = spec.damage or 1,
+        targetTag = spec.targetTag or cfg.targetTag,
         remaining = lifetime,
         groundTimer = 0.0,
         groundZ = GroundAt(spec.from).z,
@@ -719,17 +721,36 @@ function Core.FireGroundProjectile(spec)
         trail = Core.SpawnFx(spec.trail, spec.from, direction, lifetime + 0.8),
         trailHeight = spec.trailHeight or 0.8,
         impact = spec.impact,
+        passWalls = spec.passWalls == true,
     }
+end
+
+-- 이번 프레임에 탄이 지나간 구간(start → probe)에 벽이 있나. 같은 편(Enemy 태그)은 지나간다.
+-- 대상이 맞으면 "target", 벽이면 "wall"과 맞은 자리, 없으면 nil
+local function TraceProjectileStep(start, probe)
+    local segment = probe - start
+    local length = segment:Length()
+    if length <= 0.001 then return nil end
+    local hit = nil
+    pcall(function() hit = WeaponTrace(start, segment * (1.0 / length), length) end)
+    if not hit then return nil end
+    local actor = hit.Actor
+    if actor and actor:IsValid() then
+        if actor:HasTag(cfg.targetTag) then return "target", hit.Position, actor end
+        if actor:HasTag("Enemy") then return nil end
+    end
+    return "wall", hit.Position
 end
 
 function Core.ClearProjectiles()
     for _, p in ipairs(projectiles) do
         if p.decal and p.decal:IsValid() then p.decal:Destroy() end
+        if p.trail and p.trail:IsValid() then p.trail:Destroy() end
     end
     projectiles = {}
 end
 
-local function UpdateProjectiles(dt)
+function Core.TickProjectiles(dt)
     for i = #projectiles, 1, -1 do
         local p = projectiles[i]
         local start = p.airborne and p.position or FVector(p.position.x, p.position.y, p.groundZ + 1.0)
@@ -760,9 +781,19 @@ local function UpdateProjectiles(dt)
                 Combat.ApplyDamage(obj, field, p.damage, p.direction, contact)
                 alive = false
                 Core.SpawnFx(p.impact, contact, p.direction, 1.5)
-            elseif #Core.DamageInRadius(probe, p.radius + 0.3, cfg.targetTag, p.damage, obj, p.airborne and p.radius or 2.0) > 0 then
+            elseif #Core.DamageInRadius(probe, p.radius + 0.3, p.targetTag, p.damage, obj, p.airborne and p.radius or 2.0, true) > 0 then
                 alive = false
                 Core.SpawnFx(p.impact, FVector(p.position.x, p.position.y, p.groundZ + p.trailHeight), p.direction, 1.5)
+            elseif not p.passWalls then
+                -- 벽을 뚫고 가지 않게: 이번 프레임에 지나간 구간에 막힌 것이 있으면 거기서 터진다
+                local kind, point, actor = TraceProjectileStep(start, probe)
+                if kind == "target" then
+                    Combat.ApplyDamage(obj, actor, p.damage, p.direction)
+                end
+                if kind then
+                    alive = false
+                    Core.SpawnFx(p.impact, point, p.direction, 1.5)
+                end
             end
         end
         -- 피격·수명 종료 시 탄과 궤적을 함께 제거한다.
@@ -772,6 +803,7 @@ local function UpdateProjectiles(dt)
             table.remove(projectiles, i)
         end
     end
+    return #projectiles > 0
 end
 
 -- ---------- 대상 탐색·이동 ----------
@@ -1009,6 +1041,7 @@ function Core.ResetMovement()
     stuckTimer = 0.0
     stuckCheckLocation = nil
     unstickTimer = 0.0
+    unstickDirection = nil
     aggroUntil = -1000.0
     nextAlertTime = 0.0
     navProgressTimer = 0.0
@@ -1091,54 +1124,90 @@ local function Rotate2D(v, degrees)
 end
 Core.Rotate2D = Rotate2D
 
--- desired 쪽으로 가되, 앞이 막혔으면 가장 덜 꺾이는 빈 방향을 고른다 (0.15초마다)
+-- 이동과 같은 캡슐/충돌 필터로 몸 전체가 지나갈 수 있는지 확인한다.
+local function MovementBlocked(direction)
+    local probe = math.max(0.12, math.min(0.6, (cfg.walkSpeed or 400.0) * 0.001))
+    local normal = obj:ProbeMovementObstacle(direction, probe)
+    return normal ~= nil and direction:Normalize():Dot(normal) < -0.001, normal
+end
+
+local function ClearDirection(direction)
+    local dir = direction:Normalize()
+    for _ = 1, 2 do
+        local blocked, normal = MovementBlocked(dir)
+        if not blocked then return dir end
+        dir = Horizontal(dir - normal * dir:Dot(normal))
+        if dir:Length() < 0.01 then return nil end
+        dir = dir:Normalize()
+    end
+    if not MovementBlocked(dir) then return dir end
+    return nil
+end
+
+-- 분리 힘까지 합친 최종 방향으로 조향한다. 캐시한 방향도 매 프레임 안전성을 확인한다.
 local function SteerAround(desired, dt)
     steerTimer = steerTimer - dt
-    if steerDirection and steerTimer > 0.0 then return steerDirection end
+    if steerTimer > 0.0 then
+        if not steerDirection then return nil end -- 갇힌 무리는 모든 방향을 매 프레임 다시 조사하지 않는다.
+        if not MovementBlocked(steerDirection) then return steerDirection end
+    end
     steerTimer = 0.15
-    local origin = obj.Location + FVector(0, 0, 0.3)
-    local probe = 2.2
     local best = nil
-    for _, angle in ipairs({ 0, 30, -30, 60, -60, 90, -90, 130, -130 }) do
-        local dir = Rotate2D(desired, angle)
-        if not WallDistance(origin, dir, probe) then
+    local side = (obj.UUID % 2 == 0) and 1 or -1
+    for _, angle in ipairs({ 0, 30, -30, 60, -60, 90, -90, 130, -130, 180 }) do
+        angle = angle * side
+        local dir = ClearDirection(Rotate2D(desired, angle))
+        if dir then
             best = dir
             break
         end
     end
-    steerDirection = best or (desired * -1.0)
+    steerDirection = best -- 빈 방향이 없으면 멈춘다. 검사하지 않은 후진 방향을 쓰지 않는다.
     return steerDirection
 end
 
 Core.WallDistance = WallDistance
 
--- 1초 동안 거의 못 움직였으면 0.8초 동안 옆으로 비켜 간다.
--- 다른 적에 둘러싸여 막힌 경우(분리 힘이 큼)는 비키지 않는다: 무리 속에서 좌우로 우왕좌왕하게 된다
+-- 밀집 상태에서도 탈출을 시도하되, 실제로 빈 방향만 0.8초 동안 유지한다.
 local function UpdateStuck(desired, dt)
     if unstickTimer > 0.0 then
         unstickTimer = unstickTimer - dt
-        return unstickDirection
+        if unstickDirection and not MovementBlocked(unstickDirection) then return unstickDirection end
+        unstickTimer, unstickDirection = 0.0, nil
     end
+    if not stuckCheckLocation then stuckCheckLocation = obj.Location end
     stuckTimer = stuckTimer + dt
     if stuckTimer < 1.0 then return nil end
     local moved = stuckCheckLocation and Horizontal(obj.Location - stuckCheckLocation):Length() or 99.0
     stuckTimer = 0.0
     stuckCheckLocation = obj.Location
-    if moved < 0.3 and separation:Length() < 0.3 then
-        local side = (math.random() < 0.5) and 90 or -90
-        unstickDirection = Rotate2D(desired, side)
-        unstickTimer = 0.8
-        return unstickDirection
+    if moved < 0.3 then
+        local side = (obj.UUID % 2 == 0) and 1 or -1
+        for _, angle in ipairs({ 90, -90, 130, -130, 180 }) do
+            local dir = ClearDirection(Rotate2D(desired, angle * side))
+            if dir then
+                unstickDirection, unstickTimer = dir, 0.8
+                return dir
+            end
+        end
     end
     return nil
 end
 
 local function NavigateTo(location, dt)
     if not cfg.useNavigation or navState == "none" then return false end
+    if navMoving then
+        if obj:IsNavigationBlocked() then
+            navMoving, navGoal = false, nil
+            navBlockedTimer = 1.0
+            return false
+        end
+        if not obj:IsNavigationMoving() then navMoving = false end
+    end
     navRepathTimer = navRepathTimer - dt
-    local moved = navGoal and Horizontal(location - navGoal):Length() or 99.0
-    if navMoving and navRepathTimer > 0.0 and moved < 1.5 then return true end
-    navRepathTimer = 0.4
+    if navMoving and navRepathTimer > 0.0 then return true end
+    -- 엔진의 0.75초 막힘 판정을 재요청으로 지우지 않는다. 움직이는 대상도 최대 1초마다 갱신한다.
+    navRepathTimer = 1.0
     -- 내비 목표는 바닥이어야 한다: 내비메시는 목표점을 위아래로 MaxStepHeight + 2셀(Zombie 0.2m)까지만 찾는다.
     -- 대상의 Location은 캡슐 중심(바닥에서 약 1m 위)이라 그대로 넘기면 GoalProjectionFailed가 난다.
     -- RaycastGround는 정적 지형만 맞으므로 대상 캡슐 안에서 쏴도 된다
@@ -1192,12 +1261,13 @@ function Core.ChaseTo(location, dt, direct, scale)
     UpdateSeparation(dt)
     local desired = Horizontal(location - obj.Location)
     local distance = desired:Length()
-    if distance < 0.05 then return false end
+    if distance < 0.05 then Core.Stop(); return false end
     desired = desired * (1.0 / distance)
 
     if navBlockedTimer > 0.0 then navBlockedTimer = navBlockedTimer - dt end
     if not direct and navBlockedTimer <= 0.0 and NavigateTo(location, dt) then
         -- 경로 이동이 몸을 돌리고 움직인다. 1.5초 동안 거의 못 움직였으면 (다른 적·소품에 막힘) 잠시 조향으로 빠져나온다
+        if not navProgressLocation then navProgressLocation = obj.Location end
         navProgressTimer = navProgressTimer + dt
         if navProgressTimer >= 1.5 then
             local moved = navProgressLocation and Horizontal(obj.Location - navProgressLocation):Length() or 99.0
@@ -1209,25 +1279,25 @@ function Core.ChaseTo(location, dt, direct, scale)
             end
         end
         -- 경로 방향(엔진이 같은 입력 벡터에 더한다)에 아군 분리 힘을 얹는다: 같은 길로 오는 적끼리 겹치지 않고 옆으로 벌어진다
-        local sep = separation
-        local sepLength = sep:Length()
-        if sepLength > 0.01 then
-            if sepLength > 1.0 then sep = sep * (1.0 / sepLength) end
-            obj:AddMovementInput(sep, cfg.separationWeight or 0.7)
+        if navMoving then
+            local sep = separation
+            local sepLength = sep:Length()
+            if sepLength > 0.01 then
+                if sepLength > 1.0 then sep = sep * (1.0 / sepLength) end
+                obj:AddMovementInput(sep, cfg.separationWeight or 0.7)
+            end
+            return true
         end
-        return true
     end
     navProgressTimer = 0.0
     navProgressLocation = nil
     CancelNav()
 
-    local dir = UpdateStuck(desired, dt) or SteerAround(desired, dt)
-    local sep = separation
-    if sep:Length() > 0.0 then
-        dir = Horizontal(dir + sep * 0.8)
-        if dir:Length() < 0.01 then dir = desired end
-        dir = dir:Normalize()
-    end
+    local combined = Horizontal(desired + separation * 0.8)
+    if combined:Length() < 0.01 then combined = desired end
+    combined = combined:Normalize()
+    local dir = UpdateStuck(combined, dt) or SteerAround(combined, dt)
+    if not dir then Core.Stop(); return false end
     Core.FaceDirection(dir)
     obj:AddMovementInput(dir, scale or 1.0)
     return false
@@ -1240,9 +1310,9 @@ function Core.StrafeTo(direction, dt, scale)
     local d = Horizontal(direction)
     if d:Length() < 0.001 then return false end
     d = d:Normalize()
-    if WallDistance(obj.Location + FVector(0, 0, 0.3), d, 1.5) then return false end
     d = Horizontal(d + separation * 0.6)
     if d:Length() < 0.01 then return false end
+    if MovementBlocked(d) then Core.Stop(); return false end
     obj:AddMovementInput(d:Normalize(), scale or 1.0)
     return true
 end
@@ -1257,7 +1327,7 @@ function Core.Tick(dt)
         poiseTimer = poiseTimer - dt
         if poiseTimer <= 0.0 then poiseDamage = 0.0 end
     end
-    if #projectiles > 0 then UpdateProjectiles(dt) end
+    if #projectiles > 0 then Core.TickProjectiles(dt) end
 end
 
 return Core

@@ -14,4 +14,6 @@ public:
     bool Repair(float Amount);
     bool IsDestroyed() const { return Health<=0; }
     FOnMechaDestroyedSignature OnMechaDestroyed;
+protected:
+    float GetMinimumHealthAfterHit() const override;
 };

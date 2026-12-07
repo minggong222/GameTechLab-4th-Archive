@@ -1,0 +1,2556 @@
+{
+  "Version": 2,
+  "ParentClass": "UUserWidget",
+  "DesignSize": [
+    1920,
+    1080
+  ],
+  "Root": {
+    "Class": "UCanvasPanel",
+    "Properties": {
+      "WidgetName": "Root",
+      "AlignmentX": 0,
+      "AlignmentY": 0,
+      "Anchors": {
+        "X": 0,
+        "Y": 0,
+        "Z": 1,
+        "W": 1
+      },
+      "Offsets": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0,
+        "W": 0
+      },
+      "RenderOpacity": 1,
+      "Visibility": 3,
+      "ZOrder": 0,
+      "bAutoSize": false
+    },
+    "Children": [
+      {
+        "Class": "UImage",
+        "Properties": {
+          "WidgetName": "Blackout",
+          "AlignmentX": 0,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0,
+            "Y": 0,
+            "Z": 1,
+            "W": 1
+          },
+          "Offsets": {
+            "X": 0,
+            "Y": 0,
+            "Z": 0,
+            "W": 0
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "TexturePath": "",
+          "ColorAndOpacity": {
+            "R": 0,
+            "G": 0,
+            "B": 0,
+            "A": 0
+          }
+        }
+      },
+      {
+        "Class": "UImage",
+        "Properties": {
+          "WidgetName": "Vignette",
+          "AlignmentX": 0,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0,
+            "Y": 0,
+            "Z": 1,
+            "W": 1
+          },
+          "Offsets": {
+            "X": 0,
+            "Y": 0,
+            "Z": 0,
+            "W": 0
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "TexturePath": "Textures/UI/Story/Vignette.png",
+          "ColorAndOpacity": {
+            "R": 0,
+            "G": 0,
+            "B": 0,
+            "A": 0
+          }
+        }
+      },
+      {
+        "Class": "UImage",
+        "Properties": {
+          "WidgetName": "MapBack",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0.5,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0.5,
+            "Z": 0.5,
+            "W": 0.5
+          },
+          "Offsets": {
+            "X": 0,
+            "Y": -90,
+            "Z": 1040,
+            "W": 580
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "TexturePath": "",
+          "ColorAndOpacity": {
+            "R": 0.01,
+            "G": 0.03,
+            "B": 0.04,
+            "A": 0
+          }
+        }
+      },
+      {
+        "Class": "UImage",
+        "Properties": {
+          "WidgetName": "MapGrid",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0.5,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0.5,
+            "Z": 0.5,
+            "W": 0.5
+          },
+          "Offsets": {
+            "X": 0,
+            "Y": -90,
+            "Z": 1000,
+            "W": 540
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "TexturePath": "Textures/UI/Story/MapGrid.png",
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          }
+        }
+      },
+      {
+        "Class": "UImage",
+        "Properties": {
+          "WidgetName": "MapEdgeTop",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0.5,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0.5,
+            "Z": 0.5,
+            "W": 0.5
+          },
+          "Offsets": {
+            "X": 0,
+            "Y": -360.0,
+            "Z": 1000,
+            "W": 2
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "TexturePath": "",
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          }
+        }
+      },
+      {
+        "Class": "UImage",
+        "Properties": {
+          "WidgetName": "MapEdgeBottom",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0.5,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0.5,
+            "Z": 0.5,
+            "W": 0.5
+          },
+          "Offsets": {
+            "X": 0,
+            "Y": 180.0,
+            "Z": 1000,
+            "W": 2
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "TexturePath": "",
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          }
+        }
+      },
+      {
+        "Class": "UImage",
+        "Properties": {
+          "WidgetName": "MapEdgeLeft",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0.5,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0.5,
+            "Z": 0.5,
+            "W": 0.5
+          },
+          "Offsets": {
+            "X": -500.0,
+            "Y": -90,
+            "Z": 2,
+            "W": 540
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "TexturePath": "",
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          }
+        }
+      },
+      {
+        "Class": "UImage",
+        "Properties": {
+          "WidgetName": "MapEdgeRight",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0.5,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0.5,
+            "Z": 0.5,
+            "W": 0.5
+          },
+          "Offsets": {
+            "X": 500.0,
+            "Y": -90,
+            "Z": 2,
+            "W": 540
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "TexturePath": "",
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          }
+        }
+      },
+      {
+        "Class": "UImage",
+        "Properties": {
+          "WidgetName": "MapScan",
+          "AlignmentX": 1,
+          "AlignmentY": 0.5,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0.5,
+            "Z": 0.5,
+            "W": 0.5
+          },
+          "Offsets": {
+            "X": -500.0,
+            "Y": -90,
+            "Z": 160,
+            "W": 540
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "TexturePath": "Textures/UI/Story/ScanLine.png",
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          }
+        }
+      },
+      {
+        "Class": "UTextBlock",
+        "Properties": {
+          "WidgetName": "MapTitle",
+          "AlignmentX": 0,
+          "AlignmentY": 1,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0.5,
+            "Z": 0.5,
+            "W": 0.5
+          },
+          "Offsets": {
+            "X": -500.0,
+            "Y": -378.0,
+            "Z": 800,
+            "W": 34
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "Text": "",
+          "FontPath": "Engine/Fonts/Pretendard.json",
+          "FontSize": 26,
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          },
+          "Justification": 0
+        }
+      },
+      {
+        "Class": "UTextBlock",
+        "Properties": {
+          "WidgetName": "MapSub",
+          "AlignmentX": 1,
+          "AlignmentY": 1,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0.5,
+            "Z": 0.5,
+            "W": 0.5
+          },
+          "Offsets": {
+            "X": 500.0,
+            "Y": -380.0,
+            "Z": 600,
+            "W": 26
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "Text": "",
+          "FontPath": "Engine/Fonts/Pretendard.json",
+          "FontSize": 18,
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          },
+          "Justification": 2
+        }
+      },
+      {
+        "Class": "UTextBlock",
+        "Properties": {
+          "WidgetName": "MapStatus",
+          "AlignmentX": 0,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0.5,
+            "Z": 0.5,
+            "W": 0.5
+          },
+          "Offsets": {
+            "X": -500.0,
+            "Y": 196.0,
+            "Z": 1100,
+            "W": 28
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "Text": "",
+          "FontPath": "Engine/Fonts/Pretendard.json",
+          "FontSize": 20,
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          },
+          "Justification": 0
+        }
+      },
+      {
+        "Class": "UImage",
+        "Properties": {
+          "WidgetName": "Ring",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0.5,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0.5,
+            "Z": 0.5,
+            "W": 0.5
+          },
+          "Offsets": {
+            "X": 270,
+            "Y": 15,
+            "Z": 160,
+            "W": 160
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "TexturePath": "Textures/UI/Story/Ring.png",
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          }
+        }
+      },
+      {
+        "Class": "UImage",
+        "Properties": {
+          "WidgetName": "OliveGlow",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0.5,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0.5,
+            "Z": 0.5,
+            "W": 0.5
+          },
+          "Offsets": {
+            "X": -20,
+            "Y": -70,
+            "Z": 90,
+            "W": 90
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "TexturePath": "Textures/UI/Story/Glow.png",
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          }
+        }
+      },
+      {
+        "Class": "UImage",
+        "Properties": {
+          "WidgetName": "OliveDot",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0.5,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0.5,
+            "Z": 0.5,
+            "W": 0.5
+          },
+          "Offsets": {
+            "X": -20,
+            "Y": -70,
+            "Z": 20,
+            "W": 20
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "TexturePath": "Textures/UI/Story/Dot.png",
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          }
+        }
+      },
+      {
+        "Class": "UTextBlock",
+        "Properties": {
+          "WidgetName": "OliveLabel",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0.5,
+            "Z": 0.5,
+            "W": 0.5
+          },
+          "Offsets": {
+            "X": -20,
+            "Y": -52,
+            "Z": 160,
+            "W": 24
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "Text": "",
+          "FontPath": "Engine/Fonts/Pretendard.json",
+          "FontSize": 16,
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          },
+          "Justification": 1
+        }
+      },
+      {
+        "Class": "UImage",
+        "Properties": {
+          "WidgetName": "Glow0",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0.5,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0.5,
+            "Z": 0.5,
+            "W": 0.5
+          },
+          "Offsets": {
+            "X": -340,
+            "Y": -220,
+            "Z": 96,
+            "W": 96
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "TexturePath": "Textures/UI/Story/Glow.png",
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          }
+        }
+      },
+      {
+        "Class": "UImage",
+        "Properties": {
+          "WidgetName": "Dot0",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0.5,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0.5,
+            "Z": 0.5,
+            "W": 0.5
+          },
+          "Offsets": {
+            "X": -340,
+            "Y": -220,
+            "Z": 22,
+            "W": 22
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "TexturePath": "Textures/UI/Story/Dot.png",
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          }
+        }
+      },
+      {
+        "Class": "UTextBlock",
+        "Properties": {
+          "WidgetName": "Label0",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0.5,
+            "Z": 0.5,
+            "W": 0.5
+          },
+          "Offsets": {
+            "X": -340,
+            "Y": -202,
+            "Z": 160,
+            "W": 24
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "Text": "",
+          "FontPath": "Engine/Fonts/Pretendard.json",
+          "FontSize": 16,
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          },
+          "Justification": 1
+        }
+      },
+      {
+        "Class": "UImage",
+        "Properties": {
+          "WidgetName": "Glow1",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0.5,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0.5,
+            "Z": 0.5,
+            "W": 0.5
+          },
+          "Offsets": {
+            "X": -225,
+            "Y": -55,
+            "Z": 96,
+            "W": 96
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "TexturePath": "Textures/UI/Story/Glow.png",
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          }
+        }
+      },
+      {
+        "Class": "UImage",
+        "Properties": {
+          "WidgetName": "Dot1",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0.5,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0.5,
+            "Z": 0.5,
+            "W": 0.5
+          },
+          "Offsets": {
+            "X": -225,
+            "Y": -55,
+            "Z": 22,
+            "W": 22
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "TexturePath": "Textures/UI/Story/Dot.png",
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          }
+        }
+      },
+      {
+        "Class": "UTextBlock",
+        "Properties": {
+          "WidgetName": "Label1",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0.5,
+            "Z": 0.5,
+            "W": 0.5
+          },
+          "Offsets": {
+            "X": -225,
+            "Y": -37,
+            "Z": 160,
+            "W": 24
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "Text": "",
+          "FontPath": "Engine/Fonts/Pretendard.json",
+          "FontSize": 16,
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          },
+          "Justification": 1
+        }
+      },
+      {
+        "Class": "UImage",
+        "Properties": {
+          "WidgetName": "Glow2",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0.5,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0.5,
+            "Z": 0.5,
+            "W": 0.5
+          },
+          "Offsets": {
+            "X": -80,
+            "Y": -265,
+            "Z": 96,
+            "W": 96
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "TexturePath": "Textures/UI/Story/Glow.png",
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          }
+        }
+      },
+      {
+        "Class": "UImage",
+        "Properties": {
+          "WidgetName": "Dot2",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0.5,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0.5,
+            "Z": 0.5,
+            "W": 0.5
+          },
+          "Offsets": {
+            "X": -80,
+            "Y": -265,
+            "Z": 22,
+            "W": 22
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "TexturePath": "Textures/UI/Story/Dot.png",
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          }
+        }
+      },
+      {
+        "Class": "UTextBlock",
+        "Properties": {
+          "WidgetName": "Label2",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0.5,
+            "Z": 0.5,
+            "W": 0.5
+          },
+          "Offsets": {
+            "X": -80,
+            "Y": -247,
+            "Z": 160,
+            "W": 24
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "Text": "",
+          "FontPath": "Engine/Fonts/Pretendard.json",
+          "FontSize": 16,
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          },
+          "Justification": 1
+        }
+      },
+      {
+        "Class": "UImage",
+        "Properties": {
+          "WidgetName": "Glow3",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0.5,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0.5,
+            "Z": 0.5,
+            "W": 0.5
+          },
+          "Offsets": {
+            "X": 35,
+            "Y": 60,
+            "Z": 96,
+            "W": 96
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "TexturePath": "Textures/UI/Story/Glow.png",
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          }
+        }
+      },
+      {
+        "Class": "UImage",
+        "Properties": {
+          "WidgetName": "Dot3",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0.5,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0.5,
+            "Z": 0.5,
+            "W": 0.5
+          },
+          "Offsets": {
+            "X": 35,
+            "Y": 60,
+            "Z": 22,
+            "W": 22
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "TexturePath": "Textures/UI/Story/Dot.png",
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          }
+        }
+      },
+      {
+        "Class": "UTextBlock",
+        "Properties": {
+          "WidgetName": "Label3",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0.5,
+            "Z": 0.5,
+            "W": 0.5
+          },
+          "Offsets": {
+            "X": 35,
+            "Y": 78,
+            "Z": 160,
+            "W": 24
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "Text": "",
+          "FontPath": "Engine/Fonts/Pretendard.json",
+          "FontSize": 16,
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          },
+          "Justification": 1
+        }
+      },
+      {
+        "Class": "UImage",
+        "Properties": {
+          "WidgetName": "Glow4",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0.5,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0.5,
+            "Z": 0.5,
+            "W": 0.5
+          },
+          "Offsets": {
+            "X": 135,
+            "Y": -145,
+            "Z": 96,
+            "W": 96
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "TexturePath": "Textures/UI/Story/Glow.png",
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          }
+        }
+      },
+      {
+        "Class": "UImage",
+        "Properties": {
+          "WidgetName": "Dot4",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0.5,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0.5,
+            "Z": 0.5,
+            "W": 0.5
+          },
+          "Offsets": {
+            "X": 135,
+            "Y": -145,
+            "Z": 22,
+            "W": 22
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "TexturePath": "Textures/UI/Story/Dot.png",
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          }
+        }
+      },
+      {
+        "Class": "UTextBlock",
+        "Properties": {
+          "WidgetName": "Label4",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0.5,
+            "Z": 0.5,
+            "W": 0.5
+          },
+          "Offsets": {
+            "X": 135,
+            "Y": -127,
+            "Z": 160,
+            "W": 24
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "Text": "",
+          "FontPath": "Engine/Fonts/Pretendard.json",
+          "FontSize": 16,
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          },
+          "Justification": 1
+        }
+      },
+      {
+        "Class": "UImage",
+        "Properties": {
+          "WidgetName": "Glow5",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0.5,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0.5,
+            "Z": 0.5,
+            "W": 0.5
+          },
+          "Offsets": {
+            "X": 270,
+            "Y": 15,
+            "Z": 96,
+            "W": 96
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "TexturePath": "Textures/UI/Story/Glow.png",
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          }
+        }
+      },
+      {
+        "Class": "UImage",
+        "Properties": {
+          "WidgetName": "Dot5",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0.5,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0.5,
+            "Z": 0.5,
+            "W": 0.5
+          },
+          "Offsets": {
+            "X": 270,
+            "Y": 15,
+            "Z": 22,
+            "W": 22
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "TexturePath": "Textures/UI/Story/Dot.png",
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          }
+        }
+      },
+      {
+        "Class": "UTextBlock",
+        "Properties": {
+          "WidgetName": "Label5",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0.5,
+            "Z": 0.5,
+            "W": 0.5
+          },
+          "Offsets": {
+            "X": 270,
+            "Y": 33,
+            "Z": 160,
+            "W": 24
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "Text": "",
+          "FontPath": "Engine/Fonts/Pretendard.json",
+          "FontSize": 16,
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          },
+          "Justification": 1
+        }
+      },
+      {
+        "Class": "UImage",
+        "Properties": {
+          "WidgetName": "Glow6",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0.5,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0.5,
+            "Z": 0.5,
+            "W": 0.5
+          },
+          "Offsets": {
+            "X": 350,
+            "Y": -240,
+            "Z": 96,
+            "W": 96
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "TexturePath": "Textures/UI/Story/Glow.png",
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          }
+        }
+      },
+      {
+        "Class": "UImage",
+        "Properties": {
+          "WidgetName": "Dot6",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0.5,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0.5,
+            "Z": 0.5,
+            "W": 0.5
+          },
+          "Offsets": {
+            "X": 350,
+            "Y": -240,
+            "Z": 22,
+            "W": 22
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "TexturePath": "Textures/UI/Story/Dot.png",
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          }
+        }
+      },
+      {
+        "Class": "UTextBlock",
+        "Properties": {
+          "WidgetName": "Label6",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0.5,
+            "Z": 0.5,
+            "W": 0.5
+          },
+          "Offsets": {
+            "X": 350,
+            "Y": -222,
+            "Z": 160,
+            "W": 24
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "Text": "",
+          "FontPath": "Engine/Fonts/Pretendard.json",
+          "FontSize": 16,
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          },
+          "Justification": 1
+        }
+      },
+      {
+        "Class": "UImage",
+        "Properties": {
+          "WidgetName": "Glow7",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0.5,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0.5,
+            "Z": 0.5,
+            "W": 0.5
+          },
+          "Offsets": {
+            "X": -300,
+            "Y": 80,
+            "Z": 96,
+            "W": 96
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "TexturePath": "Textures/UI/Story/Glow.png",
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          }
+        }
+      },
+      {
+        "Class": "UImage",
+        "Properties": {
+          "WidgetName": "Dot7",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0.5,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0.5,
+            "Z": 0.5,
+            "W": 0.5
+          },
+          "Offsets": {
+            "X": -300,
+            "Y": 80,
+            "Z": 22,
+            "W": 22
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "TexturePath": "Textures/UI/Story/Dot.png",
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          }
+        }
+      },
+      {
+        "Class": "UTextBlock",
+        "Properties": {
+          "WidgetName": "Label7",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0.5,
+            "Z": 0.5,
+            "W": 0.5
+          },
+          "Offsets": {
+            "X": -300,
+            "Y": 98,
+            "Z": 160,
+            "W": 24
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "Text": "",
+          "FontPath": "Engine/Fonts/Pretendard.json",
+          "FontSize": 16,
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          },
+          "Justification": 1
+        }
+      },
+      {
+        "Class": "UTextBlock",
+        "Properties": {
+          "WidgetName": "Title",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0.5,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0.5,
+            "Z": 0.5,
+            "W": 0.5
+          },
+          "Offsets": {
+            "X": 0,
+            "Y": -30,
+            "Z": 1600,
+            "W": 150
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "Text": "PROTOCOL : GTL",
+          "FontPath": "Engine/Fonts/Pretendard.json",
+          "FontSize": 124,
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          },
+          "Justification": 1
+        }
+      },
+      {
+        "Class": "UImage",
+        "Properties": {
+          "WidgetName": "TitleLine",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0.5,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0.5,
+            "Z": 0.5,
+            "W": 0.5
+          },
+          "Offsets": {
+            "X": 0,
+            "Y": 52,
+            "Z": 0,
+            "W": 2
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "TexturePath": "Textures/UI/Story/PanelFade.png",
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          }
+        }
+      },
+      {
+        "Class": "UTextBlock",
+        "Properties": {
+          "WidgetName": "TitleSub",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0.5,
+            "Z": 0.5,
+            "W": 0.5
+          },
+          "Offsets": {
+            "X": 0,
+            "Y": 70,
+            "Z": 1400,
+            "W": 40
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "Text": "",
+          "FontPath": "Engine/Fonts/Pretendard.json",
+          "FontSize": 28,
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          },
+          "Justification": 1
+        }
+      },
+      {
+        "Class": "UTextBlock",
+        "Properties": {
+          "WidgetName": "CreditBig0",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0,
+            "Z": 0.5,
+            "W": 0
+          },
+          "Offsets": {
+            "X": 0,
+            "Y": 2000,
+            "Z": 1500,
+            "W": 98
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "Text": "",
+          "FontPath": "Engine/Fonts/Pretendard.json",
+          "FontSize": 68,
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          },
+          "Justification": 1
+        }
+      },
+      {
+        "Class": "UTextBlock",
+        "Properties": {
+          "WidgetName": "CreditBig1",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0,
+            "Z": 0.5,
+            "W": 0
+          },
+          "Offsets": {
+            "X": 0,
+            "Y": 2000,
+            "Z": 1500,
+            "W": 98
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "Text": "",
+          "FontPath": "Engine/Fonts/Pretendard.json",
+          "FontSize": 68,
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          },
+          "Justification": 1
+        }
+      },
+      {
+        "Class": "UTextBlock",
+        "Properties": {
+          "WidgetName": "CreditHead0",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0,
+            "Z": 0.5,
+            "W": 0
+          },
+          "Offsets": {
+            "X": 0,
+            "Y": 2000,
+            "Z": 1500,
+            "W": 31
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "Text": "",
+          "FontPath": "Engine/Fonts/Pretendard.json",
+          "FontSize": 22,
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          },
+          "Justification": 1
+        }
+      },
+      {
+        "Class": "UTextBlock",
+        "Properties": {
+          "WidgetName": "CreditHead1",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0,
+            "Z": 0.5,
+            "W": 0
+          },
+          "Offsets": {
+            "X": 0,
+            "Y": 2000,
+            "Z": 1500,
+            "W": 31
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "Text": "",
+          "FontPath": "Engine/Fonts/Pretendard.json",
+          "FontSize": 22,
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          },
+          "Justification": 1
+        }
+      },
+      {
+        "Class": "UTextBlock",
+        "Properties": {
+          "WidgetName": "CreditHead2",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0,
+            "Z": 0.5,
+            "W": 0
+          },
+          "Offsets": {
+            "X": 0,
+            "Y": 2000,
+            "Z": 1500,
+            "W": 31
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "Text": "",
+          "FontPath": "Engine/Fonts/Pretendard.json",
+          "FontSize": 22,
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          },
+          "Justification": 1
+        }
+      },
+      {
+        "Class": "UTextBlock",
+        "Properties": {
+          "WidgetName": "CreditHead3",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0,
+            "Z": 0.5,
+            "W": 0
+          },
+          "Offsets": {
+            "X": 0,
+            "Y": 2000,
+            "Z": 1500,
+            "W": 31
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "Text": "",
+          "FontPath": "Engine/Fonts/Pretendard.json",
+          "FontSize": 22,
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          },
+          "Justification": 1
+        }
+      },
+      {
+        "Class": "UTextBlock",
+        "Properties": {
+          "WidgetName": "CreditHead4",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0,
+            "Z": 0.5,
+            "W": 0
+          },
+          "Offsets": {
+            "X": 0,
+            "Y": 2000,
+            "Z": 1500,
+            "W": 31
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "Text": "",
+          "FontPath": "Engine/Fonts/Pretendard.json",
+          "FontSize": 22,
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          },
+          "Justification": 1
+        }
+      },
+      {
+        "Class": "UTextBlock",
+        "Properties": {
+          "WidgetName": "CreditHead5",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0,
+            "Z": 0.5,
+            "W": 0
+          },
+          "Offsets": {
+            "X": 0,
+            "Y": 2000,
+            "Z": 1500,
+            "W": 31
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "Text": "",
+          "FontPath": "Engine/Fonts/Pretendard.json",
+          "FontSize": 22,
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          },
+          "Justification": 1
+        }
+      },
+      {
+        "Class": "UTextBlock",
+        "Properties": {
+          "WidgetName": "CreditHead6",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0,
+            "Z": 0.5,
+            "W": 0
+          },
+          "Offsets": {
+            "X": 0,
+            "Y": 2000,
+            "Z": 1500,
+            "W": 31
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "Text": "",
+          "FontPath": "Engine/Fonts/Pretendard.json",
+          "FontSize": 22,
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          },
+          "Justification": 1
+        }
+      },
+      {
+        "Class": "UTextBlock",
+        "Properties": {
+          "WidgetName": "CreditHead7",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0,
+            "Z": 0.5,
+            "W": 0
+          },
+          "Offsets": {
+            "X": 0,
+            "Y": 2000,
+            "Z": 1500,
+            "W": 31
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "Text": "",
+          "FontPath": "Engine/Fonts/Pretendard.json",
+          "FontSize": 22,
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          },
+          "Justification": 1
+        }
+      },
+      {
+        "Class": "UTextBlock",
+        "Properties": {
+          "WidgetName": "CreditName0",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0,
+            "Z": 0.5,
+            "W": 0
+          },
+          "Offsets": {
+            "X": 0,
+            "Y": 2000,
+            "Z": 1500,
+            "W": 58
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "Text": "",
+          "FontPath": "Engine/Fonts/Pretendard.json",
+          "FontSize": 40,
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          },
+          "Justification": 1
+        }
+      },
+      {
+        "Class": "UTextBlock",
+        "Properties": {
+          "WidgetName": "CreditName1",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0,
+            "Z": 0.5,
+            "W": 0
+          },
+          "Offsets": {
+            "X": 0,
+            "Y": 2000,
+            "Z": 1500,
+            "W": 58
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "Text": "",
+          "FontPath": "Engine/Fonts/Pretendard.json",
+          "FontSize": 40,
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          },
+          "Justification": 1
+        }
+      },
+      {
+        "Class": "UTextBlock",
+        "Properties": {
+          "WidgetName": "CreditName2",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0,
+            "Z": 0.5,
+            "W": 0
+          },
+          "Offsets": {
+            "X": 0,
+            "Y": 2000,
+            "Z": 1500,
+            "W": 58
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "Text": "",
+          "FontPath": "Engine/Fonts/Pretendard.json",
+          "FontSize": 40,
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          },
+          "Justification": 1
+        }
+      },
+      {
+        "Class": "UTextBlock",
+        "Properties": {
+          "WidgetName": "CreditName3",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0,
+            "Z": 0.5,
+            "W": 0
+          },
+          "Offsets": {
+            "X": 0,
+            "Y": 2000,
+            "Z": 1500,
+            "W": 58
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "Text": "",
+          "FontPath": "Engine/Fonts/Pretendard.json",
+          "FontSize": 40,
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          },
+          "Justification": 1
+        }
+      },
+      {
+        "Class": "UTextBlock",
+        "Properties": {
+          "WidgetName": "CreditName4",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0,
+            "Z": 0.5,
+            "W": 0
+          },
+          "Offsets": {
+            "X": 0,
+            "Y": 2000,
+            "Z": 1500,
+            "W": 58
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "Text": "",
+          "FontPath": "Engine/Fonts/Pretendard.json",
+          "FontSize": 40,
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          },
+          "Justification": 1
+        }
+      },
+      {
+        "Class": "UTextBlock",
+        "Properties": {
+          "WidgetName": "CreditName5",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0,
+            "Z": 0.5,
+            "W": 0
+          },
+          "Offsets": {
+            "X": 0,
+            "Y": 2000,
+            "Z": 1500,
+            "W": 58
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "Text": "",
+          "FontPath": "Engine/Fonts/Pretendard.json",
+          "FontSize": 40,
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          },
+          "Justification": 1
+        }
+      },
+      {
+        "Class": "UTextBlock",
+        "Properties": {
+          "WidgetName": "CreditName6",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0,
+            "Z": 0.5,
+            "W": 0
+          },
+          "Offsets": {
+            "X": 0,
+            "Y": 2000,
+            "Z": 1500,
+            "W": 58
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "Text": "",
+          "FontPath": "Engine/Fonts/Pretendard.json",
+          "FontSize": 40,
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          },
+          "Justification": 1
+        }
+      },
+      {
+        "Class": "UTextBlock",
+        "Properties": {
+          "WidgetName": "CreditName7",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0,
+            "Z": 0.5,
+            "W": 0
+          },
+          "Offsets": {
+            "X": 0,
+            "Y": 2000,
+            "Z": 1500,
+            "W": 58
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "Text": "",
+          "FontPath": "Engine/Fonts/Pretendard.json",
+          "FontSize": 40,
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          },
+          "Justification": 1
+        }
+      },
+      {
+        "Class": "UTextBlock",
+        "Properties": {
+          "WidgetName": "CreditName8",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0,
+            "Z": 0.5,
+            "W": 0
+          },
+          "Offsets": {
+            "X": 0,
+            "Y": 2000,
+            "Z": 1500,
+            "W": 58
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "Text": "",
+          "FontPath": "Engine/Fonts/Pretendard.json",
+          "FontSize": 40,
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          },
+          "Justification": 1
+        }
+      },
+      {
+        "Class": "UTextBlock",
+        "Properties": {
+          "WidgetName": "CreditName9",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0,
+            "Z": 0.5,
+            "W": 0
+          },
+          "Offsets": {
+            "X": 0,
+            "Y": 2000,
+            "Z": 1500,
+            "W": 58
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "Text": "",
+          "FontPath": "Engine/Fonts/Pretendard.json",
+          "FontSize": 40,
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          },
+          "Justification": 1
+        }
+      },
+      {
+        "Class": "UTextBlock",
+        "Properties": {
+          "WidgetName": "CreditSmall0",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0,
+            "Z": 0.5,
+            "W": 0
+          },
+          "Offsets": {
+            "X": 0,
+            "Y": 2000,
+            "Z": 1500,
+            "W": 34
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "Text": "",
+          "FontPath": "Engine/Fonts/Pretendard.json",
+          "FontSize": 24,
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          },
+          "Justification": 1
+        }
+      },
+      {
+        "Class": "UTextBlock",
+        "Properties": {
+          "WidgetName": "CreditSmall1",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0,
+            "Z": 0.5,
+            "W": 0
+          },
+          "Offsets": {
+            "X": 0,
+            "Y": 2000,
+            "Z": 1500,
+            "W": 34
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "Text": "",
+          "FontPath": "Engine/Fonts/Pretendard.json",
+          "FontSize": 24,
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          },
+          "Justification": 1
+        }
+      },
+      {
+        "Class": "UTextBlock",
+        "Properties": {
+          "WidgetName": "CreditSmall2",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0,
+            "Z": 0.5,
+            "W": 0
+          },
+          "Offsets": {
+            "X": 0,
+            "Y": 2000,
+            "Z": 1500,
+            "W": 34
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "Text": "",
+          "FontPath": "Engine/Fonts/Pretendard.json",
+          "FontSize": 24,
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          },
+          "Justification": 1
+        }
+      },
+      {
+        "Class": "UTextBlock",
+        "Properties": {
+          "WidgetName": "CreditSmall3",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0,
+            "Z": 0.5,
+            "W": 0
+          },
+          "Offsets": {
+            "X": 0,
+            "Y": 2000,
+            "Z": 1500,
+            "W": 34
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "Text": "",
+          "FontPath": "Engine/Fonts/Pretendard.json",
+          "FontSize": 24,
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          },
+          "Justification": 1
+        }
+      },
+      {
+        "Class": "UTextBlock",
+        "Properties": {
+          "WidgetName": "CreditSmall4",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0,
+            "Z": 0.5,
+            "W": 0
+          },
+          "Offsets": {
+            "X": 0,
+            "Y": 2000,
+            "Z": 1500,
+            "W": 34
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "Text": "",
+          "FontPath": "Engine/Fonts/Pretendard.json",
+          "FontSize": 24,
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          },
+          "Justification": 1
+        }
+      },
+      {
+        "Class": "UTextBlock",
+        "Properties": {
+          "WidgetName": "CreditSmall5",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0,
+            "Z": 0.5,
+            "W": 0
+          },
+          "Offsets": {
+            "X": 0,
+            "Y": 2000,
+            "Z": 1500,
+            "W": 34
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "Text": "",
+          "FontPath": "Engine/Fonts/Pretendard.json",
+          "FontSize": 24,
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          },
+          "Justification": 1
+        }
+      },
+      {
+        "Class": "UTextBlock",
+        "Properties": {
+          "WidgetName": "CreditSmall6",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0,
+            "Z": 0.5,
+            "W": 0
+          },
+          "Offsets": {
+            "X": 0,
+            "Y": 2000,
+            "Z": 1500,
+            "W": 34
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "Text": "",
+          "FontPath": "Engine/Fonts/Pretendard.json",
+          "FontSize": 24,
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          },
+          "Justification": 1
+        }
+      },
+      {
+        "Class": "UTextBlock",
+        "Properties": {
+          "WidgetName": "CreditSmall7",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0,
+            "Z": 0.5,
+            "W": 0
+          },
+          "Offsets": {
+            "X": 0,
+            "Y": 2000,
+            "Z": 1500,
+            "W": 34
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "Text": "",
+          "FontPath": "Engine/Fonts/Pretendard.json",
+          "FontSize": 24,
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          },
+          "Justification": 1
+        }
+      },
+      {
+        "Class": "UTextBlock",
+        "Properties": {
+          "WidgetName": "CreditSmall8",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0,
+            "Z": 0.5,
+            "W": 0
+          },
+          "Offsets": {
+            "X": 0,
+            "Y": 2000,
+            "Z": 1500,
+            "W": 34
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "Text": "",
+          "FontPath": "Engine/Fonts/Pretendard.json",
+          "FontSize": 24,
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          },
+          "Justification": 1
+        }
+      },
+      {
+        "Class": "UTextBlock",
+        "Properties": {
+          "WidgetName": "CreditSmall9",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0,
+            "Z": 0.5,
+            "W": 0
+          },
+          "Offsets": {
+            "X": 0,
+            "Y": 2000,
+            "Z": 1500,
+            "W": 34
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "Text": "",
+          "FontPath": "Engine/Fonts/Pretendard.json",
+          "FontSize": 24,
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          },
+          "Justification": 1
+        }
+      },
+      {
+        "Class": "UImage",
+        "Properties": {
+          "WidgetName": "LetterTop",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0,
+            "Z": 0.5,
+            "W": 0
+          },
+          "Offsets": {
+            "X": 0,
+            "Y": 0,
+            "Z": 4000,
+            "W": 0
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "TexturePath": "",
+          "ColorAndOpacity": {
+            "R": 0,
+            "G": 0,
+            "B": 0,
+            "A": 1
+          }
+        }
+      },
+      {
+        "Class": "UImage",
+        "Properties": {
+          "WidgetName": "LetterBottom",
+          "AlignmentX": 0.5,
+          "AlignmentY": 1,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 1,
+            "Z": 0.5,
+            "W": 1
+          },
+          "Offsets": {
+            "X": 0,
+            "Y": 0,
+            "Z": 4000,
+            "W": 0
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "TexturePath": "",
+          "ColorAndOpacity": {
+            "R": 0,
+            "G": 0,
+            "B": 0,
+            "A": 1
+          }
+        }
+      },
+      {
+        "Class": "UImage",
+        "Properties": {
+          "WidgetName": "Fade",
+          "AlignmentX": 0,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0,
+            "Y": 0,
+            "Z": 1,
+            "W": 1
+          },
+          "Offsets": {
+            "X": 0,
+            "Y": 0,
+            "Z": 0,
+            "W": 0
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "TexturePath": "",
+          "ColorAndOpacity": {
+            "R": 0,
+            "G": 0,
+            "B": 0,
+            "A": 0
+          }
+        }
+      },
+      {
+        "Class": "UTextBlock",
+        "Properties": {
+          "WidgetName": "Hint",
+          "AlignmentX": 1,
+          "AlignmentY": 1,
+          "Anchors": {
+            "X": 1,
+            "Y": 1,
+            "Z": 1,
+            "W": 1
+          },
+          "Offsets": {
+            "X": -48,
+            "Y": -36,
+            "Z": 400,
+            "W": 26
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "Text": "",
+          "FontPath": "Engine/Fonts/Pretendard.json",
+          "FontSize": 17,
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 0
+          },
+          "Justification": 2
+        }
+      }
+    ]
+  }
+}
