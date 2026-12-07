@@ -143,6 +143,7 @@ public:
 
 	// 지금까지 만든 수 / 살아 있는 수 / 풀에서 쉬는 수 (디버그용, 플레이 중에만 의미 있음)
 	int32 GetSpawnedCount() const { return SpawnedCount; }
+	bool HasPlayerPassed() const { return bPlayerPassed; }
 	int32 GetAliveCount() const;
 	// 지금 Count마리를 MaxAlive·활성화 조건과 상관없이 한꺼번에 만들고, 그 뒤로는 더 만들지 않는다
 	// (TotalSpawnCount = 지금까지 만든 수 + Count). 자리가 없어 못 만든 수는 평소 주기대로 채운다. 실제로 만든 수를 돌려준다.
