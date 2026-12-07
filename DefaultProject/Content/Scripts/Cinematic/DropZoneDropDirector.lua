@@ -30,23 +30,22 @@ local CREDIT_LAYOUT = {
 }
 
 local PREVIEW_KEY = "DropZoneIntroEnemyPreview"
-local MARK_NAME = "Cine_Drop_Mark1"
+local MARK_NAME = "Cine_Drop_Mark1" -- 선실에 고정 배치
+local LANDING_MARK_NAME = "Cine_Drop_LandingOlive" -- 착륙 지면에 미리 배치
 local PARACHUTE_NAME = "Cine_Drop_Parachute"
-local JUMP_TIME = 9.6
-local PARACHUTE_TIME = 12.6
-local LAND_CUT_TIME = 14.6
+-- DropZoneDrop.sequence의 현재 카메라 컷 기준(28.4초 버전).
+local JUMP_TIME = 19.6
+local PARACHUTE_TIME = 22.8
+local LAND_CUT_TIME = 24.8
 -- Lua 표시 갱신과 시퀀서 카메라 컷의 프레임 차이를 가리도록 미리 전환한다.
 local PARACHUTE_VISIBILITY_LEAD = 0.2
 local PARACHUTE_SHOW_TIME = PARACHUTE_TIME - PARACHUTE_VISIBILITY_LEAD
 local PARACHUTE_HIDE_TIME = LAND_CUT_TIME - PARACHUTE_VISIBILITY_LEAD
--- Main.scene의 Olive 메시 보정(-100 * 0.01 = -1m)을 유지하므로 액터 원점은 발보다 1m 높다.
-local LANDING = FVector(12.0, -42.45, 1.035)
 local BOOT_NAMES = { "Cine_Drop_BootL", "Cine_Drop_BootR" }
 local SQUAD_DOTS = 8
 local DOT_TIMES = { 7.4, 8.0, 8.5, 9.05, 9.5, 9.9, 10.25, 10.6 } -- 아군 신호가 붉게 바뀌는 시각 (대사 3과 함께)
 local MAP_FROM, MAP_TO = 4.2, 12.0  -- 작전 지도 컷
 local LAMP_SWITCH = 16.4
-local CABIN_POSITION = FVector(12.0, -95.8, 69.5)
 
 local SHIP_PARTS = {
     "Cine_Ship_Floor", "Cine_Ship_Ceiling", "Cine_Ship_WallL", "Cine_Ship_WallR", "Cine_Ship_WallFront",
@@ -108,6 +107,7 @@ local function cleanup()
     for _, name in ipairs(SHIP_PARTS) do setVisible(name, false) end
     SetGameValue(PREVIEW_KEY, 0)
     setVisible(MARK_NAME, false)
+    setVisible(LANDING_MARK_NAME, false)
     setVisible(PARACHUTE_NAME, false)
     for _, name in ipairs(BOOT_NAMES) do setVisible(name, false) end
     SetGameValue("DropZoneIntroHideViewModel", 0)
@@ -151,10 +151,9 @@ local function updateReturnFade(dt)
 end
 
 local function resetSet()
-    local olive = GetActorByName(MARK_NAME)
-    if olive then olive.Location = CABIN_POSITION end
     for _, name in ipairs(BOOT_NAMES) do setVisible(name, false) end
     setVisible(MARK_NAME, true)
+    setVisible(LANDING_MARK_NAME, false)
     setVisible(PARACHUTE_NAME, false)
     for _, name in ipairs(SHIP_PARTS) do setVisible(name, true) end
     setVisible("Cine_Ship_LampGreen", false)
@@ -169,12 +168,9 @@ local function updateEvents(t)
         title:SetOffsets(credit.x, credit.y - 1080 + credit.height, credit.width, credit.height)
     end
 
-    -- Olive는 선실에서 움직이지 않는다. 낙하 중에는 숨기고 착륙 컷에서만 지면으로 옮긴다.
-    once("landPose", LAND_CUT_TIME, t, function()
-        local olive = GetActorByName(MARK_NAME)
-        if olive then olive.Location = LANDING end
-    end)
-    setVisible(MARK_NAME, t < JUMP_TIME or t >= LAND_CUT_TIME)
+    -- 두 Olive는 씬에 미리 배치되어 있다. 위치를 옮기지 않고 표시만 전환한다.
+    setVisible(MARK_NAME, t < JUMP_TIME)
+    setVisible(LANDING_MARK_NAME, t >= PARACHUTE_HIDE_TIME)
     setVisible(PARACHUTE_NAME, t >= PARACHUTE_SHOW_TIME and t < PARACHUTE_HIDE_TIME)
 
     -- 작전 지도: 아군 신호가 차례로 붉게, 게이트 표시는 깜빡임
