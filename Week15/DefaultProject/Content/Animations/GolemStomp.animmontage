@@ -1,0 +1,20 @@
+{
+  "BlendInTime": 0.12,
+  "BlendOutTime": 0.25,
+  "Loop": false,
+  "Notifies": [],
+  "PlayRate": 1.0,
+  "Sections": [
+    {
+      "EndTime": 1.6,
+      "Name": "Default",
+      "NextSection": "",
+      "StartTime": 0.0
+    }
+  ],
+  "Sequence": "FBX/BossGolem/BossGolem_root_Stomp.anim.bin",
+  "Skeleton": "FBX/BossGolem/BossGolem.fbx.bin",
+  "Slot": "FullBody",
+  "Version": 1,
+  "PreviewMesh": "FBX/BossGolem/BossGolem.fbx.bin"
+}

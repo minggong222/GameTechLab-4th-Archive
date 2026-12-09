@@ -36,7 +36,7 @@
 | 01 | 2D 생존 게임 | [Week01](./Week01) · 코드 · 상세 README |
 | 02 | 3D 엔진과 기즈모 | [Week02](./Week02) · 코드 · 상세 README |
 | 03 | 텍스처와 와이어프레임 | [Week03](./Week03) · 코드 · 상세 README |
-| 04 | OBJ와 다중 뷰포트 | [Week04](./Week04) · 주차 소개 · 🔒 코드 비공개 |
+| 04 | OBJ와 다중 뷰포트 | [Week04](./Week04) · 코드 · 상세 README |
 | 05 | 렌더링 최적화 | [Week05](./Week05) · 코드 · 상세 README |
 | 06 | Play in Editor | [Week06](./Week06) · 코드 · 상세 README |
 | 07 | 포워드 라이팅 | [Week07](./Week07) · 코드 · 상세 README |
@@ -47,7 +47,7 @@
 | 12 | 파티클 에디터 | [Week12](./Week12) · 코드 · 상세 README |
 | 13 | PhysX와 피사계 심도 | [Week13](./Week13) · 코드 · 상세 README |
 | 14 | 지형과 내비게이션 | [Week14](./Week14) · 코드 · 상세 README |
-| 15 | 최종 게임 | [Week15](./Week15) · 주차 소개 · 🔒 코드 비공개 |
+| 15 | 최종 게임 | [Week15](./Week15) · 코드 · 상세 README |
 | 15+ | 엔진 문서화 | [Week15Plus](./Week15Plus) · 엔진 설계와 API 문서 안내 |
 
 ## 주차별 수행 내역
@@ -154,5 +154,3 @@ git clone --recurse-submodules https://github.com/minggong222/GameTechLab-4th-Ar
 cd GameTechLab-4th-Archive
 git lfs pull
 ```
-
-04·15주차는 공개 소개를 읽을 수 있으며, 소스와 상세 README는 권한이 있는 계정에서 각 비공개 미러로 열 수 있습니다.

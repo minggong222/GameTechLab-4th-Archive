@@ -1,0 +1,6 @@
+newmtl Gradient
+Kd 0.500 0.570 0.610
+Ks 0.060 0.060 0.060
+Ns 24.0
+map_Kd ../../../Textures/DropZone/MainQuarry/WornPlate_Color.png
+map_bump ../../../Textures/DropZone/MainQuarry/WornPlate_Normal.png

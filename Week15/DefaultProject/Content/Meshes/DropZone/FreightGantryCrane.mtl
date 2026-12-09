@@ -1,0 +1,45 @@
+newmtl M_sf-hangar-crane-equipment-kit_gantry-beacon
+Kd 1.000 0.350 0.060
+
+newmtl M_sf-hangar-crane-equipment-kit_gantry-deck
+Kd 0.75 0.54 0.20
+map_Kd ../../Textures/DropZone/Expansion/Crane/deck_BaseColor.png
+map_bump ../../Textures/DropZone/Expansion/Crane/deck_Normal.png
+
+newmtl M_sf-hangar-crane-equipment-kit_gantry-drum
+Kd 0.760 0.740 0.680
+map_Kd ../../Textures/DropZone/Expansion/Crane/drum_BaseColor.png
+map_bump ../../Textures/DropZone/Expansion/Crane/drum_Normal.png
+
+newmtl M_sf-hangar-crane-equipment-kit_gantry-frame
+Kd 0.54 0.39 0.18
+map_Kd ../../Textures/DropZone/Expansion/Crane/frame_BaseColor.png
+map_bump ../../Textures/DropZone/Expansion/Crane/frame_Normal.png
+
+newmtl M_sf-hangar-crane-equipment-kit_gantry-hazard
+Kd 0.760 0.740 0.680
+map_Kd ../../Textures/DropZone/Expansion/Crane/hazard_BaseColor.png
+map_bump ../../Textures/DropZone/Expansion/Crane/hazard_Normal.png
+
+newmtl M_sf-hangar-crane-equipment-kit_gantry-light
+Kd 1.000 0.670 0.210
+
+newmtl M_sf-hangar-crane-equipment-kit_gantry-metal
+Kd 0.46 0.46 0.44
+map_Kd ../../Textures/DropZone/Expansion/Crane/metal_BaseColor.png
+map_bump ../../Textures/DropZone/Expansion/Crane/metal_Normal.png
+
+newmtl M_sf-hangar-crane-equipment-kit_gantry-rope
+Kd 0.760 0.740 0.680
+map_Kd ../../Textures/DropZone/Expansion/Crane/rope_BaseColor.png
+map_bump ../../Textures/DropZone/Expansion/Crane/rope_Normal.png
+
+newmtl M_sf-hangar-crane-equipment-kit_gantry-shell
+Kd 0.93 0.60 0.13
+map_Kd ../../Textures/DropZone/Expansion/Crane/shell_BaseColor.png
+map_bump ../../Textures/DropZone/Expansion/Crane/shell_Normal.png
+
+newmtl M_sf-hangar-crane-equipment-kit_gantry-stripe
+Kd 0.760 0.740 0.680
+map_Kd ../../Textures/DropZone/Expansion/Crane/stripe_BaseColor.png
+map_bump ../../Textures/DropZone/Expansion/Crane/stripe_Normal.png

@@ -1,0 +1,1322 @@
+{
+  "Version": 2,
+  "ParentClass": "UUserWidget",
+  "DesignSize": [
+    1920,
+    1080
+  ],
+  "Root": {
+    "Class": "UCanvasPanel",
+    "Properties": {
+      "AlignmentX": 0,
+      "AlignmentY": 0,
+      "Anchors": {
+        "X": 0,
+        "Y": 0,
+        "Z": 1,
+        "W": 1
+      },
+      "Offsets": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0,
+        "W": 0
+      },
+      "RenderOpacity": 1,
+      "Visibility": 3,
+      "WidgetName": "Root",
+      "ZOrder": 0,
+      "bAutoSize": false
+    },
+    "Children": [
+      {
+        "Class": "UCanvasPanel",
+        "Properties": {
+          "WidgetName": "HealthGroup",
+          "AlignmentX": 0,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0,
+            "Y": 1,
+            "Z": 0,
+            "W": 1
+          },
+          "Offsets": {
+            "X": 44,
+            "Y": -91,
+            "Z": 415,
+            "W": 53
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false
+        },
+        "Children": [
+          {
+            "Class": "UTextBlock",
+            "Properties": {
+              "WidgetName": "HealthLabel",
+              "AlignmentX": 0,
+              "AlignmentY": 0,
+              "Anchors": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "Offsets": {
+                "X": 0,
+                "Y": 4,
+                "Z": 50,
+                "W": 42
+              },
+              "RenderOpacity": 1,
+              "Visibility": 3,
+              "ZOrder": 2,
+              "bAutoSize": false,
+              "Text": "HP",
+              "FontPath": "Engine/Fonts/Pretendard.json",
+              "FontSize": 23,
+              "Justification": 0,
+              "ColorAndOpacity": {
+                "R": 0.72,
+                "G": 0.72,
+                "B": 0.69,
+                "A": 1
+              }
+            }
+          },
+          {
+            "Class": "UTextBlock",
+            "Properties": {
+              "WidgetName": "HealthText",
+              "AlignmentX": 0,
+              "AlignmentY": 0,
+              "Anchors": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "Offsets": {
+                "X": 51,
+                "Y": 1,
+                "Z": 114,
+                "W": 42
+              },
+              "RenderOpacity": 1,
+              "Visibility": 3,
+              "ZOrder": 2,
+              "bAutoSize": false,
+              "Text": "10 / 10",
+              "FontPath": "Engine/Fonts/Pretendard.json",
+              "FontSize": 28,
+              "Justification": 0,
+              "ColorAndOpacity": {
+                "R": 0.98,
+                "G": 0.96,
+                "B": 0.92,
+                "A": 1
+              }
+            }
+          },
+          {
+            "Class": "UProgressBar",
+            "Properties": {
+              "WidgetName": "HealthSegment1",
+              "AlignmentX": 0,
+              "AlignmentY": 0,
+              "Anchors": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "Offsets": {
+                "X": 166,
+                "Y": 19,
+                "Z": 21,
+                "W": 15
+              },
+              "RenderOpacity": 1,
+              "Visibility": 3,
+              "ZOrder": 0,
+              "bAutoSize": false,
+              "Percent": 1,
+              "BarFillType": "LeftToRight",
+              "FillColorAndOpacity": {
+                "R": 1,
+                "G": 0.66,
+                "B": 0.27,
+                "A": 1
+              },
+              "BackgroundColor": {
+                "R": 0.13,
+                "G": 0.13,
+                "B": 0.11,
+                "A": 0.73
+              },
+              "BorderPadding": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0
+              }
+            }
+          },
+          {
+            "Class": "UProgressBar",
+            "Properties": {
+              "WidgetName": "HealthSegment2",
+              "AlignmentX": 0,
+              "AlignmentY": 0,
+              "Anchors": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "Offsets": {
+                "X": 191,
+                "Y": 19,
+                "Z": 21,
+                "W": 15
+              },
+              "RenderOpacity": 1,
+              "Visibility": 3,
+              "ZOrder": 0,
+              "bAutoSize": false,
+              "Percent": 1,
+              "BarFillType": "LeftToRight",
+              "FillColorAndOpacity": {
+                "R": 1,
+                "G": 0.66,
+                "B": 0.27,
+                "A": 1
+              },
+              "BackgroundColor": {
+                "R": 0.13,
+                "G": 0.13,
+                "B": 0.11,
+                "A": 0.73
+              },
+              "BorderPadding": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0
+              }
+            }
+          },
+          {
+            "Class": "UProgressBar",
+            "Properties": {
+              "WidgetName": "HealthSegment3",
+              "AlignmentX": 0,
+              "AlignmentY": 0,
+              "Anchors": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "Offsets": {
+                "X": 216,
+                "Y": 19,
+                "Z": 21,
+                "W": 15
+              },
+              "RenderOpacity": 1,
+              "Visibility": 3,
+              "ZOrder": 0,
+              "bAutoSize": false,
+              "Percent": 1,
+              "BarFillType": "LeftToRight",
+              "FillColorAndOpacity": {
+                "R": 1,
+                "G": 0.66,
+                "B": 0.27,
+                "A": 1
+              },
+              "BackgroundColor": {
+                "R": 0.13,
+                "G": 0.13,
+                "B": 0.11,
+                "A": 0.73
+              },
+              "BorderPadding": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0
+              }
+            }
+          },
+          {
+            "Class": "UProgressBar",
+            "Properties": {
+              "WidgetName": "HealthSegment4",
+              "AlignmentX": 0,
+              "AlignmentY": 0,
+              "Anchors": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "Offsets": {
+                "X": 241,
+                "Y": 19,
+                "Z": 21,
+                "W": 15
+              },
+              "RenderOpacity": 1,
+              "Visibility": 3,
+              "ZOrder": 0,
+              "bAutoSize": false,
+              "Percent": 1,
+              "BarFillType": "LeftToRight",
+              "FillColorAndOpacity": {
+                "R": 1,
+                "G": 0.66,
+                "B": 0.27,
+                "A": 1
+              },
+              "BackgroundColor": {
+                "R": 0.13,
+                "G": 0.13,
+                "B": 0.11,
+                "A": 0.73
+              },
+              "BorderPadding": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0
+              }
+            }
+          },
+          {
+            "Class": "UProgressBar",
+            "Properties": {
+              "WidgetName": "HealthSegment5",
+              "AlignmentX": 0,
+              "AlignmentY": 0,
+              "Anchors": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "Offsets": {
+                "X": 266,
+                "Y": 19,
+                "Z": 21,
+                "W": 15
+              },
+              "RenderOpacity": 1,
+              "Visibility": 3,
+              "ZOrder": 0,
+              "bAutoSize": false,
+              "Percent": 1,
+              "BarFillType": "LeftToRight",
+              "FillColorAndOpacity": {
+                "R": 1,
+                "G": 0.66,
+                "B": 0.27,
+                "A": 1
+              },
+              "BackgroundColor": {
+                "R": 0.13,
+                "G": 0.13,
+                "B": 0.11,
+                "A": 0.73
+              },
+              "BorderPadding": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0
+              }
+            }
+          },
+          {
+            "Class": "UProgressBar",
+            "Properties": {
+              "WidgetName": "HealthSegment6",
+              "AlignmentX": 0,
+              "AlignmentY": 0,
+              "Anchors": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "Offsets": {
+                "X": 291,
+                "Y": 19,
+                "Z": 21,
+                "W": 15
+              },
+              "RenderOpacity": 1,
+              "Visibility": 3,
+              "ZOrder": 0,
+              "bAutoSize": false,
+              "Percent": 1,
+              "BarFillType": "LeftToRight",
+              "FillColorAndOpacity": {
+                "R": 1,
+                "G": 0.66,
+                "B": 0.27,
+                "A": 1
+              },
+              "BackgroundColor": {
+                "R": 0.13,
+                "G": 0.13,
+                "B": 0.11,
+                "A": 0.73
+              },
+              "BorderPadding": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0
+              }
+            }
+          },
+          {
+            "Class": "UProgressBar",
+            "Properties": {
+              "WidgetName": "HealthSegment7",
+              "AlignmentX": 0,
+              "AlignmentY": 0,
+              "Anchors": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "Offsets": {
+                "X": 316,
+                "Y": 19,
+                "Z": 21,
+                "W": 15
+              },
+              "RenderOpacity": 1,
+              "Visibility": 3,
+              "ZOrder": 0,
+              "bAutoSize": false,
+              "Percent": 1,
+              "BarFillType": "LeftToRight",
+              "FillColorAndOpacity": {
+                "R": 1,
+                "G": 0.66,
+                "B": 0.27,
+                "A": 1
+              },
+              "BackgroundColor": {
+                "R": 0.13,
+                "G": 0.13,
+                "B": 0.11,
+                "A": 0.73
+              },
+              "BorderPadding": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0
+              }
+            }
+          },
+          {
+            "Class": "UProgressBar",
+            "Properties": {
+              "WidgetName": "HealthSegment8",
+              "AlignmentX": 0,
+              "AlignmentY": 0,
+              "Anchors": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "Offsets": {
+                "X": 341,
+                "Y": 19,
+                "Z": 21,
+                "W": 15
+              },
+              "RenderOpacity": 1,
+              "Visibility": 3,
+              "ZOrder": 0,
+              "bAutoSize": false,
+              "Percent": 1,
+              "BarFillType": "LeftToRight",
+              "FillColorAndOpacity": {
+                "R": 1,
+                "G": 0.66,
+                "B": 0.27,
+                "A": 1
+              },
+              "BackgroundColor": {
+                "R": 0.13,
+                "G": 0.13,
+                "B": 0.11,
+                "A": 0.73
+              },
+              "BorderPadding": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0
+              }
+            }
+          },
+          {
+            "Class": "UProgressBar",
+            "Properties": {
+              "WidgetName": "HealthSegment9",
+              "AlignmentX": 0,
+              "AlignmentY": 0,
+              "Anchors": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "Offsets": {
+                "X": 366,
+                "Y": 19,
+                "Z": 21,
+                "W": 15
+              },
+              "RenderOpacity": 1,
+              "Visibility": 3,
+              "ZOrder": 0,
+              "bAutoSize": false,
+              "Percent": 1,
+              "BarFillType": "LeftToRight",
+              "FillColorAndOpacity": {
+                "R": 1,
+                "G": 0.66,
+                "B": 0.27,
+                "A": 1
+              },
+              "BackgroundColor": {
+                "R": 0.13,
+                "G": 0.13,
+                "B": 0.11,
+                "A": 0.73
+              },
+              "BorderPadding": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0
+              }
+            }
+          },
+          {
+            "Class": "UProgressBar",
+            "Properties": {
+              "WidgetName": "HealthSegment10",
+              "AlignmentX": 0,
+              "AlignmentY": 0,
+              "Anchors": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "Offsets": {
+                "X": 391,
+                "Y": 19,
+                "Z": 21,
+                "W": 15
+              },
+              "RenderOpacity": 1,
+              "Visibility": 3,
+              "ZOrder": 0,
+              "bAutoSize": false,
+              "Percent": 1,
+              "BarFillType": "LeftToRight",
+              "FillColorAndOpacity": {
+                "R": 1,
+                "G": 0.66,
+                "B": 0.27,
+                "A": 1
+              },
+              "BackgroundColor": {
+                "R": 0.13,
+                "G": 0.13,
+                "B": 0.11,
+                "A": 0.73
+              },
+              "BorderPadding": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0
+              }
+            }
+          },
+          {
+            "Class": "UImage",
+            "Properties": {
+              "WidgetName": "HealthUnderline",
+              "AlignmentX": 0,
+              "AlignmentY": 0,
+              "Anchors": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "Offsets": {
+                "X": 0,
+                "Y": 49,
+                "Z": 412,
+                "W": 2
+              },
+              "RenderOpacity": 1,
+              "Visibility": 3,
+              "ZOrder": 0,
+              "bAutoSize": false,
+              "ColorAndOpacity": {
+                "R": 1,
+                "G": 0.66,
+                "B": 0.27,
+                "A": 1
+              }
+            }
+          }
+        ]
+      },
+      {
+        "Class": "UCanvasPanel",
+        "Properties": {
+          "WidgetName": "AmmoGroup",
+          "AlignmentX": 0,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 1,
+            "Y": 1,
+            "Z": 1,
+            "W": 1
+          },
+          "Offsets": {
+            "X": -291,
+            "Y": -145,
+            "Z": 247,
+            "W": 107
+          },
+          "RenderOpacity": 1,
+          "Visibility": 3,
+          "ZOrder": 0,
+          "bAutoSize": false
+        },
+        "Children": [
+          {
+            "Class": "UTextBlock",
+            "Properties": {
+              "WidgetName": "WeaponText",
+              "AlignmentX": 0,
+              "AlignmentY": 0,
+              "Anchors": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "Offsets": {
+                "X": 0,
+                "Y": 0,
+                "Z": 247,
+                "W": 31
+              },
+              "RenderOpacity": 1,
+              "Visibility": 3,
+              "ZOrder": 2,
+              "bAutoSize": false,
+              "Text": "Mark23",
+              "FontPath": "Engine/Fonts/Pretendard.json",
+              "FontSize": 23,
+              "Justification": 2,
+              "ColorAndOpacity": {
+                "R": 0.72,
+                "G": 0.72,
+                "B": 0.69,
+                "A": 1
+              }
+            }
+          },
+          {
+            "Class": "UTextBlock",
+            "Properties": {
+              "WidgetName": "AmmoText",
+              "AlignmentX": 0,
+              "AlignmentY": 0,
+              "Anchors": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "Offsets": {
+                "X": 0,
+                "Y": 23,
+                "Z": 147,
+                "W": 74
+              },
+              "RenderOpacity": 1,
+              "Visibility": 3,
+              "ZOrder": 2,
+              "bAutoSize": false,
+              "Text": "10",
+              "FontPath": "Engine/Fonts/Pretendard.json",
+              "FontSize": 62,
+              "Justification": 2,
+              "ColorAndOpacity": {
+                "R": 0.98,
+                "G": 0.96,
+                "B": 0.92,
+                "A": 1
+              }
+            }
+          },
+          {
+            "Class": "UTextBlock",
+            "Properties": {
+              "WidgetName": "AmmoSlash",
+              "AlignmentX": 0,
+              "AlignmentY": 0,
+              "Anchors": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "Offsets": {
+                "X": 156,
+                "Y": 46,
+                "Z": 26,
+                "W": 41
+              },
+              "RenderOpacity": 1,
+              "Visibility": 3,
+              "ZOrder": 2,
+              "bAutoSize": false,
+              "Text": "/",
+              "FontPath": "Engine/Fonts/Pretendard.json",
+              "FontSize": 30,
+              "Justification": 1,
+              "ColorAndOpacity": {
+                "R": 0.72,
+                "G": 0.72,
+                "B": 0.69,
+                "A": 1
+              }
+            }
+          },
+          {
+            "Class": "UTextBlock",
+            "Properties": {
+              "WidgetName": "AmmoReserve",
+              "AlignmentX": 0,
+              "AlignmentY": 0,
+              "Anchors": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "Offsets": {
+                "X": 188,
+                "Y": 46,
+                "Z": 59,
+                "W": 42
+              },
+              "RenderOpacity": 1,
+              "Visibility": 3,
+              "ZOrder": 2,
+              "bAutoSize": false,
+              "Text": "30",
+              "FontPath": "Engine/Fonts/Pretendard.json",
+              "FontSize": 30,
+              "Justification": 2,
+              "ColorAndOpacity": {
+                "R": 0.72,
+                "G": 0.72,
+                "B": 0.69,
+                "A": 1
+              }
+            }
+          },
+          {
+            "Class": "UImage",
+            "Properties": {
+              "WidgetName": "AmmoInfinity",
+              "AlignmentX": 0,
+              "AlignmentY": 0,
+              "Anchors": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "Offsets": {
+                "X": 196,
+                "Y": 50,
+                "Z": 51,
+                "W": 29
+              },
+              "RenderOpacity": 1,
+              "Visibility": 1,
+              "ZOrder": 2,
+              "bAutoSize": false,
+              "ColorAndOpacity": {
+                "R": 0.72,
+                "G": 0.72,
+                "B": 0.69,
+                "A": 1
+              },
+              "TexturePath": "Textures/UI/DropZone/AmmoInfinity.png"
+            }
+          },
+          {
+            "Class": "UImage",
+            "Properties": {
+              "WidgetName": "AmmoUnderline",
+              "AlignmentX": 0,
+              "AlignmentY": 0,
+              "Anchors": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "Offsets": {
+                "X": 3,
+                "Y": 105,
+                "Z": 244,
+                "W": 2
+              },
+              "RenderOpacity": 1,
+              "Visibility": 3,
+              "ZOrder": 0,
+              "bAutoSize": false,
+              "ColorAndOpacity": {
+                "R": 1,
+                "G": 0.66,
+                "B": 0.27,
+                "A": 1
+              }
+            }
+          }
+        ]
+      },
+      {
+        "Class": "UCanvasPanel",
+        "Properties": {
+          "AlignmentX": 0,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0,
+            "Y": 0,
+            "Z": 1,
+            "W": 1
+          },
+          "Offsets": {
+            "X": 0,
+            "Y": 0,
+            "Z": 0,
+            "W": 0
+          },
+          "RenderOpacity": 1,
+          "Visibility": 1,
+          "WidgetName": "Crosshair",
+          "ZOrder": 0,
+          "bAutoSize": false
+        },
+        "Children": [
+          {
+            "Class": "UImage",
+            "Properties": {
+              "AlignmentX": 0.5,
+              "AlignmentY": 0.5,
+              "Anchors": {
+                "X": 0.5,
+                "Y": 0.5,
+                "Z": 0.5,
+                "W": 0.5
+              },
+              "Offsets": {
+                "X": 0,
+                "Y": 0,
+                "Z": 3,
+                "W": 3
+              },
+              "RenderOpacity": 1,
+              "Visibility": 3,
+              "WidgetName": "CrosshairDot",
+              "ZOrder": 0,
+              "bAutoSize": false,
+              "TexturePath": "",
+              "ColorAndOpacity": {
+                "R": 1,
+                "G": 1,
+                "B": 1,
+                "A": 0.9
+              }
+            }
+          },
+          {
+            "Class": "UImage",
+            "Properties": {
+              "AlignmentX": 0.5,
+              "AlignmentY": 0.5,
+              "Anchors": {
+                "X": 0.5,
+                "Y": 0.5,
+                "Z": 0.5,
+                "W": 0.5
+              },
+              "Offsets": {
+                "X": 0,
+                "Y": -12,
+                "Z": 2,
+                "W": 12
+              },
+              "RenderOpacity": 1,
+              "Visibility": 3,
+              "WidgetName": "CrosshairTop",
+              "ZOrder": 0,
+              "bAutoSize": false,
+              "TexturePath": "",
+              "ColorAndOpacity": {
+                "R": 1,
+                "G": 1,
+                "B": 1,
+                "A": 0.9
+              }
+            }
+          },
+          {
+            "Class": "UImage",
+            "Properties": {
+              "AlignmentX": 0.5,
+              "AlignmentY": 0.5,
+              "Anchors": {
+                "X": 0.5,
+                "Y": 0.5,
+                "Z": 0.5,
+                "W": 0.5
+              },
+              "Offsets": {
+                "X": 0,
+                "Y": 12,
+                "Z": 2,
+                "W": 12
+              },
+              "RenderOpacity": 1,
+              "Visibility": 3,
+              "WidgetName": "CrosshairBottom",
+              "ZOrder": 0,
+              "bAutoSize": false,
+              "TexturePath": "",
+              "ColorAndOpacity": {
+                "R": 1,
+                "G": 1,
+                "B": 1,
+                "A": 0.9
+              }
+            }
+          },
+          {
+            "Class": "UImage",
+            "Properties": {
+              "AlignmentX": 0.5,
+              "AlignmentY": 0.5,
+              "Anchors": {
+                "X": 0.5,
+                "Y": 0.5,
+                "Z": 0.5,
+                "W": 0.5
+              },
+              "Offsets": {
+                "X": -12,
+                "Y": 0,
+                "Z": 12,
+                "W": 2
+              },
+              "RenderOpacity": 1,
+              "Visibility": 3,
+              "WidgetName": "CrosshairLeft",
+              "ZOrder": 0,
+              "bAutoSize": false,
+              "TexturePath": "",
+              "ColorAndOpacity": {
+                "R": 1,
+                "G": 1,
+                "B": 1,
+                "A": 0.9
+              }
+            }
+          },
+          {
+            "Class": "UImage",
+            "Properties": {
+              "AlignmentX": 0.5,
+              "AlignmentY": 0.5,
+              "Anchors": {
+                "X": 0.5,
+                "Y": 0.5,
+                "Z": 0.5,
+                "W": 0.5
+              },
+              "Offsets": {
+                "X": 12,
+                "Y": 0,
+                "Z": 12,
+                "W": 2
+              },
+              "RenderOpacity": 1,
+              "Visibility": 3,
+              "WidgetName": "CrosshairRight",
+              "ZOrder": 0,
+              "bAutoSize": false,
+              "TexturePath": "",
+              "ColorAndOpacity": {
+                "R": 1,
+                "G": 1,
+                "B": 1,
+                "A": 0.9
+              }
+            }
+          }
+        ]
+      },
+      {
+        "Class": "UTextBlock",
+        "Properties": {
+          "AlignmentX": 0,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0.5,
+            "Z": 0.5,
+            "W": 0.5
+          },
+          "Offsets": {
+            "X": -200,
+            "Y": 40,
+            "Z": 400,
+            "W": 40
+          },
+          "RenderOpacity": 1,
+          "Visibility": 1,
+          "WidgetName": "ReloadText",
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "Text": "RELOADING",
+          "FontPath": "Engine/Fonts/Pretendard.json",
+          "FontSize": 30,
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 0.85,
+            "B": 0.3,
+            "A": 1
+          },
+          "Justification": 1
+        }
+      },
+      {
+        "Class": "UTextBlock",
+        "Properties": {
+          "AlignmentX": 0,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0.5,
+            "Z": 0.5,
+            "W": 0.5
+          },
+          "Offsets": {
+            "X": -100,
+            "Y": 96,
+            "Z": 200,
+            "W": 48
+          },
+          "RenderOpacity": 1,
+          "Visibility": 1,
+          "WidgetName": "InteractText",
+          "ZOrder": 10,
+          "bAutoSize": false,
+          "Text": "[E]",
+          "FontPath": "Engine/Fonts/Pretendard.json",
+          "FontSize": 32,
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 1
+          },
+          "Justification": 1
+        }
+      },
+      {
+        "Class": "UTextBlock",
+        "Properties": {
+          "AlignmentX": 0,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0,
+            "Z": 0.5,
+            "W": 0
+          },
+          "Offsets": {
+            "X": -300,
+            "Y": 40,
+            "Z": 600,
+            "W": 40
+          },
+          "RenderOpacity": 1,
+          "Visibility": 1,
+          "WidgetName": "CaptureText",
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "Text": "CAPTURE THE DROP PAD",
+          "FontPath": "Engine/Fonts/Pretendard.json",
+          "FontSize": 28,
+          "ColorAndOpacity": {
+            "R": 0.55,
+            "G": 0.85,
+            "B": 1,
+            "A": 1
+          },
+          "Justification": 1
+        }
+      },
+      {
+        "Class": "UProgressBar",
+        "Properties": {
+          "AlignmentX": 0,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0,
+            "Z": 0.5,
+            "W": 0
+          },
+          "Offsets": {
+            "X": -250,
+            "Y": 86,
+            "Z": 500,
+            "W": 18
+          },
+          "RenderOpacity": 1,
+          "Visibility": 1,
+          "WidgetName": "CaptureBar",
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "Percent": 0,
+          "BarFillType": "LeftToRight",
+          "FillColorAndOpacity": {
+            "R": 0.25,
+            "G": 0.75,
+            "B": 1,
+            "A": 1
+          },
+          "BackgroundColor": {
+            "R": 0.05,
+            "G": 0.05,
+            "B": 0.07,
+            "A": 0.75
+          },
+          "BorderPadding": {
+            "X": 2,
+            "Y": 2,
+            "Z": 0
+          }
+        }
+      },
+      {
+        "Class": "UTextBlock",
+        "Properties": {
+          "AlignmentX": 0,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0,
+            "Z": 0.5,
+            "W": 0
+          },
+          "Offsets": {
+            "X": -450,
+            "Y": 26,
+            "Z": 900,
+            "W": 40
+          },
+          "RenderOpacity": 1,
+          "Visibility": 1,
+          "WidgetName": "BossName",
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "Text": "FOUNDRY GOLEM",
+          "FontPath": "Engine/Fonts/Pretendard.json",
+          "FontSize": 30,
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 0.55,
+            "B": 0.3,
+            "A": 1
+          },
+          "Justification": 1
+        }
+      },
+      {
+        "Class": "UProgressBar",
+        "Properties": {
+          "AlignmentX": 0,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0,
+            "Z": 0.5,
+            "W": 0
+          },
+          "Offsets": {
+            "X": -450,
+            "Y": 70,
+            "Z": 900,
+            "W": 22
+          },
+          "RenderOpacity": 1,
+          "Visibility": 1,
+          "WidgetName": "BossBar",
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "Percent": 0,
+          "BarFillType": "LeftToRight",
+          "FillColorAndOpacity": {
+            "R": 0.85,
+            "G": 0.2,
+            "B": 0.12,
+            "A": 1
+          },
+          "BackgroundColor": {
+            "R": 0.05,
+            "G": 0.05,
+            "B": 0.07,
+            "A": 0.75
+          },
+          "BorderPadding": {
+            "X": 2,
+            "Y": 2,
+            "Z": 0
+          }
+        }
+      },
+      {
+        "Class": "UProgressBar",
+        "Properties": {
+          "AlignmentX": 0,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0,
+            "Z": 0.5,
+            "W": 0
+          },
+          "Offsets": {
+            "X": -450,
+            "Y": 96,
+            "Z": 900,
+            "W": 8
+          },
+          "RenderOpacity": 1,
+          "Visibility": 1,
+          "WidgetName": "BossGroggyBar",
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "Percent": 0,
+          "BarFillType": "LeftToRight",
+          "FillColorAndOpacity": {
+            "R": 1,
+            "G": 0.78,
+            "B": 0.15,
+            "A": 1
+          },
+          "BackgroundColor": {
+            "R": 0.05,
+            "G": 0.05,
+            "B": 0.07,
+            "A": 0.75
+          },
+          "BorderPadding": {
+            "X": 1,
+            "Y": 1,
+            "Z": 0
+          }
+        }
+      },
+      {
+        "Class": "UTextBlock",
+        "Properties": {
+          "AlignmentX": 0,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 1,
+            "Z": 0.5,
+            "W": 1
+          },
+          "Offsets": {
+            "X": -450,
+            "Y": -180,
+            "Z": 900,
+            "W": 40
+          },
+          "RenderOpacity": 1,
+          "Visibility": 1,
+          "WidgetName": "PortalText",
+          "ZOrder": 0,
+          "bAutoSize": false,
+          "Text": "PORTAL SEALED - CAPTURE THE DROP ZONE",
+          "FontPath": "Engine/Fonts/Pretendard.json",
+          "FontSize": 28,
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 0.75,
+            "B": 0.3,
+            "A": 1
+          },
+          "Justification": 1
+        }
+      },
+      {
+        "Class": "UImage",
+        "Properties": {
+          "WidgetName": "HitMarker",
+          "AlignmentX": 0.5,
+          "AlignmentY": 0.5,
+          "Anchors": {
+            "X": 0.5,
+            "Y": 0.5,
+            "Z": 0.5,
+            "W": 0.5
+          },
+          "Offsets": {
+            "X": 0,
+            "Y": 0,
+            "Z": 44,
+            "W": 44
+          },
+          "RenderOpacity": 1,
+          "Visibility": 1,
+          "ZOrder": 20,
+          "bAutoSize": false,
+          "TexturePath": "Content/Textures/UI/HitMarker.png",
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 1
+          }
+        }
+      }
+    ]
+  }
+}

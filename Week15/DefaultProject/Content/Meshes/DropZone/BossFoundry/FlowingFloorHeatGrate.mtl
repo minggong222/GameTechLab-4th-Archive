@@ -1,0 +1,10 @@
+newmtl Slot0
+Kd 0.6 0.6 0.6
+
+newmtl Slot1
+Kd 0.6 0.6 0.6
+
+newmtl Slot2
+Kd 0.6 0.6 0.6
+newmtl MoltenCurrentHighlight
+Kd 0.6 0.6 0.6

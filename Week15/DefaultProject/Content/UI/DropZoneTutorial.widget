@@ -1,0 +1,740 @@
+{
+  "Version": 2,
+  "ParentClass": "UUserWidget",
+  "DesignSize": [
+    1920,
+    1080
+  ],
+  "Root": {
+    "Class": "UCanvasPanel",
+    "Properties": {
+      "WidgetName": "Root",
+      "AlignmentX": 0,
+      "AlignmentY": 0,
+      "Anchors": {
+        "X": 0,
+        "Y": 0,
+        "Z": 1,
+        "W": 1
+      },
+      "Offsets": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0,
+        "W": 0
+      },
+      "RenderOpacity": 1,
+      "Visibility": 3,
+      "ZOrder": 0,
+      "bAutoSize": false
+    },
+    "Children": [
+      {
+        "Class": "UCanvasPanel",
+        "Properties": {
+          "WidgetName": "TutorialPanel",
+          "AlignmentX": 0,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0,
+            "Y": 0.24,
+            "Z": 0,
+            "W": 0.24
+          },
+          "Offsets": {
+            "X": 32,
+            "Y": 0,
+            "Z": 620,
+            "W": 104
+          },
+          "RenderOpacity": 1,
+          "Visibility": 1,
+          "ZOrder": 5,
+          "bAutoSize": false
+        },
+        "Children": [
+          {
+            "Class": "UCanvasPanel",
+            "Properties": {
+              "WidgetName": "Card_WallRun",
+              "AlignmentX": 0,
+              "AlignmentY": 0,
+              "Anchors": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "Offsets": {
+                "X": 0,
+                "Y": 0,
+                "Z": 520,
+                "W": 104
+              },
+              "RenderOpacity": 1,
+              "Visibility": 1,
+              "ZOrder": 6,
+              "bAutoSize": false
+            },
+            "Children": [
+              {
+                "Class": "UImage",
+                "Properties": {
+                  "WidgetName": "Card_WallRunBackground",
+                  "AlignmentX": 0,
+                  "AlignmentY": 0,
+                  "Anchors": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 0,
+                    "W": 0
+                  },
+                  "Offsets": {
+                    "X": 0,
+                    "Y": 7,
+                    "Z": 520,
+                    "W": 90
+                  },
+                  "RenderOpacity": 1,
+                  "Visibility": 3,
+                  "ZOrder": 0,
+                  "bAutoSize": false,
+                  "TexturePath": "Textures/UI/Tutorial/TutorialPanel.png",
+                  "ColorAndOpacity": {
+                    "R": 1,
+                    "G": 1,
+                    "B": 1,
+                    "A": 1
+                  }
+                }
+              },
+              {
+                "Class": "UImage",
+                "Properties": {
+                  "WidgetName": "Card_WallRunSpace",
+                  "AlignmentX": 0,
+                  "AlignmentY": 0,
+                  "Anchors": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 0,
+                    "W": 0
+                  },
+                  "Offsets": {
+                    "X": 28,
+                    "Y": 39,
+                    "Z": 108,
+                    "W": 25
+                  },
+                  "RenderOpacity": 1,
+                  "Visibility": 3,
+                  "ZOrder": 2,
+                  "bAutoSize": false,
+                  "TexturePath": "Textures/UI/Tutorial/TutorialKeySpace.png",
+                  "ColorAndOpacity": {
+                    "R": 1,
+                    "G": 1,
+                    "B": 1,
+                    "A": 1
+                  }
+                }
+              },
+              {
+                "Class": "UImage",
+                "Properties": {
+                  "WidgetName": "Card_WallRunAccent",
+                  "AlignmentX": 0,
+                  "AlignmentY": 0,
+                  "Anchors": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 0,
+                    "W": 0
+                  },
+                  "Offsets": {
+                    "X": 156,
+                    "Y": 26,
+                    "Z": 2,
+                    "W": 54
+                  },
+                  "RenderOpacity": 1,
+                  "Visibility": 3,
+                  "ZOrder": 2,
+                  "bAutoSize": false,
+                  "TexturePath": "Textures/UI/Tutorial/TutorialAccent.png",
+                  "ColorAndOpacity": {
+                    "R": 1,
+                    "G": 1,
+                    "B": 1,
+                    "A": 1
+                  }
+                }
+              },
+              {
+                "Class": "UTextBlock",
+                "Properties": {
+                  "WidgetName": "Card_WallRunRow1Title",
+                  "AlignmentX": 0,
+                  "AlignmentY": 0,
+                  "Anchors": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 0,
+                    "W": 0
+                  },
+                  "Offsets": {
+                    "X": 176,
+                    "Y": 20,
+                    "Z": 320,
+                    "W": 36
+                  },
+                  "RenderOpacity": 1,
+                  "Visibility": 3,
+                  "ZOrder": 2,
+                  "bAutoSize": false,
+                  "Text": "벽 타기",
+                  "FontSize": 30,
+                  "FontPath": "Engine/Fonts/Pretendard.json",
+                  "ColorAndOpacity": {
+                    "R": 0.96,
+                    "G": 0.94,
+                    "B": 0.9,
+                    "A": 1
+                  },
+                  "Justification": 0
+                }
+              },
+              {
+                "Class": "UTextBlock",
+                "Properties": {
+                  "WidgetName": "Card_WallRunRow1Instruction",
+                  "AlignmentX": 0,
+                  "AlignmentY": 0,
+                  "Anchors": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 0,
+                    "W": 0
+                  },
+                  "Offsets": {
+                    "X": 176,
+                    "Y": 57,
+                    "Z": 324,
+                    "W": 28
+                  },
+                  "RenderOpacity": 1,
+                  "Visibility": 3,
+                  "ZOrder": 2,
+                  "bAutoSize": false,
+                  "Text": "벽 쪽으로 점프하고 W를 누르세요",
+                  "FontSize": 18,
+                  "FontPath": "Engine/Fonts/Pretendard.json",
+                  "ColorAndOpacity": {
+                    "R": 0.84,
+                    "G": 0.82,
+                    "B": 0.78,
+                    "A": 1
+                  },
+                  "Justification": 0
+                }
+              }
+            ]
+          },
+          {
+            "Class": "UImage",
+            "Properties": {
+              "WidgetName": "Card_Move",
+              "AlignmentX": 0,
+              "AlignmentY": 0,
+              "Anchors": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "Offsets": {
+                "X": 0,
+                "Y": 0,
+                "Z": 610.794,
+                "W": 104
+              },
+              "RenderOpacity": 1,
+              "Visibility": 1,
+              "ZOrder": 6,
+              "bAutoSize": false,
+              "TexturePath": "Textures/UI/Tutorial/InGameHUD/Tutorial_01_Move_Jump.png",
+              "ColorAndOpacity": {
+                "R": 1,
+                "G": 1,
+                "B": 1,
+                "A": 1
+              }
+            }
+          },
+          {
+            "Class": "UImage",
+            "Properties": {
+              "WidgetName": "Card_Sprint",
+              "AlignmentX": 0,
+              "AlignmentY": 0,
+              "Anchors": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "Offsets": {
+                "X": 0,
+                "Y": 0,
+                "Z": 569.524,
+                "W": 104
+              },
+              "RenderOpacity": 1,
+              "Visibility": 1,
+              "ZOrder": 6,
+              "bAutoSize": false,
+              "TexturePath": "Textures/UI/Tutorial/InGameHUD/Tutorial_02_Sprint_Slide.png",
+              "ColorAndOpacity": {
+                "R": 1,
+                "G": 1,
+                "B": 1,
+                "A": 1
+              }
+            }
+          },
+          {
+            "Class": "UImage",
+            "Properties": {
+              "WidgetName": "Card_Combat",
+              "AlignmentX": 0,
+              "AlignmentY": 0,
+              "Anchors": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "Offsets": {
+                "X": 0,
+                "Y": 0,
+                "Z": 429.206,
+                "W": 104
+              },
+              "RenderOpacity": 1,
+              "Visibility": 1,
+              "ZOrder": 6,
+              "bAutoSize": false,
+              "TexturePath": "Textures/UI/Tutorial/InGameHUD/Tutorial_03_Fire_Aim.png",
+              "ColorAndOpacity": {
+                "R": 1,
+                "G": 1,
+                "B": 1,
+                "A": 1
+              }
+            }
+          },
+          {
+            "Class": "UImage",
+            "Properties": {
+              "WidgetName": "Card_Weapon",
+              "AlignmentX": 0,
+              "AlignmentY": 0,
+              "Anchors": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "Offsets": {
+                "X": 0,
+                "Y": 0,
+                "Z": 610.794,
+                "W": 104
+              },
+              "RenderOpacity": 1,
+              "Visibility": 1,
+              "ZOrder": 6,
+              "bAutoSize": false,
+              "TexturePath": "Textures/UI/Tutorial/InGameHUD/Tutorial_04_Reload_Switch.png",
+              "ColorAndOpacity": {
+                "R": 1,
+                "G": 1,
+                "B": 1,
+                "A": 1
+              }
+            }
+          },
+          {
+            "Class": "UImage",
+            "Properties": {
+              "WidgetName": "Card_Pickup",
+              "AlignmentX": 0,
+              "AlignmentY": 0,
+              "Anchors": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "Offsets": {
+                "X": 0,
+                "Y": 0,
+                "Z": 354.921,
+                "W": 104
+              },
+              "RenderOpacity": 1,
+              "Visibility": 1,
+              "ZOrder": 6,
+              "bAutoSize": false,
+              "TexturePath": "Textures/UI/Tutorial/InGameHUD/Tutorial_06_Pickup_E.png",
+              "ColorAndOpacity": {
+                "R": 1,
+                "G": 1,
+                "B": 1,
+                "A": 1
+              }
+            }
+          }
+        ]
+      },
+      {
+        "Class": "UImage",
+        "Properties": {
+          "WidgetName": "TargetBrackets",
+          "AlignmentX": 0,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0,
+            "Y": 0,
+            "Z": 0,
+            "W": 0
+          },
+          "Offsets": {
+            "X": 0,
+            "Y": 0,
+            "Z": 96,
+            "W": 96
+          },
+          "RenderOpacity": 1,
+          "Visibility": 1,
+          "ZOrder": 3,
+          "bAutoSize": false,
+          "TexturePath": "Textures/UI/Tutorial/MarkerBrackets.png",
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 1
+          }
+        }
+      },
+      {
+        "Class": "UCanvasPanel",
+        "Properties": {
+          "WidgetName": "TargetMarker",
+          "AlignmentX": 0,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0,
+            "Y": 0,
+            "Z": 0,
+            "W": 0
+          },
+          "Offsets": {
+            "X": 0,
+            "Y": 0,
+            "Z": 240,
+            "W": 100
+          },
+          "RenderOpacity": 1,
+          "Visibility": 1,
+          "ZOrder": 3,
+          "bAutoSize": false
+        },
+        "Children": [
+          {
+            "Class": "UTextBlock",
+            "Properties": {
+              "WidgetName": "TargetLabel",
+              "AlignmentX": 0,
+              "AlignmentY": 0,
+              "Anchors": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "Offsets": {
+                "X": 0,
+                "Y": 0,
+                "Z": 200,
+                "W": 23
+              },
+              "RenderOpacity": 1,
+              "Visibility": 3,
+              "ZOrder": 2,
+              "bAutoSize": false,
+              "Text": "훈련 표적",
+              "FontPath": "Engine/Fonts/Pretendard.json",
+              "FontSize": 19,
+              "ColorAndOpacity": {
+                "R": 1,
+                "G": 0.66,
+                "B": 0.27,
+                "A": 1
+              },
+              "Justification": 1
+            }
+          },
+          {
+            "Class": "UTextBlock",
+            "Properties": {
+              "WidgetName": "TargetDistance",
+              "AlignmentX": 0,
+              "AlignmentY": 0,
+              "Anchors": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "Offsets": {
+                "X": 0,
+                "Y": 24,
+                "Z": 200,
+                "W": 22
+              },
+              "RenderOpacity": 1,
+              "Visibility": 3,
+              "ZOrder": 2,
+              "bAutoSize": false,
+              "Text": "",
+              "FontPath": "Engine/Fonts/Pretendard.json",
+              "FontSize": 17,
+              "ColorAndOpacity": {
+                "R": 0.98,
+                "G": 0.96,
+                "B": 0.92,
+                "A": 1
+              },
+              "Justification": 1
+            }
+          }
+        ]
+      },
+      {
+        "Class": "UCanvasPanel",
+        "Properties": {
+          "WidgetName": "EdgeRight",
+          "AlignmentX": 0,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0,
+            "Y": 0,
+            "Z": 0,
+            "W": 0
+          },
+          "Offsets": {
+            "X": 0,
+            "Y": 0,
+            "Z": 200,
+            "W": 56
+          },
+          "RenderOpacity": 1,
+          "Visibility": 1,
+          "ZOrder": 4,
+          "bAutoSize": false
+        },
+        "Children": [
+          {
+            "Class": "UTextBlock",
+            "Properties": {
+              "WidgetName": "EdgeRightText",
+              "AlignmentX": 0,
+              "AlignmentY": 0,
+              "Anchors": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "Offsets": {
+                "X": 0,
+                "Y": 8,
+                "Z": 150,
+                "W": 40
+              },
+              "RenderOpacity": 1,
+              "Visibility": 3,
+              "ZOrder": 2,
+              "bAutoSize": false,
+              "Text": "",
+              "FontPath": "Engine/Fonts/Pretendard.json",
+              "FontSize": 28,
+              "ColorAndOpacity": {
+                "R": 0.96,
+                "G": 0.95,
+                "B": 0.92,
+                "A": 1
+              },
+              "Justification": 2
+            }
+          },
+          {
+            "Class": "UImage",
+            "Properties": {
+              "WidgetName": "EdgeRightChevron",
+              "AlignmentX": 0,
+              "AlignmentY": 0,
+              "Anchors": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "Offsets": {
+                "X": 160,
+                "Y": 4,
+                "Z": 32,
+                "W": 48
+              },
+              "RenderOpacity": 1,
+              "Visibility": 3,
+              "ZOrder": 1,
+              "bAutoSize": false,
+              "TexturePath": "Textures/UI/Tutorial/MarkerChevronRight.png",
+              "ColorAndOpacity": {
+                "R": 1,
+                "G": 1,
+                "B": 1,
+                "A": 1
+              }
+            }
+          }
+        ]
+      },
+      {
+        "Class": "UCanvasPanel",
+        "Properties": {
+          "WidgetName": "EdgeLeft",
+          "AlignmentX": 0,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 0,
+            "Y": 0,
+            "Z": 0,
+            "W": 0
+          },
+          "Offsets": {
+            "X": 0,
+            "Y": 0,
+            "Z": 200,
+            "W": 56
+          },
+          "RenderOpacity": 1,
+          "Visibility": 1,
+          "ZOrder": 4,
+          "bAutoSize": false
+        },
+        "Children": [
+          {
+            "Class": "UImage",
+            "Properties": {
+              "WidgetName": "EdgeLeftChevron",
+              "AlignmentX": 0,
+              "AlignmentY": 0,
+              "Anchors": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "Offsets": {
+                "X": 8,
+                "Y": 4,
+                "Z": 32,
+                "W": 48
+              },
+              "RenderOpacity": 1,
+              "Visibility": 3,
+              "ZOrder": 1,
+              "bAutoSize": false,
+              "TexturePath": "Textures/UI/Tutorial/MarkerChevronLeft.png",
+              "ColorAndOpacity": {
+                "R": 1,
+                "G": 1,
+                "B": 1,
+                "A": 1
+              }
+            }
+          },
+          {
+            "Class": "UTextBlock",
+            "Properties": {
+              "WidgetName": "EdgeLeftText",
+              "AlignmentX": 0,
+              "AlignmentY": 0,
+              "Anchors": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 0
+              },
+              "Offsets": {
+                "X": 50,
+                "Y": 8,
+                "Z": 150,
+                "W": 40
+              },
+              "RenderOpacity": 1,
+              "Visibility": 3,
+              "ZOrder": 2,
+              "bAutoSize": false,
+              "Text": "",
+              "FontPath": "Engine/Fonts/Pretendard.json",
+              "FontSize": 28,
+              "ColorAndOpacity": {
+                "R": 0.96,
+                "G": 0.95,
+                "B": 0.92,
+                "A": 1
+              },
+              "Justification": 0
+            }
+          }
+        ]
+      },
+      {
+        "Class": "UImage",
+        "Properties": {
+          "WidgetName": "SkipHint",
+          "AlignmentX": 0,
+          "AlignmentY": 0,
+          "Anchors": {
+            "X": 1,
+            "Y": 0,
+            "Z": 1,
+            "W": 0
+          },
+          "Offsets": {
+            "X": -233.923,
+            "Y": 34,
+            "Z": 201.923,
+            "W": 50
+          },
+          "RenderOpacity": 1,
+          "Visibility": 1,
+          "ZOrder": 8,
+          "bAutoSize": false,
+          "TexturePath": "Textures/UI/Tutorial/InGameHUD/Tutorial_05_Skip_Y.png",
+          "ColorAndOpacity": {
+            "R": 1,
+            "G": 1,
+            "B": 1,
+            "A": 1
+          }
+        }
+      }
+    ]
+  }
+}

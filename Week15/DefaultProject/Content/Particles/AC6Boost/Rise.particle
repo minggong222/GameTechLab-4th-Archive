@@ -1,0 +1,536 @@
+{
+  "Version": 1,
+  "Properties": {},
+  "Emitters": [
+    {
+      "Properties": {
+        "EmitterName": "AC6 jet shell"
+      },
+      "LODLevels": [
+        {
+          "Properties": {
+            "bEnabled": true
+          },
+          "Modules": [
+            {
+              "Class": "UParticleModuleLifetime",
+              "Data": {
+                "Properties": {
+                  "bEnabled": true,
+                  "Lifetime": {
+                    "Mode": "Constant",
+                    "Constant": 0.180
+                  }
+                }
+              }
+            },
+            {
+              "Class": "UParticleModuleSize",
+              "Data": {
+                "Properties": {
+                  "bEnabled": true,
+                  "StartSize": {
+                    "Mode": "Constant",
+                    "Constant": {
+                      "X": 4.8,
+                      "Y": 0.42,
+                      "Z": 0.42
+                    },
+                    "bLockAxes": false
+                  }
+                }
+              }
+            },
+            {
+              "Class": "UParticleModuleColorOverLife",
+              "Data": {
+                "Properties": {
+                  "bEnabled": true,
+                  "ColorOverLife": {
+                    "Mode": "Constant",
+                    "Constant": {
+                      "X": 0.12,
+                      "Y": 0.76,
+                      "Z": 1
+                    },
+                    "bLockAxes": false
+                  },
+                  "AlphaOverLife": {
+                    "Mode": "Curve",
+                    "CurveKeys": [
+                      {
+                        "Time": 0,
+                        "Value": 0.108,
+                        "InterpMode": "Linear",
+                        "KeyId": -1,
+                        "ArriveTangent": 0,
+                        "LeaveTangent": 0
+                      },
+                      {
+                        "Time": 0.18,
+                        "Value": 0.108,
+                        "InterpMode": "Linear",
+                        "KeyId": -1,
+                        "ArriveTangent": 0,
+                        "LeaveTangent": 0
+                      },
+                      {
+                        "Time": 1,
+                        "Value": 0,
+                        "InterpMode": "Linear",
+                        "KeyId": -1,
+                        "ArriveTangent": 0,
+                        "LeaveTangent": 0
+                      }
+                    ]
+                  },
+                  "bClampAlpha": true
+                }
+              }
+            }
+          ],
+          "RequiredModule": {
+            "Properties": {
+              "Material": {
+                "Asset": "AC6BoostMeshNoise"
+              },
+              "EmitterDuration": 1,
+              "EmitterLoops": 0,
+              "bUseLocalSpace": true,
+              "MaxActiveParticles": 48,
+              "SortMode": "None",
+              "SubImages_Horizontal": 1,
+              "SubImages_Vertical": 1,
+              "InterpolationMethod": "None"
+            }
+          },
+          "SpawnModule": {
+            "Properties": {
+              "bEnabled": true,
+              "Rate": {
+                "Mode": "Constant",
+                "Constant": 84
+              },
+              "RateScale": {
+                "Mode": "Constant",
+                "Constant": 1
+              },
+              "BurstList": []
+            }
+          },
+          "TypeDataModule": {
+            "Class": "UParticleModuleTypeDataMesh",
+            "Data": {
+              "Properties": {
+                "bEnabled": true,
+                "Mesh": "Meshes/AC6Boost/s81032.obj",
+                "bOverrideMaterial": true,
+                "bCastShadows": false,
+                "RollPitchYaw": {
+                  "Mode": "Uniform",
+                  "Constant": { "X": 0, "Y": 0, "Z": 0 },
+                  "MinValue": { "X": -180, "Y": 0, "Z": 0 },
+                  "MaxValue": { "X": 180, "Y": 0, "Z": 0 },
+                  "bLockAxes": false
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "Properties": {
+        "EmitterName": "AC6 jet flame"
+      },
+      "LODLevels": [
+        {
+          "Properties": {
+            "bEnabled": true
+          },
+          "Modules": [
+            {
+              "Class": "UParticleModuleLifetime",
+              "Data": {
+                "Properties": {
+                  "bEnabled": true,
+                  "Lifetime": {
+                    "Mode": "Constant",
+                    "Constant": 0.162
+                  }
+                }
+              }
+            },
+            {
+              "Class": "UParticleModuleSize",
+              "Data": {
+                "Properties": {
+                  "bEnabled": true,
+                  "StartSize": {
+                    "Mode": "Constant",
+                    "Constant": {
+                      "X": 3.6,
+                      "Y": 0.29,
+                      "Z": 0.29
+                    },
+                    "bLockAxes": false
+                  }
+                }
+              }
+            },
+            {
+              "Class": "UParticleModuleColorOverLife",
+              "Data": {
+                "Properties": {
+                  "bEnabled": true,
+                  "ColorOverLife": {
+                    "Mode": "Constant",
+                    "Constant": {
+                      "X": 0.54,
+                      "Y": 0.92,
+                      "Z": 1
+                    },
+                    "bLockAxes": false
+                  },
+                  "AlphaOverLife": {
+                    "Mode": "Curve",
+                    "CurveKeys": [
+                      {
+                        "Time": 0,
+                        "Value": 0.213,
+                        "InterpMode": "Linear",
+                        "KeyId": -1,
+                        "ArriveTangent": 0,
+                        "LeaveTangent": 0
+                      },
+                      {
+                        "Time": 0.18,
+                        "Value": 0.213,
+                        "InterpMode": "Linear",
+                        "KeyId": -1,
+                        "ArriveTangent": 0,
+                        "LeaveTangent": 0
+                      },
+                      {
+                        "Time": 1,
+                        "Value": 0,
+                        "InterpMode": "Linear",
+                        "KeyId": -1,
+                        "ArriveTangent": 0,
+                        "LeaveTangent": 0
+                      }
+                    ]
+                  },
+                  "bClampAlpha": true
+                }
+              }
+            }
+          ],
+          "RequiredModule": {
+            "Properties": {
+              "Material": {
+                "Asset": "AC6BoostMeshFlame"
+              },
+              "EmitterDuration": 1,
+              "EmitterLoops": 0,
+              "bUseLocalSpace": true,
+              "MaxActiveParticles": 48,
+              "SortMode": "None",
+              "SubImages_Horizontal": 1,
+              "SubImages_Vertical": 1,
+              "InterpolationMethod": "None"
+            }
+          },
+          "SpawnModule": {
+            "Properties": {
+              "bEnabled": true,
+              "Rate": {
+                "Mode": "Constant",
+                "Constant": 92
+              },
+              "RateScale": {
+                "Mode": "Constant",
+                "Constant": 1
+              },
+              "BurstList": []
+            }
+          },
+          "TypeDataModule": {
+            "Class": "UParticleModuleTypeDataMesh",
+            "Data": {
+              "Properties": {
+                "bEnabled": true,
+                "Mesh": "Meshes/AC6Boost/s81035.obj",
+                "bOverrideMaterial": true,
+                "bCastShadows": false,
+                "RollPitchYaw": {
+                  "Mode": "Uniform",
+                  "Constant": { "X": 0, "Y": 0, "Z": 0 },
+                  "MinValue": { "X": -180, "Y": 0, "Z": 0 },
+                  "MaxValue": { "X": 180, "Y": 0, "Z": 0 },
+                  "bLockAxes": false
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "Properties": {
+        "EmitterName": "AC6 jet grains"
+      },
+      "LODLevels": [
+        {
+          "Properties": {
+            "bEnabled": true
+          },
+          "Modules": [
+            {
+              "Class": "UParticleModuleLifetime",
+              "Data": {
+                "Properties": {
+                  "bEnabled": true,
+                  "Lifetime": {
+                    "Mode": "Constant",
+                    "Constant": 0.209
+                  }
+                }
+              }
+            },
+            {
+              "Class": "UParticleModuleSize",
+              "Data": {
+                "Properties": {
+                  "bEnabled": true,
+                  "StartSize": {
+                    "Mode": "Constant",
+                    "Constant": {
+                      "X": 5.3,
+                      "Y": 0.49,
+                      "Z": 0.49
+                    },
+                    "bLockAxes": false
+                  }
+                }
+              }
+            },
+            {
+              "Class": "UParticleModuleColorOverLife",
+              "Data": {
+                "Properties": {
+                  "bEnabled": true,
+                  "ColorOverLife": {
+                    "Mode": "Constant",
+                    "Constant": {
+                      "X": 0.11,
+                      "Y": 0.62,
+                      "Z": 1
+                    },
+                    "bLockAxes": false
+                  },
+                  "AlphaOverLife": {
+                    "Mode": "Curve",
+                    "CurveKeys": [
+                      {
+                        "Time": 0,
+                        "Value": 0.098,
+                        "InterpMode": "Linear",
+                        "KeyId": -1,
+                        "ArriveTangent": 0,
+                        "LeaveTangent": 0
+                      },
+                      {
+                        "Time": 0.18,
+                        "Value": 0.098,
+                        "InterpMode": "Linear",
+                        "KeyId": -1,
+                        "ArriveTangent": 0,
+                        "LeaveTangent": 0
+                      },
+                      {
+                        "Time": 1,
+                        "Value": 0,
+                        "InterpMode": "Linear",
+                        "KeyId": -1,
+                        "ArriveTangent": 0,
+                        "LeaveTangent": 0
+                      }
+                    ]
+                  },
+                  "bClampAlpha": true
+                }
+              }
+            }
+          ],
+          "RequiredModule": {
+            "Properties": {
+              "Material": {
+                "Asset": "AC6BoostMeshGrains"
+              },
+              "EmitterDuration": 1,
+              "EmitterLoops": 0,
+              "bUseLocalSpace": true,
+              "MaxActiveParticles": 48,
+              "SortMode": "None",
+              "SubImages_Horizontal": 1,
+              "SubImages_Vertical": 1,
+              "InterpolationMethod": "None"
+            }
+          },
+          "SpawnModule": {
+            "Properties": {
+              "bEnabled": true,
+              "Rate": {
+                "Mode": "Constant",
+                "Constant": 48
+              },
+              "RateScale": {
+                "Mode": "Constant",
+                "Constant": 1
+              },
+              "BurstList": []
+            }
+          },
+          "TypeDataModule": {
+            "Class": "UParticleModuleTypeDataMesh",
+            "Data": {
+              "Properties": {
+                "bEnabled": true,
+                "Mesh": "Meshes/AC6Boost/s81037.obj",
+                "bOverrideMaterial": true,
+                "bCastShadows": false,
+                "RollPitchYaw": {
+                  "Mode": "Uniform",
+                  "Constant": { "X": 0, "Y": 0, "Z": 0 },
+                  "MinValue": { "X": -180, "Y": 0, "Z": 0 },
+                  "MaxValue": { "X": 180, "Y": 0, "Z": 0 },
+                  "bLockAxes": false
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "Properties": {
+        "EmitterName": "AC6 nozzle glow"
+      },
+      "LODLevels": [
+        {
+          "Properties": {
+            "bEnabled": true
+          },
+          "Modules": [
+            {
+              "Class": "UParticleModuleLifetime",
+              "Data": {
+                "Properties": {
+                  "bEnabled": true,
+                  "Lifetime": {
+                    "Mode": "Constant",
+                    "Constant": 0.085
+                  }
+                }
+              }
+            },
+            {
+              "Class": "UParticleModuleSize",
+              "Data": {
+                "Properties": {
+                  "bEnabled": true,
+                  "StartSize": {
+                    "Mode": "Constant",
+                    "Constant": {
+                      "X": 0.41,
+                      "Y": 0.41,
+                      "Z": 0.41
+                    },
+                    "bLockAxes": false
+                  }
+                }
+              }
+            },
+            {
+              "Class": "UParticleModuleColorOverLife",
+              "Data": {
+                "Properties": {
+                  "bEnabled": true,
+                  "ColorOverLife": {
+                    "Mode": "Constant",
+                    "Constant": {
+                      "X": 0.45,
+                      "Y": 0.95,
+                      "Z": 1
+                    },
+                    "bLockAxes": false
+                  },
+                  "AlphaOverLife": {
+                    "Mode": "Curve",
+                    "CurveKeys": [
+                      {
+                        "Time": 0,
+                        "Value": 0.8,
+                        "InterpMode": "Linear",
+                        "KeyId": -1,
+                        "ArriveTangent": 0,
+                        "LeaveTangent": 0
+                      },
+                      {
+                        "Time": 0.18,
+                        "Value": 0.8,
+                        "InterpMode": "Linear",
+                        "KeyId": -1,
+                        "ArriveTangent": 0,
+                        "LeaveTangent": 0
+                      },
+                      {
+                        "Time": 1,
+                        "Value": 0,
+                        "InterpMode": "Linear",
+                        "KeyId": -1,
+                        "ArriveTangent": 0,
+                        "LeaveTangent": 0
+                      }
+                    ]
+                  },
+                  "bClampAlpha": true
+                }
+              }
+            }
+          ],
+          "RequiredModule": {
+            "Properties": {
+              "Material": {
+                "Asset": "AC6BoostGlow"
+              },
+              "EmitterDuration": 1,
+              "EmitterLoops": 0,
+              "bUseLocalSpace": true,
+              "MaxActiveParticles": 48,
+              "SortMode": "None",
+              "SubImages_Horizontal": 1,
+              "SubImages_Vertical": 1,
+              "InterpolationMethod": "None"
+            }
+          },
+          "SpawnModule": {
+            "Properties": {
+              "bEnabled": true,
+              "Rate": {
+                "Mode": "Constant",
+                "Constant": 35
+              },
+              "RateScale": {
+                "Mode": "Constant",
+                "Constant": 1
+              },
+              "BurstList": []
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

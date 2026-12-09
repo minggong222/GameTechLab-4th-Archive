@@ -1,0 +1,160 @@
+{
+    "Slots": [
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Shininess",
+                            "ScalarValue": 4.0,
+                            "TexturePath": "",
+                            "Type": 0,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "",
+                    "ParentMaterial": {
+                        "Instance": {
+                            "ParameterOverrides": [
+                                {
+                                    "Name": "Texture0",
+                                    "ScalarValue": 0.0,
+                                    "TexturePath": "FBX/Mark23/Textures/Hand_D.png",
+                                    "Type": 2,
+                                    "VectorValue": {
+                                        "W": 0.0,
+                                        "X": 0.0,
+                                        "Y": 0.0,
+                                        "Z": 0.0
+                                    }
+                                }
+                            ],
+                            "Parent": "DefaultMaterial",
+                            "Properties": {}
+                        }
+                    },
+                    "Properties": {}
+                }
+            },
+            "Name": "Hand_D"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Shininess",
+                            "ScalarValue": 4.0,
+                            "TexturePath": "",
+                            "Type": 0,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "",
+                    "ParentMaterial": {
+                        "Instance": {
+                            "ParameterOverrides": [
+                                {
+                                    "Name": "Texture0",
+                                    "ScalarValue": 0.0,
+                                    "TexturePath": "FBX/Mark23/Textures/Glove_D.png",
+                                    "Type": 2,
+                                    "VectorValue": {
+                                        "W": 0.0,
+                                        "X": 0.0,
+                                        "Y": 0.0,
+                                        "Z": 0.0
+                                    }
+                                }
+                            ],
+                            "Parent": "DefaultMaterial",
+                            "Properties": {}
+                        }
+                    },
+                    "Properties": {}
+                }
+            },
+            "Name": "Glove_D"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/Mark23/Textures/Mark23_D.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "Mark23_D"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/Mark23/Textures/Mark23_D.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "Mark23_D"
+        },
+        {
+            "Material": {
+                "Instance": {
+                    "ParameterOverrides": [
+                        {
+                            "Name": "Texture0",
+                            "ScalarValue": 0.0,
+                            "TexturePath": "FBX/Mark23/Textures/Mark23_D.png",
+                            "Type": 2,
+                            "VectorValue": {
+                                "W": 0.0,
+                                "X": 0.0,
+                                "Y": 0.0,
+                                "Z": 0.0
+                            }
+                        }
+                    ],
+                    "Parent": "DefaultMaterial",
+                    "Properties": {}
+                }
+            },
+            "Name": "Mark23_D"
+        }
+    ],
+    "Version": 1
+}

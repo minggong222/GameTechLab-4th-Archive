@@ -1,0 +1,6 @@
+newmtl catwalk-segment_body_pbr
+Kd 0.760 0.760 0.760
+Ks 0.060 0.060 0.060
+Ns 24.0
+map_Kd ../../../Textures/DropZone/MainQuarry/catwalk-segment_body_basecolor.jpg
+map_bump ../../../Textures/DropZone/MainQuarry/catwalk-segment_body_normal.jpg

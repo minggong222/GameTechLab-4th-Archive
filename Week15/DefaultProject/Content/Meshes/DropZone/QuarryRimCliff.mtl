@@ -1,0 +1,5 @@
+newmtl namaqualand_cliff_02
+Kd 0.73 0.75 0.77
+map_Kd ../../Textures/DropZone/Industrial/ArenaCliff_Color.png
+map_bump ../../Textures/DropZone/Expansion/RimCliff/Normal.png
+

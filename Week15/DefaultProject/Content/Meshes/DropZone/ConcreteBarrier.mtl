@@ -1,0 +1,4 @@
+newmtl concrete-barrier_body_pbr
+Kd 0.75 0.74 0.70
+map_Kd ../../Textures/DropZone/Barrier_BaseColor.png
+map_bump ../../Textures/DropZone/Barrier_Normal.png

@@ -1,0 +1,178 @@
+{
+  "Emitters": [
+    {
+      "LODLevels": [
+        {
+          "Modules": [
+            {
+              "Class": "UParticleModuleLifetime",
+              "Data": {
+                "Properties": {
+                  "Lifetime": {
+                    "Constant": 0.2,
+                    "CurveKeys": [],
+                    "MaxValue": 0.2,
+                    "MinValue": 0.2,
+                    "Mode": "Constant"
+                  },
+                  "bEnabled": true
+                }
+              }
+            }
+          ],
+          "Properties": {
+            "bEnabled": true
+          },
+          "RequiredModule": {
+            "Properties": {
+              "EmitterDelay": 0.0,
+              "EmitterDuration": 0.01,
+              "EmitterLoops": 0,
+              "InterpolationMethod": "None",
+              "Material": {
+                "Asset": "Materials/MechaDashSoftTrail.material"
+              },
+              "MaxActiveParticles": 256,
+              "RandomImageTime": 0.0,
+              "SortMode": "None",
+              "SubImages_Horizontal": 1,
+              "SubImages_Vertical": 1,
+              "bDelayFirstLoopOnly": false,
+              "bEnabled": true,
+              "bUseLocalSpace": false
+            }
+          },
+          "SpawnModule": {
+            "Properties": {
+              "BurstList": [],
+              "Rate": {
+                "Constant": 0.0,
+                "CurveKeys": [],
+                "MaxValue": 0.0,
+                "MinValue": 0.0,
+                "Mode": "Constant"
+              },
+              "RateScale": {
+                "Constant": 1.0,
+                "CurveKeys": [],
+                "MaxValue": 0.0,
+                "MinValue": 0.0,
+                "Mode": "Constant"
+              },
+              "bEnabled": true
+            }
+          },
+          "TypeDataModule": {
+            "Class": "UParticleModuleTypeDataRibbon",
+            "Data": {
+              "Properties": {
+                "MaxParticleInTrailCount": 96,
+                "SpawnDistance": 0.08,
+                "TilingDistance": 0.0,
+                "MaxSpawnDistance": 2.0,
+                "Sheets": 1,
+                "bRenderHead": false,
+                "bSpawnInitialParticle": true,
+                "DistanceTessellationStepSize": 0.15,
+                "MaxTessellationBetweenParticles": 2,
+                "bEnabled": true,
+                "bUseBladeEdges": true
+              }
+            }
+          }
+        }
+      ],
+      "Properties": {
+        "EmitterName": "MechaSwordSwing"
+      }
+    },
+    {
+      "LODLevels": [
+        {
+          "Modules": [
+            {
+              "Class": "UParticleModuleLifetime",
+              "Data": {
+                "Properties": {
+                  "Lifetime": {
+                    "Constant": 0.2,
+                    "CurveKeys": [],
+                    "MaxValue": 0.2,
+                    "MinValue": 0.2,
+                    "Mode": "Constant"
+                  },
+                  "bEnabled": true
+                }
+              }
+            }
+          ],
+          "Properties": {
+            "bEnabled": true
+          },
+          "RequiredModule": {
+            "Properties": {
+              "EmitterDelay": 0.0,
+              "EmitterDuration": 0.01,
+              "EmitterLoops": 0,
+              "InterpolationMethod": "None",
+              "Material": {
+                "Asset": "Materials/MechaDashSoftTrail.material"
+              },
+              "MaxActiveParticles": 256,
+              "RandomImageTime": 0.0,
+              "SortMode": "None",
+              "SubImages_Horizontal": 1,
+              "SubImages_Vertical": 1,
+              "bDelayFirstLoopOnly": false,
+              "bEnabled": true,
+              "bUseLocalSpace": false
+            }
+          },
+          "SpawnModule": {
+            "Properties": {
+              "BurstList": [],
+              "Rate": {
+                "Constant": 0.0,
+                "CurveKeys": [],
+                "MaxValue": 0.0,
+                "MinValue": 0.0,
+                "Mode": "Constant"
+              },
+              "RateScale": {
+                "Constant": 1.0,
+                "CurveKeys": [],
+                "MaxValue": 0.0,
+                "MinValue": 0.0,
+                "Mode": "Constant"
+              },
+              "bEnabled": true
+            }
+          },
+          "TypeDataModule": {
+            "Class": "UParticleModuleTypeDataRibbon",
+            "Data": {
+              "Properties": {
+                "MaxParticleInTrailCount": 96,
+                "SpawnDistance": 0.08,
+                "TilingDistance": 0.0,
+                "MaxSpawnDistance": 2.0,
+                "Sheets": 1,
+                "bRenderHead": false,
+                "bSpawnInitialParticle": true,
+                "DistanceTessellationStepSize": 0.15,
+                "MaxTessellationBetweenParticles": 2,
+                "bEnabled": true,
+                "bUseBladeEdges": true
+              }
+            }
+          }
+        }
+      ],
+      "Properties": {
+        "EmitterName": "MechaSwordSwingEdge"
+      }
+    }
+  ],
+  "Properties": {},
+  "Version": 1
+}

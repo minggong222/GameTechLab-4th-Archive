@@ -1,0 +1,1346 @@
+{
+  "Class": "UMaterial",
+  "Object": {
+    "AlphaMasked": false,
+    "BaseColor": {
+      "X": 0.84,
+      "Y": 0.79,
+      "Z": 0.71,
+      "W": 1
+    },
+    "BlendState": "Opaque",
+    "EmissiveColor": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "EmissiveFactor": 1,
+    "ExpressionConnections": [
+      {
+        "InputNodeId": 10,
+        "InputPin": 0,
+        "OutputNodeId": 26,
+        "OutputPin": 0
+      },
+      {
+        "InputNodeId": 11,
+        "InputPin": 0,
+        "OutputNodeId": 27,
+        "OutputPin": 0
+      },
+      {
+        "InputNodeId": 13,
+        "InputPin": 0,
+        "OutputNodeId": 29,
+        "OutputPin": 0
+      },
+      {
+        "InputNodeId": 14,
+        "InputPin": 0,
+        "OutputNodeId": 26,
+        "OutputPin": 0
+      },
+      {
+        "InputNodeId": 15,
+        "InputPin": 0,
+        "OutputNodeId": 27,
+        "OutputPin": 0
+      },
+      {
+        "InputNodeId": 16,
+        "InputPin": 0,
+        "OutputNodeId": 28,
+        "OutputPin": 0
+      },
+      {
+        "InputNodeId": 17,
+        "InputPin": 0,
+        "OutputNodeId": 29,
+        "OutputPin": 0
+      },
+      {
+        "InputNodeId": 20,
+        "InputPin": 0,
+        "OutputNodeId": 10,
+        "OutputPin": 0
+      },
+      {
+        "InputNodeId": 21,
+        "InputPin": 0,
+        "OutputNodeId": 14,
+        "OutputPin": 0
+      },
+      {
+        "InputNodeId": 20,
+        "InputPin": 1,
+        "OutputNodeId": 11,
+        "OutputPin": 0
+      },
+      {
+        "InputNodeId": 21,
+        "InputPin": 1,
+        "OutputNodeId": 15,
+        "OutputPin": 0
+      },
+      {
+        "InputNodeId": 21,
+        "InputPin": 2,
+        "OutputNodeId": 16,
+        "OutputPin": 0
+      },
+      {
+        "InputNodeId": 20,
+        "InputPin": 3,
+        "OutputNodeId": 13,
+        "OutputPin": 0
+      },
+      {
+        "InputNodeId": 21,
+        "InputPin": 3,
+        "OutputNodeId": 17,
+        "OutputPin": 0
+      },
+      {
+        "InputNodeId": 24,
+        "InputPin": 0,
+        "OutputNodeId": 21,
+        "OutputPin": 0
+      },
+      {
+        "InputNodeId": 24,
+        "InputPin": 1,
+        "OutputNodeId": 22,
+        "OutputPin": 0
+      },
+      {
+        "InputNodeId": 24,
+        "InputPin": 2,
+        "OutputNodeId": 23,
+        "OutputPin": 0
+      },
+      {
+        "InputNodeId": 25,
+        "InputPin": 0,
+        "OutputNodeId": 24,
+        "OutputPin": 0
+      },
+      {
+        "InputNodeId": 35,
+        "InputPin": 0,
+        "OutputNodeId": 30,
+        "OutputPin": 0
+      },
+      {
+        "InputNodeId": 35,
+        "InputPin": 1,
+        "OutputNodeId": 32,
+        "OutputPin": 0
+      },
+      {
+        "InputNodeId": 36,
+        "InputPin": 0,
+        "OutputNodeId": 30,
+        "OutputPin": 0
+      },
+      {
+        "InputNodeId": 36,
+        "InputPin": 1,
+        "OutputNodeId": 32,
+        "OutputPin": 0
+      },
+      {
+        "InputNodeId": 37,
+        "InputPin": 0,
+        "OutputNodeId": 30,
+        "OutputPin": 0
+      },
+      {
+        "InputNodeId": 37,
+        "InputPin": 1,
+        "OutputNodeId": 32,
+        "OutputPin": 0
+      },
+      {
+        "InputNodeId": 38,
+        "InputPin": 0,
+        "OutputNodeId": 52,
+        "OutputPin": 0
+      },
+      {
+        "InputNodeId": 38,
+        "InputPin": 1,
+        "OutputNodeId": 33,
+        "OutputPin": 0
+      },
+      {
+        "InputNodeId": 39,
+        "InputPin": 0,
+        "OutputNodeId": 52,
+        "OutputPin": 0
+      },
+      {
+        "InputNodeId": 39,
+        "InputPin": 1,
+        "OutputNodeId": 34,
+        "OutputPin": 0
+      },
+      {
+        "InputNodeId": 12,
+        "InputPin": 0,
+        "OutputNodeId": 35,
+        "OutputPin": 0
+      },
+      {
+        "InputNodeId": 40,
+        "InputPin": 0,
+        "OutputNodeId": 36,
+        "OutputPin": 0
+      },
+      {
+        "InputNodeId": 41,
+        "InputPin": 0,
+        "OutputNodeId": 37,
+        "OutputPin": 0
+      },
+      {
+        "InputNodeId": 42,
+        "InputPin": 0,
+        "OutputNodeId": 12,
+        "OutputPin": 0
+      },
+      {
+        "InputNodeId": 42,
+        "InputPin": 1,
+        "OutputNodeId": 38,
+        "OutputPin": 0
+      },
+      {
+        "InputNodeId": 43,
+        "InputPin": 0,
+        "OutputNodeId": 40,
+        "OutputPin": 0
+      },
+      {
+        "InputNodeId": 43,
+        "InputPin": 1,
+        "OutputNodeId": 38,
+        "OutputPin": 0
+      },
+      {
+        "InputNodeId": 44,
+        "InputPin": 0,
+        "OutputNodeId": 41,
+        "OutputPin": 0
+      },
+      {
+        "InputNodeId": 44,
+        "InputPin": 1,
+        "OutputNodeId": 38,
+        "OutputPin": 0
+      },
+      {
+        "InputNodeId": 45,
+        "InputPin": 0,
+        "OutputNodeId": 42,
+        "OutputPin": 0
+      },
+      {
+        "InputNodeId": 45,
+        "InputPin": 1,
+        "OutputNodeId": 43,
+        "OutputPin": 0
+      },
+      {
+        "InputNodeId": 46,
+        "InputPin": 0,
+        "OutputNodeId": 45,
+        "OutputPin": 0
+      },
+      {
+        "InputNodeId": 46,
+        "InputPin": 1,
+        "OutputNodeId": 44,
+        "OutputPin": 0
+      },
+      {
+        "InputNodeId": 20,
+        "InputPin": 2,
+        "OutputNodeId": 46,
+        "OutputPin": 0
+      },
+      {
+        "InputNodeId": 47,
+        "InputPin": 0,
+        "OutputNodeId": 20,
+        "OutputPin": 0
+      },
+      {
+        "InputNodeId": 47,
+        "InputPin": 1,
+        "OutputNodeId": 46,
+        "OutputPin": 0
+      },
+      {
+        "InputNodeId": 47,
+        "InputPin": 2,
+        "OutputNodeId": 39,
+        "OutputPin": 0
+      },
+      {
+        "InputNodeId": 1,
+        "InputPin": 0,
+        "OutputNodeId": 47,
+        "OutputPin": 0
+      },
+      {
+        "InputNodeId": 49,
+        "InputPin": 0,
+        "OutputNodeId": 25,
+        "OutputPin": 0
+      },
+      {
+        "InputNodeId": 49,
+        "InputPin": 1,
+        "OutputNodeId": 48,
+        "OutputPin": 0
+      },
+      {
+        "InputNodeId": 49,
+        "InputPin": 2,
+        "OutputNodeId": 39,
+        "OutputPin": 0
+      },
+      {
+        "InputNodeId": 1,
+        "InputPin": 8,
+        "OutputNodeId": 49,
+        "OutputPin": 0
+      },
+      {
+        "InputNodeId": 51,
+        "InputPin": 0,
+        "OutputNodeId": 30,
+        "OutputPin": 0
+      },
+      {
+        "InputNodeId": 51,
+        "InputPin": 1,
+        "OutputNodeId": 31,
+        "OutputPin": 0
+      },
+      {
+        "InputNodeId": 52,
+        "InputPin": 0,
+        "OutputNodeId": 31,
+        "OutputPin": 0
+      },
+      {
+        "InputNodeId": 52,
+        "InputPin": 1,
+        "OutputNodeId": 51,
+        "OutputPin": 0
+      }
+    ],
+    "ExpressionNodes": [
+      {
+        "ComponentMask": 1,
+        "CoordinateIndex": 0,
+        "CustomCode": "cross(A, B)",
+        "CustomOutputType": 2,
+        "Id": 1,
+        "ParameterGroup": "Default",
+        "ParameterName": "",
+        "Position": [
+          1840,
+          580
+        ],
+        "SRGB": true,
+        "ScalarValue": 0,
+        "TexturePath": "",
+        "Type": 12,
+        "VectorValue": {
+          "W": 0,
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
+      {
+        "ComponentMask": 1,
+        "CoordinateIndex": 0,
+        "CustomCode": "cross(A, B)",
+        "CustomOutputType": 2,
+        "Id": 2,
+        "ParameterGroup": "Default",
+        "ParameterName": "",
+        "Position": [
+          -785.5553588867188,
+          514.4443969726562
+        ],
+        "SRGB": true,
+        "ScalarValue": 0,
+        "TexturePath": "",
+        "Type": 49,
+        "VectorValue": {
+          "W": 0,
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
+      {
+        "ComponentMask": 1,
+        "CoordinateIndex": 0,
+        "CustomCode": "cross(A, B)",
+        "CustomOutputType": 2,
+        "Id": 10,
+        "ParameterGroup": "Default",
+        "ParameterName": "",
+        "Position": [
+          0,
+          0
+        ],
+        "SRGB": true,
+        "ScalarValue": 0,
+        "TexturePath": "Textures/Terrain/Ground112_Color.png",
+        "Type": 6,
+        "VectorValue": {
+          "W": 0,
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
+      {
+        "ComponentMask": 1,
+        "CoordinateIndex": 0,
+        "CustomCode": "cross(A, B)",
+        "CustomOutputType": 2,
+        "Id": 14,
+        "ParameterGroup": "Default",
+        "ParameterName": "",
+        "Position": [
+          0,
+          800
+        ],
+        "SRGB": false,
+        "ScalarValue": 0,
+        "TexturePath": "Textures/Terrain/Ground112_NormalDX.png",
+        "Type": 6,
+        "VectorValue": {
+          "W": 0,
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
+      {
+        "ComponentMask": 1,
+        "CoordinateIndex": 0,
+        "CustomCode": "cross(A, B)",
+        "CustomOutputType": 2,
+        "Id": 11,
+        "ParameterGroup": "Default",
+        "ParameterName": "",
+        "Position": [
+          0,
+          190
+        ],
+        "SRGB": true,
+        "ScalarValue": 0,
+        "TexturePath": "Textures/Terrain/Ground112_Color.png",
+        "Type": 6,
+        "VectorValue": {
+          "W": 0,
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
+      {
+        "ComponentMask": 1,
+        "CoordinateIndex": 0,
+        "CustomCode": "cross(A, B)",
+        "CustomOutputType": 2,
+        "Id": 15,
+        "ParameterGroup": "Default",
+        "ParameterName": "",
+        "Position": [
+          0,
+          990
+        ],
+        "SRGB": false,
+        "ScalarValue": 0,
+        "TexturePath": "Textures/Terrain/Ground112_NormalDX.png",
+        "Type": 6,
+        "VectorValue": {
+          "W": 0,
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
+      {
+        "ComponentMask": 1,
+        "CoordinateIndex": 0,
+        "CustomCode": "cross(A, B)",
+        "CustomOutputType": 2,
+        "Id": 12,
+        "ParameterGroup": "Default",
+        "ParameterName": "Rock sample YZ",
+        "Position": [
+          -610,
+          380
+        ],
+        "SRGB": true,
+        "ScalarValue": 0,
+        "TexturePath": "Textures/DropZone/MainQuarry/QuarryLayeredSlate.png",
+        "Type": 6,
+        "VectorValue": {
+          "W": 0,
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
+      {
+        "ComponentMask": 1,
+        "CoordinateIndex": 0,
+        "CustomCode": "cross(A, B)",
+        "CustomOutputType": 2,
+        "Id": 16,
+        "ParameterGroup": "Default",
+        "ParameterName": "",
+        "Position": [
+          0,
+          1180
+        ],
+        "SRGB": false,
+        "ScalarValue": 0,
+        "TexturePath": "Textures/Terrain/FlatNormal.png",
+        "Type": 6,
+        "VectorValue": {
+          "W": 0,
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
+      {
+        "ComponentMask": 1,
+        "CoordinateIndex": 0,
+        "CustomCode": "cross(A, B)",
+        "CustomOutputType": 2,
+        "Id": 13,
+        "ParameterGroup": "Default",
+        "ParameterName": "",
+        "Position": [
+          0,
+          570
+        ],
+        "SRGB": true,
+        "ScalarValue": 0,
+        "TexturePath": "Textures/Terrain/Ground112_Color.png",
+        "Type": 6,
+        "VectorValue": {
+          "W": 0,
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
+      {
+        "ComponentMask": 1,
+        "CoordinateIndex": 0,
+        "CustomCode": "cross(A, B)",
+        "CustomOutputType": 2,
+        "Id": 17,
+        "ParameterGroup": "Default",
+        "ParameterName": "",
+        "Position": [
+          0,
+          1370
+        ],
+        "SRGB": false,
+        "ScalarValue": 0,
+        "TexturePath": "Textures/Terrain/Ground112_NormalDX.png",
+        "Type": 6,
+        "VectorValue": {
+          "W": 0,
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
+      {
+        "ComponentMask": 1,
+        "CoordinateIndex": 0,
+        "CustomCode": "cross(A, B)",
+        "CustomOutputType": 2,
+        "Id": 20,
+        "ParameterGroup": "Default",
+        "ParameterName": "Ground,Dirt,Rock,Paving",
+        "Position": [
+          450,
+          200
+        ],
+        "SRGB": true,
+        "ScalarValue": 0,
+        "TexturePath": "",
+        "Type": 50,
+        "VectorValue": {
+          "W": 0,
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
+      {
+        "ComponentMask": 1,
+        "CoordinateIndex": 0,
+        "CustomCode": "cross(A, B)",
+        "CustomOutputType": 2,
+        "Id": 21,
+        "ParameterGroup": "Default",
+        "ParameterName": "Ground,Dirt,Rock,Paving",
+        "Position": [
+          467.7777404785156,
+          949.9998779296875
+        ],
+        "SRGB": true,
+        "ScalarValue": 0,
+        "TexturePath": "",
+        "Type": 50,
+        "VectorValue": {
+          "W": 0,
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
+      {
+        "ComponentMask": 1,
+        "CoordinateIndex": 0,
+        "CustomCode": "cross(A, B)",
+        "CustomOutputType": 2,
+        "Id": 22,
+        "ParameterGroup": "Default",
+        "ParameterName": "",
+        "Position": [
+          700,
+          1250
+        ],
+        "SRGB": true,
+        "ScalarValue": -0.5,
+        "TexturePath": "",
+        "Type": 0,
+        "VectorValue": {
+          "W": 0,
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
+      {
+        "ComponentMask": 1,
+        "CoordinateIndex": 0,
+        "CustomCode": "cross(A, B)",
+        "CustomOutputType": 2,
+        "Id": 23,
+        "ParameterGroup": "Default",
+        "ParameterName": "",
+        "Position": [
+          700,
+          1350
+        ],
+        "SRGB": true,
+        "ScalarValue": 2,
+        "TexturePath": "",
+        "Type": 0,
+        "VectorValue": {
+          "W": 0,
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
+      {
+        "ComponentMask": 1,
+        "CoordinateIndex": 0,
+        "CustomCode": "cross(A, B)",
+        "CustomOutputType": 2,
+        "Id": 24,
+        "ParameterGroup": "Default",
+        "ParameterName": "",
+        "Position": [
+          950,
+          1000
+        ],
+        "SRGB": true,
+        "ScalarValue": 0,
+        "TexturePath": "",
+        "Type": 43,
+        "VectorValue": {
+          "W": 0,
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
+      {
+        "ComponentMask": 7,
+        "CoordinateIndex": 0,
+        "CustomCode": "cross(A, B)",
+        "CustomOutputType": 2,
+        "Id": 25,
+        "ParameterGroup": "Default",
+        "ParameterName": "",
+        "Position": [
+          1200,
+          1000
+        ],
+        "SRGB": true,
+        "ScalarValue": 0,
+        "TexturePath": "",
+        "Type": 23,
+        "VectorValue": {
+          "W": 0,
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
+      {
+        "ComponentMask": 1,
+        "CoordinateIndex": 0,
+        "CustomCode": "cross(A, B)",
+        "CustomOutputType": 2,
+        "Id": 26,
+        "ParameterGroup": "Default",
+        "ParameterName": "",
+        "Position": [
+          -785.5553588867188,
+          3394.4443969726562
+        ],
+        "SRGB": true,
+        "ScalarValue": 0,
+        "TexturePath": "",
+        "Type": 49,
+        "VectorValue": {
+          "W": 0,
+          "X": 24,
+          "Y": 0,
+          "Z": 0
+        }
+      },
+      {
+        "ComponentMask": 1,
+        "CoordinateIndex": 0,
+        "CustomCode": "cross(A, B)",
+        "CustomOutputType": 2,
+        "Id": 27,
+        "ParameterGroup": "Default",
+        "ParameterName": "",
+        "Position": [
+          -785.5553588867188,
+          3514.4443969726562
+        ],
+        "SRGB": true,
+        "ScalarValue": 0,
+        "TexturePath": "",
+        "Type": 49,
+        "VectorValue": {
+          "W": 0,
+          "X": 110,
+          "Y": 0,
+          "Z": 0
+        }
+      },
+      {
+        "ComponentMask": 1,
+        "CoordinateIndex": 0,
+        "CustomCode": "cross(A, B)",
+        "CustomOutputType": 2,
+        "Id": 28,
+        "ParameterGroup": "Default",
+        "ParameterName": "",
+        "Position": [
+          -785.5553588867188,
+          3634.4443969726562
+        ],
+        "SRGB": true,
+        "ScalarValue": 0,
+        "TexturePath": "",
+        "Type": 49,
+        "VectorValue": {
+          "W": 0,
+          "X": 40,
+          "Y": 0,
+          "Z": 0
+        }
+      },
+      {
+        "ComponentMask": 1,
+        "CoordinateIndex": 0,
+        "CustomCode": "cross(A, B)",
+        "CustomOutputType": 2,
+        "Id": 29,
+        "ParameterGroup": "Default",
+        "ParameterName": "",
+        "Position": [
+          -785.5553588867188,
+          3754.4443969726562
+        ],
+        "SRGB": true,
+        "ScalarValue": 0,
+        "TexturePath": "",
+        "Type": 49,
+        "VectorValue": {
+          "W": 0,
+          "X": 64,
+          "Y": 0,
+          "Z": 0
+        }
+      },
+      {
+        "ComponentMask": 1,
+        "CoordinateIndex": 0,
+        "CustomCode": "cross(A, B)",
+        "CustomOutputType": 2,
+        "Id": 30,
+        "ParameterGroup": "Default",
+        "ParameterName": "Rock world position",
+        "Position": [
+          -1120,
+          450
+        ],
+        "SRGB": true,
+        "ScalarValue": 0,
+        "TexturePath": "",
+        "Type": 29,
+        "VectorValue": {
+          "W": 0,
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
+      {
+        "ComponentMask": 1,
+        "CoordinateIndex": 0,
+        "CustomCode": "cross(A, B)",
+        "CustomOutputType": 2,
+        "Id": 31,
+        "ParameterGroup": "Default",
+        "ParameterName": "Cliff surface normal",
+        "Position": [
+          -1120,
+          1050
+        ],
+        "SRGB": true,
+        "ScalarValue": 0,
+        "TexturePath": "",
+        "Type": 31,
+        "VectorValue": {
+          "W": 0,
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
+      {
+        "ComponentMask": 1,
+        "CoordinateIndex": 0,
+        "CustomCode": "cross(A, B)",
+        "CustomOutputType": 2,
+        "Id": 32,
+        "ParameterGroup": "Default",
+        "ParameterName": "Rock tile size in meters",
+        "Position": [
+          -1120,
+          640
+        ],
+        "SRGB": true,
+        "ScalarValue": 15,
+        "TexturePath": "",
+        "Type": 0,
+        "VectorValue": {
+          "W": 0,
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
+      {
+        "ComponentMask": 1,
+        "CoordinateIndex": 0,
+        "CustomCode": "cross(A, B)",
+        "CustomOutputType": 2,
+        "Id": 33,
+        "ParameterGroup": "Default",
+        "ParameterName": "Triplanar blend sharpness",
+        "Position": [
+          -1120,
+          1185
+        ],
+        "SRGB": true,
+        "ScalarValue": 4,
+        "TexturePath": "",
+        "Type": 0,
+        "VectorValue": {
+          "W": 0,
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
+      {
+        "ComponentMask": 1,
+        "CoordinateIndex": 0,
+        "CustomCode": "cross(A, B)",
+        "CustomOutputType": 2,
+        "Id": 34,
+        "ParameterGroup": "Default",
+        "ParameterName": "Cliff slope blend",
+        "Position": [
+          -1120,
+          1340
+        ],
+        "SRGB": true,
+        "ScalarValue": 0,
+        "TexturePath": "",
+        "Type": 1,
+        "VectorValue": {
+          "W": 0,
+          "X": 0.25,
+          "Y": 0.57,
+          "Z": 0
+        }
+      },
+      {
+        "ComponentMask": 1,
+        "CoordinateIndex": 0,
+        "CustomCode": "float2(A.y, -A.z) / B",
+        "CustomOutputType": 1,
+        "Id": 35,
+        "ParameterGroup": "Default",
+        "ParameterName": "Project YZ",
+        "Position": [
+          -880,
+          380
+        ],
+        "SRGB": true,
+        "ScalarValue": 0,
+        "TexturePath": "",
+        "Type": 32,
+        "VectorValue": {
+          "W": 0,
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
+      {
+        "ComponentMask": 1,
+        "CoordinateIndex": 0,
+        "CustomCode": "float2(A.x, -A.z) / B",
+        "CustomOutputType": 1,
+        "Id": 36,
+        "ParameterGroup": "Default",
+        "ParameterName": "Project XZ",
+        "Position": [
+          -880,
+          565
+        ],
+        "SRGB": true,
+        "ScalarValue": 0,
+        "TexturePath": "",
+        "Type": 32,
+        "VectorValue": {
+          "W": 0,
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
+      {
+        "ComponentMask": 1,
+        "CoordinateIndex": 0,
+        "CustomCode": "A.xy / B",
+        "CustomOutputType": 1,
+        "Id": 37,
+        "ParameterGroup": "Default",
+        "ParameterName": "Project XY",
+        "Position": [
+          -880,
+          750
+        ],
+        "SRGB": true,
+        "ScalarValue": 0,
+        "TexturePath": "",
+        "Type": 32,
+        "VectorValue": {
+          "W": 0,
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
+      {
+        "ComponentMask": 1,
+        "CoordinateIndex": 0,
+        "CustomCode": "pow(max(abs(A), 0.001f), B) / dot(pow(max(abs(A), 0.001f), B), float3(1.0f, 1.0f, 1.0f))",
+        "CustomOutputType": 2,
+        "Id": 38,
+        "ParameterGroup": "Default",
+        "ParameterName": "Normalize projection weights",
+        "Position": [
+          -860,
+          1040
+        ],
+        "SRGB": true,
+        "ScalarValue": 0,
+        "TexturePath": "",
+        "Type": 32,
+        "VectorValue": {
+          "W": 0,
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
+      {
+        "ComponentMask": 1,
+        "CoordinateIndex": 0,
+        "CustomCode": "1.0f - smoothstep(B.x, B.y, abs(A.z))",
+        "CustomOutputType": 0,
+        "Id": 39,
+        "ParameterGroup": "Default",
+        "ParameterName": "Fade to rock on steep slopes",
+        "Position": [
+          -860,
+          1290
+        ],
+        "SRGB": true,
+        "ScalarValue": 0,
+        "TexturePath": "",
+        "Type": 32,
+        "VectorValue": {
+          "W": 0,
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
+      {
+        "ComponentMask": 1,
+        "CoordinateIndex": 0,
+        "CustomCode": "cross(A, B)",
+        "CustomOutputType": 2,
+        "Id": 40,
+        "ParameterGroup": "Default",
+        "ParameterName": "Rock sample XZ",
+        "Position": [
+          -610,
+          565
+        ],
+        "SRGB": true,
+        "ScalarValue": 0,
+        "TexturePath": "Textures/DropZone/MainQuarry/QuarryLayeredSlate.png",
+        "Type": 6,
+        "VectorValue": {
+          "W": 0,
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
+      {
+        "ComponentMask": 1,
+        "CoordinateIndex": 0,
+        "CustomCode": "cross(A, B)",
+        "CustomOutputType": 2,
+        "Id": 41,
+        "ParameterGroup": "Default",
+        "ParameterName": "Rock sample XY",
+        "Position": [
+          -610,
+          750
+        ],
+        "SRGB": true,
+        "ScalarValue": 0,
+        "TexturePath": "Textures/DropZone/MainQuarry/QuarryLayeredSlate.png",
+        "Type": 6,
+        "VectorValue": {
+          "W": 0,
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
+      {
+        "ComponentMask": 1,
+        "CoordinateIndex": 0,
+        "CustomCode": "A * B.x",
+        "CustomOutputType": 3,
+        "Id": 42,
+        "ParameterGroup": "Default",
+        "ParameterName": "Apply X weight",
+        "Position": [
+          -345,
+          380
+        ],
+        "SRGB": true,
+        "ScalarValue": 0,
+        "TexturePath": "",
+        "Type": 32,
+        "VectorValue": {
+          "W": 0,
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
+      {
+        "ComponentMask": 1,
+        "CoordinateIndex": 0,
+        "CustomCode": "A * B.y",
+        "CustomOutputType": 3,
+        "Id": 43,
+        "ParameterGroup": "Default",
+        "ParameterName": "Apply Y weight",
+        "Position": [
+          -345,
+          565
+        ],
+        "SRGB": true,
+        "ScalarValue": 0,
+        "TexturePath": "",
+        "Type": 32,
+        "VectorValue": {
+          "W": 0,
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
+      {
+        "ComponentMask": 1,
+        "CoordinateIndex": 0,
+        "CustomCode": "A * B.z",
+        "CustomOutputType": 3,
+        "Id": 44,
+        "ParameterGroup": "Default",
+        "ParameterName": "Apply Z weight",
+        "Position": [
+          -345,
+          750
+        ],
+        "SRGB": true,
+        "ScalarValue": 0,
+        "TexturePath": "",
+        "Type": 32,
+        "VectorValue": {
+          "W": 0,
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
+      {
+        "ComponentMask": 1,
+        "CoordinateIndex": 0,
+        "CustomCode": "cross(A, B)",
+        "CustomOutputType": 2,
+        "Id": 45,
+        "ParameterGroup": "Default",
+        "ParameterName": "Sum side projections",
+        "Position": [
+          -85,
+          500
+        ],
+        "SRGB": true,
+        "ScalarValue": 0,
+        "TexturePath": "",
+        "Type": 8,
+        "VectorValue": {
+          "W": 0,
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
+      {
+        "ComponentMask": 1,
+        "CoordinateIndex": 0,
+        "CustomCode": "cross(A, B)",
+        "CustomOutputType": 2,
+        "Id": 46,
+        "ParameterGroup": "Default",
+        "ParameterName": "Triplanar rock color",
+        "Position": [
+          150,
+          600
+        ],
+        "SRGB": true,
+        "ScalarValue": 0,
+        "TexturePath": "",
+        "Type": 8,
+        "VectorValue": {
+          "W": 0,
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
+      {
+        "ComponentMask": 1,
+        "CoordinateIndex": 0,
+        "CustomCode": "cross(A, B)",
+        "CustomOutputType": 2,
+        "Id": 47,
+        "ParameterGroup": "Default",
+        "ParameterName": "Cliff surface color",
+        "Position": [
+          1520,
+          520
+        ],
+        "SRGB": true,
+        "ScalarValue": 0,
+        "TexturePath": "",
+        "Type": 10,
+        "VectorValue": {
+          "W": 0,
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
+      {
+        "ComponentMask": 1,
+        "CoordinateIndex": 0,
+        "CustomCode": "cross(A, B)",
+        "CustomOutputType": 2,
+        "Id": 48,
+        "ParameterGroup": "Default",
+        "ParameterName": "Flat tangent normal on cliffs",
+        "Position": [
+          1170,
+          1230
+        ],
+        "SRGB": true,
+        "ScalarValue": 0,
+        "TexturePath": "",
+        "Type": 2,
+        "VectorValue": {
+          "W": 0,
+          "X": 0,
+          "Y": 0,
+          "Z": 1
+        }
+      },
+      {
+        "ComponentMask": 1,
+        "CoordinateIndex": 0,
+        "CustomCode": "cross(A, B)",
+        "CustomOutputType": 2,
+        "Id": 49,
+        "ParameterGroup": "Default",
+        "ParameterName": "Fade out planar normal on cliffs",
+        "Position": [
+          1510,
+          1020
+        ],
+        "SRGB": true,
+        "ScalarValue": 0,
+        "TexturePath": "",
+        "Type": 10,
+        "VectorValue": {
+          "W": 0,
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
+      {
+        "ComponentMask": 1,
+        "CoordinateIndex": 0,
+        "CustomCode": "abs(normalize(cross(ddx(A), ddy(A)) + abs(B) * 1.0e-9f))",
+        "CustomOutputType": 2,
+        "Id": 51,
+        "ParameterGroup": "Default",
+        "ParameterName": "Morphed surface normal",
+        "Position": [
+          -1450,
+          920
+        ],
+        "SRGB": true,
+        "ScalarValue": 0,
+        "TexturePath": "",
+        "Type": 32,
+        "VectorValue": {
+          "W": 0,
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
+      {
+        "ComponentMask": 1,
+        "CoordinateIndex": 0,
+        "CustomCode": "normalize(lerp(abs(A), B, smoothstep(0.15f, 0.50f, length(abs(A) - B))))",
+        "CustomOutputType": 2,
+        "Id": 52,
+        "ParameterGroup": "Default",
+        "ParameterName": "Stable triplanar normal",
+        "Position": [
+          -1150,
+          950
+        ],
+        "SRGB": true,
+        "ScalarValue": 0,
+        "TexturePath": "",
+        "Type": 32,
+        "VectorValue": {
+          "W": 0,
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      }
+    ],
+    "FlipNormalY": false,
+    "OutputNodeId": 1,
+    "OverrideShadingModel": false,
+    "PSOType": 0,
+    "Properties": {},
+    "SamplerState": "LinearWrap",
+    "ShadingModel": 2,
+    "Shininess": 32,
+    "SpecularColor": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "SpecularFactor": 0,
+    "Textures": [
+      "WhiteTexture",
+      "FlatNormalTexture"
+    ],
+    "UVScrollSpeed": [
+      0,
+      0
+    ],
+    "UVTiling": [
+      1,
+      1
+    ],
+    "UsageFlags": 3,
+    "WorldUVLocalSpace": false,
+    "WorldUVTileSize": [
+      0,
+      0
+    ]
+  },
+  "Version": 1
+}
