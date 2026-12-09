@@ -1,0 +1,184 @@
+#include "EnginePCH.h"
+#include "LoadingScreen.h"
+#include "Engine/AssetManager.h"
+#include "Engine/Texture2D.h"
+#include "Input/InputSystem.h"
+#include "ThirdParty/ImGui/imgui.h"
+
+FLoadingScreen::FLoadingScreen() = default;
+FLoadingScreen::~FLoadingScreen() = default;
+
+bool FLoadingScreen::Init()
+{
+	SpriteTexture = UAssetManager::Get().LoadTexture("Assets/LoadingSprite.png");
+	CurrentProgress = 0.0f;
+	TargetProgress = 0.0f;
+	ElapsedTime = 0.0f;
+	CompletionHoldTimer = 0.0f;
+	CurrentFrameIndex = 0;
+	bIsFinished = false;
+	bSceneLoaded = false;
+	CurrentStatusText = "Initializing engine subsystems...";
+	return SpriteTexture != nullptr;
+}
+
+void FLoadingScreen::SetProgress(float InProgress)
+{
+	TargetProgress = (std::min)(1.0f, (std::max)(TargetProgress, InProgress));
+	CurrentProgress = TargetProgress;
+}
+
+void FLoadingScreen::SetSceneLoaded(bool bLoaded)
+{
+	bSceneLoaded = bLoaded;
+	if (bLoaded)
+	{
+		TargetProgress = 1.0f;
+	}
+}
+
+void FLoadingScreen::SetStatusText(const FString& InText)
+{
+	CurrentStatusText = InText;
+}
+
+void FLoadingScreen::Tick(float DeltaTime)
+{
+	if (bIsFinished)
+		return;
+
+	DeltaTime = (std::max)(0.0f, DeltaTime);
+
+	ElapsedTime += DeltaTime;
+
+	// 진행도 갱신
+	const float ApproachRate = (bSceneLoaded ? 0.9f : 0.5f);
+	CurrentProgress = (std::min)(1.0f, (std::max)(CurrentProgress, (std::min)(TargetProgress, CurrentProgress + DeltaTime * ApproachRate)));
+
+	// 진행률과 독립적으로 실제 경과 시간에 맞춰 재생한다.
+	CurrentFrameIndex = static_cast<int32>(ElapsedTime * AnimationFps) % TotalFrames;
+
+	// 상태 텍스트 갱신
+	if (bSceneLoaded && CurrentProgress >= 1.0f)
+	{
+		CurrentStatusText = "Ready";
+	}
+	else if (CurrentStatusText.empty())
+	{
+		CurrentStatusText = "Loading assets...";
+	}
+
+	// 건너뛰기 입력 확인
+	if (FInputSystem::IsKeyPressed(EKeyCode::Space) || ImGui::IsMouseClicked(0))
+	{
+		if (bSceneLoaded)
+		{
+			CurrentProgress = 1.0f;
+			bIsFinished = true;
+			return;
+		}
+	}
+
+	// 로딩 완료 판정
+	if (bSceneLoaded && CurrentProgress >= 1.0f)
+	{
+		// 완료 화면 잠시 유지
+		CompletionHoldTimer += DeltaTime;
+		if (CompletionHoldTimer >= 0.35f)
+		{
+			bIsFinished = true;
+		}
+	}
+}
+
+void FLoadingScreen::Draw()
+{
+	const ImGuiViewport* Viewport = ImGui::GetMainViewport();
+	ImGui::SetNextWindowPos(Viewport->WorkPos);
+	ImGui::SetNextWindowSize(Viewport->WorkSize);
+
+	ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.0f, 0.0f, 0.0f, 1.0f));
+	ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
+	ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
+	ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
+
+	ImGuiWindowFlags WindowFlags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize |
+		ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings;
+
+	if (ImGui::Begin("##LoadingScreen", nullptr, WindowFlags))
+	{
+		ImGui::PushFont(nullptr, 24.0f);
+
+		const float ViewportWidth = Viewport->WorkSize.x;
+		const float ViewportHeight = Viewport->WorkSize.y;
+
+		const ImGuiStyle& Style = ImGui::GetStyle();
+		const float Scale = Style.FontScaleDpi * Style.FontScaleMain;
+		const float Margin = 20.0f * Scale;
+		const float TextGap = 12.0f * Scale;
+		const float TextHeight = ImGui::GetTextLineHeight();
+		const float BarHeight = ImGui::GetFrameHeight() * 0.75f;
+		const float AvailableWidth = (std::max)(0.0f, ViewportWidth - Margin * 2.0f);
+		const float AvailableHeight = (std::max)(0.0f, ViewportHeight - Margin * 3.0f - BarHeight - TextGap - TextHeight);
+		const float SpriteWidth = (std::min)(320.0f * Scale, (std::min)(AvailableWidth, AvailableHeight));
+		const float SpriteHeight = SpriteWidth;
+		const float BarWidth = (std::min)(720.0f * Scale, AvailableWidth);
+
+		// 중앙 배치를 위한 세로 위치 계산
+		const float TotalContentHeight = SpriteHeight + Margin + BarHeight + TextGap + TextHeight;
+		float CursorY = (ViewportHeight - TotalContentHeight) * 0.5f;
+		if (CursorY < Margin) CursorY = Margin;
+
+		// 스프라이트 렌더링
+		if (SpriteTexture && SpriteTexture->GetResource())
+		{
+			ID3D11ShaderResourceView* SRV = SpriteTexture->GetResource()->GetSRV();
+			if (SRV)
+			{
+				// 균일한 행과 열 분할에 따른 UV 좌표 계산
+				const int32 Col = CurrentFrameIndex % FrameColumns;
+				const int32 Row = CurrentFrameIndex / FrameColumns;
+				const float U0 = static_cast<float>(Col) / FrameColumns;
+				const float U1 = static_cast<float>(Col + 1) / FrameColumns;
+				const float V0 = static_cast<float>(Row) / FrameRows;
+				const float V1 = static_cast<float>(Row + 1) / FrameRows;
+
+				const float SpriteX = (ViewportWidth - SpriteWidth) * 0.5f;
+				ImGui::SetCursorPos(ImVec2(SpriteX, CursorY));
+				ImGui::Image(reinterpret_cast<ImTextureID>(SRV), ImVec2(SpriteWidth, SpriteHeight), ImVec2(U0, V0), ImVec2(U1, V1));
+			}
+		}
+
+		CursorY += SpriteHeight + Margin;
+
+		// 프로그레스 바
+		const float BarX = (ViewportWidth - BarWidth) * 0.5f;
+		ImGui::SetCursorPos(ImVec2(BarX, CursorY));
+		ImGui::PushStyleColor(ImGuiCol_PlotHistogram, ImVec4(0.86f, 0.78f, 0.65f, 1.0f));
+		ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4(0.18f, 0.18f, 0.22f, 1.0f));
+		ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 8.0f * Scale);
+		ImGui::ProgressBar(CurrentProgress, ImVec2(BarWidth, BarHeight), "");
+		ImGui::PopStyleVar();
+		ImGui::PopStyleColor(2);
+
+		CursorY += BarHeight + TextGap;
+
+		// 상태 텍스트 및 퍼센트
+		char PercentBuffer[32];
+		snprintf(PercentBuffer, sizeof(PercentBuffer), "%d%%", static_cast<int>(CurrentProgress * 100.0f));
+		const ImVec2 StatusSize = ImGui::CalcTextSize(CurrentStatusText.c_str());
+		const ImVec2 PercentSize = ImGui::CalcTextSize(PercentBuffer);
+
+		ImGui::SetCursorPos(ImVec2(BarX, CursorY));
+		ImGui::TextColored(ImVec4(0.75f, 0.75f, 0.78f, 1.0f), "%s", CurrentStatusText.c_str());
+
+		ImGui::SetCursorPos(ImVec2(BarX + BarWidth - PercentSize.x, CursorY));
+		ImGui::TextColored(ImVec4(1.0f, 0.85f, 0.4f, 1.0f), "%s", PercentBuffer);
+
+		ImGui::PopFont();
+	}
+	ImGui::End();
+
+	ImGui::PopStyleVar(3);
+	ImGui::PopStyleColor(1);
+}
