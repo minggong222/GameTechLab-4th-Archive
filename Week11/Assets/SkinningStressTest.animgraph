@@ -1,0 +1,37 @@
+{
+    "AnimationGraph": {
+        "EditorNodePositions": [
+            {
+                "NodeName": "Walk",
+                "X": -80.0,
+                "Y": 176.0
+            },
+            {
+                "NodeName": "__EditorEntryPoint__",
+                "X": -264.0,
+                "Y": 78.0
+            }
+        ],
+        "EntryState": "Walk",
+        "Parameters": [],
+        "Properties": {},
+        "Skeleton": "Models/UAL1_Standard/UAL1_Standard_Skeleton",
+        "States": [
+            {
+                "BlendParameterName": "None",
+                "BlendSpace": null,
+                "BlendWeight": 1.0,
+                "BranchBoneName": "spine_1",
+                "Looping": true,
+                "Name": "Walk",
+                "NodeType": 0,
+                "OverlayLooping": false,
+                "OverlaySequence": null,
+                "PlayRate": 1.0,
+                "Sequence": "Models/UAL1_Standard/UAL1_Standard.fbx::Armature|Walk_Loop"
+            }
+        ],
+        "Transitions": []
+    },
+    "Version": 1
+}

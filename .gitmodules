@@ -13,3 +13,8 @@
 	url = https://github.com/ocornut/imgui
 	branch = docking
 	ignore = untracked
+[submodule "Week11/EngineProject/ThirdParty/ImGui"]
+	path = Week11/Source/ThirdParty/ImGui
+	url = https://github.com/ocornut/imgui
+	branch = docking
+	ignore = untracked
