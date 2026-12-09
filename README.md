@@ -1,50 +1,25 @@
-# GTL4\_WEEK10\_TEAM1
+<h1 align="center">Game Tech Lab W10 · FBX와 스키닝</h1>
 
+<p align="center">FBX 스켈레탈 메시와 화면에 투영하는 데칼을 다루는 엔진입니다. FBX의 본과 가중치, 데칼 렌더 패스를 살펴볼 수 있습니다.</p>
 
+<p align="center"><img alt="C++" src="https://img.shields.io/badge/C%2B%2B-175D87?style=flat-square"> <a href="https://github.com/minggong222/NogEngine">NogEngine 주차별 목차</a> · <a href="https://github.com/HyeokJo/Week10_Team01">원본 팀 저장소</a></p>
 
-\- 카메라 속도 조절
+## 핵심 기능
 
-&#x20;   - 마우스 오른쪽을 누른채로 휠 Up, Down
+| 분야 | 기능 | 학습 노트 |
+| --- | --- | --- |
+| **FBX와 스키닝** | FBX SDK · 스켈레탈 메시 · 본 계층/정점 가중치 · Reference Pose · CPU 스키닝 | [W10 학습 노트](https://minggong222.github.io/nogengine-study-notes/#w10) |
+| **데칼** | 투영 데칼 · 전용 셰이더/렌더 패스 · Fade In/Out · 수신 설정 · 렌더 통계 | [W10+ 학습 노트](https://minggong222.github.io/nogengine-study-notes/#w10-plus) |
 
-\- 액터 복사 붙여넣기,
+## 코드 둘러보기
 
-&#x20;   - Ctrl C, V, D
+- [SkeletalMesh.h](https://github.com/minggong222/NogEngine-Week10/blob/portfolio/Source/Runtime/Render/SkeletalMesh.h)
+- [DecalRenderer.h](https://github.com/minggong222/NogEngine-Week10/blob/portfolio/Source/Runtime/Render/DecalRenderer.h)
+- [DecalComponent.h](https://github.com/minggong222/NogEngine-Week10/blob/portfolio/Source/Runtime/Component/DecalComponent.h)
+- [FbxInfo.h](https://github.com/minggong222/NogEngine-Week10/blob/portfolio/Source/Runtime/Asset/FbxImporter/FbxInfo.h)
 
-\- 액터를 여러개 선택
+## 프로젝트 열기
 
-&#x20;   - Shift 클릭으로 여러개 선택
-
-\- 기즈모 평면 이동
-
-\- 기즈모 로컬/월드 변경
-
-&#x20;   - 뷰포트 왼쪽 상단
-
-\- 현재 레벨 저장
-
-&#x20;   - Ctrl S
-
-\- 선택 액터로 카메라 이동
-
-&#x20;   - 액터 선택된 채로 F 클릭
-
-\- 액터 이름 바꾸기
-
-&#x20;   - F2
-
-&#x20;   - 레벨을 저장해야 이름 바꾼 것도 저장됨.
-
-\- Spawn 기능
-
-&#x20;   - 툴바 메뉴로 이전
-
-\- 카메라 옵션(FOV, 위치 등)
-
-&#x20;   - 뷰포트 오른쪽 상단 탭
-
-\- 아웃라이너에서 액터 이름 바꾸기
-
-&#x20;   - F2
-
-&#x20;   - 레벨을 저장해야 바꾼 이름이 유지됨.
-
+- Visual Studio 솔루션 [Hitori.slnx](https://github.com/minggong222/NogEngine-Week10/blob/portfolio/Hitori.slnx)
+- [원본 README](https://github.com/minggong222/NogEngine-Week10/blob/development/README.md)
+- [원본 소스 기준](https://github.com/HyeokJo/Week10_Team01/tree/development)
