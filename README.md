@@ -1,131 +1,24 @@
-# The Last Circle
+<h1 align="center">Game Tech Lab W01 · 2D 게임 제작</h1>
 
-> "사방에서 몰려오는 적들을 처치하며 캐릭터를 성장시키는 2D 탑다운 로그라이트 서바이벌 게임"
-> 
+<p align="center">입학 과제 결과물을 바탕으로 만든 2D 생존 게임입니다. 무기를 사용해 적을 상대하고 경험치를 모아 성장합니다.</p>
 
-**The Last Circle**은 사방에서 끝없이 몰려오는 다양한 적들을 피해 생존하며 자신의 한계를 시험하는 2D 탑다운 슈팅 게임입니다. 끊임없는 무빙과 사격, 그리고 전략적인 업그레이드를 통해 화면 상단의 제한 시간 동안 살아남아 최고의 스코어(SCORE)를 달성해 보세요!
+<p align="center"><img alt="C++" src="https://img.shields.io/badge/C%2B%2B-175D87?style=flat-square"> <a href="https://github.com/minggong222/NogEngine">NogEngine 주차별 목차</a> · <a href="https://github.com/JungleTechLabWeek1CLK/TheLastCircle">원본 팀 저장소</a></p>
 
-# 게임 플레이 방법 (How to Play)
+## 핵심 기능
 
-## 조작법 (Controls)
-
-- **이동 (W, A, S, D 또는 방향키):** 플레이어 캐릭터를 상하좌우 8방향으로 이동시킵니다. 적에게 포위당하지 않도록 전장을 넓게 쓰며 끊임없이 움직이는 '히트 앤 런'이 생존의 핵심입니다.
-- **사격 (마우스 좌클릭):** 마우스 커서 방향으로 무기를 발사합니다. 다가오는 적들을 조준하여 신속하게 제압하고 퇴로를 확보하세요.
-
-## 목표 및 클리어 조건 (Objective)
-
-- **제한 시간 버티기:** 화면 상단에 표시된 제한 시간이 0이 될 때까지 살아남는 것이 유일한 목표입니다.
-- **스코어(SCORE) 획득:** 생존하는 동안 적을 처치하여 스코어를 획득할 수 있습니다. 제한 시간을 무사히 버티면 **Game Clear** 판정과 함께 최종 스코어가 기록되며, 도중 체력을 모두 잃으면 **Game Over** 처리됩니다.
-
----
-
-# 핵심 피처 및 시스템 (Key Features)
-
-## 1. 핵심 게임 플레이
-
-### 적 처치
-
-게임이 시작되면 전장의 여러 방향에서 적들이 플레이어를 향해 접근합니다.
-
-플레이어는 공격을 통해 적을 처치하면서 지속적으로 전장을 관리해야 합니다.
-
-적이 한 방향에서만 등장하는 것이 아니기 때문에 플레이어는 주변 상황을 계속 확인하면서 이동해야 합니다.
-
-### 적의 추적과 회피
-
-적들은 플레이어에게 접근하여 공격을 시도합니다.
-
-게임이 진행되면서 여러 종류의 적이 등장하기 때문에 각각의 적이 만들어내는 위협에 대응하면서 움직이는 것이 중요합니다.
-
-적에게 둘러싸이게 되면 이동할 공간이 부족해지고 연속해서 피해를 받을 가능성이 높아집니다.
-
-따라서 적을 공격하면서도 **이동 경로를 확보하고 포위 상황을 피하는 플레이**가 필요합니다.
-
-## 2. 적 (Enemies)
-
-각기 다른 외형과 행동 패턴을 가진 3종의 적이 쉴 새 없이 스폰되어 플레이어를 위협합니다.
-
-### Enemy Walker
-
-플레이어에게 접근하여 위협하는 기본적인 적입니다.
-
-플레이어의 이동 경로를 제한하고 다른 적들과 함께 등장하여 전투 난이도를 높이는 역할을 합니다.
-
-### Enemy Runner
-
-빠른 이동을 특징으로 하는 적입니다.
-
-다른 적보다 빠르게 플레이어에게 접근하기 때문에 이동 중에도 지속적으로 위치를 확인해야 합니다.
-
-다수의 적이 등장하는 상황에서 Runner가 섞이면 플레이어의 이동 경로를 빠르게 압박할 수 있습니다.
-
-### Enemy Ranger
-
-플레이어와 거리를 유지하면서 공격하는 원거리형 적입니다.
-
-단순히 플레이어에게 접근하는 적뿐만 아니라 거리를 두고 위협하는 적이 존재하기 때문에, 플레이어는 근접 적과 원거리 적을 동시에 고려하여 움직여야 합니다.
-
-## 3. 유틸리티 아이템 (Items)
-
-전장 곳곳에 드롭되는 아이템을 적절한 타이밍에 획득하여 위기를 모면할 수 있습니다.
-
-- **폭탄 (Item Bomb):** 획득 즉시 거대한 붉은 폭발을 일으켜 주변의 수많은 적들을 한 번에 쓸어버립니다.
-- **자석 (Item Magnet):** 멀리 떨어져 있는 경험치나 보상을 플레이어 쪽으로 강하게 끌어당깁니다.
-- **회복 (Item Heal):** 구급상자를 획득하여 소모된 체력을 즉시 회복시킵니다.
-
-## 4. 성장 및 업그레이드 (Upgrades)
-
-레벨업 시 총 10종(패시브 5종, 액티브 5종)의 업그레이드 풀에서 무작위로 제시되는 3가지 선택지(SELECT UPGRADE) 중 하나를 선택하여, 캐릭터의 기본 능력치를 강화하거나 새로운 특수 무기를 장착할 수 있습니다.
-
-**[능력치 강화 (Passive Stats)]**
-
-- **DPS+ (Increase attack speed):** 공격 속도를 대폭 상승시켜 단위 시간당 화력을 극대화합니다.
-- **Damage+ (Increase attack damage):** 무기의 기본 피해량을 증가시켜 적들에게 더 강력한 타격을 입히고 빠르게 제압합니다.
-- **Scale- (Become smaller):** 플레이어 캐릭터의 크기를 축소시켜 적의 공격과 투사체를 더 쉽게 회피할 수 있게 합니다.
-- **HP+ (Increase max health):** 최대 체력을 한 칸 늘리고 현재 체력을 회복하여 전반적인 생존력을 크게 높입니다.
-- **Speed+ (Increase move speed):** 플레이어의 이동 속도를 증가시켜 다가오는 적들의 포위망을 빠르게 빠져나갈 수 있게 돕습니다.
-
-**[특수 무기 획득 (Active Weapons)]**
-
-- **Garlic (Aura Damage):** 플레이어 주변에 일정한 영역을 생성하여, 접근하는 적들에게 지속적인 틱 대미지(Tick Damage)를 입힙니다.
-- **Axe (Gravity Throw):** 플레이어 상단의 무작위 방향으로 도끼를 투척하며, 중력에 의해 포물선을 그리며 떨어지는 궤적상의 모든 적을 강타합니다.
-- **Bible (Orbiting Shield):** 플레이어 주위를 빠르게 공전하며(Orbit), 충돌한 적에게 대미지를 입히고 넉백(Knockback)시켜 생존 공간을 확보합니다.
-- **Bullets+ (More projectiles):** 한 번에 발사되는 기본 탄환의 수를 증가시켜 더 넓은 범위의 적들을 동시에 타격합니다.
-- **Piercing+ (Bullets pierce more enemies):** 투사체가 더 많은 적을 관통하도록 만들어 물량 공세에 대비합니다.
-
-## 5. 게임 환경 및 UI (System)
-
-- **난이도 (Difficulty):** 메인 화면에서 **EASY**와 **HARD** 모드를 선택하여 실력에 맞는 도전을 즐길 수 있습니다.
-- **일시정지 (Pause):** 전투 중 언제든 게임을 멈추고 쉴 수 있으며, 메뉴에서 BGM과 SFX 볼륨을 각각 조절할 수 있습니다. (Resume, Restart, Home 기능 지원)
-
----
-
-# 개발 팀원 및 담당 역할 (Team & Roles)
-
-본 프로젝트는 3인의 협업으로 개발되었으며, 객체 지향적 설계와 최적화에 중점을 두었습니다.
-
-| **팀원명** | **담당 역할** | **상세 구현 내용** |
+| 분야 | 기능 | 학습 노트 |
 | --- | --- | --- |
-| **김민곤** | **오브젝트, 게임플레이** | 플레이어, 적, 아이템 등 모든 인게임 클래스를 구조화하고, 이동부터 피격, 사망에 이르는 핵심 게임플레이 동작 로직을 구현했습니다.   |
-| **이재용** | **UI, 시스템, 사운드** | 전반적인 게임 상태(Clear/Over/Pause) 제어와 동적 배열 기반의 스포너 시스템을 구축했습니다. ImGui 기반 UI 및 DirectXTK 기반 사운드를 적용했습니다.   |
-| **최강인** | **렌더링, 셰이더, 물리** | DX11 기반 렌더러와 데드존(Deadzone) 카메라 시스템을 구축했습니다. 픽셀 셰이더를 활용해 UI와 이펙트의 시각적 최적화를 달성하고 전역 충돌 시스템을 개발했습니다. |
+| **2D 게임 제작** | 키보드·마우스 입력 · 게임 시작/종료/재시작 · 독립 실행 빌드 | [W01 학습 노트](https://minggong222.github.io/nogengine-study-notes/#w01) |
 
----
+## 코드 둘러보기
 
-# 달성한 조건
+- [ItemEXP.h](https://github.com/minggong222/NogEngine-Week01/blob/portfolio/TheLastCircle/Week0/ItemEXP.h)
+- [GameManager.h](https://github.com/minggong222/NogEngine-Week01/blob/portfolio/TheLastCircle/Week0/GameManager.h)
+- [ProjectileAxe.h](https://github.com/minggong222/NogEngine-Week01/blob/portfolio/TheLastCircle/Week0/ProjectileAxe.h)
+- [CharacterPlayer.h](https://github.com/minggong222/NogEngine-Week01/blob/portfolio/TheLastCircle/Week0/CharacterPlayer.h)
 
-## 필수 조건
+## 프로젝트 열기
 
-- [x]  입학시험 결과물을 바탕으로 제작
-- [x]  주제, 장르의 제약 없음
-- [x]  키보드와 마우스를 입력 인터페이스로 사용 (둘 중 하나만 사용해도 무방)
-- [x]  시작과 끝, 재시작이 있어야 함
-- [x]  게임 내에 팀원들의 이름(Opening or Ending, Credits)을 표시 해야 함
-- [x]  버그가 없어야 함
-
-## 선택 조건
-
-- [x]  사운드, 이펙트 효과
-- [x]  게임에 어울리는 UI
-- [x]  스코어 또는 리더보드
-- [ ]  게임 패드 지원
+- Visual Studio 솔루션 [Week0.sln](https://github.com/minggong222/NogEngine-Week01/blob/portfolio/TheLastCircle/Week0/Week0.sln)
+- [원본 README](https://github.com/minggong222/NogEngine-Week01/blob/main/README.md)
+- [원본 소스 기준](https://github.com/JungleTechLabWeek1CLK/TheLastCircle/tree/main)
