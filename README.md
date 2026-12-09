@@ -1,137 +1,24 @@
-# Week2
+<h1 align="center">Game Tech Lab W02 · 2D에서 3D로</h1>
 
-## 1. 브랜치 구조 및 역할
+<p align="center">2D 화면에서 3D 프리미티브를 선택하고 변형하는 에디터입니다. 좌표 변환과 카메라 조작을 중심으로 구성했습니다.</p>
 
+<p align="center"><img alt="C++" src="https://img.shields.io/badge/C%2B%2B-175D87?style=flat-square"> <a href="https://github.com/minggong222/NogEngine">NogEngine 주차별 목차</a> · <a href="https://github.com/TechLabWeek2/Week2">원본 팀 저장소</a></p>
 
+## 핵심 기능
 
-### main
+| 분야 | 기능 | 학습 노트 |
+| --- | --- | --- |
+| **2D에서 3D로** | MVP 좌표 변환 · 레이 피킹 · 트랜스폼 기즈모 · 씬 저장/로드 · UObject | [W02 학습 노트](https://minggong222.github.io/nogengine-study-notes/#w02) |
 
-- 실제 최종 빌드 및 배포가 이루어지는 프로덕션 브랜치입니다.
+## 코드 둘러보기
 
-- 직접적인 커밋은 금지하며, development 브랜치에서 충분한 검증을 마친 후 병합(Merge)합니다.
+- [UGizmo.h](https://github.com/minggong222/NogEngine-Week02/blob/portfolio/Week02_BasicEngine/Week02_BasicEngine/UGizmo.h)
+- [FMatrix.h](https://github.com/minggong222/NogEngine-Week02/blob/portfolio/Week02_BasicEngine/Week02_BasicEngine/FMatrix.h)
+- [UPicking.h](https://github.com/minggong222/NogEngine-Week02/blob/portfolio/Week02_BasicEngine/Week02_BasicEngine/UPicking.h)
+- [URenderer.h](https://github.com/minggong222/NogEngine-Week02/blob/portfolio/Week02_BasicEngine/Week02_BasicEngine/URenderer.h)
 
-- 항상 즉시 빌드 및 실행이 가능한 안정적인 상태를 유지합니다.
+## 프로젝트 열기
 
-
-
-### development
-
-- 모든 개발 및 수정 사항이 통합되는 중심 브랜치입니다.
-
-- 작업 브랜치(feat, fix 등)는 이 브랜치에서 분기하고, 작업 완료 후 PR을 통해 이 브랜치로 병합합니다.
-
-### 작업 브랜치 (feat, fix, refactor, chore)
-
-- 단위 작업(기능 추가, 버그 수정 등)을 위해 일시적으로 생성하는 브랜치입니다.
-
-- development 브랜치로부터 생성되며, 작업 완료 및 PR 병합 후 삭제합니다.
-
-```text
-[Example]
-main
-└── development
-    ├── feat/map
-    ├── feat/player
-    ├── feat/physics
-    └── feat/resource
-```
-
-
-## 2. Git 커밋 컨벤션 (Conventional Commits 기반)
-
-- 커밋 메시지는 제목, 본문, 바닥글 (Footer) 형태로 작성하며, 본문과 바닥글은 선택 사항입니다.
-
-```
-
-<타입>[적용 범위(선택)]: <제목>
-
-
-
-[본문(선택)]
-
-
-
-[바닥글(선택)]
-
-```
-
-- Feat: 새로운 기능 추가
-
-- Fix: 버그 수정
-
-- Refactor: 프로덕션 코드 리팩터링 (기능 변화 없음)
-
-- Style: 코드 포맷팅, 세미콜론 누락 등 (비즈니스 로직 변화 없음)
-
-- Docs: 문서 수정 (README, 주석 등)
-
-- Test: 테스트 코드 추가 또는 수정
-
-- Chore: 빌드 설정, 패키지 매니저 관리 등 기타 변경사항
-
-
-
-### 작성 규칙
-
-- 제목은 50자 이내의 명령조(동사 원형)로 작성합니다.
-
-- 제목 끝에 마침표(.)를 찍지 않습니다.
-
-- 본문에는 '무엇을', '왜' 변경했는지를 상세히 작성합니다.
-
-
-
-## 4. 풀 리퀘스트(Pull Request) 템플릿
-
-```
-
-## 📌 개요
-
-- 작업 목적 및 변경 사항을 간략히 요약합니다.
-
-
-
-## 🛠 주요 변경 사항
-
-- 주요 로직 변경점 1
-
-- 주요 로직 변경점 2
-
-
-
-```
-
-## 5. 이슈(Issue) 템플릿
-
-
-1. 기능 제안 (.github/ISSUE\_TEMPLATE/feature\_request.md)
-
-
-
-## 🚀 기능 설명
-
-- 제안하려는 기능에 대해 명확하고 간결하게 설명합니다.
-
-
-
-## 🎯 목표 및 필요성
-
-- 이 기능이 왜 필요한지와 기대 효과를 작성합니다.
-
-
-
-## 📋 세부 작업 항목 (To-Do)
-
-- [ ] 구현 작업 1
-
-- [ ] 구현 작업 2
-
-- [ ] 테스트 작성
-
-
-
-## 💡 대안 및 기타 고려사항
-
-- 고려했던 다른 대안이나 추가 참고 자료를 작성합니다.
-
-```
+- Visual Studio 솔루션 [Week02_BasicEngine.slnx](https://github.com/minggong222/NogEngine-Week02/blob/portfolio/Week02_BasicEngine/Week02_BasicEngine.slnx)
+- [원본 README](https://github.com/minggong222/NogEngine-Week02/blob/feat/renderer/README.md)
+- [원본 소스 기준](https://github.com/TechLabWeek2/Week2/tree/feat/renderer)
