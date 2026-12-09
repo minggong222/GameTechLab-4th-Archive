@@ -1,0 +1,239 @@
+
+{
+    "DesignSize": [
+        1920,
+        1080
+    ],
+    "ParentClass": "UVehicleHUD",
+    "Root": {
+        "Children": [
+            {
+                "Class": "UTextBlock",
+                "Properties": {
+                    "AlignmentX": 0,
+                    "AlignmentY": 0,
+                    "Anchors": {
+                        "W": 0,
+                        "X": 0,
+                        "Y": 0,
+                        "Z": 0
+                    },
+                    "ColorAndOpacity": {
+                        "A": 1,
+                        "B": 1,
+                        "G": 1,
+                        "R": 1
+                    },
+                    "FontPath": "Assets/Fonts/atlas.json",
+                    "FontSize": 36,
+                    "Justification": 0,
+                    "Offsets": {
+                        "W": 44,
+                        "X": 48,
+                        "Y": 40,
+                        "Z": 900
+                    },
+                    "RenderOpacity": 1,
+                    "Text": "SPEED 0 km/h",
+                    "Visibility": 0,
+                    "WidgetName": "SpeedText",
+                    "ZOrder": 0,
+                    "bAutoSize": true
+                }
+            },
+            {
+                "Class": "UTextBlock",
+                "Properties": {
+                    "AlignmentX": 0,
+                    "AlignmentY": 0,
+                    "Anchors": {
+                        "W": 0,
+                        "X": 0,
+                        "Y": 0,
+                        "Z": 0
+                    },
+                    "ColorAndOpacity": {
+                        "A": 1,
+                        "B": 1,
+                        "G": 1,
+                        "R": 1
+                    },
+                    "FontPath": "Assets/Fonts/atlas.json",
+                    "FontSize": 32,
+                    "Justification": 0,
+                    "Offsets": {
+                        "W": 40,
+                        "X": 48,
+                        "Y": 92,
+                        "Z": 900
+                    },
+                    "RenderOpacity": 1,
+                    "Text": "GEAR 1 | AUTO",
+                    "Visibility": 0,
+                    "WidgetName": "GearText",
+                    "ZOrder": 0,
+                    "bAutoSize": true
+                }
+            },
+            {
+                "Class": "UTextBlock",
+                "Properties": {
+                    "AlignmentX": 0,
+                    "AlignmentY": 0,
+                    "Anchors": {
+                        "W": 0,
+                        "X": 0,
+                        "Y": 0,
+                        "Z": 0
+                    },
+                    "ColorAndOpacity": {
+                        "A": 1,
+                        "B": 1,
+                        "G": 1,
+                        "R": 1
+                    },
+                    "FontPath": "Assets/Fonts/atlas.json",
+                    "FontSize": 32,
+                    "Justification": 0,
+                    "Offsets": {
+                        "W": 40,
+                        "X": 48,
+                        "Y": 140,
+                        "Z": 900
+                    },
+                    "RenderOpacity": 1,
+                    "Text": "RPM 0",
+                    "Visibility": 0,
+                    "WidgetName": "RPMText",
+                    "ZOrder": 0,
+                    "bAutoSize": true
+                }
+            },
+            {
+                "Class": "UTextBlock",
+                "Properties": {
+                    "AlignmentX": 0,
+                    "AlignmentY": 0,
+                    "Anchors": {
+                        "W": 0,
+                        "X": 0,
+                        "Y": 0,
+                        "Z": 0
+                    },
+                    "ColorAndOpacity": {
+                        "A": 1,
+                        "B": 1,
+                        "G": 1,
+                        "R": 1
+                    },
+                    "FontPath": "Assets/Fonts/atlas.json",
+                    "FontSize": 24,
+                    "Justification": 0,
+                    "Offsets": {
+                        "W": 32,
+                        "X": 48,
+                        "Y": 192,
+                        "Z": 900
+                    },
+                    "RenderOpacity": 1,
+                    "Text": "THROTTLE 0.00 | BRAKE 0.00 | STEER 0.00",
+                    "Visibility": 0,
+                    "WidgetName": "InputText",
+                    "ZOrder": 0,
+                    "bAutoSize": true
+                }
+            },
+            {
+                "Class": "UTextBlock",
+                "Properties": {
+                    "AlignmentX": 0,
+                    "AlignmentY": 0,
+                    "Anchors": {
+                        "W": 0,
+                        "X": 0,
+                        "Y": 0,
+                        "Z": 0
+                    },
+                    "ColorAndOpacity": {
+                        "A": 1,
+                        "B": 1,
+                        "G": 1,
+                        "R": 1
+                    },
+                    "FontPath": "Assets/Fonts/atlas.json",
+                    "FontSize": 22,
+                    "Justification": 0,
+                    "Offsets": {
+                        "W": 30,
+                        "X": 48,
+                        "Y": 236,
+                        "Z": 900
+                    },
+                    "RenderOpacity": 1,
+                    "Text": "WHEELS FL:OFF FR:OFF RL:OFF RR:OFF | CONTACT 0/4",
+                    "Visibility": 0,
+                    "WidgetName": "WheelText",
+                    "ZOrder": 0,
+                    "bAutoSize": true
+                }
+            },
+            {
+                "Class": "UTextBlock",
+                "Properties": {
+                    "AlignmentX": 0,
+                    "AlignmentY": 0,
+                    "Anchors": {
+                        "W": 0,
+                        "X": 0,
+                        "Y": 0,
+                        "Z": 0
+                    },
+                    "ColorAndOpacity": {
+                        "A": 1,
+                        "B": 1,
+                        "G": 1,
+                        "R": 1
+                    },
+                    "FontPath": "Assets/Fonts/atlas.json",
+                    "FontSize": 24,
+                    "Justification": 0,
+                    "Offsets": {
+                        "W": 32,
+                        "X": 48,
+                        "Y": 284,
+                        "Z": 900
+                    },
+                    "RenderOpacity": 1,
+                    "Text": "DRIVE MODE [V] AWD + LSD",
+                    "Visibility": 0,
+                    "WidgetName": "DriveModeText",
+                    "ZOrder": 0,
+                    "bAutoSize": true
+                }
+            }
+        ],
+        "Class": "UCanvasPanel",
+        "Properties": {
+            "AlignmentX": 0,
+            "AlignmentY": 0,
+            "Anchors": {
+                "W": 1,
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+            },
+            "Offsets": {
+                "W": 0,
+                "X": 0,
+                "Y": 0,
+                "Z": 0
+            },
+            "RenderOpacity": 1,
+            "Visibility": 3,
+            "WidgetName": "Root",
+            "ZOrder": 0,
+            "bAutoSize": false
+        }
+    },
+    "Version": 2
+}
