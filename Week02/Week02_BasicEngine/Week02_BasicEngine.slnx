@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="Week02_BasicEngine/Week02_BasicEngine.vcxproj" Id="0e44f996-8cd0-4cc1-8d4b-a194d43a61a5" />
+</Solution>

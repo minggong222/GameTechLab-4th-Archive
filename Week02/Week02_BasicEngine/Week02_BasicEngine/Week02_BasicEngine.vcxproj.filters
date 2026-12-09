@@ -1,0 +1,277 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Source File">
+      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
+      <Extensions>cpp;c;cc;cxx;c++;cppm;ixx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
+    </Filter>
+    <Filter Include="Header File">
+      <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
+      <Extensions>h;hh;hpp;hxx;h++;hm;inl;inc;ipp;xsd</Extensions>
+    </Filter>
+    <Filter Include="Resource File">
+      <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
+      <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
+    </Filter>
+    <Filter Include="Shaders">
+      <UniqueIdentifier>{cc1c0ac3-4212-496a-a8bd-049ba4df271d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ImGui">
+      <UniqueIdentifier>{cf7e2c9d-1e4b-4855-b5a1-4072a442a3d6}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="main.cpp">
+      <Filter>Source File</Filter>
+    </ClCompile>
+    <ClCompile Include="ImGui\imgui.cpp">
+      <Filter>ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="ImGui\imgui_demo.cpp">
+      <Filter>ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="ImGui\imgui_draw.cpp">
+      <Filter>ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="ImGui\imgui_impl_dx11.cpp">
+      <Filter>ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="ImGui\imgui_impl_win32.cpp">
+      <Filter>ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="ImGui\imgui_tables.cpp">
+      <Filter>ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="ImGui\imgui_widgets.cpp">
+      <Filter>ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="URenderer.cpp">
+      <Filter>Source File</Filter>
+    </ClCompile>
+    <ClCompile Include="FVector.cpp">
+      <Filter>Source File</Filter>
+    </ClCompile>
+    <ClCompile Include="FString.cpp">
+      <Filter>Source File</Filter>
+    </ClCompile>
+    <ClCompile Include="UCameraComp.cpp">
+      <Filter>Source File</Filter>
+    </ClCompile>
+    <ClCompile Include="UCubeComp.cpp">
+      <Filter>Source File</Filter>
+    </ClCompile>
+    <ClCompile Include="UObject.cpp">
+      <Filter>Source File</Filter>
+    </ClCompile>
+    <ClCompile Include="UPlaneComp.cpp">
+      <Filter>Source File</Filter>
+    </ClCompile>
+    <ClCompile Include="UPrimitiveComponent.cpp">
+      <Filter>Source File</Filter>
+    </ClCompile>
+    <ClCompile Include="USceneComponent.cpp">
+      <Filter>Source File</Filter>
+    </ClCompile>
+    <ClCompile Include="USphereComp.cpp">
+      <Filter>Source File</Filter>
+    </ClCompile>
+    <ClCompile Include="Utils\Math.cpp">
+      <Filter>Source File</Filter>
+    </ClCompile>
+    <ClCompile Include="UAxisGizmo.cpp">
+      <Filter>Source File</Filter>
+    </ClCompile>
+    <ClCompile Include="FMatrix.cpp">
+      <Filter>Source File</Filter>
+    </ClCompile>
+    <ClCompile Include="UObjectArray.cpp">
+      <Filter>Source File</Filter>
+    </ClCompile>
+    <ClCompile Include="FMeshResource.cpp">
+      <Filter>Source File</Filter>
+    </ClCompile>
+    <ClCompile Include="FGraphicsDevice.cpp">
+      <Filter>Source File</Filter>
+    </ClCompile>
+    <ClCompile Include="UPicking.cpp">
+      <Filter>Source File</Filter>
+    </ClCompile>
+    <ClCompile Include="Shapes.cpp">
+      <Filter>Source File</Filter>
+    </ClCompile>
+    <ClCompile Include="UEngineStatics.cpp">
+      <Filter>Source File</Filter>
+    </ClCompile>
+    <ClCompile Include="ExampleAppConsole.h">
+      <Filter>Header File</Filter>
+    </ClCompile>
+    <ClCompile Include="FEngineLoop.cpp">
+      <Filter>Source File</Filter>
+    </ClCompile>
+    <ClCompile Include="MeshData.cpp">
+      <Filter>Source File</Filter>
+    </ClCompile>
+    <ClCompile Include="UClass.cpp">
+      <Filter>Source File</Filter>
+    </ClCompile>
+    <ClCompile Include="UGizmo.cpp">
+      <Filter>Source File</Filter>
+    </ClCompile>
+    <ClCompile Include="UFloorComp.cpp">
+      <Filter>Source File</Filter>
+    </ClCompile>
+    <ClCompile Include="FShaderResource.cpp">
+      <Filter>Source File</Filter>
+    </ClCompile>
+    <ClCompile Include="FQuat.cpp">
+      <Filter>Source File</Filter>
+    </ClCompile>
+    <ClCompile Include="UHighlightComp.cpp">
+      <Filter>Source File</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="ImGui\imconfig.h">
+      <Filter>ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="ImGui\imgui.h">
+      <Filter>ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="ImGui\imgui_impl_dx11.h">
+      <Filter>ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="ImGui\imgui_impl_win32.h">
+      <Filter>ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="ImGui\imgui_internal.h">
+      <Filter>ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="ImGui\imstb_rectpack.h">
+      <Filter>ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="ImGui\imstb_textedit.h">
+      <Filter>ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="ImGui\imstb_truetype.h">
+      <Filter>ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="URenderer.h">
+      <Filter>Header File</Filter>
+    </ClInclude>
+    <ClInclude Include="Shapes.h">
+      <Filter>Header File</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Core.h">
+      <Filter>Header File</Filter>
+    </ClInclude>
+    <ClInclude Include="FVector.h">
+      <Filter>Header File</Filter>
+    </ClInclude>
+    <ClInclude Include="UCameraComp.h">
+      <Filter>Header File</Filter>
+    </ClInclude>
+    <ClInclude Include="UCubeComp.h">
+      <Filter>Header File</Filter>
+    </ClInclude>
+    <ClInclude Include="UObject.h">
+      <Filter>Header File</Filter>
+    </ClInclude>
+    <ClInclude Include="UPlaneComp.h">
+      <Filter>Header File</Filter>
+    </ClInclude>
+    <ClInclude Include="UPrimitiveComponent.h">
+      <Filter>Header File</Filter>
+    </ClInclude>
+    <ClInclude Include="USceneComponent.h">
+      <Filter>Header File</Filter>
+    </ClInclude>
+    <ClInclude Include="USphereComp.h">
+      <Filter>Header File</Filter>
+    </ClInclude>
+    <ClInclude Include="Utils\Math.h">
+      <Filter>Header File</Filter>
+    </ClInclude>
+    <ClInclude Include="UAxisGizmo.h">
+      <Filter>Header File</Filter>
+    </ClInclude>
+    <ClInclude Include="FMatrix.h">
+      <Filter>Header File</Filter>
+    </ClInclude>
+    <ClInclude Include="UObjectArray.h">
+      <Filter>Header File</Filter>
+    </ClInclude>
+    <ClInclude Include="FMeshResource.h">
+      <Filter>Header File</Filter>
+    </ClInclude>
+    <ClInclude Include="FGraphicsDevice.h">
+      <Filter>Header File</Filter>
+    </ClInclude>
+    <ClInclude Include="UPicking.h">
+      <Filter>Header File</Filter>
+    </ClInclude>
+    <ClInclude Include="UEngineStatics.h">
+      <Filter>Header File</Filter>
+    </ClInclude>
+    <ClInclude Include="FEngineLoop.h">
+      <Filter>Header File</Filter>
+    </ClInclude>
+    <ClInclude Include="FJsonWrapper.h">
+      <Filter>Header File</Filter>
+    </ClInclude>
+    <ClInclude Include="UClass.h">
+      <Filter>Header File</Filter>
+    </ClInclude>
+    <ClInclude Include="UGizmo.h">
+      <Filter>Header File</Filter>
+    </ClInclude>
+    <ClInclude Include="UFloorComp.h">
+      <Filter>Header File</Filter>
+    </ClInclude>
+    <ClInclude Include="FShaderResource.h">
+      <Filter>Header File</Filter>
+    </ClInclude>
+    <ClInclude Include="FMeshResourceRegistry.h">
+      <Filter>Header File</Filter>
+    </ClInclude>
+    <ClInclude Include="FObjectFactory.h">
+      <Filter>Header File</Filter>
+    </ClInclude>
+    <ClInclude Include="FPrimitiveFactory.h">
+      <Filter>Header File</Filter>
+    </ClInclude>
+    <ClInclude Include="FQuat.h">
+      <Filter>Header File</Filter>
+    </ClInclude>
+    <ClInclude Include="ImGuiFunction.h">
+      <Filter>Header File</Filter>
+    </ClInclude>
+    <ClInclude Include="UHighlightComp.h">
+      <Filter>Header File</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <FxCompile Include="ShaderW0.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="CheckPattern.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="CoreType.h">
+      <Filter>Header File</Filter>
+    </ClInclude>
+    <ClInclude Include="FString.h">
+      <Filter>Header File</Filter>
+    </ClInclude>
+    <ClInclude Include="TArray.h">
+      <Filter>Header File</Filter>
+    </ClInclude>
+    <ClInclude Include="TMap.h">
+      <Filter>Header File</Filter>
+    </ClInclude>
+    <ClInclude Include="TSet.h">
+      <Filter>Header File</Filter>
+    </ClInclude>
+  </ItemGroup>
+</Project>

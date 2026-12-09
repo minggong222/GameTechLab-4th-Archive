@@ -1,0 +1,96 @@
+{
+  "NextUUID" : 14,
+  "Primitives" : {
+    "1" : {
+      "AspectRatio" : 1.536606,
+      "FOV" : 90.000000,
+      "FarClip" : 5000.000000,
+      "IsOrthogonal" : false,
+      "Location" : [-4.700000, 4.000000, 2.600000],
+      "NearClip" : 0.100000,
+      "Quat" : [0.000000, 0.000000, 0.000000, 1.000000],
+      "Rotation" : [0.000000, -0.300000, 0.600000],
+      "Scale" : [0.100000, 0.100000, 0.100000],
+      "Type" : "Camera",
+      "ZoomLevel" : 1.000000
+    },
+    "2" : {
+      "BlendMode" : "BlendMode::Opaque",
+      "Location" : [0.000000, 0.000000, 1.000000],
+      "ModelColor" : [1.000000, 1.000000, 1.000000, 1.000000],
+      "Quat" : [0.000000, 0.000000, 0.000000, 1.000000],
+      "RasterizerState" : "RasterizerState::WireFrame",
+      "Rotation" : [0.000000, 0.000000, 0.000000],
+      "Scale" : [0.100000, 0.100000, 0.100000],
+      "Type" : "ETypePrimitive::Cube",
+      "UseColor" : false
+    },
+    "3" : {
+      "BlendMode" : "BlendMode::Opaque",
+      "Location" : [0.000000, 0.000000, 2.000000],
+      "ModelColor" : [1.000000, 1.000000, 1.000000, 1.000000],
+      "Quat" : [0.000000, 0.000000, 0.000000, 1.000000],
+      "RasterizerState" : "RasterizerState::Solid",
+      "Rotation" : [0.000000, 0.000000, 0.000000],
+      "Scale" : [0.100000, 0.100000, 0.100000],
+      "Type" : "ETypePrimitive::Cube",
+      "UseColor" : false
+    },
+    "4" : {
+      "BlendMode" : "BlendMode::Opaque",
+      "Location" : [-1.000000, 0.000000, 0.000000],
+      "ModelColor" : [1.000000, 1.000000, 1.000000, 1.000000],
+      "Quat" : [0.000000, 0.000000, 0.000000, 1.000000],
+      "RasterizerState" : "RasterizerState::WireFrame",
+      "Rotation" : [0.000000, 0.000000, 0.000000],
+      "Scale" : [0.100000, 0.100000, 0.100000],
+      "Type" : "ETypePrimitive::Sphere",
+      "UseColor" : false
+    },
+    "5" : {
+      "BlendMode" : "BlendMode::Opaque",
+      "Location" : [0.000000, 1.000000, 0.000000],
+      "ModelColor" : [1.000000, 1.000000, 1.000000, 1.000000],
+      "Quat" : [0.000000, 0.000000, 0.000000, 1.000000],
+      "RasterizerState" : "RasterizerState::WireFrame",
+      "Rotation" : [0.000000, 0.000000, 0.000000],
+      "Scale" : [0.100000, 0.100000, 0.100000],
+      "Type" : "ETypePrimitive::Cube",
+      "UseColor" : false
+    },
+    "6" : {
+      "BlendMode" : "BlendMode::Opaque",
+      "Location" : [1.000000, 0.000000, 0.000000],
+      "ModelColor" : [1.000000, 1.000000, 1.000000, 1.000000],
+      "Quat" : [0.000000, 0.000000, 0.000000, 1.000000],
+      "RasterizerState" : "RasterizerState::FrontCulling",
+      "Rotation" : [0.000000, 0.000000, 0.000000],
+      "Scale" : [0.100000, 0.100000, 0.100000],
+      "Type" : "ETypePrimitive::Cube",
+      "UseColor" : false
+    },
+    "7" : {
+      "BlendMode" : "BlendMode::Opaque",
+      "Location" : [0.000000, 0.000000, -1.000000],
+      "ModelColor" : [1.000000, 1.000000, 1.000000, 1.000000],
+      "Quat" : [0.000000, 0.000000, 0.000000, 1.000000],
+      "RasterizerState" : "RasterizerState::Solid",
+      "Rotation" : [0.000000, 0.000000, 0.000000],
+      "Scale" : [0.100000, 0.100000, 0.100000],
+      "Type" : "ETypePrimitive::Sphere",
+      "UseColor" : false
+    },
+    "8" : {
+      "BlendMode" : "BlendMode::Opaque",
+      "Location" : [0.000000, -1.000000, 1.000000],
+      "ModelColor" : [1.000000, 1.000000, 1.000000, 1.000000],
+      "Quat" : [0.000000, 0.000000, 0.000000, 1.000000],
+      "RasterizerState" : "RasterizerState::Solid",
+      "Rotation" : [0.000000, 0.000000, 0.000000],
+      "Scale" : [0.100000, 0.100000, 0.100000],
+      "Type" : "ETypePrimitive::Plane",
+      "UseColor" : false
+    }
+  },
+  "Version" : 1
+}
