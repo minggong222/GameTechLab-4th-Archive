@@ -1,51 +1,23 @@
-# GTL4\_WEEK9\_TEAM3
+<h1 align="center">Game Tech Lab W11 · 스켈레탈 애니메이션</h1>
 
+<p align="center">스켈레탈 캐릭터 애니메이션을 재생하고 혼합하는 프로젝트입니다. BlendSpace와 포즈 블렌딩, 애니메이션 뷰어가 주요 주제입니다.</p>
 
+<p align="center"><img alt="C++" src="https://img.shields.io/badge/C%2B%2B-175D87?style=flat-square"> <a href="https://github.com/minggong222/NogEngine">NogEngine 주차별 목차</a> · <a href="https://github.com/songkuk1/GameTechLabWeek11">원본 팀 저장소</a></p>
 
-\- 카메라 속도 조절
+## 핵심 기능
 
-&#x20;   - 마우스 오른쪽을 누른채로 휠 Up, Down
+| 분야 | 기능 | 학습 노트 |
+| --- | --- | --- |
+| **스켈레탈 애니메이션** | 포즈 블렌딩 · BlendSpace1D · 상태 머신 · 시퀀스 뷰어 · Anim Notify · GPU 스키닝 | [W11 학습 노트](https://minggong222.github.io/nogengine-study-notes/#w11) |
 
-\- 액터 복사 붙여넣기,
+## 코드 둘러보기
 
-&#x20;   - Ctrl C, V, D
+- [AnimInstance.h](https://github.com/minggong222/NogEngine-Week11/blob/portfolio/Source/Runtime/Animation/AnimInstance.h)
+- [AnimNode_TwoWayBlend.h](https://github.com/minggong222/NogEngine-Week11/blob/portfolio/Source/Runtime/Animation/AnimNode_TwoWayBlend.h)
+- [AnimNode_BlendSpacePlayer.h](https://github.com/minggong222/NogEngine-Week11/blob/portfolio/Source/Runtime/Animation/AnimNode_BlendSpacePlayer.h)
 
-\- 액터를 여러개 선택
+## 프로젝트 열기
 
-&#x20;   - Shift 클릭으로 여러개 선택
-
-\- 기즈모 평면 이동
-
-\- 기즈모 로컬/월드 변경
-
-&#x20;   - 뷰포트 왼쪽 상단
-
-\- 현재 레벨 저장
-
-&#x20;   - Ctrl S
-
-\- 선택 액터로 카메라 이동
-
-&#x20;   - 액터 선택된 채로 F 클릭
-
-\- 액터 이름 바꾸기
-
-&#x20;   - F2
-
-&#x20;   - 레벨을 저장해야 이름 바꾼 것도 저장됨.
-
-\- Spawn 기능
-
-&#x20;   - 툴바 메뉴로 이전
-
-\- 카메라 옵션(FOV, 위치 등)
-
-&#x20;   - 뷰포트 오른쪽 상단 탭
-
-\- 아웃라이너에서 액터 이름 바꾸기
-
-&#x20;   - F2
-
-&#x20;   - 레벨을 저장해야 바꾼 이름이 유지됨.
-
-"# WEEK10TEAM2" 
+- Visual Studio 솔루션 [Hitori.slnx](https://github.com/minggong222/NogEngine-Week11/blob/portfolio/Hitori.slnx)
+- [원본 README](https://github.com/minggong222/NogEngine-Week11/blob/main/README.md)
+- [원본 소스 기준](https://github.com/songkuk1/GameTechLabWeek11/tree/main)
